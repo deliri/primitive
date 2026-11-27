@@ -162,14 +162,17 @@ func decodeProvider[T any](data []byte) (T, error) {
 }
 
 func responseFailure(metadata exchange.ResponseMetadata, err error) error {
-	code, _ := metadata.Status.Int()
-	if code == http.StatusUnauthorized {
-		return core.ErrGmailConsent
-	}
 	// Native HTTP errors may contain the complete private lookup URL. Preserve
 	// typed causes and safe status metadata only.
 	var status exchange.StatusError
 	statusKnown := errors.As(err, &status)
+	code, _ := metadata.Status.Int()
+	if code == http.StatusUnauthorized {
+		if statusKnown {
+			return errors.Join(core.ErrGmailConsent, status)
+		}
+		return core.ErrGmailConsent
+	}
 	for _, cause := range [...]error{context.Canceled, context.DeadlineExceeded, core.ErrExchangeBodyLimit,
 		core.ErrExchangeTransport, core.ErrExchangeResponseHeaders, core.ErrExchangeRedirect} {
 		if errors.Is(err, cause) {
