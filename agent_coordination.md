@@ -1,11 +1,12 @@
 ## START Codex, typed Gmail send, receipt and history, November 27, 2026
 
-Deliri design `c18bfb60c` uses the owner's existing published Desktop OAuth
-client with exact `gmail.modify`, bound to the one mailbox on profile read.
-Own `gmail/{client,client_test,doc,history,ingress_fuzz_test,mail_read_test,message_metadata,oauth,reply_search,send,send_access,send_contracts,send_mime,send_test,sent,server}.go`,
+Deliri design `3ec9ec201` uses the owner's separate Deliri Web OAuth client
+with exact `gmail.readonly` and `gmail.send`, bound to one mailbox on profile read.
+Own `gmail/{client,client_test,consent,consent_test,doc,history,ingress_fuzz_test,mail_read_test,message_metadata,oauth,reply_search,send,send_access,send_contracts,send_mime,send_test,sent,server}.go`,
 `gmail/mail_ingress_fuzz_test.go`, and `core/error_identity.go`.
-Domain delegation stays read-only. The optional Web consent experiment is
-preserved in `codex/archive/gmail-web-consent` and out of this release.
+Domain delegation stays read-only. The Web consent exchange uses the
+one owner-collected code and the exact registered origin.
+Own `secretstore/{google_version,google_version_test,google_transport_test,architecture_test}.go` for the typed version-add port used by Web reconnect.
 No provider or product secret access. Runtime proof uses loopback and
 synthetic credentials. No provider release number reserved.
 

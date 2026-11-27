@@ -103,9 +103,9 @@ func TestGmailWorkspaceSendThroughServer(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
 			refresh := fixtureRefresh(t)
-			refresh.Scope = GrantModify
+			refresh.Scope = GrantReadAndSend
 			token := grantedTokenFixture()
-			token.Scope = ModifyScope
+			token.Scope = ReadOnlyScope + " " + SendScope
 			var posts atomic.Int32
 			received := make(chan core.SHA256Digest, 1)
 			server := fixtureServer(t, func(w http.ResponseWriter, r *http.Request) {
@@ -300,14 +300,15 @@ func TestGmailWorkspaceGrantExactScopes(t *testing.T) {
 		sendOK    bool
 	}{
 		{name: "read provider grant", wire: ReadOnlyScope, refreshOK: true},
-		{name: "send provider grant", mode: GrantModify, wire: ModifyScope, refreshOK: true, sendOK: true},
-		{name: "read mode cannot adopt modify", wire: ModifyScope},
-		{name: "send plus read-only is not modify", mode: GrantModify, wire: ReadOnlyScope + " https://www.googleapis.com/auth/gmail.send"},
-		{name: "missing write", mode: GrantModify, wire: ReadOnlyScope},
-		{name: "missing read", mode: GrantModify, wire: "https://www.googleapis.com/auth/gmail.send"},
-		{name: "over-scoped", mode: GrantModify, wire: ModifyScope + " https://mail.google.com/"},
-		{name: "repeated scope", mode: GrantModify, wire: ModifyScope + " " + ModifyScope},
-		{name: "empty scope", mode: GrantModify},
+		{name: "send provider grant", mode: GrantReadAndSend, wire: ReadOnlyScope + " " + SendScope, refreshOK: true, sendOK: true},
+		{name: "reverse scope order", mode: GrantReadAndSend, wire: SendScope + " " + ReadOnlyScope, refreshOK: true, sendOK: true},
+		{name: "read mode cannot adopt both", wire: ReadOnlyScope + " " + SendScope},
+		{name: "refuse modify", mode: GrantReadAndSend, wire: "https://www.googleapis.com/auth/gmail.modify"},
+		{name: "missing write", mode: GrantReadAndSend, wire: ReadOnlyScope},
+		{name: "missing read", mode: GrantReadAndSend, wire: SendScope},
+		{name: "over-scoped", mode: GrantReadAndSend, wire: ReadOnlyScope + " " + SendScope + " https://mail.google.com/"},
+		{name: "repeated scope", mode: GrantReadAndSend, wire: ReadOnlyScope + " " + SendScope + " " + SendScope},
+		{name: "empty scope", mode: GrantReadAndSend},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()

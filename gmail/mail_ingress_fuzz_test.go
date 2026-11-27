@@ -310,3 +310,48 @@ func FuzzGmailHistoryCursorResponse(f *testing.F) {
 		}
 	})
 }
+
+func FuzzGmailConsentTokenResponse(f *testing.F) {
+	fixture := workspaceConsentFixture()
+	f.Add(encodeFixture(f, fixture))
+	fixture.RefreshExpiry = 3600
+	f.Add(encodeFixture(f, fixture))
+	fixture.RefreshExpiry, fixture.Offline = 0, ""
+	f.Add(encodeFixture(f, fixture))
+	f.Add([]byte(`{"refresh_token":"fake","access_token":"fake","scope":[]}`))
+	f.Add([]byte("null"))
+
+	mailbox := sendFixtureRequest(f, false).From.Address
+	f.Fuzz(func(t *testing.T, raw []byte) {
+		access, offline, err := admitWorkspaceGrant(raw, mailbox)
+		if err != nil {
+			if access != (Access{}) || offline.Validate() == nil || !errors.Is(err, core.ErrGmailContract) {
+				t.Fatal("refused consent produced a partial credential")
+			}
+			return
+		}
+		defer func() {
+			if err := errors.Join(access.Close(), offline.Close()); err != nil {
+				t.Error("accepted credentials did not successfully close")
+			}
+		}()
+		var expected consentTokenFixture
+		if len(raw) > tokenResponseMaximum || json.Unmarshal(raw, &expected) != nil || expected.RefreshExpiry != 0 ||
+			expected.Offline == "" || len(expected.Offline) > credentialMaximumBytes {
+			t.Fatal("accepted consent lost the offline lifetime or extent bounds")
+		}
+		fields := strings.Fields(string(expected.Scope))
+		slices.Sort(fields)
+		if !slices.Equal(fields, []string{ReadOnlyScope, SendScope}) || access.Mailbox() != mailbox || access.Validate() != nil {
+			t.Fatal("accepted consent admitted an incorrect scope or mailbox coordinate")
+		}
+		got, err := offline.CopyBytes()
+		defer clear(got)
+		if err != nil || string(got) != expected.Offline {
+			t.Fatal("accepted consent changed the confidential custody payload")
+		}
+		if data, err := offline.MarshalJSON(); err == nil || len(data) != 0 {
+			t.Fatal("accepted consent can escape through JSON")
+		}
+	})
+}

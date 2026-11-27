@@ -8,8 +8,8 @@ import (
 	"github.com/deliri/primitive/v2026/core"
 )
 
-// SendAccess borrows a verified OAuth mailbox capability with the modify
-// scope, which authorizes sending. It shares the issuing Access handle's secret lifetime.
+// SendAccess borrows a verified OAuth mailbox capability with both of the
+// required scopes. It shares the issuing Access handle's secret lifetime.
 type SendAccess struct{ access Access }
 
 func (a Access) Sending() (SendAccess, error) {
@@ -23,7 +23,7 @@ func (a Access) Sending() (SendAccess, error) {
 func (a SendAccess) Mailbox() core.OAuthEmail { return a.access.Mailbox() }
 
 func (a SendAccess) Validate() error {
-	if a.access.delegated != nil || a.access.scope != GrantModify {
+	if a.access.delegated != nil || a.access.scope != GrantReadAndSend {
 		return core.ErrGmailConsent
 	}
 	return a.access.Validate()

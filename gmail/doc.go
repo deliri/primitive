@@ -14,8 +14,8 @@
 //   - RefreshRequest → Access: Google's server-side OAuth guide defines the
 //     form fields, bearer token, scope and lifetime. Gmail profile supplies
 //     emailAddress, which the SDK binds to the configured mailbox before an
-//     access handle can be used. Admit exact read-only or exact modify scope,
-//     as requested. Only the modify handle can issue the send capability.
+//     access handle can be used. Admit exact read-only or exact read-only plus
+//     send scopes. Only the second scope set can issue the send capability.
 //
 //   - ThreadListRequest → ThreadPage: threads.list admits labelIds, maxResults
 //     and pageToken and returns thread IDs and nextPageToken. Google's total is
@@ -32,6 +32,9 @@
 //   - MessageReadRequest → Message: messages.get in full format supplies a
 //     parsed MIME payload. Gmail's MessagePartBody carries base64url data or a
 //     separate attachment ID. The SDK admits inline UTF-8 text/plain only.
+//
+//   - ConsentRequest → RefreshToken: exchange an owner-collected offline code
+//     for the exact read-only and send scope set and verify the Gmail profile.
 //
 //   - MessagePrepareRequest → PreparedMessage: freeze bounded MIME alternatives,
 //     one optional pinned PDF, and the RFC reply chain. MessageSendRequest sends
@@ -52,6 +55,7 @@
 // Thread rules: https://developers.google.com/workspace/gmail/api/guides/threads
 // Cursor and stale history: https://developers.google.com/workspace/gmail/api/guides/sync
 //
+// Google consent code: https://developers.google.com/identity/oauth2/web/guides/use-code-model
 // OAuth refresh: https://developers.google.com/identity/protocols/oauth2/web-server#offline
 // OAuth service accounts: https://developers.google.com/identity/protocols/oauth2/service-account
 // Keyless domain delegation: https://docs.cloud.google.com/iam/docs/best-practices-for-managing-service-account-keys#domain-wide-delegation
