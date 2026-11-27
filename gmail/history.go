@@ -119,14 +119,18 @@ func (c Client) ReadHistoryCursor(ctx context.Context, r HistoryCursorRequest) (
 	if err != nil {
 		return "", err
 	}
-	mailbox, err := core.ParseOAuthEmail(string(wire.Email))
-	if err != nil || !strings.EqualFold(mailbox.String(), r.Access.Mailbox().String()) {
+	return wire.project(r.Access.Mailbox())
+}
+
+func (w historyProfileWire) project(expected core.OAuthEmail) (HistoryID, error) {
+	mailbox, err := core.ParseOAuthEmail(string(w.Email))
+	if err != nil || !strings.EqualFold(mailbox.String(), expected.String()) {
 		return "", core.ErrGmailBinding
 	}
-	if err := wire.Cursor.Validate(); err != nil {
+	if err := w.Cursor.Validate(); err != nil {
 		return "", errors.Join(core.ErrGmailResponse, err)
 	}
-	return wire.Cursor, nil
+	return w.Cursor, nil
 }
 
 func (c Client) ListHistory(ctx context.Context, r HistoryListRequest) (HistoryPage, error) {

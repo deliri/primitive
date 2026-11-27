@@ -42,9 +42,6 @@ func (s Server) Validate() error { return s.client.Validate() }
 func (s Server) Refresh() Operation[RefreshRequest, Access] {
 	return bindOperation(s, s.client.Refresh)
 }
-func (s Server) EnrollWorkspaceGrant() Operation[ConsentRequest, RefreshToken] {
-	return bindOperation(s, s.client.EnrollWorkspaceGrant)
-}
 func (s Server) Delegate() Operation[DelegatedRequest, Access] {
 	return bindOperation(s, s.client.Delegate)
 }

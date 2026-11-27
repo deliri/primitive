@@ -135,16 +135,16 @@ func FuzzMessageBodyIngress(f *testing.F) {
 
 func FuzzRefreshResponseIngress(f *testing.F) {
 	f.Add(encodeFixture(f, grantedTokenFixture()), false)
-	both := grantedTokenFixture()
-	both.Scope = SendScope + " " + ReadOnlyScope
-	f.Add(encodeFixture(f, both), true)
+	modify := grantedTokenFixture()
+	modify.Scope = ModifyScope
+	f.Add(encodeFixture(f, modify), true)
 	f.Add([]byte(`{"access_token":null,"expires_in":3600,"token_type":"Bearer"}`), false)
 	f.Add([]byte(`{"access_token":"x","access_token":"y","expires_in":3600}`), false)
 	f.Add([]byte("null"), true)
 	f.Fuzz(func(t *testing.T, data []byte, send bool) {
 		scope := GrantReadOnly
 		if send {
-			scope = GrantReadAndSend
+			scope = GrantModify
 		}
 		mailbox, err := core.ParseOAuthEmail(fixtureMailbox)
 		if err != nil {

@@ -97,11 +97,18 @@ func (c Client) sendPrepared(ctx context.Context, r MessageSendRequest) (SendAcc
 		code, _ := observation.Metadata.Status.Int()
 		return SendAcceptance{}, classifySendFailure(code, failure.data, err)
 	}
-	wire, err := decodeProvider[sendAcceptanceWire](success.data)
+	return decodeSendAcceptance(success.data, r.Prepared.thread)
+}
+
+func decodeSendAcceptance(data []byte, thread ThreadID) (SendAcceptance, error) {
+	if len(data) > sendResponseMaximumBytes {
+		return SendAcceptance{}, errors.Join(core.ErrGmailSendUnconfirmed, core.ErrExchangeBodyLimit)
+	}
+	wire, err := decodeProvider[sendAcceptanceWire](data)
 	if err != nil {
 		return SendAcceptance{}, errors.Join(core.ErrGmailSendUnconfirmed, err)
 	}
-	return wire.project(r.Prepared.thread)
+	return wire.project(thread)
 }
 
 func sendMedia(message PreparedMessage) (io.Reader, core.ByteLength, core.HTTPMediaType, error) {

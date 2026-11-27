@@ -708,11 +708,17 @@ const (
 	ErrSearchConsoleNotReady
 	ErrSearchConsoleCoverageUnknown
 
+	// ErrGmailRecipient identifies a recipient address outside the send contract.
 	ErrGmailRecipient
+	// ErrGmailSendRefused reports a definitive provider send refusal.
 	ErrGmailSendRefused
+	// ErrGmailSendUnconfirmed means sent evidence is needed to settle a send.
 	ErrGmailSendUnconfirmed
+	// ErrGmailHistoryResetRequired means the caller must establish a new baseline.
 	ErrGmailHistoryResetRequired
+	// ErrGmailPolicy identifies a confirmed Google Workspace policy refusal.
 	ErrGmailPolicy
+	// ErrGmailOAuthClient identifies a provider refusal of the OAuth client.
 	ErrGmailOAuthClient
 
 	errorIdentityLimit

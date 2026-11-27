@@ -1,6 +1,13 @@
-## START Codex, keyless Gmail send scope, November 27, 2026
+## START Codex, typed Gmail send, receipt and history, November 27, 2026
 
-Own only `googleidentity/delegated_access.go` and `googleidentity/delegated_wire_test.go` in this first proof slice, based on published Primitive 511. Deliri design is recorded at `eba46d1cb`. Prove the fixed send-only scope while preserving read-only delegation and rejecting unknown scopes. Next provider slice will list its own exact Gmail files. No release reservation or provider access.
+Deliri design `c18bfb60c` uses the owner's existing published Desktop OAuth
+client with exact `gmail.modify`, bound to the one mailbox on profile read.
+Own `gmail/{client,client_test,doc,history,ingress_fuzz_test,mail_read_test,message_metadata,oauth,reply_search,send,send_access,send_contracts,send_mime,send_test,sent,server}.go`,
+`gmail/mail_ingress_fuzz_test.go`, and `core/error_identity.go`.
+Domain delegation stays read-only. The optional Web consent experiment is
+preserved in `codex/archive/gmail-web-consent` and out of this release.
+No provider or product secret access. Runtime proof uses loopback and
+synthetic credentials. No provider release number reserved.
 
 ## Published · Primitive v2026.1.481 · Synchronous dependency compiler loan · 2026-11-05T00:58:17.731764+00:00
 

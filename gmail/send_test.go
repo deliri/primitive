@@ -95,14 +95,17 @@ func TestGmailWorkspaceSendThroughServer(t *testing.T) {
 		{name: "quota refused", status: 403, body: `{"error":{"code":403,"errors":[{"reason":"userRateLimitExceeded","message":"private-marker"}]}}`, want: core.ErrExchangeRateLimited},
 		{name: "content refused", status: 413, body: `{"message":"private-marker"}`, want: core.ErrExchangeBodyLimit},
 		{name: "provider failure after dispatch", status: 500, body: `{"message":"private-marker"}`, want: core.ErrGmailSendUnconfirmed},
+		{name: "lost response after reading entire request", want: core.ErrGmailSendUnconfirmed},
+		{name: "workspace policy", status: 403, body: `{"error":{"code":403,"errors":[{"reason":"domainPolicy"}]}}`, want: core.ErrGmailPolicy},
+		{name: "mailbox sending limit", status: 429, body: `{"message":"private-marker"}`, want: core.ErrExchangeRateLimited},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
 			refresh := fixtureRefresh(t)
-			refresh.Scope = GrantReadAndSend
+			refresh.Scope = GrantModify
 			token := grantedTokenFixture()
-			token.Scope = SendScope + " " + ReadOnlyScope
+			token.Scope = ModifyScope
 			var posts atomic.Int32
 			received := make(chan core.SHA256Digest, 1)
 			server := fixtureServer(t, func(w http.ResponseWriter, r *http.Request) {
@@ -120,6 +123,9 @@ func TestGmailWorkspaceSendThroughServer(t *testing.T) {
 						t.Error("send repeated a completed POST")
 					}
 					checkSendMIME(t, raw, tc.pdf)
+				}
+				if tc.status == 0 {
+					panic(http.ErrAbortHandler)
 				}
 				nativeFixtureWrite(t, w, tc.status, []byte(tc.body))
 			})
@@ -205,7 +211,8 @@ func checkSendMIME(t *testing.T, raw []byte, pdf bool) {
 		t.Error(err)
 		return
 	}
-	if message.Header.Get("Message-ID") != "<attempt-2@example.invalid>" ||
+	if message.Header.Get("From") != "<"+fixtureMailbox+">" ||
+		message.Header.Get("Message-ID") != "<attempt-2@example.invalid>" ||
 		message.Header.Get("In-Reply-To") != "<parent@example.invalid>" ||
 		message.Header.Get("References") != "<initial@example.invalid> <parent@example.invalid>" ||
 		message.Header.Get("Subject") != "Synthetic proposal" ||
@@ -293,14 +300,14 @@ func TestGmailWorkspaceGrantExactScopes(t *testing.T) {
 		sendOK    bool
 	}{
 		{name: "read provider grant", wire: ReadOnlyScope, refreshOK: true},
-		{name: "send provider grant", mode: GrantReadAndSend, wire: ReadOnlyScope + " " + SendScope, refreshOK: true, sendOK: true},
-		{name: "reverse scope order", mode: GrantReadAndSend, wire: SendScope + " " + ReadOnlyScope, refreshOK: true, sendOK: true},
-		{name: "read mode cannot adopt both", wire: ReadOnlyScope + " " + SendScope},
-		{name: "missing write", mode: GrantReadAndSend, wire: ReadOnlyScope},
-		{name: "missing read", mode: GrantReadAndSend, wire: SendScope},
-		{name: "over-scoped", mode: GrantReadAndSend, wire: ReadOnlyScope + " " + SendScope + " https://mail.google.com/"},
-		{name: "repeated scope", mode: GrantReadAndSend, wire: ReadOnlyScope + " " + SendScope + " " + SendScope},
-		{name: "empty scope", mode: GrantReadAndSend},
+		{name: "send provider grant", mode: GrantModify, wire: ModifyScope, refreshOK: true, sendOK: true},
+		{name: "read mode cannot adopt modify", wire: ModifyScope},
+		{name: "send plus read-only is not modify", mode: GrantModify, wire: ReadOnlyScope + " https://www.googleapis.com/auth/gmail.send"},
+		{name: "missing write", mode: GrantModify, wire: ReadOnlyScope},
+		{name: "missing read", mode: GrantModify, wire: "https://www.googleapis.com/auth/gmail.send"},
+		{name: "over-scoped", mode: GrantModify, wire: ModifyScope + " https://mail.google.com/"},
+		{name: "repeated scope", mode: GrantModify, wire: ModifyScope + " " + ModifyScope},
+		{name: "empty scope", mode: GrantModify},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()

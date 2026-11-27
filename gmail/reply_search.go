@@ -77,15 +77,10 @@ func (c Client) SearchRecentReply(ctx context.Context, r RecentReplyRequest) (Re
 	if err != nil {
 		return 0, err
 	}
-	if len(page.Messages) > recentReplySearchMaximum || page.Next.Validate() != nil {
-		return 0, core.ErrGmailResponse
+	if err := page.validateRecentReplyCandidates(); err != nil {
+		return 0, err
 	}
-	var seen [recentReplySearchMaximum]MessageID
-	for i, ref := range page.Messages {
-		if ref.Thread.Validate() != nil || ref.ID.Validate() != nil || duplicate(seen[:i], ref.ID) {
-			return 0, core.ErrGmailResponse
-		}
-		seen[i] = ref.ID
+	for _, ref := range page.Messages {
 		if ref.Thread == r.Thread {
 			continue
 		}
@@ -106,6 +101,20 @@ func (c Client) SearchRecentReply(ctx context.Context, r RecentReplyRequest) (Re
 		return 0, errors.Join(core.ErrGmailResponse, core.ErrExchangeBodyLimit)
 	}
 	return RecentReplyNone, nil
+}
+
+func (w messageListWire) validateRecentReplyCandidates() error {
+	if len(w.Messages) > recentReplySearchMaximum || w.Next.Validate() != nil {
+		return core.ErrGmailResponse
+	}
+	var seen [recentReplySearchMaximum]MessageID
+	for i, ref := range w.Messages {
+		if ref.Thread.Validate() != nil || ref.ID.Validate() != nil || duplicate(seen[:i], ref.ID) {
+			return core.ErrGmailResponse
+		}
+		seen[i] = ref.ID
+	}
+	return nil
 }
 
 func (w messageHeaderWire) recentReply(r RecentReplyRequest, ref messageReferenceWire) (bool, error) {

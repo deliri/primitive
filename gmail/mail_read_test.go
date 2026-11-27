@@ -205,3 +205,94 @@ func TestGmailHistoryAndReplyThroughServer(t *testing.T) {
 		t.Fatalf("message metadata did not yield the exact parent and folded references: %v", err)
 	}
 }
+
+func TestGmailSearchRecentReplyThroughServer(t *testing.T) {
+	t.Parallel()
+	for _, tc := range []struct {
+		name     string
+		thread   ThreadID
+		sender   headerValueWire
+		date     internalDateWire
+		label    labelWire
+		next     PageToken
+		mismatch bool
+		want     RecentReply
+		wantErr  error
+	}{
+		{name: "exact unlinked reply", want: RecentReplyFound},
+		{name: "already linked", thread: fixtureThread, want: RecentReplyNone},
+		{name: "other sender", sender: "someone@example.invalid", want: RecentReplyNone},
+		{name: "at previous touch", date: "1795708799999", want: RecentReplyNone},
+		{name: "sent copy", label: labelSent, want: RecentReplyNone},
+		{name: "saturated candidate search", sender: "someone@example.invalid", next: "opaque", wantErr: core.ErrExchangeBodyLimit},
+		{name: "wrong message membership", mismatch: true, wantErr: core.ErrGmailBinding},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			refresh := fixtureRefresh(t)
+			contact, err := core.ParseOAuthEmail("buyer@example.invalid")
+			if err != nil {
+				t.Fatal(err)
+			}
+			thread, sender, at := tc.thread, tc.sender, tc.date
+			if thread == "" {
+				thread = "candidate_thread"
+			}
+			if sender == "" {
+				sender = headerValueWire(contact.String())
+			}
+			if at == "" {
+				at = "1795708800000"
+			}
+			ref := messageReferenceWire{ID: fixtureMessage, Thread: thread}
+			head := messageHeaderWire{ID: ref.ID, Thread: ref.Thread, Date: at,
+				Payload: metadataWire{Headers: []headerWire{{Name: "From", Value: sender}}}}
+			if tc.mismatch {
+				head.ID = "unexpected"
+			}
+			if tc.label != "" {
+				head.Labels = []labelWire{tc.label}
+			}
+			var searches, meta atomic.Int32
+			server := fixtureServer(t, func(w http.ResponseWriter, r *http.Request) {
+				switch r.URL.Path {
+				case "/gmail/v1/users/me/messages":
+					searches.Add(1)
+					values := r.URL.Query()
+					if values.Get("q") != "from:buyer@example.invalid after:1795708798" || values.Get("maxResults") != "5" {
+						t.Error("search was not bound to the contact and prior send time")
+					}
+					nativeFixtureWrite(t, w, http.StatusOK, encodeFixture(t, messageListWire{Messages: []messageReferenceWire{ref}, Next: tc.next}))
+				case "/gmail/v1/users/me/messages/" + string(fixtureMessage):
+					meta.Add(1)
+					query := r.URL.Query()
+					if query.Get("format") != "metadata" || !slices.Equal(query["metadataHeaders"], []string{"From"}) ||
+						strings.Contains(query.Get("fields"), "body") {
+						t.Error("unlinked candidate fetched additional private fields")
+					}
+					nativeFixtureWrite(t, w, http.StatusOK, encodeFixture(t, head))
+				default:
+					if !workspaceOAuthFixture(t, r, w, grantedTokenFixture()) {
+						t.Error("unexpected provider call")
+						w.WriteHeader(http.StatusNotFound)
+					}
+				}
+			})
+			access := nativeFixtureAccess(t, server, refresh)
+			got, err := server.SearchRecentReply().Execute(t.Context(), RecentReplyRequest{
+				Access: access, Policy: refresh.Policy, Contact: contact, Thread: fixtureThread,
+				After: temporal.InstantFromNanoseconds(1795708799999000000),
+			})
+			if !errors.Is(err, tc.wantErr) || got != tc.want {
+				t.Fatalf("recent reply = %v, %v, want %v, %v", got, err, tc.want, tc.wantErr)
+			}
+			wantMeta := int32(1)
+			if thread == fixtureThread {
+				wantMeta = 0
+			}
+			if searches.Load() != 1 || meta.Load() != wantMeta {
+				t.Fatal("candidate fetched more mailbox data than its bound")
+			}
+		})
+	}
+}

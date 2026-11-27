@@ -23,7 +23,7 @@ const (
 	credentialMaximumBytes = 4096
 	tokenResponseMaximum   = 16 * 1024
 	ReadOnlyScope          = "https://www.googleapis.com/auth/gmail.readonly"
-	SendScope              = "https://www.googleapis.com/auth/gmail.send"
+	ModifyScope            = "https://www.googleapis.com/auth/gmail.modify"
 )
 
 // GrantScope is the exact Gmail scope set accepted from the OAuth token endpoint.
@@ -31,11 +31,11 @@ type GrantScope uint8
 
 const (
 	GrantReadOnly GrantScope = iota
-	GrantReadAndSend
+	GrantModify
 )
 
 func (s GrantScope) Validate() error {
-	if s != GrantReadOnly && s != GrantReadAndSend {
+	if s != GrantReadOnly && s != GrantModify {
 		return core.ErrGmailContract
 	}
 	return nil
@@ -45,8 +45,8 @@ func (s GrantScope) matches(raw scopeWire) bool {
 	switch s {
 	case GrantReadOnly:
 		return raw == ReadOnlyScope
-	case GrantReadAndSend:
-		return raw == ReadOnlyScope+" "+SendScope || raw == SendScope+" "+ReadOnlyScope
+	case GrantModify:
+		return raw == ModifyScope
 	default:
 		return false
 	}
@@ -69,9 +69,6 @@ func NewRefreshToken(value []byte) (RefreshToken, error) {
 
 func (t RefreshToken) Validate() error { return t.value.Validate() }
 
-// CopyBytes provides one owned copy to the caller's confidential storage
-// operation. The caller must clear the copy and close the handle.
-func (t RefreshToken) CopyBytes() ([]byte, error) { return t.value.CopyBytes() }
 func (t *RefreshToken) Close() error {
 	if t == nil {
 		return core.ErrGmailContract
@@ -152,12 +149,10 @@ func (Access) MarshalJSON() ([]byte, error) {
 // and granted scopes. The response must match the exact requested scope set.
 // https://developers.google.com/identity/protocols/oauth2/web-server#offline
 type tokenWire struct {
-	Token          secretWire    `json:"access_token"`
-	Refresh        secretWire    `json:"refresh_token"`
-	Type           tokenTypeWire `json:"token_type"`
-	Expires        uint64        `json:"expires_in"`
-	Scope          scopeWire     `json:"scope"`
-	RefreshExpires uint64        `json:"refresh_token_expires_in"`
+	Token   secretWire    `json:"access_token"`
+	Type    tokenTypeWire `json:"token_type"`
+	Expires uint64        `json:"expires_in"`
+	Scope   scopeWire     `json:"scope"`
 }
 
 type oauthErrorWire struct {
@@ -228,29 +223,21 @@ func (c Client) refreshToken(ctx context.Context, r RefreshRequest) (Access, err
 	if err != nil {
 		return Access{}, err
 	}
-	wire, err := c.exchangeGrant(ctx, r.Policy, form)
-	if err != nil {
-		return Access{}, err
-	}
-	defer clear(wire)
-	return admitAccess(wire, r.Mailbox, r.Scope)
-}
-
-func (c Client) exchangeGrant(ctx context.Context, policy exchange.OperationPolicy, form []byte) ([]byte, error) {
 	defer clear(form)
 	target, err := core.ParseHTTPEndpoint(tokenEndpoint)
 	if err != nil {
-		return nil, errors.Join(core.ErrGmailContract, err)
+		return Access{}, errors.Join(core.ErrGmailContract, err)
 	}
 	body := responseBuffer{limit: tokenResponseMaximum}
 	faultBody := responseBuffer{limit: tokenResponseMaximum}
+	defer body.clear()
 	defer faultBody.clear()
 	length, err := core.NewByteLength(uint64(len(form)))
 	if err != nil {
-		return nil, errors.Join(core.ErrGmailContract, err)
+		return Access{}, errors.Join(core.ErrGmailContract, err)
 	}
 	response, err := exchange.RoundTripStream(exchange.StreamRoundTripCall{
-		Context: ctx, Client: c.network, Policy: streamPolicy(policy),
+		Context: ctx, Client: c.network, Policy: streamPolicy(r.Policy),
 		Request: exchange.StreamRoundTripRequest{
 			Target: target, Semantics: exchange.RequestSemantics{Method: exchange.MethodPost, Replay: exchange.ReplaySingleAttempt},
 			Source: bytes.NewReader(form), RequestContentLength: &length, Destination: &body, FailureDestination: &faultBody,
@@ -259,54 +246,37 @@ func (c Client) exchangeGrant(ctx context.Context, policy exchange.OperationPoli
 		},
 	})
 	if err != nil {
-		body.clear()
 		status, _ := response.Metadata.Status.Int()
 		if status == http.StatusBadRequest || status == http.StatusUnauthorized || status == http.StatusForbidden {
 			fault, _ := decodeProvider[oauthErrorWire](faultBody.data)
 			switch fault.Code {
 			case "invalid_grant":
-				return nil, core.ErrGmailConsent
+				return Access{}, core.ErrGmailConsent
 			case "admin_policy_enforced":
-				return nil, core.ErrGmailPolicy
+				return Access{}, core.ErrGmailPolicy
 			case "invalid_client", "deleted_client", "unauthorized_client":
-				return nil, core.ErrGmailOAuthClient
+				return Access{}, core.ErrGmailOAuthClient
 			}
 		}
-		return nil, responseFailure(response.Metadata, err)
+		return Access{}, responseFailure(response.Metadata, err)
 	}
-	return body.data, nil
+	return admitAccess(body.data, r.Mailbox, r.Scope)
 }
 
 func admitAccess(data []byte, mailbox core.OAuthEmail, scope GrantScope) (Access, error) {
-	var doc tokenWire
-	defer doc.clear()
-	if err := decodeTokenWire(data, &doc); err != nil {
-		return Access{}, err
-	}
-	return doc.access(mailbox, scope)
-}
-
-func (w *tokenWire) clear() {
-	clear(w.Token)
-	clear(w.Refresh)
-}
-
-func decodeTokenWire(data []byte, doc *tokenWire) error {
 	if len(data) > tokenResponseMaximum {
-		return errors.Join(core.ErrGmailResponse, core.ErrExchangeBodyLimit)
+		return Access{}, errors.Join(core.ErrGmailResponse, core.ErrExchangeBodyLimit)
 	}
-	if err := jsonio.ValidateBytes(data); err != nil {
-		return errors.Join(core.ErrGmailResponse, core.ErrJSONContract)
-	}
-	if err := jsonv2.Unmarshal(data, doc); err != nil {
-		return errors.Join(core.ErrGmailResponse, core.ErrJSONContract)
-	}
-	return nil
-}
-
-func (doc tokenWire) access(mailbox core.OAuthEmail, scope GrantScope) (Access, error) {
 	if err := mailbox.Validate(); err != nil {
 		return Access{}, errors.Join(core.ErrGmailBinding, err)
+	}
+	var doc tokenWire
+	defer func() { clear(doc.Token) }()
+	if err := jsonio.ValidateBytes(data); err != nil {
+		return Access{}, errors.Join(core.ErrGmailResponse, core.ErrJSONContract)
+	}
+	if err := jsonv2.Unmarshal(data, &doc); err != nil {
+		return Access{}, errors.Join(core.ErrGmailResponse, core.ErrJSONContract)
 	}
 	if !scope.matches(doc.Scope) {
 		return Access{}, core.ErrGmailConsent
