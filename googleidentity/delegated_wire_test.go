@@ -240,7 +240,7 @@ func TestGmailSendDelegationClaims(t *testing.T) {
 	if err := errors.Join(signerErr, subjectErr, policyErr); err != nil {
 		t.Fatal(err)
 	}
-	request := DelegatedAccessRequest{Signer: signer, Subject: subject, Scope: DelegatedScope(2), ObservedAt: temporal.InstantFromNanoseconds(wireFixtureTime), Policy: policy}
+	request := DelegatedAccessRequest{Signer: signer, Subject: subject, Scope: DelegatedScopeGmailSend, ObservedAt: temporal.InstantFromNanoseconds(wireFixtureTime), Policy: policy}
 	got, err := request.claims()
 	const wantScope = "https://www.googleapis.com/auth/gmail.send"
 	if err != nil || got.Scope != wantScope || got.Issuer != wireFixtureIssuer || got.Subject.value != wireFixtureSubject {

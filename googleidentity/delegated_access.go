@@ -90,21 +90,30 @@ type DelegatedScope uint8
 const (
 	DelegatedScopeInvalid DelegatedScope = iota
 	DelegatedScopeGmailReadOnly
+	DelegatedScopeGmailSend
+
 	GmailReadOnlyScope = "https://www.googleapis.com/auth/gmail.readonly"
+	GmailSendScope     = "https://www.googleapis.com/auth/gmail.send"
 )
 
-func (DelegatedScope) OffWireEnum()    {}
-func (s DelegatedScope) IsValid() bool { return s == DelegatedScopeGmailReadOnly }
+func (DelegatedScope) OffWireEnum() {}
+func (s DelegatedScope) IsValid() bool {
+	return s == DelegatedScopeGmailReadOnly || s == DelegatedScopeGmailSend
+}
 func (s DelegatedScope) Validate() error {
 	_, err := s.wire()
 	return err
 }
 
 func (s DelegatedScope) String() string {
-	if s.IsValid() {
+	switch s {
+	case DelegatedScopeGmailReadOnly:
 		return GmailReadOnlyScope
+	case DelegatedScopeGmailSend:
+		return GmailSendScope
+	default:
+		return ""
 	}
-	return ""
 }
 
 func (s DelegatedScope) wire() (string, error) {
