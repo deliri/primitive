@@ -216,7 +216,7 @@ func TestDelegatedRequestRefusesWrongScopeAndClock(t *testing.T) {
 		{"zero signer", func(r *DelegatedAccessRequest) { r.Signer = ServiceAccountEmail{} }, core.ErrGoogleIdentityContract},
 		{"zero subject", func(r *DelegatedAccessRequest) { r.Subject = WorkspaceSubject{} }, core.ErrGoogleIdentityContract},
 		{"invalid scope", func(r *DelegatedAccessRequest) { r.Scope = DelegatedScopeInvalid }, core.ErrGoogleIdentityContract},
-		{"unknown next scope", func(r *DelegatedAccessRequest) { r.Scope = DelegatedScope(3) }, core.ErrGoogleIdentityContract},
+		{"unknown next scope", func(r *DelegatedAccessRequest) { r.Scope = DelegatedScope(2) }, core.ErrGoogleIdentityContract},
 		{"negative observed wall time", func(r *DelegatedAccessRequest) { r.ObservedAt = temporal.InstantFromNanoseconds(-1) }, core.ErrGoogleIdentityContract},
 		{"cannot fit provider lifetime", func(r *DelegatedAccessRequest) { r.ObservedAt = temporal.InstantFromNanoseconds(math.MaxInt64) }, core.ErrGoogleIdentityContract},
 	} {
@@ -229,22 +229,6 @@ func TestDelegatedRequestRefusesWrongScopeAndClock(t *testing.T) {
 				t.Fatalf("claims = %v/%v, want refusal %v and no partial result", got, err, row.wantErr)
 			}
 		})
-	}
-}
-
-func TestGmailSendDelegationClaims(t *testing.T) {
-	t.Parallel()
-	signer, signerErr := ParseServiceAccountEmail(wireFixtureIssuer)
-	subject, subjectErr := ParseWorkspaceSubject(wireFixtureSubject)
-	policy, policyErr := DefaultPolicy()
-	if err := errors.Join(signerErr, subjectErr, policyErr); err != nil {
-		t.Fatal(err)
-	}
-	request := DelegatedAccessRequest{Signer: signer, Subject: subject, Scope: DelegatedScopeGmailSend, ObservedAt: temporal.InstantFromNanoseconds(wireFixtureTime), Policy: policy}
-	got, err := request.claims()
-	const wantScope = "https://www.googleapis.com/auth/gmail.send"
-	if err != nil || got.Scope != wantScope || got.Issuer != wireFixtureIssuer || got.Subject.value != wireFixtureSubject {
-		t.Fatalf("delegation claims = %v, scope %q, error %v, want bound signer and subject with scope %q", got.Subject.present, got.Scope, err, wantScope)
 	}
 }
 
