@@ -923,3 +923,20 @@ The same Durable Object alarm retains a ten-minute successor after an
 empty deadline, preserves earlier wakes and normal failure retry, and
 does not introduce a new work queue or dispatcher. Other tenants retire
 normally. Release owns any Worker deployment and live read-back.
+
+### RELEASE Primitive 521 durable wake continuity · November 28, 2026
+
+The optional `CONTINUITY_SCOPE` binding retains the existing single
+alarm for one tenant even when an old target version returns a valid
+result with no next deadline. The 10-minute recheck uses the fixed
+canonical target. An explicit next deadline, a newer commit, a writer
+guard and the existing failure retry keep their existing behavior.
+
+The pre-fix module fails the native promotion regression at the dropped
+alarm. The released module passes across a full Workerd/SQLite runtime
+restart and delivers one promoted-target call through the retained
+alarm. Six selected native cases passed, including scope isolation,
+malformed binding, unrelated-wake retirement, failure retry and a
+concurrent commit. Go Compass release proof and scoped vet passed.
+Evidence: `/Users/d/code/.evidence/deliri-inbox-activation.ChDwoj/`
+under `relay-continuity-*`. No production Worker change was performed.

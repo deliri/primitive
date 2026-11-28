@@ -2,6 +2,7 @@ import {DurableObject} from 'cloudflare:workers';
 
 const scopePattern=/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 const retryMilliseconds=60000,requestMilliseconds=25000,responseMaximumBytes=1024;
+const continuityMilliseconds=600000;
 const keyName='scope',guardKey='guard_until',guardHeader='X-Wake-Guard-Nanoseconds';
 const maximumAlarmNanoseconds=9223372036854000000n,maximumAlarmMilliseconds=Number(maximumAlarmNanoseconds/1000000n);
 
@@ -9,6 +10,7 @@ function secret(value){return typeof value==='string'&&value.length>=32&&value.l
 function destination(env){
  const url=new URL(env.TARGET_URL);
  if(url.protocol!=='https:'||!url.hostname||url.username||url.password||url.search||url.hash||url.href!==env.TARGET_URL||!secret(env.TARGET_TOKEN)||typeof env.TARGET_SCOPE_HEADER!=='string'||!/^X-[A-Za-z0-9-]{1,64}$/.test(env.TARGET_SCOPE_HEADER))throw Error('Wake destination configuration refused');
+ if(env.CONTINUITY_SCOPE!==undefined&&(typeof env.CONTINUITY_SCOPE!=='string'||!scopePattern.test(env.CONTINUITY_SCOPE)))throw Error('Wake continuity scope refused');
  return url;
 }
 async function authorized(request,token){
@@ -101,6 +103,7 @@ export class DurableWake extends DurableObject {
    const target=destination(this.env);
    const response=await fetch(target,{method:'POST',headers:{Authorization:`Bearer ${this.env.TARGET_TOKEN}`,[this.env.TARGET_SCOPE_HEADER]:scope,Accept:'application/json'},redirect:'manual',cache:'no-store',signal:AbortSignal.timeout(requestMilliseconds)});
    next=await nextFromResponse(response);
+   if(next===undefined&&scope===this.env.CONTINUITY_SCOPE)next=Date.now()+continuityMilliseconds;
   }catch{
    // Explicit durable rearming also survives outages beyond Cloudflare's six
    // automatic exception retries. No parked timer or idle polling is used.

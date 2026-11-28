@@ -232,6 +232,13 @@ The module executes inside Cloudflare's native Worker runtime and therefore
 uses its native fetch/storage/alarm APIs. It is not Go HTTP executed outside
 Exchange. The Go application still sends its schedule requests through Exchange.
 
+Set `CONTINUITY_SCOPE` to one exact tenant slug when that tenant owns recurring
+work across target rollouts. A successful response without a deadline retains
+the same scope in the same alarm and rechecks the canonical target in ten
+minutes. Explicit deadlines, pending work, writer guards, and retry deadlines
+retain their existing priority. Without this variable, or for other scopes,
+a completed empty drain still retires the alarm.
+
 Native proof uses Node 26.13.0, Miniflare 5.20260930.0-alpha and its installed
 Workerd 1.20261023.1 with compatibility date 2026-10-07. Install Miniflare and
 fast-check 4.10.2 in an owned private dependency directory, then run the native

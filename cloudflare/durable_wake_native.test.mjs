@@ -12,7 +12,7 @@ async function fixture({reply=complete,directory,bindings={},emptyGuardAfterTran
  const ownDirectory=directory===undefined,root=directory||await mkdtemp(join(tmpdir(),'primitive-durable-wake-'));
  const calls=[],observations=[],waiters=[],schedules=[];
  const ingress=emptyGuardAfterTransport?`import receiver from './durable.mjs';export default {async fetch(request,env){const headers=new Headers(request.headers);headers.set('X-Wake-Guard-Nanoseconds','');const supplied=new Request(request,{headers});if(!supplied.headers.has('X-Wake-Guard-Nanoseconds')||supplied.headers.get('X-Wake-Guard-Nanoseconds')!=='')throw Error('Empty-field fixture did not reach the receiver');return receiver.fetch(supplied,env);}};`:`export {default} from './durable.mjs';`;
- const entry=ingress+`import {DurableWake} from './durable.mjs';export class ProbeWake extends DurableWake {async schedule(scope,guard){await this.env.SCHEDULE_OBSERVER.fetch('http://schedule-observer/',{method:'POST',body:JSON.stringify({scope,guard})});return super.schedule(scope,${overflowAtActor?'9223372036855':'guard'});}async inspect(){return {scope:await this.ctx.storage.get('scope'),guard:await this.ctx.storage.get('guard_until'),alarm:await this.ctx.storage.getAlarm()};}async now(){return Date.now();}async putGuardForTest(value){await this.ctx.storage.put('guard_until',value);}async alarm(){await super.alarm();await this.env.OBSERVER.fetch('http://observer/',{method:'POST',body:JSON.stringify(await this.inspect())});}}`;
+ const entry=ingress+`import {DurableWake} from './durable.mjs';export class ProbeWake extends DurableWake {async schedule(scope,guard){await this.env.SCHEDULE_OBSERVER.fetch('http://schedule-observer/',{method:'POST',body:JSON.stringify({scope,guard})});return super.schedule(scope,${overflowAtActor?'9223372036855':'guard'});}async inspect(){return {scope:await this.ctx.storage.get('scope'),guard:await this.ctx.storage.get('guard_until'),alarm:await this.ctx.storage.getAlarm()};}async now(){return Date.now();}async deliverScheduledAlarmForTest(expected){const alarm=await this.ctx.storage.getAlarm();if(alarm!==expected)throw Error('No matching durable alarm to deliver');await this.ctx.storage.deleteAlarm();await this.alarm();}async putGuardForTest(value){await this.ctx.storage.put('guard_until',value);}async alarm(){await super.alarm();await this.env.OBSERVER.fetch('http://observer/',{method:'POST',body:JSON.stringify(await this.inspect())});}}`;
  const values={SCHEDULE_TOKEN:token,TARGET_TOKEN:targetToken,TARGET_URL:'https://backend.example.test/worker/relay',TARGET_SCOPE_HEADER:'X-Blink-Worker-Tenant',...bindings};
  const mf=new Miniflare({cf:false,telemetry:{enabled:false},resourcePersistencePath:root,resourceTmpPath:join(root,'tmp'),workers:[{config:{
   name:'wake-proof',compatibilityDate:'2026-10-07',
@@ -38,6 +38,52 @@ test('durable wake: native alarm posts once to the fixed authenticated destinati
   const call=f.calls[0];if(call.url!=='https://backend.example.test/worker/relay'||call.method!=='POST'||call.authorization!=='Bearer '+targetToken||call.scope!==scope||call.body!=='')throw Error('Native destination authority changed');
  }finally{await f.close();}
 },20000);
+
+test('durable wake continuity: an old reply cannot strand the promoted API',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'primitive-durable-promotion-'));
+ const bindings={CONTINUITY_SCOPE:scope};
+ let first, promoted, pages=0;
+ try{
+  first=await fixture({directory:root,bindings});
+  const before=await first.stub(scope).now(),oldReply=first.observed();
+  if((await first.request()).status!==204)throw Error('The deployment wake was refused');
+  const old=await oldReply,after=await first.stub(scope).now();
+  if(first.calls.length!==1||old.scope!==scope||old.alarm<before+600000||old.alarm>after+600000){
+   throw Error('Old API stranded the only durable successor');
+  }
+  await first.close();
+  first=undefined;
+
+  const explicit=2210000000000;
+  promoted=await fixture({directory:root,bindings,reply:()=>{
+   pages++;
+   return Response.json({data:{processed:0,succeeded:0,failed:0,next_wake_at:String(BigInt(explicit)*1000000n)}});
+  }});
+  const restored=await promoted.stub(scope).inspect();
+  if(restored.alarm!==old.alarm||promoted.schedules.length!==0)throw Error('Promotion lost the scheduled alarm');
+  const nextReply=promoted.observed();
+  await promoted.stub(scope).deliverScheduledAlarmForTest(restored.alarm);
+  const next=await nextReply;
+  if(next.alarm!==explicit||pages!==1||promoted.calls.length!==1||promoted.schedules.length!==0){
+   throw Error('Existing alarm did not deliver one canonical check and preserve its deadline');
+  }
+ }finally{
+  if(first)await first.close();
+  if(promoted)await promoted.close();
+  await rm(root,{recursive:true,force:true});
+ }
+},30000);
+
+test('durable wake continuity: other scopes retire normally',async()=>{
+ const f=await fixture({bindings:{CONTINUITY_SCOPE:'different-scope'}});
+ try{
+  const observed=f.observed();
+  const reply=await f.request(),state=await observed;
+  if(reply.status!==204||f.calls.length!==1||state.scope!==undefined||state.alarm!==null){
+   throw Error('Continuity escaped its configured tenant');
+  }
+ }finally{await f.close();}
+});
 
 test('durable wake: backend failure retains its native alarm beyond exception retries',async()=>{
  const root=await mkdtemp(join(tmpdir(),'primitive-durable-retry-'));let f;try{
@@ -80,6 +126,7 @@ for(const scenario of [
  {name:'sixty-four-byte scope exceeds its bound',path:'/wake/'+'a'.repeat(64),want:400},
  {name:'body cannot supply another target',options:{body:'{"target":"https://foreign.test"}'},want:400},
  {name:'unconfigured schedule authority refuses',bindings:{SCHEDULE_TOKEN:''},want:403},
+ {name:'malformed continuity scope refuses before scheduling',bindings:{CONTINUITY_SCOPE:'//other'},want:503},
  {name:'HTTP target refuses before any alarm',bindings:{TARGET_URL:'http://backend.example.test/worker/relay'},want:503},
  {name:'target credentials cannot become URL authority',bindings:{TARGET_URL:'https://secret@backend.example.test/worker/relay'},want:503},
 ])test('durable wake admission: '+scenario.name,async()=>{

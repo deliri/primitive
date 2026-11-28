@@ -6,7 +6,7 @@
     "release": {
       "major": 2026,
       "minor": 1,
-      "patch": 520
+      "patch": 521
     },
     "release_notes": [
       "Read one typed Gmail INBOX message page with bounded epoch search, exact coordinates and an opaque continuation."
