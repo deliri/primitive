@@ -882,3 +882,13 @@ malformed successful tokens, policy and network have their original
 error classes. The exact native OAuth fixture and closed Core error
 tests passed 27 race nodes, with zero skips. Scoped Go vet passed.
 Evidence: `/Users/d/code/.evidence/deliri-workspace-mail-adoption/readable-contact-stops/primitive-grant-rejected.jsonl`.
+
+### START Gmail Inbox seed list · November 28, 2026
+
+Kernel release lane owns `gmail/inbox_list.go`, its focused native and
+response-ingress fuzz tests, `gmail/server.go`, `gmail/doc.go`, and
+Compass release metadata for this slice. Deliri Mail owns the protected
+checkpoint and exact metadata-date admission. Provider list returns
+only coordinates. We will reuse the Gmail read transport and list wire,
+use fixed INBOX and 25, and hand over an opaque continuation. The first
+candidate version is 520, subject to the remote tag check.

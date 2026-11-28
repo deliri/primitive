@@ -47,7 +47,15 @@
 //   - HistoryListRequest → HistoryPage: read bounded message additions since a
 //     mailbox cursor. Preserve continuations and distinguish a reset condition.
 //
-// The SDK's operation bounds are local policy. It refuses redirects and
+//   - InboxMessageListRequest → InboxMessagePage: messages.list returns one
+//     INBOX page of up to 25 message and thread identifiers for a bounded date
+//     search. Epoch seconds avoid Gmail's calendar-date timezone rules. The
+//     product checks precise dates and labels with the existing metadata read.
+//
+// Inbox list: https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/list
+// Date search: https://developers.google.com/workspace/gmail/api/guides/filtering
+//
+// // The SDK's operation bounds are local policy. It refuses redirects and
 // withholds drafts, remote HTML and attachments on the read path.
 //
 // Mail send: https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/send

@@ -66,6 +66,9 @@ func (s Server) ReadHistoryCursor() Operation[HistoryCursorRequest, HistoryID] {
 func (s Server) ListHistory() Operation[HistoryListRequest, HistoryPage] {
 	return bindOperation(s, s.client.ListHistory)
 }
+func (s Server) ListInboxMessages() Operation[InboxMessageListRequest, InboxMessagePage] {
+	return bindOperation(s, s.client.ListInboxMessages)
+}
 func (s Server) ListThreads() Operation[ThreadListRequest, ThreadPage] {
 	return bindOperation(s, s.client.ListThreads)
 }

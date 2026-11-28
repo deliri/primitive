@@ -6,10 +6,10 @@
     "release": {
       "major": 2026,
       "minor": 1,
-      "patch": 519
+      "patch": 520
     },
     "release_notes": [
-      "Identify Gmail OAuth invalid_grant as a closed grant rejection while preserving the Gmail consent error family."
+      "Read one typed Gmail INBOX message page with bounded epoch search, exact coordinates and an opaque continuation."
     ]
   }
 }
