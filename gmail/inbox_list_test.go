@@ -241,7 +241,7 @@ func TestGmailInboxMessageReferencesRequireExactMetadataWindow(t *testing.T) {
 	}
 }
 
-func inboxListFixture(t testing.TB, server Server) InboxMessageListRequest {
+func inboxListFixture(t *testing.T, server Server) InboxMessageListRequest {
 	t.Helper()
 	refresh := fixtureRefresh(t)
 	return InboxMessageListRequest{
