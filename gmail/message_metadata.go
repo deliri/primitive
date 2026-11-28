@@ -156,4 +156,5 @@ func (w messageHeaderWire) parentReference(subject Subject) (ReplyReference, boo
 	return reply, true
 }
 
-func (MessageMetadata) gmailSealedProjection() {}
+func (MessageMetadata) gmailSealedProjection()        {}
+func (InboxCandidateMetadata) gmailSealedProjection() {}
