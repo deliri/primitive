@@ -909,3 +909,17 @@ Removing the exact 14-day guard made the one-nanosecond-over fixture
 perform a provider call. Compass version validation and scoped vet
 passed. Evidence: `/data/evidence/primitive/2026-11-28/gmail-inbox-list-520`.
 Kernel adopts only this published tag.
+
+### START Durable relay continuity across API promotion · November 28, 2026
+
+Mail owns `cloudflare/durable_wake.{go,mjs}` and the exact native alarm
+regression. A warm candidate's first durable wake can reach the old
+canonical API before promotion. That API can return a valid empty result
+without a deadline. The local candidate drain saves History progress but
+cannot keep the durable alarm in that case.
+
+Opt in one exact tenant on the existing Worker with a bounded idle wake.
+The same Durable Object alarm retains a ten-minute successor after an
+empty deadline, preserves earlier wakes and normal failure retry, and
+does not introduce a new work queue or dispatcher. Other tenants retire
+normally. Release owns any Worker deployment and live read-back.
