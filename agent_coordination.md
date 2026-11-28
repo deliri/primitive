@@ -892,3 +892,20 @@ checkpoint and exact metadata-date admission. Provider list returns
 only coordinates. We will reuse the Gmail read transport and list wire,
 use fixed INBOX and 25, and hand over an opaque continuation. The first
 candidate version is 520, subject to the remote tag check.
+
+### RELEASE Gmail Inbox seed list · November 28, 2026
+
+Primitive `v2026.1.520` adds `ListInboxMessages`. One INBOX search of
+up to 25 opaque message/thread coordinates uses an exact caller interval
+of at most 14 days and a safe whole-second search envelope. It admits
+empty pages with continuation, refuses immediate token replay and
+returns no partial result on provider, extent or response errors.
+The product checks time and Inbox eligibility from exact metadata.
+
+The native TLS fixture passed the paging, date, bound and failure cases.
+Response fuzz reached 33,322 executions. The scoped architecture gate
+passed after classifying the existing Inbox candidate projection.
+Removing the exact 14-day guard made the one-nanosecond-over fixture
+perform a provider call. Compass version validation and scoped vet
+passed. Evidence: `/data/evidence/primitive/2026-11-28/gmail-inbox-list-520`.
+Kernel adopts only this published tag.
