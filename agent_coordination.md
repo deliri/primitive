@@ -948,3 +948,11 @@ and `compass/config.json` for the next release. Mail owns the Deliri recipient
 decision. Agreed result is `MessageMetadata.ReplyTo []Recipient`, nil when
 absent. Reuse the bounded mailbox parser and reject repeated or invalid
 headers on the exact metadata read.
+
+### START Gmail reply subject on the Reply-To line · November 28, 2026
+
+Own `gmail/send_contracts.go`, `gmail/send_test.go` and release metadata.
+Keep the exact parent value, thread and RFC references. Admit a single
+canonical Re prefix only over an original subject. Mail owns the
+synthetic provider threading check. The optional Inbox preview pin is
+a separate release.

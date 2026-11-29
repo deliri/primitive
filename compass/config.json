@@ -6,10 +6,10 @@
     "release": {
       "major": 2026,
       "minor": 1,
-      "patch": 522
+      "patch": 524
     },
     "release_notes": [
-      "Project the bounded, typed Reply-To address list on Gmail's exact metadata read."
+      "Admit a single canonical Gmail reply subject prefix over the exact original subject."
     ]
   }
 }
