@@ -10,9 +10,9 @@ import (
 	"github.com/deliri/primitive/v2026/temporal"
 )
 
-// ServiceAccountSource signs for one Search Console reader. The attached
-// runtime authorizes the IAM call and the reader receives the read-only bearer.
-// This source retains no credential between calls.
+// ServiceAccountSource requests a read-only bearer for one Search Console
+// reader. The attached runtime authorizes the IAM call. The source retains
+// no credential between calls.
 type ServiceAccountSource struct {
 	identity googleidentity.Client
 	signer   googleidentity.ServiceAccountEmail

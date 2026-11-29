@@ -6,10 +6,10 @@
     "release": {
       "major": 2026,
       "minor": 1,
-      "patch": 525
+      "patch": 526
     },
     "release_notes": [
-      "Resolve unique civil clock readings with typed gap and fold errors and an exact signed UTC offset. Refresh the embedded zone archive to IANA 2026f."
+      "Mint the Search Console read-only bearer through IAM Credentials generateAccessToken for the configured reader."
     ]
   }
 }

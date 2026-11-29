@@ -1036,3 +1036,13 @@ zero skips. The exact semantic fuzz target ran 210,496 inputs. Scoped vet
 passed. Evidence is retained at
 `/data/evidence/primitive/2026-11-29/temporal-unique-2026f/`; the source
 under test was `c6f864192cf0ad19a89e05e96b8e08bcea539e8a`.
+
+## START · Search Console token-only reader · 2026-11-29
+
+Own `googleidentity`’s existing Search Console access request, its bounded
+IAM Credentials request and response, and `searchconsole`’s focused
+reader proof and comments. The dedicated Deliri reader’s IAM grant
+allows getAccessToken. Request only webmasters.readonly for that account
+through generateAccessToken. Retain the existing Workspace delegation
+signer and OAuth exchange. No provider credentials or hosted calls in SDK
+proof. The release owner holds the real API runtime probe.
