@@ -1046,3 +1046,16 @@ allows getAccessToken. Request only webmasters.readonly for that account
 through generateAccessToken. Retain the existing Workspace delegation
 signer and OAuth exchange. No provider credentials or hosted calls in SDK
 proof. The release owner holds the real API runtime probe.
+
+## RELEASE · v2026.1.526 · Search Console access token · 2026-11-29
+
+Source cfc9ef0b binds the attached runtime to one generateAccessToken
+POST for the configured reader, one fixed webmasters.readonly scope
+and a five-minute requested token. The decoder admits only a bounded
+positive expiry and a valid bearer. Workspace still uses signJwt and
+OAuth. The token-only stand-in refused the old transport, and passed the
+one metadata, one IAM and one Search read sequence after the fix. IAM
+denial and malformed expiry stop before Search. All focused checks
+and scoped vet passed. The sole new provider reply fuzz target returned
+PASS on 46,501 inputs. Exact retained native evidence is
+`/data/evidence/primitive/2026-11-29/search-console-token-526-exact/`.
