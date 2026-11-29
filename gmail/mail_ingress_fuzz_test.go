@@ -3,12 +3,15 @@ package gmail
 import (
 	"encoding/json"
 	"errors"
+	"html"
 	"math"
 	"net/http"
 	"slices"
 	"strconv"
 	"strings"
 	"testing"
+	"unicode"
+	"unicode/utf8"
 
 	"github.com/deliri/primitive/v2026/core"
 	"github.com/deliri/primitive/v2026/temporal"
@@ -207,7 +210,9 @@ func FuzzGmailHistoryResponse(f *testing.F) {
 
 func FuzzGmailReplyMetadataResponse(f *testing.F) {
 	request := sendFixtureRequest(f, false)
-	message := sentHeaderFixture(f, request)
+	message := messageMetadataWire{messageHeaderWire: sentHeaderFixture(f, request),
+		Snippet: "  Synthetic &amp; preview   line  ",
+	}
 	for _, h := range []headerWire{
 		{Name: "Subject", Value: headerValueWire(request.Subject)},
 		{Name: "References", Value: "<first@example.invalid>\r\n <second@example.invalid>"},
@@ -220,12 +225,15 @@ func FuzzGmailReplyMetadataResponse(f *testing.F) {
 	f.Add(encodeFixture(f, message))
 	message.Payload.Headers = append(message.Payload.Headers, headerWire{Name: "List-ID", Value: "<digest.example.invalid>"})
 	f.Add(encodeFixture(f, message))
+	message.Snippet = snippetWire(strings.Repeat("&#x1F600;", 161))
+	f.Add(encodeFixture(f, message))
+	message.Snippet = ""
 	message.Payload.Headers = nil
 	f.Add(encodeFixture(f, message))
 	f.Add([]byte(`{}`))
 
 	f.Fuzz(func(t *testing.T, raw []byte) {
-		wire, err := decodeProvider[messageHeaderWire](raw)
+		wire, err := decodeProvider[messageMetadataWire](raw)
 		if err != nil {
 			return
 		}
@@ -233,7 +241,7 @@ func FuzzGmailReplyMetadataResponse(f *testing.F) {
 			Access: Access{mailbox: request.From.Address}, Thread: fixtureThread, Message: fixtureMessage,
 		})
 		if err != nil {
-			if got.Thread != "" || got.Header.ID != "" || got.Reply != nil || got.InboxCandidate != nil {
+			if got.Thread != "" || got.Header.ID != "" || got.Reply != nil || got.InboxCandidate != nil || got.Snippet != "" {
 				t.Fatal("rejected reply contained partial metadata")
 			}
 			return
@@ -241,8 +249,37 @@ func FuzzGmailReplyMetadataResponse(f *testing.F) {
 		if got.Thread != fixtureThread || got.Header.ID != fixtureMessage || got.Validate() != nil || slices.Contains(wire.Labels, labelDraft) {
 			t.Fatal("message metadata lost its exact parent binding")
 		}
+		if len(got.Snippet) > 640 || !utf8.ValidString(string(got.Snippet)) || utf8.RuneCountInString(string(got.Snippet)) > 160 ||
+			strings.ContainsFunc(string(got.Snippet), func(r rune) bool {
+				return unicode.IsControl(r) || unicode.Is(unicode.Bidi_Control, r)
+			}) {
+			t.Fatal("metadata admitted an unbounded or controlled snippet")
+		}
+		unescaped := html.UnescapeString(string(wire.Snippet))
+		plain := strings.Map(func(r rune) rune {
+			if unicode.IsSpace(r) {
+				return ' '
+			}
+			if unicode.IsControl(r) || unicode.Is(unicode.Bidi_Control, r) {
+				return -1
+			}
+			return r
+		}, unescaped)
+		want := []rune(strings.Join(strings.Fields(plain), " "))
+		if len(want) > 160 {
+			want = want[:160]
+		}
+		if string(got.Snippet) != strings.TrimRight(string(want), " ") {
+			t.Fatal("snippet altered, leaked or invented text")
+		}
+		again, err := wire.messageMetadata(MessageReadRequest{
+			Access: Access{mailbox: request.From.Address}, Thread: fixtureThread, Message: fixtureMessage,
+		})
+		if err != nil || again.Snippet != got.Snippet || again.Header.SenderName != got.Header.SenderName {
+			t.Fatal("exact provider metadata projection was nondeterministic")
+		}
 		if got.InboxCandidate != nil {
-			if got.Header.Sent || !slices.Contains(wire.Labels, labelInbox) ||
+			if got.InboxCandidate.SenderName != got.Header.SenderName || got.Header.Sent || !slices.Contains(wire.Labels, labelInbox) ||
 				slices.Contains(wire.Labels, labelSpam) || slices.Contains(wire.Labels, labelTrash) ||
 				strings.EqualFold(got.Header.Sender.String(), request.From.Address.String()) {
 				t.Fatal("candidate did not come from another Inbox sender")
@@ -300,7 +337,7 @@ func FuzzGmailRecentReplyMetadataResponse(f *testing.F) {
 			rawSender, headerErr := wire.oneHeader("From")
 			sender, senderErr := projectSender(rawSender)
 			if dateErr != nil || headerErr != nil || senderErr != nil || date <= 1795708799000 ||
-				wire.Thread != fixtureThread || wire.ID != fixtureMessage || !strings.EqualFold(sender.String(), contact.String()) ||
+				wire.Thread != fixtureThread || wire.ID != fixtureMessage || !strings.EqualFold(sender.Address.String(), contact.String()) ||
 				slices.Contains(wire.Labels, labelDraft) || slices.Contains(wire.Labels, labelSent) {
 				t.Fatal("admitted off-thread reply lacks exact sender, date or direction")
 			}

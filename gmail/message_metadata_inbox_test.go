@@ -78,7 +78,7 @@ func TestInboxCandidateMetadataThroughServer(t *testing.T) {
 				}
 				q := r.URL.Query()
 				if r.Method != http.MethodGet || r.URL.Path != "/gmail/v1/users/me/messages/"+string(fixtureMessage) ||
-					q.Get("format") != "metadata" || q.Get("fields") != "id,threadId,internalDate,labelIds,payload(headers(name,value))" {
+					q.Get("format") != "metadata" || q.Get("fields") != "id,threadId,internalDate,labelIds,snippet,payload(headers(name,value))" {
 					t.Error("candidate lookup requested something beyond exact header metadata")
 				}
 				for _, header := range []string{"From", "Subject", "List-ID", "List-Unsubscribe", "List-Post", "Precedence"} {

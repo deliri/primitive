@@ -80,7 +80,7 @@ func TestGmailExactMetadataProjectsBoundedReplyTo(t *testing.T) {
 				headers := []string{"From", "Subject", "To", "Cc", "Bcc", "Message-ID", "References",
 					"In-Reply-To", "Reply-To", "List-ID", "List-Unsubscribe", "List-Post", "Precedence"}
 				if r.Method != http.MethodGet || r.URL.Path != "/gmail/v1/users/me/messages/"+string(fixtureMessage) ||
-					query.Get("format") != "metadata" || query.Get("fields") != "id,threadId,internalDate,labelIds,payload(headers(name,value))" ||
+					query.Get("format") != "metadata" || query.Get("fields") != "id,threadId,internalDate,labelIds,snippet,payload(headers(name,value))" ||
 					!slices.Equal(query["metadataHeaders"], headers) {
 					t.Error("expected one exact metadata GET requesting the established headers and Reply-To")
 				}

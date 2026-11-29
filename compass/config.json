@@ -6,10 +6,10 @@
     "release": {
       "major": 2026,
       "minor": 1,
-      "patch": 522
+      "patch": 523
     },
     "release_notes": [
-      "Project the bounded, typed Reply-To address list on Gmail's exact metadata read."
+      "Project a bounded optional Gmail snippet on exact message metadata and expose validated sender names on message headers."
     ]
   }
 }

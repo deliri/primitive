@@ -9,10 +9,11 @@ import (
 	"github.com/deliri/primitive/v2026/core"
 )
 
-const replyMetadataQuery = "?format=metadata&metadataHeaders=From&metadataHeaders=Subject&metadataHeaders=To&metadataHeaders=Cc&metadataHeaders=Bcc&metadataHeaders=Message-ID&metadataHeaders=References&metadataHeaders=In-Reply-To&metadataHeaders=Reply-To&metadataHeaders=List-ID&metadataHeaders=List-Unsubscribe&metadataHeaders=List-Post&metadataHeaders=Precedence&fields=id,threadId,internalDate,labelIds,payload(headers(name,value))"
+const replyMetadataQuery = "?format=metadata&metadataHeaders=From&metadataHeaders=Subject&metadataHeaders=To&metadataHeaders=Cc&metadataHeaders=Bcc&metadataHeaders=Message-ID&metadataHeaders=References&metadataHeaders=In-Reply-To&metadataHeaders=Reply-To&metadataHeaders=List-ID&metadataHeaders=List-Unsubscribe&metadataHeaders=List-Post&metadataHeaders=Precedence&fields=id,threadId,internalDate,labelIds,snippet,payload(headers(name,value))"
 
 // MessageMetadata supplies the exact message header and, when supported by
-// the parent's headers, a typed reply reference. No body is fetched.
+// the parent's headers, a typed reply reference. Snippet is Gmail's optional
+// short preview. The response mask excludes body fields.
 type MessageMetadata struct {
 	Thread ThreadID
 	Header MessageHeader
@@ -20,6 +21,7 @@ type MessageMetadata struct {
 	// ReplyTo is the ordered list from Reply-To, nil when the header is absent.
 	ReplyTo        []Recipient
 	InboxCandidate *InboxCandidateMetadata
+	Snippet        MessageSnippet
 }
 
 // InboxCandidateMetadata is present for incoming Inbox mail without an
@@ -27,6 +29,16 @@ type MessageMetadata struct {
 type InboxCandidateMetadata struct {
 	SenderName RecipientName
 }
+
+// https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages#Message
+type messageMetadataWire struct {
+	messageHeaderWire
+	Snippet snippetWire `json:"snippet"`
+}
+
+type snippetWire string
+
+func (messageMetadataWire) gmailInternalFlow() {}
 
 func (m MessageMetadata) Validate() error {
 	if m.InboxCandidate != nil {
@@ -43,7 +55,7 @@ func (m MessageMetadata) Validate() error {
 			return err
 		}
 	}
-	return errors.Join(m.Thread.Validate(), m.Header.Validate(), (Recipients{To: m.ReplyTo}).Validate())
+	return errors.Join(m.Thread.Validate(), m.Header.Validate(), (Recipients{To: m.ReplyTo}).Validate(), m.Snippet.Validate())
 }
 
 // https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/get
@@ -52,14 +64,14 @@ func (c Client) ReadMessageMetadata(ctx context.Context, r MessageReadRequest) (
 		return MessageMetadata{}, err
 	}
 	path := mailboxEndpoint + "/messages/" + string(r.Message) + replyMetadataQuery
-	wire, err := readWithAccess[messageHeaderWire](ctx, r.Access, mailboxRead{client: c, policy: r.Policy, path: path})
+	wire, err := readWithAccess[messageMetadataWire](ctx, r.Access, mailboxRead{client: c, policy: r.Policy, path: path})
 	if err != nil {
 		return MessageMetadata{}, err
 	}
 	return wire.messageMetadata(r)
 }
 
-func (w messageHeaderWire) messageMetadata(r MessageReadRequest) (MessageMetadata, error) {
+func (w messageMetadataWire) messageMetadata(r MessageReadRequest) (MessageMetadata, error) {
 	if w.ID != r.Message || w.Thread != r.Thread || slices.Contains(w.Labels, labelDraft) {
 		return MessageMetadata{}, core.ErrGmailBinding
 	}
@@ -71,7 +83,10 @@ func (w messageHeaderWire) messageMetadata(r MessageReadRequest) (MessageMetadat
 	if err != nil {
 		return MessageMetadata{}, err
 	}
-	out := MessageMetadata{Thread: w.Thread, Header: header, ReplyTo: replyTo, InboxCandidate: w.inboxCandidate(header, r.Access.Mailbox())}
+	out := MessageMetadata{
+		Thread: w.Thread, Header: header, ReplyTo: replyTo, Snippet: projectSnippet(w.Snippet),
+		InboxCandidate: w.inboxCandidate(header, r.Access.Mailbox()),
+	}
 	if reply, ok := w.parentReference(header.Subject); ok {
 		out.Reply = &reply
 	}
@@ -114,15 +129,7 @@ func (w messageHeaderWire) inboxCandidate(header MessageHeader, mailbox core.OAu
 			return nil
 		}
 	}
-	candidate := &InboxCandidateMetadata{}
-	from, err := w.oneHeader("From")
-	if err == nil {
-		recipients, err := parseRecipientHeader(from, 1, false)
-		if err == nil && len(recipients) == 1 && recipients[0].Address == header.Sender {
-			candidate.SenderName = recipients[0].Name
-		}
-	}
-	return candidate
+	return &InboxCandidateMetadata{SenderName: header.SenderName}
 }
 
 func bulkInboxHeader(h headerWire) bool {

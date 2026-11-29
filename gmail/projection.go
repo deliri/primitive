@@ -122,7 +122,9 @@ func (w messageHeaderWire) project(mailbox core.OAuthEmail) (MessageHeader, erro
 				return MessageHeader{}, core.ErrGmailResponse
 			}
 			seenFrom = true
-			out.Sender, err = projectSender(header.Value)
+			var sender Recipient
+			sender, err = projectSender(header.Value)
+			out.Sender, out.SenderName = sender.Address, sender.Name
 		case strings.EqualFold(string(header.Name), "Subject"):
 			if seenSubject {
 				return MessageHeader{}, core.ErrGmailResponse
@@ -180,20 +182,24 @@ func (w messageHeaderWire) project(mailbox core.OAuthEmail) (MessageHeader, erro
 	return out, nil
 }
 
-func projectSender(value headerValueWire) (core.OAuthEmail, error) {
+func projectSender(value headerValueWire) (Recipient, error) {
 	if len(value) > subjectMaximumBytes {
-		return core.OAuthEmail{}, core.ErrGmailResponse
+		return Recipient{}, core.ErrGmailResponse
 	}
 	sender, err := mail.ParseAddress(string(value))
 	if err != nil {
 		// Multi-author, legacy or malformed From is not a usable match.
-		return core.OAuthEmail{}, nil
+		return Recipient{}, nil
 	}
 	address, err := core.ParseOAuthEmail(sender.Address)
 	if err != nil {
-		return core.OAuthEmail{}, core.ErrGmailResponse
+		return Recipient{}, core.ErrGmailResponse
 	}
-	return address, nil
+	out := Recipient{Address: address, Name: RecipientName(sender.Name)}
+	if out.Validate() != nil {
+		out.Name = ""
+	}
+	return out, nil
 }
 
 func projectDate(raw internalDateWire) (temporal.Instant, error) {

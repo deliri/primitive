@@ -164,6 +164,7 @@ type Thread struct {
 type MessageHeader struct {
 	ID         MessageID
 	Sender     core.OAuthEmail
+	SenderName RecipientName
 	Subject    Subject
 	At         temporal.Instant
 	Unread     bool
@@ -172,6 +173,11 @@ type MessageHeader struct {
 }
 
 func (m MessageHeader) Validate() error {
+	if m.SenderName != "" {
+		if err := (Recipient{Address: m.Sender, Name: m.SenderName}).Validate(); err != nil {
+			return err
+		}
+	}
 	if m.Sender != (core.OAuthEmail{}) {
 		if err := m.Sender.Validate(); err != nil {
 			return errors.Join(core.ErrGmailResponse, err)

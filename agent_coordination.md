@@ -962,3 +962,11 @@ The baseline admitted a duplicate header. The fix rejects it through the
 same server fixture. 56 focused test and gate nodes, scoped vet and 38,996
 Furnace fuzz executions passed. Fuzz proof with committed-source binding:
 `/data/evidence/primitive/2026-11-28/gmail-reply-to-522-499b3cac`.
+
+### START Gmail Inbox preview and sender names · November 28, 2026
+
+Own the exact metadata response and query in `gmail/message_metadata.go`,
+snippet normalization in `gmail/message_snippet.go`, shared header name in
+`gmail/contracts.go` and `gmail/projection.go`, and their native/fuzz proofs.
+Mail owns Inbox storage, display and retirement. This is a separate SDK and
+Kernel pin from tonight's Reply-To cut. A missing provider snippet stays empty.
