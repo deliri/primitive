@@ -93,6 +93,18 @@ func (r ReplyReference) Validate() error {
 	return nil
 }
 
+// The canonical RFC 5322 reply prefix preserves the exact parent text.
+func (r ReplyReference) matchesSubject(subject Subject) bool {
+	if subject == r.ParentSubject {
+		return true
+	}
+	const prefix = "Re: "
+	rest, found := strings.CutPrefix(string(subject), prefix)
+	parent := string(r.ParentSubject)
+	return found && rest == parent && strings.TrimSpace(parent) != "" &&
+		!strings.HasPrefix(strings.ToLower(strings.TrimSpace(parent)), "re:")
+}
+
 type PDFName string
 
 // SendPDF borrows exactly one previously verified PDF stream. Prepare consumes
@@ -144,7 +156,7 @@ func (r MessagePrepareRequest) Validate() error {
 	if err := errors.Join(r.RFCID.Validate(), r.ContentSHA.Validate(), validateSendRecipients(r.From, r.Recipients)); err != nil {
 		return err
 	}
-	if r.Reply != nil && (r.Reply.Validate() != nil || r.Subject != r.Reply.ParentSubject) {
+	if r.Reply != nil && (r.Reply.Validate() != nil || !r.Reply.matchesSubject(r.Subject)) {
 		return core.ErrGmailBinding
 	}
 	return r.validatePDFs()

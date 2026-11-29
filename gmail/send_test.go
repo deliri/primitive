@@ -397,6 +397,15 @@ func TestGmailPrepareRejectsHostileParts(t *testing.T) {
 	}{
 		{name: "header injection", edit: func(r *MessagePrepareRequest) { r.Subject = "Synthetic\r\nCc: forged" }, want: core.ErrGmailContract},
 		{name: "changed reply subject", edit: func(r *MessagePrepareRequest) { r.Subject = "Another subject" }, want: core.ErrGmailBinding},
+		{name: "prefixed changed reply subject", edit: func(r *MessagePrepareRequest) { r.Subject = "Re: Another subject" }, want: core.ErrGmailBinding},
+		{name: "doubled reply prefix", edit: func(r *MessagePrepareRequest) {
+			r.Reply.ParentSubject = "rE: Synthetic proposal"
+			r.Subject = "Re: rE: Synthetic proposal"
+		}, want: core.ErrGmailBinding},
+		{name: "noncanonical reply prefix", edit: func(r *MessagePrepareRequest) { r.Subject = "re: Synthetic proposal" }, want: core.ErrGmailBinding},
+		{name: "reply without original subject", edit: func(r *MessagePrepareRequest) { r.Reply.ParentSubject = ""; r.Subject = "Re: " }, want: core.ErrGmailBinding},
+		{name: "reply without valid parent message", edit: func(r *MessagePrepareRequest) { r.Reply.Parent = ""; r.Subject = "Re: Synthetic proposal" }, want: core.ErrGmailBinding},
+		{name: "reply with invalid target thread", edit: func(r *MessagePrepareRequest) { r.Reply.Thread = "wrong/thread"; r.Subject = "Re: Synthetic proposal" }, want: core.ErrGmailBinding},
 		{name: "repeated message ID", edit: func(r *MessagePrepareRequest) { r.Reply.References = append(r.Reply.References, r.Reply.ParentRFCID) }, want: core.ErrGmailBinding},
 		{name: "combined rendered extent", edit: func(r *MessagePrepareRequest) { r.HTML = HTMLText(strings.Repeat("x", SendPartsMaximumBytes)) }, want: core.ErrExchangeBodyLimit},
 		{name: "duplicate recipient", edit: func(r *MessagePrepareRequest) { r.Recipients.Bcc = r.Recipients.To }, want: core.ErrGmailRecipient},
@@ -502,5 +511,35 @@ func TestGmailPreparePreservesReleasedMIME(t *testing.T) {
 				t.Fatalf("prepared MIME changed: extent %d, digest %s, error %v", len(raw), digest, err)
 			}
 		})
+	}
+}
+
+func TestGmailPrepareCanonicalReplySubject(t *testing.T) {
+	t.Parallel()
+	server := fixtureServer(t, func(w http.ResponseWriter, _ *http.Request) {
+		t.Error("reply preparation contacted the provider")
+		w.WriteHeader(http.StatusNotFound)
+	})
+	request := sendFixtureRequest(t, false)
+	legacy, err := server.PrepareMessage().Execute(t.Context(), request)
+	if err != nil {
+		t.Fatal(err)
+	}
+	request.Subject = "Re: Synthetic proposal"
+	got, err := server.PrepareMessage().Execute(t.Context(), request)
+	if err != nil {
+		t.Fatalf("prepare canonical reply: got %v, want nil", err)
+	}
+	subjectLine := []byte("Subject: Synthetic proposal\r\n")
+	want := bytes.Replace(legacy.raw, subjectLine, []byte("Subject: Re: Synthetic proposal\r\n"), 1)
+	if got.thread != request.Reply.Thread || bytes.Equal(want, legacy.raw) || !bytes.Equal(got.raw, want) {
+		t.Fatalf("canonical reply MIME changed more than the exact subject line or moved threads: got thread %q, want %q", got.thread, request.Reply.Thread)
+	}
+	message, err := mail.ReadMessage(bytes.NewReader(got.raw))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if replyTo, references := message.Header.Get("In-Reply-To"), message.Header.Get("References"); replyTo != "<parent@example.invalid>" || references != "<initial@example.invalid> <parent@example.invalid>" {
+		t.Fatalf("reply references: got (%s, %s), want the original RFC message IDs in order", replyTo, references)
 	}
 }

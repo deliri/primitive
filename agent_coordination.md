@@ -987,3 +987,26 @@ an object in the snippet position. The new decoder refused it. The
 loopback proof covers request shape and projection. Live availability
 of the optional snippet in Gmail METADATA awaits synthetic account proof.
 Evidence: `/Users/d/code/.evidence/kernel-gmail-inbox-preview` and `/data/evidence/primitive/2026-11-28/gmail-inbox-preview-8ab58429`.
+
+### START Gmail reply subject on the Reply-To line · November 28, 2026
+
+Own `gmail/send_contracts.go`, `gmail/send_test.go` and release metadata.
+Keep the exact parent value, thread and RFC references. Admit a single
+canonical Re prefix only over an original subject. Mail owns the
+synthetic provider threading check. The optional Inbox preview pin is
+a separate release.
+
+### RELEASE Canonical Gmail reply subject · November 28, 2026
+
+Primitive `v2026.1.524` peels to `01b913dc4bf911b96325833d6bf622a01687d847`
+on the Reply-To 522 line. Previously accepted exact parent subjects
+produce the same MIME bytes. A single canonical Re prefix over the
+verified original changes only the Subject line. Both RFC reply headers
+and the exact thread coordinate carry through. Altered, doubled, empty
+and invalid-coordinate cases refuse. No provider calls during proof.
+
+The original 522 test failed at prepare. The corrected 22 native test
+nodes, three scoped release and architecture checks and vet passed.
+Synthetic Gmail parent-thread verification is owned by Mail. The
+optional snippet and sender-name release remains separately pinned.
+Evidence under `/Users/d/code/.evidence/kernel-gmail-reply-subject`.
