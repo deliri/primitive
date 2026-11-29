@@ -1059,3 +1059,20 @@ denial and malformed expiry stop before Search. All focused checks
 and scoped vet passed. The sole new provider reply fuzz target returned
 PASS on 46,501 inputs. Exact retained native evidence is
 `/data/evidence/primitive/2026-11-29/search-console-token-526-exact/`.
+
+## START · Read Gmail HTML-only messages · 2026-11-29
+
+Own the exact full-message Gmail MIME projection, response contracts and
+proof. Mail confirmed Message.HTML as HTMLText, with BodyHTML for HTML-only,
+BodyPlainText retaining priority when both are returned, and 16 KiB per
+inline representation. No rendering, attachment fetch or Gmail write.
+
+## RELEASE · v2026.1.527 · Inline Gmail HTML · 2026-11-29
+
+Exact full reads now return bounded original HTML alongside plain text when
+available. HTML-only uses BodyHTML; plain text keeps display priority. The
+native provider fixture covers both forms, legacy absent part headers,
+oversize, malformed data, declared charset and multipart boundary refusals.
+The 44,839-input ingress fuzz run and scoped vet passed on Furnace.
+Receipts: /data/evidence/primitive/2026-11-29/gmail-html-527 and
+/Users/d/code/.evidence/primitive-gmail-html.

@@ -98,6 +98,7 @@ func FuzzThreadMetadataIngress(f *testing.F) {
 func FuzzMessageBodyIngress(f *testing.F) {
 	f.Add(encodeFixture(f, fixtureMessageWire()))
 	f.Add(encodeFixture(f, messageWire{ID: fixtureMessage, Thread: fixtureThread, Payload: mimePartWire{Type: "text/html"}}))
+	f.Add([]byte(`{"id":"message_b","threadId":"thread_a","payload":{"mimeType":"text/html","body":{"data":"PHA-eDwvcD4"}}}`))
 	f.Add([]byte(`{"id":"message_b","threadId":"thread_a","payload":{"mimeType":"text/plain","body":{"data":"***"}}}`))
 	f.Fuzz(func(t *testing.T, data []byte) {
 		wire, err := decodeProvider[messageWire](data)
@@ -127,8 +128,24 @@ func FuzzMessageBodyIngress(f *testing.F) {
 				t.Fatalf("plain body = %+v, want exact admitted bytes", got)
 			}
 		}
-		if wire.Payload.Type == "text/html" && (got.Kind != BodyUnavailable || got.Text != "") {
-			t.Fatalf("HTML escaped the plain text boundary = %+v", got)
+		if wire.Payload.Type == "text/html" {
+			if got.Text != "" {
+				t.Fatalf("HTML escaped the plain text boundary = %+v", got)
+			}
+			if wire.Payload.Filename != "" || wire.Payload.Body.Data == "" {
+				if got.Kind != BodyUnavailable || got.HTML != "" {
+					t.Fatalf("absent inline HTML = %+v", got)
+				}
+				return
+			}
+			raw := string(wire.Payload.Body.Data)
+			want, err := base64.RawURLEncoding.DecodeString(raw)
+			if err != nil {
+				want, err = base64.URLEncoding.DecodeString(raw)
+			}
+			if err != nil || got.Kind != BodyHTML || got.HTML != HTMLText(want) {
+				t.Fatalf("HTML body = %+v, want exact admitted bytes", got)
+			}
 		}
 	})
 }

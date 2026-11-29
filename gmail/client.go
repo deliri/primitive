@@ -17,7 +17,7 @@ const (
 	mailboxEndpoint      = "https://gmail.googleapis.com/gmail/v1/users/me"
 	threadListFields     = "threads(id),nextPageToken"
 	threadMetadataFields = "id,messages(id,threadId,internalDate,labelIds,payload(headers(name,value)))"
-	mimeLeafFields       = "mimeType,filename,body(data)"
+	mimeLeafFields       = "mimeType,filename,headers(name,value),body(data)"
 	messageFields        = "id,threadId,labelIds,payload(" + mimeLeafFields + ",parts(" + mimeLeafFields + ",parts(" + mimeLeafFields + ",parts(" + mimeLeafFields + "))))"
 	responseMaximumBytes = 256 * 1024
 )

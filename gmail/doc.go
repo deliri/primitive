@@ -31,7 +31,9 @@
 //
 //   - MessageReadRequest → Message: messages.get in full format supplies a
 //     parsed MIME payload. Gmail's MessagePartBody carries base64url data or a
-//     separate attachment ID. The SDK admits inline UTF-8 text/plain only.
+//     separate attachment ID. The SDK admits inline UTF-8 text/plain and
+//     text/html up to 16 KiB each. Plain text retains preference when both
+//     exist. HTML is decoded data for a caller-controlled display boundary.
 //
 //   - ConsentRequest → RefreshToken: exchange an owner-collected offline code
 //     for the exact read-only and send scope set and verify the Gmail profile.

@@ -6,10 +6,10 @@
     "release": {
       "major": 2026,
       "minor": 1,
-      "patch": 526
+      "patch": 527
     },
     "release_notes": [
-      "Mint the Search Console read-only bearer through IAM Credentials generateAccessToken for the configured reader."
+      "Read bounded inline HTML from exact Gmail messages while preserving plain-text preference."
     ]
   }
 }

@@ -85,10 +85,11 @@ const (
 	BodyInvalid BodyKind = iota
 	BodyUnavailable
 	BodyPlainText
+	BodyHTML
 )
 
 func (BodyKind) OffWireEnum()    {}
-func (k BodyKind) IsValid() bool { return k == BodyUnavailable || k == BodyPlainText }
+func (k BodyKind) IsValid() bool { return k >= BodyUnavailable && k <= BodyHTML }
 func (k BodyKind) Validate() error {
 	if !k.IsValid() {
 		return core.ErrGmailResponse
@@ -217,10 +218,14 @@ type Message struct {
 	Thread ThreadID
 	Kind   BodyKind
 	Text   PlainText
+	HTML   HTMLText
 }
 
 func (m Message) Validate() error {
-	if (m.Kind == BodyUnavailable && m.Text != "") || len(m.Text) > MessageTextMaximumBytes || !utf8.ValidString(string(m.Text)) {
+	if len(m.Text) > MessageTextMaximumBytes || !utf8.ValidString(string(m.Text)) ||
+		len(m.HTML) > MessageTextMaximumBytes || !utf8.ValidString(string(m.HTML)) ||
+		m.Kind == BodyUnavailable && (m.Text != "" || m.HTML != "") ||
+		m.Kind == BodyHTML && (m.Text != "" || m.HTML == "") {
 		return core.ErrGmailResponse
 	}
 	return errors.Join(m.ID.Validate(), m.Thread.Validate(), m.Kind.Validate())

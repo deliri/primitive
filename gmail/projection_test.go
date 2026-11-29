@@ -109,13 +109,13 @@ func TestGmailDeadlineAndTextLimits(t *testing.T) {
 		for _, enc := range []*base64.Encoding{base64.URLEncoding, base64.RawURLEncoding} {
 			for _, length := range []int{MessageTextMaximumBytes - 1, MessageTextMaximumBytes, MessageTextMaximumBytes + 1} {
 				plain := strings.Repeat("x", length)
-				got, kind, err := base64URLWire(enc.EncodeToString([]byte(plain))).plainText()
+				got, err := base64URLWire(enc.EncodeToString([]byte(plain))).decodeText(false)
 				if length <= MessageTextMaximumBytes {
-					if err != nil || kind != BodyPlainText || got != PlainText(plain) {
-						t.Fatalf("plainText(%d) = (%d,%v,%v)", length, len(got), kind, err)
+					if err != nil || got != plain {
+						t.Fatalf("decodeText(%d) = (%d,%v)", length, len(got), err)
 					}
-				} else if !errors.Is(err, core.ErrExchangeBodyLimit) || got != "" || kind != BodyInvalid {
-					t.Fatalf("plainText(%d) = (%d,%v,%v), want extent refusal", length, len(got), kind, err)
+				} else if !errors.Is(err, core.ErrExchangeBodyLimit) || got != "" {
+					t.Fatalf("decodeText(%d) = (%d,%v), want extent refusal", length, len(got), err)
 				}
 			}
 		}

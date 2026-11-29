@@ -128,7 +128,7 @@ func fixtureMessageWire() messageWire {
 	return messageWire{ID: fixtureMessage, Thread: fixtureThread, Payload: mimePartWire{Type: "multipart/mixed", Parts: []mimePartWire{
 		{Type: "text/plain", Filename: "private.txt", Body: mimeBodyWire{Data: "invalid attachment bytes"}},
 		{Type: "multipart/alternative", Parts: []mimePartWire{
-			{Type: "text/html", Body: mimeBodyWire{Data: "invalid html bytes"}},
+			{Type: "text/html", Body: mimeBodyWire{Data: "PHA-SGVsbG88L3A-"}},
 			{Type: "text/plain", Body: mimeBodyWire{Data: base64URLWire(base64.RawURLEncoding.EncodeToString([]byte("Hello ✓\n")))}},
 		}},
 	}}}
@@ -216,7 +216,7 @@ func TestGmailNativeReadThroughServer(t *testing.T) {
 		t.Fatalf("message header = %+v", got)
 	}
 	gotMessage, err := server.ReadMessage().Execute(t.Context(), MessageReadRequest{Access: access, Policy: refresh.Policy, Thread: fixtureThread, Message: fixtureMessage})
-	want := Message{ID: fixtureMessage, Thread: fixtureThread, Kind: BodyPlainText, Text: "Hello ✓\n"}
+	want := Message{ID: fixtureMessage, Thread: fixtureThread, Kind: BodyPlainText, Text: "Hello ✓\n", HTML: "<p>Hello</p>"}
 	if err != nil || gotMessage != want || calls.Load() != 5 {
 		t.Fatalf("message, calls, error = (%+v,%d,%v), want (%+v,5,nil)", gotMessage, calls.Load(), err, want)
 	}

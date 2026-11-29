@@ -3,8 +3,10 @@ package gmail
 import (
 	"encoding/base64"
 	"errors"
+	"io"
 	"math"
 	"mime"
+	"mime/multipart"
 	"net/mail"
 	"slices"
 	"strconv"
@@ -219,6 +221,7 @@ type messageWire struct {
 
 type mimePartWire struct {
 	Type     mimeTypeWire   `json:"mimeType"`
+	Headers  []headerWire   `json:"headers"`
 	Filename fileNameWire   `json:"filename"`
 	Body     mimeBodyWire   `json:"body"`
 	Parts    []mimePartWire `json:"parts"`
@@ -239,48 +242,105 @@ func (w messageWire) project(request MessageReadRequest) (Message, error) {
 	if w.ID != request.Message || w.Thread != request.Thread || slices.Contains(w.Labels, labelDraft) {
 		return Message{}, core.ErrGmailBinding
 	}
-	text, kind, err := w.Payload.plainText(0)
-	if err != nil {
+	out := Message{ID: w.ID, Thread: w.Thread, Kind: BodyUnavailable}
+	if err := w.Payload.collectBody(0, &out); err != nil {
 		return Message{}, err
 	}
-	out := Message{ID: w.ID, Thread: w.Thread, Kind: kind, Text: text}
+	if out.Text != "" {
+		out.Kind = BodyPlainText
+	} else if out.HTML != "" {
+		out.Kind = BodyHTML
+	}
 	if err := out.Validate(); err != nil {
 		return Message{}, errors.Join(core.ErrGmailResponse, err)
 	}
 	return out, nil
 }
 
-func (part mimePartWire) plainText(depth int) (PlainText, BodyKind, error) {
+func (part mimePartWire) collectBody(depth int, out *Message) error {
 	if part.Filename != "" {
-		return "", BodyUnavailable, nil
+		return nil
 	}
 	switch part.Type {
-	case "text/plain":
-		return part.Body.Data.plainText()
+	case "text/plain", "text/html":
+		if part.Body.Data == "" || part.Type == "text/plain" && out.Text != "" || part.Type == "text/html" && out.HTML != "" {
+			return nil
+		}
+		ascii, err := part.validateContentType(false)
+		if err != nil {
+			return err
+		}
+		body, err := part.Body.Data.decodeText(ascii)
+		if err != nil {
+			return err
+		}
+		if part.Type == "text/plain" {
+			out.Text = PlainText(body)
+		} else {
+			out.HTML = HTMLText(body)
+		}
 	case "multipart/alternative", "multipart/mixed", "multipart/related", "multipart/signed":
+		if _, err := part.validateContentType(true); err != nil {
+			return err
+		}
 		if depth < 3 {
 			for _, child := range part.Parts {
-				text, kind, err := child.plainText(depth + 1)
-				if kind != BodyUnavailable || err != nil {
-					return text, kind, err
+				if err := child.collectBody(depth+1, out); err != nil {
+					return err
+				}
+				if out.Text != "" && out.HTML != "" {
+					break
 				}
 			}
 		}
 	}
-	return "", BodyUnavailable, nil
+	return nil
 }
 
-func (data base64URLWire) plainText() (PlainText, BodyKind, error) {
-	if data == "" {
-		return "", BodyUnavailable, nil
-	}
-	if len(data) > base64.URLEncoding.EncodedLen(MessageTextMaximumBytes) {
-		return "", BodyInvalid, errors.Join(core.ErrGmailResponse, core.ErrExchangeBodyLimit)
-	}
-	for _, c := range data {
-		if c == '\r' || c == '\n' {
-			return "", BodyInvalid, core.ErrGmailResponse
+// Gmail returns a parsed tree. Older replies can omit part headers, but
+// an explicit Content-Type has to agree with the tree and admit the bytes.
+func (part mimePartWire) validateContentType(container bool) (ascii bool, err error) {
+	var contentType headerValueWire
+	var found bool
+	for _, header := range part.Headers {
+		if !strings.EqualFold(string(header.Name), "Content-Type") {
+			continue
 		}
+		if found {
+			return false, core.ErrGmailResponse
+		}
+		found, contentType = true, header.Value
+	}
+	if !found {
+		return false, nil
+	}
+	media, params, err := mime.ParseMediaType(string(contentType))
+	if err != nil || media != string(part.Type) {
+		return false, core.ErrGmailResponse
+	}
+	if container {
+		// The standard library checks MIME boundary length and grammar.
+		if err := multipart.NewWriter(io.Discard).SetBoundary(params["boundary"]); err != nil {
+			return false, core.ErrGmailResponse
+		}
+		return false, nil
+	}
+	switch strings.ToLower(params["charset"]) {
+	case "", "utf-8":
+		return false, nil
+	case "us-ascii":
+		return true, nil
+	default:
+		return false, core.ErrGmailResponse
+	}
+}
+
+func (data base64URLWire) decodeText(ascii bool) (string, error) {
+	if len(data) > base64.URLEncoding.EncodedLen(MessageTextMaximumBytes) {
+		return "", errors.Join(core.ErrGmailResponse, core.ErrExchangeBodyLimit)
+	}
+	if strings.ContainsAny(string(data), "\r\n") {
+		return "", core.ErrGmailResponse
 	}
 	encoding := base64.RawURLEncoding.Strict()
 	if strings.HasSuffix(string(data), "=") {
@@ -289,10 +349,17 @@ func (data base64URLWire) plainText() (PlainText, BodyKind, error) {
 	decoded, err := encoding.DecodeString(string(data))
 	defer clear(decoded)
 	if err != nil || !utf8.Valid(decoded) {
-		return "", BodyInvalid, core.ErrGmailResponse
+		return "", core.ErrGmailResponse
 	}
 	if len(decoded) > MessageTextMaximumBytes {
-		return "", BodyInvalid, errors.Join(core.ErrGmailResponse, core.ErrExchangeBodyLimit)
+		return "", errors.Join(core.ErrGmailResponse, core.ErrExchangeBodyLimit)
 	}
-	return PlainText(decoded), BodyPlainText, nil
+	if ascii {
+		for _, b := range decoded {
+			if b >= utf8.RuneSelf {
+				return "", core.ErrGmailResponse
+			}
+		}
+	}
+	return string(decoded), nil
 }
