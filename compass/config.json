@@ -6,10 +6,10 @@
     "release": {
       "major": 2026,
       "minor": 1,
-      "patch": 523
+      "patch": 525
     },
     "release_notes": [
-      "Project a bounded optional Gmail snippet on exact message metadata and expose validated sender names on message headers."
+      "Resolve unique civil clock readings with typed gap and fold errors and an exact signed UTC offset. Refresh the embedded zone archive to IANA 2026f."
     ]
   }
 }

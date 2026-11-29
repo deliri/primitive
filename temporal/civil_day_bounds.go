@@ -20,8 +20,7 @@ func (l Location) CivilDayBounds(date CivilDate) (IntervalBounds, error) {
 	}
 	wallStart := date.native()
 	wallEnd := wallStart.AddDate(0, 0, 1)
-	earliest := wallStart.Add(-time.Duration(math.MaxInt32) * time.Second)
-	latest := wallEnd.Add(-time.Duration(math.MinInt32) * time.Second)
+	earliest, latest := civilZoneSearchBounds(wallStart, wallEnd)
 	var first, last time.Time
 	separated := false
 	found := false
@@ -63,4 +62,11 @@ func (l Location) CivilDayBounds(date CivilDate) (IntervalBounds, error) {
 		return IntervalBounds{}, err
 	}
 	return IntervalBounds{Start: start, End: end}, nil
+}
+
+// civilZoneSearchBounds encloses the fixed-offset preimage of a half-open wall interval.
+func civilZoneSearchBounds(wallStart, wallEnd time.Time) (time.Time, time.Time) {
+	earliest := wallStart.Add(-time.Duration(math.MaxInt32) * time.Second)
+	latest := wallEnd.Add(-time.Duration(math.MinInt32) * time.Second)
+	return earliest, latest
 }

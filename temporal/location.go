@@ -9,8 +9,8 @@ import (
 	"time"
 )
 
-// zoneInformation is Go 1.27.2's lib/time/zoneinfo.zip, retained as authored
-// runtime data. Exact archive member names and TZif bytes are the authority;
+// zoneInformation is IANA 2026f TZif data packaged using Go's zoneinfo.zip
+// recipe. Exact archive member names and TZif bytes are the authority;
 // host file names, ZONEINFO and case-insensitive file systems cannot change it.
 // Sources: https://go.dev/src/time/zoneinfo_read.go
 // https://go.dev/src/time/tzdata/tzdata.go
@@ -33,8 +33,8 @@ type Location struct {
 	value *time.Location
 }
 
-// NewLocation admits an exact name from the embedded Go timezone distribution.
-// UTC is explicit. Aliases shipped by Go remain valid exact IANA names.
+// NewLocation admits an exact name from the embedded IANA timezone distribution.
+// UTC is explicit. Embedded aliases remain valid exact IANA names.
 func NewLocation(name LocationName) (Location, error) {
 	if name == LocationUTC {
 		return Location{name: name, value: time.UTC}, nil

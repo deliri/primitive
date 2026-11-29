@@ -31,6 +31,7 @@ type temporalContractInventory struct {
 	CivilMinuteRange     temporalIngressRequest[CivilMinuteRange]
 	Location             temporalCapabilityIntent[Location]
 	LocalClock           temporalIngressRequest[LocalTimeRequest]
+	LocalClockResolution temporalSealedValue[LocalTimeResolution]
 	NativePair           temporalIngressRequest[NativeTimePair]
 	NativeOffset         temporalIngressRequest[NativeTimeOffset]
 	Cancellation         temporalCapabilityIntent[CancellationRequest]
@@ -147,6 +148,9 @@ type temporalPrecisionSignature interface {
 }
 
 var (
+	_ interface {
+		ResolveUnique() (LocalTimeResolution, error)
+	} = LocalTimeRequest{}
 	_ interface {
 		CivilMinuteIntervals(IntervalBounds, CivilMinuteRange) ([]IntervalBounds, error)
 		CivilDates(IntervalBounds) ([]CivilDate, error)
@@ -266,6 +270,8 @@ func TestTemporalPublicSurfaceMatchesReviewedContract(t *testing.T) {
 		"type CivilMinuteRange", "method CivilMinuteRange.Validate",
 		"type CalendarBoundary", "const CalendarBoundaryUnknown", "const CalendarMonth", "const CalendarQuarter", "const CalendarYear", "method CalendarBoundary.Validate", "method CalendarBoundary.IsValid", "method CalendarBoundary.String", "method CalendarBoundary.OffWireEnum",
 		"type LocalTimeRequest", "method LocalTimeRequest.Validate", "method LocalTimeRequest.Instant",
+		"method LocalTimeRequest.ResolveUnique", "type LocalTimeResolution", "type UTCOffsetSeconds",
+		"const ErrLocalTimeGap", "const ErrLocalTimeFold",
 		"method Month.Validate", "method Month.IsValid", "method Month.String", "method Month.OffWireEnum", "method Weekday.Validate", "method Weekday.IsValid", "method Weekday.String", "method Weekday.OffWireEnum",
 		"type NativeTimeFormatRequest", "method NativeTimeFormatRequest.Validate", "func FormatNativeTime",
 		"type NativeTimePair",

@@ -1010,3 +1010,12 @@ nodes, three scoped release and architecture checks and vet passed.
 Synthetic Gmail parent-thread verification is owned by Mail. The
 optional snippet and sender-name release remains separately pinned.
 Evidence under `/Users/d/code/.evidence/kernel-gmail-reply-subject`.
+
+## START · Temporal unique civil times and IANA 2026f · 2026-11-29
+
+Lightbeam requested a strict resolution operation for imported local deadlines.
+This lane owns the Temporal resolver, typed Core errors, embedded TZif archive,
+focused test inventory and the next Primitive release metadata. Existing
+`LocalTimeRequest.Instant` keeps the native choice for folds. The new
+`ResolveUnique` yields one instant with its offset and refuses gaps and folds
+separately. Source of the update is the official IANA 2026f code and data.

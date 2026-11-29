@@ -724,6 +724,11 @@ const (
 	// ErrGmailGrantRejected is an explicit OAuth invalid_grant refusal.
 	ErrGmailGrantRejected
 
+	// ErrLocalTimeGap means a local wall clock has no matching instant.
+	ErrLocalTimeGap
+	// ErrLocalTimeFold means a local wall clock matches multiple instants.
+	ErrLocalTimeFold
+
 	errorIdentityLimit
 )
 
@@ -1052,6 +1057,8 @@ func errorIdentityDiagnostics() [errorIdentityLimit]errorIdentityDiagnostic {
 		{identity: ErrGmailPolicy, text: "workspace policy refuses Gmail authorization"},
 		{identity: ErrGmailOAuthClient, text: "gmail OAuth client configuration refused"},
 		{identity: ErrGmailGrantRejected, text: "gmail OAuth grant refused"},
+		{identity: ErrLocalTimeGap, text: "local wall clock falls in a timezone gap"},
+		{identity: ErrLocalTimeFold, text: "local wall clock falls in a timezone fold"},
 	}
 }
 
@@ -1281,6 +1288,9 @@ func errorIdentityParentsFilestoreThroughUpgrade(identity ErrorIdentity) errorId
 	}
 	if identity == ErrFilestoreActivationIndeterminate {
 		return oneErrorIdentityParent(ErrFilestoreActivation)
+	}
+	if errorIdentityIn(identity, ErrLocalTimeGap, ErrLocalTimeFold) {
+		return oneErrorIdentityParent(ErrTemporalContract)
 	}
 	if identity == ErrTemporalOverflow {
 		return twoErrorIdentityParents(ErrTemporalContract, ErrNumericOverflow)

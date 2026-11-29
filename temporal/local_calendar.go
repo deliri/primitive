@@ -3,8 +3,8 @@ package temporal
 import "time"
 
 // LocalTimeRequest is an exact wall-clock coordinate bound to one reusable
-// timezone capability. Gaps are refused; ambiguous folds follow Go's native
-// time.Date choice, which does not promise which offset is selected.
+// timezone capability. Instant follows Go's fold choice; ResolveUnique
+// refuses a wall clock that has zero or multiple matches.
 type LocalTimeRequest struct {
 	Location   Location
 	Date       CivilDate
@@ -29,15 +29,22 @@ func (r LocalTimeRequest) Validate() error {
 	return err
 }
 
-func (r LocalTimeRequest) native() (time.Time, error) {
+func (r LocalTimeRequest) validateCoordinates() error {
 	if err := r.Location.Validate(); err != nil {
-		return time.Time{}, err
+		return err
 	}
 	if err := r.Date.Validate(); err != nil {
-		return time.Time{}, err
+		return err
 	}
 	if r.Hour > 23 || r.Minute > 59 || r.Second > 59 || r.Nanosecond < 0 || r.Nanosecond >= 1000000000 {
-		return time.Time{}, contractError("local clock coordinates are invalid")
+		return contractError("local clock coordinates are invalid")
+	}
+	return nil
+}
+
+func (r LocalTimeRequest) native() (time.Time, error) {
+	if err := r.validateCoordinates(); err != nil {
+		return time.Time{}, err
 	}
 	value := time.Date(int(r.Date.year), time.Month(r.Date.month), int(r.Date.day), int(r.Hour), int(r.Minute), int(r.Second), int(r.Nanosecond), r.Location.value)
 	year, month, day := value.Date()
