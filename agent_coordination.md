@@ -948,3 +948,17 @@ and `compass/config.json` for the next release. Mail owns the Deliri recipient
 decision. Agreed result is `MessageMetadata.ReplyTo []Recipient`, nil when
 absent. Reuse the bounded mailbox parser and reject repeated or invalid
 headers on the exact metadata read.
+
+### RELEASE Primitive 522 exact Gmail Reply-To · November 28, 2026
+
+`v2026.1.522` at `499b3cac37e8d010c55cdbaaba82b2cd7cc71955`.
+One metadata-only GET includes Reply-To. Its ordered typed list has the
+existing 25-address and 4,096-byte header bounds. Absence is nil. Duplicate,
+empty and malformed headers refuse the whole result. From, original
+destinations, Inbox candidacy and the parent reference keep their roles.
+No change to the send operation or Gmail scope.
+
+The baseline admitted a duplicate header. The fix rejects it through the
+same server fixture. 56 focused test and gate nodes, scoped vet and 38,996
+Furnace fuzz executions passed. Fuzz proof with committed-source binding:
+`/data/evidence/primitive/2026-11-28/gmail-reply-to-522-499b3cac`.
