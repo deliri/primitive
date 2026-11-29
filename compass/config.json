@@ -6,10 +6,10 @@
     "release": {
       "major": 2026,
       "minor": 1,
-      "patch": 521
+      "patch": 522
     },
     "release_notes": [
-      "Read one typed Gmail INBOX message page with bounded epoch search, exact coordinates and an opaque continuation."
+      "Project the bounded, typed Reply-To address list on Gmail's exact metadata read."
     ]
   }
 }

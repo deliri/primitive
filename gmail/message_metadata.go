@@ -9,14 +9,16 @@ import (
 	"github.com/deliri/primitive/v2026/core"
 )
 
-const replyMetadataQuery = "?format=metadata&metadataHeaders=From&metadataHeaders=Subject&metadataHeaders=To&metadataHeaders=Cc&metadataHeaders=Bcc&metadataHeaders=Message-ID&metadataHeaders=References&metadataHeaders=In-Reply-To&metadataHeaders=List-ID&metadataHeaders=List-Unsubscribe&metadataHeaders=List-Post&metadataHeaders=Precedence&fields=id,threadId,internalDate,labelIds,payload(headers(name,value))"
+const replyMetadataQuery = "?format=metadata&metadataHeaders=From&metadataHeaders=Subject&metadataHeaders=To&metadataHeaders=Cc&metadataHeaders=Bcc&metadataHeaders=Message-ID&metadataHeaders=References&metadataHeaders=In-Reply-To&metadataHeaders=Reply-To&metadataHeaders=List-ID&metadataHeaders=List-Unsubscribe&metadataHeaders=List-Post&metadataHeaders=Precedence&fields=id,threadId,internalDate,labelIds,payload(headers(name,value))"
 
 // MessageMetadata supplies the exact message header and, when supported by
 // the parent's headers, a typed reply reference. No body is fetched.
 type MessageMetadata struct {
-	Thread         ThreadID
-	Header         MessageHeader
-	Reply          *ReplyReference
+	Thread ThreadID
+	Header MessageHeader
+	Reply  *ReplyReference
+	// ReplyTo is the ordered list from Reply-To, nil when the header is absent.
+	ReplyTo        []Recipient
 	InboxCandidate *InboxCandidateMetadata
 }
 
@@ -41,7 +43,7 @@ func (m MessageMetadata) Validate() error {
 			return err
 		}
 	}
-	return errors.Join(m.Thread.Validate(), m.Header.Validate())
+	return errors.Join(m.Thread.Validate(), m.Header.Validate(), (Recipients{To: m.ReplyTo}).Validate())
 }
 
 // https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/get
@@ -65,7 +67,11 @@ func (w messageHeaderWire) messageMetadata(r MessageReadRequest) (MessageMetadat
 	if err != nil {
 		return MessageMetadata{}, err
 	}
-	out := MessageMetadata{Thread: w.Thread, Header: header, InboxCandidate: w.inboxCandidate(header, r.Access.Mailbox())}
+	replyTo, err := w.replyToRecipients()
+	if err != nil {
+		return MessageMetadata{}, err
+	}
+	out := MessageMetadata{Thread: w.Thread, Header: header, ReplyTo: replyTo, InboxCandidate: w.inboxCandidate(header, r.Access.Mailbox())}
 	if reply, ok := w.parentReference(header.Subject); ok {
 		out.Reply = &reply
 	}
@@ -73,6 +79,22 @@ func (w messageHeaderWire) messageMetadata(r MessageReadRequest) (MessageMetadat
 		return MessageMetadata{}, err
 	}
 	return out, nil
+}
+
+// RFC 5322 section 3.6.2 defines one optional Reply-To address list.
+func (w messageHeaderWire) replyToRecipients() ([]Recipient, error) {
+	raw, present, err := w.findHeader("Reply-To")
+	if err != nil || !present {
+		return nil, err
+	}
+	recipients, err := parseRecipientHeader(raw, RecipientsMaximum, false)
+	if err != nil {
+		return nil, err
+	}
+	if len(recipients) == 0 {
+		return nil, core.ErrGmailResponse
+	}
+	return recipients, nil
 }
 
 const (

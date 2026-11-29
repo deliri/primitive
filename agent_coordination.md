@@ -940,3 +940,11 @@ malformed binding, unrelated-wake retirement, failure retry and a
 concurrent commit. Go Compass release proof and scoped vet passed.
 Evidence: `/Users/d/code/.evidence/deliri-inbox-activation.ChDwoj/`
 under `relay-continuity-*`. No production Worker change was performed.
+
+### START Exact Gmail Reply-To metadata · November 28, 2026
+
+Primitive owns `gmail/message_metadata.go`, `gmail/message_metadata_reply_to_test.go`
+and `compass/config.json` for the next release. Mail owns the Deliri recipient
+decision. Agreed result is `MessageMetadata.ReplyTo []Recipient`, nil when
+absent. Reuse the bounded mailbox parser and reject repeated or invalid
+headers on the exact metadata read.
