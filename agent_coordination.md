@@ -970,3 +970,20 @@ snippet normalization in `gmail/message_snippet.go`, shared header name in
 `gmail/contracts.go` and `gmail/projection.go`, and their native/fuzz proofs.
 Mail owns Inbox storage, display and retirement. This is a separate SDK and
 Kernel pin from tonight's Reply-To cut. A missing provider snippet stays empty.
+
+### RELEASE Gmail Inbox preview and sender names · November 28, 2026
+
+Primitive `v2026.1.523` peels to `8ab584292ccdd762fc78d7cc3297456441139ecc`.
+The existing exact metadata GET requests Gmail's optional snippet.
+`MessageSnippet` normalizes entities and whitespace, removes controls
+and admits at most 160 code points and 640 bytes. Omission yields empty.
+Shared message headers expose the validated single From display name when
+available. Original addresses, parent evidence and Sent request fields
+keep their contracts.
+
+107 focused test and release nodes passed, along with scoped vet and
+13,735 response fuzz executions. The pre-change exact operation admitted
+an object in the snippet position. The new decoder refused it. The
+loopback proof covers request shape and projection. Live availability
+of the optional snippet in Gmail METADATA awaits synthetic account proof.
+Evidence: `/Users/d/code/.evidence/kernel-gmail-inbox-preview` and `/data/evidence/primitive/2026-11-28/gmail-inbox-preview-8ab58429`.
