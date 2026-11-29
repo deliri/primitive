@@ -1019,3 +1019,20 @@ focused test inventory and the next Primitive release metadata. Existing
 `LocalTimeRequest.Instant` keeps the native choice for folds. The new
 `ResolveUnique` yields one instant with its offset and refuses gaps and folds
 separately. Source of the update is the official IANA 2026f code and data.
+
+## RELEASE READY · Primitive v2026.1.525 · 2026-11-29
+
+`LocalTimeRequest.ResolveUnique() (LocalTimeResolution, error)` resolves one
+exact civil instant and returns its signed `UTCOffsetSeconds`. Closed
+`ErrLocalTimeGap` and `ErrLocalTimeFold` preserve the Temporal contract
+identity. `Instant()` retains Go's existing choice when a fold is ambiguous.
+
+The Go-format IANA 2026f archive preserves all 598 member names. Archive
+SHA-256 `e134486e2884878a957e658bce719f58fd8e169b0cfaa00c10707ae4ed52c7ac`.
+Winnipeg and Havana failed on the old archive and passed on the new one.
+The Toronto and Lord Howe fold cases failed when the fold check was removed.
+Furnace recorded 226 Temporal race nodes and 36 Core/Compass nodes, with
+zero skips. The exact semantic fuzz target ran 210,496 inputs. Scoped vet
+passed. Evidence is retained at
+`/data/evidence/primitive/2026-11-29/temporal-unique-2026f/`; the source
+under test was `c6f864192cf0ad19a89e05e96b8e08bcea539e8a`.
