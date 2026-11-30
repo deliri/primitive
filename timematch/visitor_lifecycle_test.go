@@ -35,6 +35,10 @@ func oneShotGoogle(insertStatus int) func(w http.ResponseWriter, r *http.Request
 				return
 			}
 			writeJSON(w, 200, strings.TrimSuffix(string(body), "}")+`,"status":"confirmed","description":"`+privateMarker+`"}`)
+		case "/oauth2/v3/userinfo":
+			writeJSON(w, 200, `{"sub":"subject","given_name":"Ada","family_name":"Lovelace","email":"ada@example.test","email_verified":true}`)
+		case "/v1/people/me":
+			writeJSON(w, 200, `{"resourceName":"people/subject","phoneNumbers":[{"canonicalForm":"+14165550123","metadata":{"primary":true,"source":{"type":"PROFILE"}}}]}`)
 		case "/revoke":
 			w.WriteHeader(http.StatusOK)
 		default:
@@ -108,9 +112,9 @@ func TestVisitorOneShotLifecycleNative(t *testing.T) {
 			t.Fatalf("PutEvent() = (%s, %v), want a receipt without provider-private text", text, err)
 		}
 		finishVisitor(t, client, confirm, confirmConnection, confirmBacking)
-		requirePaths(t, fixture, "/token", "/calendar/v3/freeBusy", "/revoke", "/token", "/calendar/v3/calendars/primary/events", "/revoke")
+		requirePaths(t, fixture, "/token", "/calendar/v3/freeBusy", "/revoke", "/token", "/oauth2/v3/userinfo", "/v1/people/me", "/calendar/v3/calendars/primary/events", "/revoke")
 		requests := fixture.record()
-		if string(requests[2].body) != "token=ya29.match" || string(requests[5].body) != "token=ya29.confirm" {
+		if string(requests[2].body) != "token=ya29.match" || string(requests[7].body) != "token=ya29.confirm" {
 			t.Fatalf("revocations = %q, %q, want each grant revoked", requests[2].body, requests[5].body)
 		}
 	})
@@ -131,7 +135,7 @@ func TestVisitorOneShotLifecycleNative(t *testing.T) {
 			t.Fatalf("PutEvent(503) error = %v, want %v", err, core.ErrTimeMatchIndeterminate)
 		}
 		finishVisitor(t, client, grant, connection, backing)
-		requirePaths(t, fixture, "/token", "/token", "/calendar/v3/calendars/primary/events", "/revoke")
+		requirePaths(t, fixture, "/token", "/token", "/oauth2/v3/userinfo", "/v1/people/me", "/calendar/v3/calendars/primary/events", "/revoke")
 	})
 	t.Run("cancelled matching still revokes and closes", func(t *testing.T) {
 		t.Parallel()
@@ -149,7 +153,11 @@ func TestVisitorOneShotLifecycleNative(t *testing.T) {
 		t.Parallel()
 		client, fixture := newNative(t, func(w http.ResponseWriter, r *http.Request, body []byte) {
 			if r.URL.Path == "/common/oauth2/v2.0/token" {
-				writeJSON(w, 200, tokenBody("eyJ.oneshot", "", microsoftScopeReadWrite, "Bearer", "3600"))
+				writeJSON(w, 200, tokenBody("eyJ.oneshot", "", microsoftScopeReadWrite+" "+microsoftScopeUserRead, "Bearer", "3600"))
+				return
+			}
+			if r.URL.Path == "/v1.0/me" {
+				writeJSON(w, 200, `{"id":"subject","givenName":"Ada","surname":"Lovelace","mail":"ada@example.test","mobilePhone":"+14165550123"}`)
 				return
 			}
 			writeJSON(w, 201, strings.TrimSuffix(string(body), "}")+`,"id":"AAMk-visit","bodyPreview":"`+privateMarker+`"}`)
@@ -170,7 +178,7 @@ func TestVisitorOneShotLifecycleNative(t *testing.T) {
 		if putErr != nil || receipt.Ref.Resource != "AAMk-visit" || revokeErr != nil || outcome != RevokeProviderHasNoRevocation || closeErr != nil {
 			t.Fatalf("microsoft one-shot = (%+v, %v, %v, %v, %v), want receipt, no revocation door, closed", receipt, putErr, outcome, revokeErr, closeErr)
 		}
-		requirePaths(t, fixture, "/common/oauth2/v2.0/token", "/v1.0/me/calendar/events")
+		requirePaths(t, fixture, "/common/oauth2/v2.0/token", "/v1.0/me", "/v1.0/me/calendar/events")
 		requireZeroed(t, backing, grant, connection)
 	})
 	t.Run("apple confirmation reports no programmatic revocation and destroys the password", func(t *testing.T) {

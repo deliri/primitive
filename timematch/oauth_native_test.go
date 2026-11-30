@@ -66,7 +66,8 @@ func TestExchangeCodeNativeOutcomes(t *testing.T) {
 		{name: "google visitor confirmation omitted scope inherits requested phone", provider: ProviderGoogle, access: AccessManageEvents, lifetime: LifetimeVisitor, status: 200, body: `{"access_token":"ya29.visitor","expires_in":3600,"token_type":"Bearer"}`, wantRequests: 3, wantExpires: "2026-11-02T11:00:00Z", wantPath: "/token"},
 		{name: "google visitor confirmation without owned events consent is refused", provider: ProviderGoogle, access: AccessManageEvents, lifetime: LifetimeVisitor, status: 200, body: tokenBody("ya29.visitor", "", googleVisitorScope, "Bearer", "3600"), wantErr: core.ErrTimeMatchConsent, wantRequests: 2, wantRevoke: "ya29.visitor"},
 		{name: "google visitor confirmation given a refresh token revokes it and refuses", provider: ProviderGoogle, access: AccessManageEvents, lifetime: LifetimeVisitor, status: 200, body: tokenBody("ya29.visitor", "1//unexpected", googleConfirmScope, "Bearer", "3600"), wantErr: core.ErrTimeMatchResponse, wantRequests: 2, wantRevoke: "ya29.visitor"},
-		{name: "microsoft visitor confirmation grant has no refresh", provider: ProviderMicrosoft, tenant: MicrosoftTenantCommon, access: AccessManageEvents, lifetime: LifetimeVisitor, status: 200, body: tokenBody("eyJ.visitor", "", "Calendars.ReadWrite", "Bearer", "3600"), wantRequests: 1, wantExpires: "2026-11-02T11:00:00Z", wantPath: "/common/oauth2/v2.0/token"},
+		{name: "microsoft visitor confirmation grant has no refresh", provider: ProviderMicrosoft, tenant: MicrosoftTenantCommon, access: AccessManageEvents, lifetime: LifetimeVisitor, status: 200, body: tokenBody("eyJ.visitor", "", "Calendars.ReadWrite User.Read", "Bearer", "3600"), wantRequests: 2, wantExpires: "2026-11-02T11:00:00Z", wantPath: "/common/oauth2/v2.0/token"},
+		{name: "microsoft visitor confirmation without profile consent refuses", provider: ProviderMicrosoft, tenant: MicrosoftTenantCommon, access: AccessManageEvents, lifetime: LifetimeVisitor, status: 200, body: tokenBody("eyJ.visitor", "", "Calendars.ReadWrite", "Bearer", "3600"), wantErr: core.ErrTimeMatchConsent, wantRequests: 1},
 		{name: "google business with owned events and refresh is retained", provider: ProviderGoogle, access: AccessManageEvents, lifetime: LifetimeBusiness, status: 200, body: tokenBody("ya29.business", "1//refresh", googleBusinessScope, "Bearer", "3599"), wantRefresh: true, wantRequests: 1, wantExpires: "2026-11-02T10:59:59Z", wantPath: "/token"},
 		{name: "google business missing owned events scope is refused", provider: ProviderGoogle, access: AccessManageEvents, lifetime: LifetimeBusiness, status: 200, body: tokenBody("ya29.business", "1//refresh", googleVisitorScope, "Bearer", "3599"), wantErr: core.ErrTimeMatchConsent, wantRequests: 2, wantRevoke: "ya29.business"},
 		{name: "google business without refresh token is refused", provider: ProviderGoogle, access: AccessManageEvents, lifetime: LifetimeBusiness, status: 200, body: tokenBody("ya29.business", "", googleBusinessScope, "Bearer", "3599"), wantErr: core.ErrTimeMatchConsent, wantRequests: 2, wantRevoke: "ya29.business"},
@@ -93,6 +94,10 @@ func TestExchangeCodeNativeOutcomes(t *testing.T) {
 				}
 				if r.URL.Path == "/v1/people/me" {
 					writeJSON(w, http.StatusOK, `{"resourceName":"people/subject","phoneNumbers":[{"canonicalForm":"+14165550123","metadata":{"primary":true,"source":{"type":"PROFILE"}}}]}`)
+					return
+				}
+				if r.URL.Path == "/v1.0/me" {
+					writeJSON(w, http.StatusOK, `{"id":"subject","givenName":"Ada","surname":"Lovelace","mail":"ada@example.test","mobilePhone":"+14165550123"}`)
 					return
 				}
 				if r.URL.Path == "/revoke" {

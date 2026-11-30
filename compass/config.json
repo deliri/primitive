@@ -9,7 +9,7 @@
       "patch": 530
     },
     "release_notes": [
-      "Read which Unicode characters a WOFF2 font maps, from its format 12 or format 4 cmap, within fixed bounds and typed font errors."
+      "Bring five stale TimeMatch tests in line with shipped visitor contact, canonical Google identity scopes, appointment lifetime and single Apple SEQUENCE behaviour; timematch is fully green."
     ]
   }
 }

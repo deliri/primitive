@@ -1154,3 +1154,21 @@ are not in the architecture catalog, which aborts several scans. With those
 two excluded in a throwaway copy, the scans report the same output with and
 without this change. Evidence:
 `/Users/d/code/.evidence/kernel-letter-and-design-pdf/bid-response-cutover/opus-k500/primitive-fontcmap/`.
+
+## RELEASE · v2026.1.530 · timematch fully green · 2026-11-29
+
+Five tests had been red since 483-490 and shipped red through 529. Each was a
+test left behind by a deliberate shipped change; production code is unchanged:
+- Lifetime enum limit 2 -> 3 (LifetimeAppointment, 38fa9773).
+- Visitor permission expects canonical userinfo.email/profile (43eb8101) and
+  now refuses short names as a counterexample.
+- Microsoft visitor booking needs User.Read and reads /me (07b7b38e, 483);
+  added the missing-User.Read consent refusal case.
+- One-shot lifecycle fixtures serve the Google userinfo/People and Outlook /me
+  contact reads the booking grant makes.
+- Apple preservation fixture replaces SEQUENCE:0 instead of adding a second
+  SEQUENCE, which 4924e627 deliberately refuses.
+No customer-facing behaviour was broken. Whole timematch package, vet and
+staticcheck pass. Mutation controls (short Google scope; Outlook booking without
+User.Read) each go red.
+Evidence: /Users/d/code/.evidence/primitive-calendar-date-only/2x files.

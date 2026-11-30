@@ -37,7 +37,7 @@ func enumDoors() []enumDoor {
 	return []enumDoor{
 		door[Provider]("Provider", 3, Provider.String, Provider.IsValid, Provider.MarshalJSON),
 		door[Access]("Access", 2, Access.String, Access.IsValid, Access.MarshalJSON),
-		door[Lifetime]("Lifetime", 2, Lifetime.String, Lifetime.IsValid, Lifetime.MarshalJSON),
+		door[Lifetime]("Lifetime", 3, Lifetime.String, Lifetime.IsValid, Lifetime.MarshalJSON),
 		door[MicrosoftTenant]("MicrosoftTenant", 3, MicrosoftTenant.String, MicrosoftTenant.IsValid, MicrosoftTenant.MarshalJSON),
 		door[AvailabilityState]("AvailabilityState", 2, AvailabilityState.String, AvailabilityState.IsValid, AvailabilityState.MarshalJSON),
 		door[RevokeOutcome]("RevokeOutcome", 3, RevokeOutcome.String, RevokeOutcome.IsValid, RevokeOutcome.MarshalJSON),

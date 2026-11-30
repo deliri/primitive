@@ -18,7 +18,7 @@ func TestVisitorBookingPermissionRequestsProfileAndCalendarTogether(t *testing.T
 		tenant   MicrosoftTenant
 		want     []string
 	}{
-		{name: "Google visitor can match and book with one permission", provider: ProviderGoogle, want: []string{googleScopeFreeBusy, googleScopeOwnedEvents, "openid", "email", "profile", "https://www.googleapis.com/auth/user.phonenumbers.read"}},
+		{name: "Google visitor can match and book with one permission", provider: ProviderGoogle, want: []string{googleScopeFreeBusy, googleScopeOwnedEvents, "openid", "https://www.googleapis.com/auth/userinfo.email", "https://www.googleapis.com/auth/userinfo.profile", "https://www.googleapis.com/auth/user.phonenumbers.read"}},
 		{name: "Outlook personal visitor can match and book with one permission", provider: ProviderMicrosoft, tenant: MicrosoftTenantConsumers, want: []string{microsoftScopeReadWrite, "https://graph.microsoft.com/User.Read"}},
 		{name: "Outlook work visitor can match and book with one permission", provider: ProviderMicrosoft, tenant: MicrosoftTenantOrganizations, want: []string{microsoftScopeReadWrite, "https://graph.microsoft.com/User.Read"}},
 	} {
@@ -47,6 +47,11 @@ func TestVisitorBookingPermissionRequestsProfileAndCalendarTogether(t *testing.T
 				if !strings.Contains(scopes, " "+want+" ") {
 					t.Errorf("visitor permission scopes=%q,want %q in the single redirect", scopes, want)
 				}
+			}
+			// Counterexample (43eb8101): Google grants the canonical names, so
+			// short email/profile requests failed the exact granted-scope check.
+			if strings.Contains(scopes, " email ") || strings.Contains(scopes, " profile ") {
+				t.Fatalf("visitor permission scopes=%q,want canonical userinfo names only", scopes)
 			}
 			if strings.Contains(scopes, "offline_access") || values.Get("access_type") == "offline" || values.Get("state") != state.String() || values.Get("code_challenge") != challenge.String() {
 				t.Fatalf("visitor authorization=%v,want online-only owned state and PKCE", values)
