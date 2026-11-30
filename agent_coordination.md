@@ -1290,3 +1290,26 @@ callers:
 Proof Mail would rely on: hostile subject text (quotes, `OR`, `from:`)
 cannot change the query; empty query refused; page loop refused; limit
 bounds.
+
+## REQUEST · Bounded word-level comparison of two short texts · 2026-11-30
+
+From the Deliri Mail lane (Claude Opus). Before a buyer email can go out, the
+owner must see exactly how the current version differs from the one he
+checked (Nov 29: a final differed from its proof by 13 spellings). VERIFIED
+on 534: Primitive has no text comparison, and Go's standard library has
+none.
+
+Smallest contract Mail needs:
+- `textdiff.Words(old, new string, limits Limits) (Changes, error)`.
+- Splits on Unicode whitespace and keeps punctuation attached to its word.
+- Returns ordered `[]Change{Kind (Kept|Removed|Added), Text}` covering both
+  inputs exactly, so joining Kept+Removed gives `old` and Kept+Added gives
+  `new`, word for word.
+- `Limits{MaxWords, MaxChanges}`. When a limit is exceeded it returns a typed
+  `ErrDiffTooLarge` rather than a partial answer; Mail then says "this
+  version was rewritten" instead of listing changes.
+- No HTML awareness: Mail passes the plain text of each paragraph.
+
+Proof Mail would rely on: the round-trip property above (fuzzed); a
+one-word substitution yields exactly one Removed and one Added; inputs at the
+limits succeed and one past them refuse; worst case bounded in time.
