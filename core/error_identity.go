@@ -729,6 +729,11 @@ const (
 	// ErrLocalTimeFold means a local wall clock matches multiple instants.
 	ErrLocalTimeFold
 
+	// ErrFontContract identifies a malformed, truncated or over-bound font.
+	ErrFontContract
+	// ErrFontCmapUnsupported means a font has no supported Unicode cmap subtable.
+	ErrFontCmapUnsupported
+
 	errorIdentityLimit
 )
 
@@ -1059,6 +1064,8 @@ func errorIdentityDiagnostics() [errorIdentityLimit]errorIdentityDiagnostic {
 		{identity: ErrGmailGrantRejected, text: "gmail OAuth grant refused"},
 		{identity: ErrLocalTimeGap, text: "local wall clock falls in a timezone gap"},
 		{identity: ErrLocalTimeFold, text: "local wall clock falls in a timezone fold"},
+		{identity: ErrFontContract, text: "font contract violation"},
+		{identity: ErrFontCmapUnsupported, text: "font has no supported Unicode character map"},
 	}
 }
 
@@ -1211,8 +1218,11 @@ func errorIdentityParents(identity ErrorIdentity) errorIdentityParentSet {
 		ErrControlPlaneContract, ErrIDContract, ErrSecretStoreContract,
 		ErrStripeContract, ErrPayPalContract, ErrTwilioContract, ErrPlunkContract, ErrLoopsContract, ErrCloudflareContract, ErrGitHubContract, ErrCloudBillingContract, ErrGoogleComputeContract, ErrGmailContract, ErrInstagramContract, ErrTimeMatchContract,
 		ErrCapabilitiesContract, ErrGoModuleContract, ErrGoToolchainContract, ErrGitRepositoryContract,
-		ErrProofLedgerContract, ErrTailnetContract, ErrAccessPermitContract, ErrPermitContract, ErrReportContract) {
+		ErrProofLedgerContract, ErrTailnetContract, ErrAccessPermitContract, ErrPermitContract, ErrReportContract, ErrFontContract) {
 		return oneErrorIdentityParent(ErrPrimitiveContract)
+	}
+	if identity == ErrFontCmapUnsupported {
+		return oneErrorIdentityParent(ErrFontContract)
 	}
 	if errorIdentityIn(identity, ErrAccessPermitDenied, ErrAccessPermitBinding) {
 		return oneErrorIdentityParent(ErrAccessPermitContract)

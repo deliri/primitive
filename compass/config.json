@@ -6,10 +6,10 @@
     "release": {
       "major": 2026,
       "minor": 1,
-      "patch": 529
+      "patch": 530
     },
     "release_notes": [
-      "List bounded Google Calendar events by window for matching, and remove one exact event by ID at its listed revision."
+      "Read which Unicode characters a WOFF2 font maps, from its format 12 or format 4 cmap, within fixed bounds and typed font errors."
     ]
   }
 }

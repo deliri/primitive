@@ -192,6 +192,8 @@ const (
 	PackageWebMCP
 	// PackageTimeMatch owns Google, Microsoft and Apple calendar connection execution.
 	PackageTimeMatch
+	// PackageFontCmap reads the Unicode character map of a WOFF2 font.
+	PackageFontCmap
 	packageIdentityLimit
 )
 
@@ -316,6 +318,7 @@ func PrimitiveArchitecture() ArchitectureCatalog {
 			{Identity: PackageInstagram, Kind: PackageKindProduction, Role: PackageRoleWireProtocol},
 			{Identity: PackageWebMCP, Kind: PackageKindProduction, Role: PackageRoleEffectCapability},
 			{Identity: PackageTimeMatch, Kind: PackageKindProduction, Role: PackageRoleWireProtocol},
+			{Identity: PackageFontCmap, Kind: PackageKindProduction, Role: PackageRoleValueContract},
 		},
 	}
 }
@@ -580,6 +583,7 @@ func packageIdentityTexts() [packageIdentityLimit]string {
 		"instagram",
 		"webmcp",
 		"timematch",
+		"fontcmap",
 	}
 }
 

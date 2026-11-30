@@ -1127,3 +1127,30 @@ on 404/410, conflict on 412. The 366-day window is a new privacy bound chosen
 here, not a Google limit. Same five 527 failures remain; nothing else red.
 9 mutation controls each go red; fuzz 370,094 executions; vet and staticcheck clean.
 Evidence: /Users/d/code/.evidence/primitive-calendar-date-only (files 1x).
+
+## RELEASE · v2026.1.530 · WOFF2 character coverage · 2026-11-29
+
+Claude Opus for the Deliri bid response printer. New package `fontcmap`:
+`ReadWOFF2(font []byte) (Coverage, error)` and `Coverage.Has(rune)` read the
+Unicode characters a WOFF2 font maps from its cmap (format 12 preferred,
+format 4 otherwise). It decodes the table directory and the Brotli stream
+within `FontMaximumBytes` 4 MiB, `StreamMaximumBytes` 32 MiB and
+`RangeMaximum` 65,536. New core identities `ErrFontContract` (parent
+`ErrPrimitiveContract`) and `ErrFontCmapUnsupported` (parent
+`ErrFontContract`); `CmapFormatError` names an unread Unicode subtable
+format. Catalog entry `fontcmap`, value contract. New module dependency
+`github.com/andybalholm/brotli` v1.2.7: Go's standard library has no
+Brotli decoder and WOFF2 requires one.
+
+Proof: the real Inter Latin face (ÿ mapped, Ā and Arabic not); synthetic
+format 12 and 4 fonts; hostile fonts refused (truncation, lying file
+length, compressed size past the end, table longer than the stream,
+offsets, segments, groups and glyph indexes past the end, collections,
+over-bound size); format 6 named. Removing the length check or the group
+bound each fails a test (the second panics). 60 s fuzz, 1.6 M inputs. Vet
+and staticcheck clean. The eight core architecture tests that fail on
+`06feb852` fail identically with this change; `gmail` and `searchconsole`
+are not in the architecture catalog, which aborts several scans. With those
+two excluded in a throwaway copy, the scans report the same output with and
+without this change. Evidence:
+`/Users/d/code/.evidence/kernel-letter-and-design-pdf/bid-response-cutover/opus-k500/primitive-fontcmap/`.
