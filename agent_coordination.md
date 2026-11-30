@@ -1263,3 +1263,30 @@ clean for the whole repository; macOS build has 5 hostfacts Linux-only
 helpers in untagged files (not restructured here). gosec not installed;
 witness-lint not run. Evidence: /Users/d/code/.evidence/primitive-green-534,
 /data/evidence/primitive/2026-11-29/claude-firestoredocuments-534 (Furnace).
+
+## REQUEST · Bounded read-only Gmail message search · 2026-11-30
+
+From the Deliri Mail lane (Claude Opus). Deliri's owner needs to find and read
+back his own business mail in the Admin (sent bid emails, buyer replies)
+without leaving it. VERIFIED on 534: `ListThreads` takes only
+`ThreadFilterInbox` or `ThreadFilterUnread`, and `SearchRecentReply` answers
+one fixed question; there is no general search. Google documents
+`users.messages.list` with `q` under `gmail.readonly`; no new scope.
+
+Smallest contract Mail needs. Closed and typed, with no free-text `q` from
+callers:
+- `SearchMessages(MessageSearchRequest{Access, Policy, Query, Limit, After})`.
+- `MessageSearchQuery{Label, From, To, Subject, Since, Until}`. `Label` is a
+  closed enum: Inbox, Sent, Any. `From` and `To` are optional exact
+  addresses. `Subject` is an optional phrase, bounded and quoted by
+  Primitive. `Since` and `Until` are optional civil days. At least one field
+  is required.
+- `Limit` 1..20. `After` is the existing `PageToken`.
+- Returns `MessageSearchPage{Messages []{ID MessageID, Thread ThreadID},
+  Next PageToken}`, IDs only; callers then use the existing exact reads.
+- Primitive builds `q` itself from the typed fields, escaping any quotes, so
+  a caller's text can never add Gmail operators.
+
+Proof Mail would rely on: hostile subject text (quotes, `OR`, `from:`)
+cannot change the query; empty query refused; page loop refused; limit
+bounds.
