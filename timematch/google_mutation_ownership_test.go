@@ -231,6 +231,16 @@ func (s *googleOwnedProviderState) serve(t *testing.T, w http.ResponseWriter, r 
 		return
 	}
 	if r.Method == http.MethodGet {
+		// The delete-absence read asks only for id and status. It reveals no
+		// appointment details, so it is not counted as a detail reply.
+		if r.URL.Query().Get("fields") == "id,status" {
+			status := "confirmed"
+			if s.deleted {
+				status = "cancelled"
+			}
+			writeJSON(w, 200, `{"id":"`+s.event.ID+`","status":"`+status+`"}`)
+			return
+		}
 		s.detailReplies++
 		s.emit(t, w)
 		return
@@ -287,7 +297,9 @@ func TestGoogleOwnedMutationStatefulLayerTriad(t *testing.T) {
 		{name: "later native page establishes owned revision", marker: eventIDFixture, paginate: true, remove: true, wantEffects: 1},
 		{name: "foreign event with valid same ID is untouched", marker: "foreign0", remove: true, want: core.ErrTimeMatchIndeterminate},
 		{name: "missing marker never authorizes update", want: core.ErrTimeMatchIndeterminate},
-		{name: "missing marker never authorizes recovery receipt", recover: true, want: core.ErrTimeMatchIndeterminate},
+		// A 409 for the deterministic ID with no owned marker is a definitive
+		// foreign holder of that ID, not an unknown outcome (49394211).
+		{name: "missing marker never authorizes recovery receipt", recover: true, want: core.ErrTimeMatchConflict},
 		{name: "delete race loses revision and never retries", marker: eventIDFixture, remove: true, race: true, want: core.ErrTimeMatchConflict},
 		{name: "patch race loses revision and never overwrites foreign event", marker: eventIDFixture, race: true, want: core.ErrTimeMatchConflict},
 		{name: "recovery race never downloads replacement appointment", marker: eventIDFixture, recover: true, race: true, want: core.ErrTimeMatchIndeterminate},
