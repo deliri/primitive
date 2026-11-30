@@ -5,17 +5,20 @@ type sealedProjection interface{ gmailSealedProjection() }
 type capabilityWrapper interface{ gmailCapabilityWrapper() }
 type internalFlow interface{ gmailInternalFlow() }
 
-func (ThreadListRequest) gmailProtocolFact()  {}
-func (ThreadReadRequest) gmailProtocolFact()  {}
-func (MessageReadRequest) gmailProtocolFact() {}
-func (RefreshRequest) gmailProtocolFact()     {}
+func (ThreadListRequest) gmailProtocolFact()     {}
+func (ThreadReadRequest) gmailProtocolFact()     {}
+func (MessageReadRequest) gmailProtocolFact()    {}
+func (AttachmentReadRequest) gmailProtocolFact() {}
+func (RefreshRequest) gmailProtocolFact()        {}
 
-func (ThreadPage) gmailSealedProjection()    {}
-func (Thread) gmailSealedProjection()        {}
-func (MessageHeader) gmailSealedProjection() {}
-func (Recipient) gmailSealedProjection()     {}
-func (Recipients) gmailSealedProjection()    {}
-func (Message) gmailSealedProjection()       {}
+func (ThreadPage) gmailSealedProjection()        {}
+func (Thread) gmailSealedProjection()            {}
+func (MessageHeader) gmailSealedProjection()     {}
+func (Recipient) gmailSealedProjection()         {}
+func (Recipients) gmailSealedProjection()        {}
+func (Message) gmailSealedProjection()           {}
+func (Attachment) gmailSealedProjection()        {}
+func (AttachmentReceipt) gmailSealedProjection() {}
 
 func (Client) gmailCapabilityWrapper()                       {}
 func (Server) gmailCapabilityWrapper()                       {}

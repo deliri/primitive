@@ -227,11 +227,13 @@ type mimePartWire struct {
 	Parts    []mimePartWire `json:"parts"`
 }
 
-// Gmail body data uses base64url. Attachments may have a separate ID that
-// this projection does not request.
+// Gmail body data uses base64url. An attachment has a separate ID and size
+// instead; its bytes are fetched by ReadAttachment.
 // https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages.attachments#MessagePartBody
 type mimeBodyWire struct {
-	Data base64URLWire `json:"data"`
+	Data         base64URLWire `json:"data"`
+	AttachmentID AttachmentID  `json:"attachmentId,omitzero"`
+	Size         int64         `json:"size,omitzero"`
 }
 
 type mimeTypeWire string
@@ -244,6 +246,9 @@ func (w messageWire) project(request MessageReadRequest) (Message, error) {
 	}
 	out := Message{ID: w.ID, Thread: w.Thread, Kind: BodyUnavailable}
 	if err := w.Payload.collectBody(0, &out); err != nil {
+		return Message{}, err
+	}
+	if err := w.Payload.collectAttachments("", 0, &out.Attachments); err != nil {
 		return Message{}, err
 	}
 	if out.Text != "" {

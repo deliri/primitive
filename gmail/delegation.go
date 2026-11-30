@@ -228,36 +228,44 @@ func (s *delegatedMailbox) mint(ctx context.Context) (googleidentity.DelegatedAc
 }
 
 func readWithAccess[T any](ctx context.Context, access Access, request mailboxRead) (T, error) {
+	return withAccess(ctx, access, request.policy, func(ctx context.Context, token core.OAuthClientSecret) (T, error) {
+		return readJSON[T](ctx, token, request)
+	})
+}
+
+// withAccess runs one bearer read, repeating it once after HTTP 401 with a
+// renewed delegated bearer.
+func withAccess[T any](ctx context.Context, access Access, policy exchange.OperationPolicy, run func(context.Context, core.OAuthClientSecret) (T, error)) (T, error) {
 	if access.delegated == nil {
-		return readJSON[T](ctx, access.token, request)
+		return run(ctx, access.token)
 	}
 	var zero T
-	ctx, cancel, err := temporal.WithTimeout(temporal.TimeoutRequest{Parent: ctx, Duration: request.policy.OperationTimeout})
+	ctx, cancel, err := temporal.WithTimeout(temporal.TimeoutRequest{Parent: ctx, Duration: policy.OperationTimeout})
 	if err != nil {
 		return zero, errors.Join(core.ErrGmailContract, err)
 	}
 	defer cancel()
-	got, generation, err := readDelegated[T](ctx, access.delegated, request)
+	got, generation, err := readDelegated(ctx, access.delegated, run)
 	if generation == 0 || !hasProviderStatus(err, http.StatusUnauthorized) {
 		return got, err
 	}
 	if err := access.delegated.invalidate(generation); err != nil {
 		return zero, errors.Join(core.ErrGmailConsent, err)
 	}
-	got, generation, err = readDelegated[T](ctx, access.delegated, request)
+	got, generation, err = readDelegated(ctx, access.delegated, run)
 	if generation != 0 && hasProviderStatus(err, http.StatusUnauthorized) {
 		return zero, errors.Join(err, access.delegated.invalidate(generation))
 	}
 	return got, err
 }
 
-func readDelegated[T any](ctx context.Context, source *delegatedMailbox, request mailboxRead) (T, uint64, error) {
+func readDelegated[T any](ctx context.Context, source *delegatedMailbox, run func(context.Context, core.OAuthClientSecret) (T, error)) (T, uint64, error) {
 	lease, err := source.borrow(ctx)
 	if err != nil {
 		var zero T
 		return zero, 0, err
 	}
-	got, err := readJSON[T](ctx, lease.secret, request)
+	got, err := run(ctx, lease.secret)
 	if err := errors.Join(err, lease.secret.Close()); err != nil {
 		var zero T
 		return zero, lease.generation, err

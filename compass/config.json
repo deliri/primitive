@@ -6,10 +6,10 @@
     "release": {
       "major": 2026,
       "minor": 1,
-      "patch": 531
+      "patch": 532
     },
     "release_notes": [
-      "Bring five stale TimeMatch tests in line with shipped visitor contact, canonical Google identity scopes, appointment lifetime and single Apple SEQUENCE behaviour; timematch is fully green."
+      "List Gmail attachments on the exact-message read and stream one attachment under a hard byte limit with the SHA-256 of exactly the bytes delivered."
     ]
   }
 }

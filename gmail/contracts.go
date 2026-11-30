@@ -219,6 +219,8 @@ type Message struct {
 	Kind   BodyKind
 	Text   PlainText
 	HTML   HTMLText
+	// Attachments lists named parts in tree order; nil when there are none.
+	Attachments []Attachment
 }
 
 func (m Message) Validate() error {
@@ -228,5 +230,9 @@ func (m Message) Validate() error {
 		m.Kind == BodyHTML && (m.Text != "" || m.HTML == "") {
 		return core.ErrGmailResponse
 	}
-	return errors.Join(m.ID.Validate(), m.Thread.Validate(), m.Kind.Validate())
+	errs := []error{m.ID.Validate(), m.Thread.Validate(), m.Kind.Validate()}
+	for _, attachment := range m.Attachments {
+		errs = append(errs, attachment.Validate())
+	}
+	return errors.Join(errs...)
 }

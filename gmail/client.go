@@ -3,6 +3,7 @@ package gmail
 import (
 	"context"
 	"errors"
+	"io"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -17,7 +18,7 @@ const (
 	mailboxEndpoint      = "https://gmail.googleapis.com/gmail/v1/users/me"
 	threadListFields     = "threads(id),nextPageToken"
 	threadMetadataFields = "id,messages(id,threadId,internalDate,labelIds,payload(headers(name,value)))"
-	mimeLeafFields       = "mimeType,filename,headers(name,value),body(data)"
+	mimeLeafFields       = "mimeType,filename,headers(name,value),body(data,attachmentId,size)"
 	messageFields        = "id,threadId,labelIds,payload(" + mimeLeafFields + ",parts(" + mimeLeafFields + ",parts(" + mimeLeafFields + ",parts(" + mimeLeafFields + "))))"
 	responseMaximumBytes = 256 * 1024
 )
@@ -99,34 +100,42 @@ func (mailboxRead) gmailInternalFlow() {}
 
 func readJSON[T any](ctx context.Context, token core.OAuthClientSecret, request mailboxRead) (T, error) {
 	var zero T
+	body := responseBuffer{limit: responseMaximumBytes}
+	defer body.clear()
+	if err := download(ctx, token, request, &body); err != nil {
+		return zero, err
+	}
+	return decodeProvider[T](body.data)
+}
+
+// download performs one bearer GET and streams an expected JSON body.
+func download(ctx context.Context, token core.OAuthClientSecret, request mailboxRead, destination io.Writer) error {
 	target, err := core.ParseHTTPEndpoint(request.path)
 	if err != nil {
-		return zero, errors.Join(core.ErrGmailContract, err)
+		return errors.Join(core.ErrGmailContract, err)
 	}
 	name, err := core.ParseHTTPHeaderName("Authorization")
 	if err != nil {
-		return zero, errors.Join(core.ErrGmailContract, err)
+		return errors.Join(core.ErrGmailContract, err)
 	}
 	bearer, err := token.CopyBytes()
 	if err != nil {
-		return zero, errors.Join(core.ErrGmailConsent, err)
+		return errors.Join(core.ErrGmailConsent, err)
 	}
 	defer clear(bearer)
-	body := responseBuffer{limit: responseMaximumBytes}
-	defer body.clear()
 	response, err := exchange.Download(exchange.DownloadCall{
 		Context: ctx, Client: request.client.network, Policy: streamPolicy(request.policy),
 		Request: exchange.DownloadRequest{
 			Target: target, Semantics: exchange.RequestSemantics{Method: exchange.MethodGet, Replay: exchange.ReplaySingleAttempt},
 			SecretHeaders:  []exchange.SecretHeader{{Name: name, Value: bearer, Scheme: exchange.SecretHeaderBearer}},
 			ExpectedStatus: core.HTTPStatusOK(), ExpectedResponseContentType: core.HTTPMediaTypeJSON(),
-			Destination: &body,
+			Destination: destination,
 		},
 	})
 	if err != nil {
-		return zero, responseFailure(response.Metadata, err)
+		return responseFailure(response.Metadata, err)
 	}
-	return decodeProvider[T](body.data)
+	return nil
 }
 
 func streamPolicy(p exchange.OperationPolicy) exchange.StreamPolicy {

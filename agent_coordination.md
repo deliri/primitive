@@ -1172,3 +1172,30 @@ No customer-facing behaviour was broken. Whole timematch package, vet and
 staticcheck pass. Mutation controls (short Google scope; Outlook booking without
 User.Read) each go red.
 Evidence: /Users/d/code/.evidence/primitive-calendar-date-only/2x files.
+
+## START · Read-only Gmail attachments · 2026-11-29
+
+Deliri Mail cannot see or file what a buyer attached. VERIFIED on 531: the
+full read masked body(data) only, skipped every part with a file name, and no
+attachments.get call existed. gmail.readonly covers attachments.get. No send,
+label or modify; no content check claims a file is safe.
+
+## RELEASE · v2026.1.532 · Read-only Gmail attachments · 2026-11-29
+
+Message gains Attachments []Attachment{ID, Name, Type, DeclaredBytes}: each
+leaf with a file name, except a multipart/related child with a Content-ID not
+marked Content-Disposition attachment (an image the HTML embeds by cid:).
+Names are display text only: controls become U+FFFD, cut to 255 bytes at a
+rune boundary, separators kept. ReadAttachment(AttachmentReadRequest{Access,
+Policy, Message, Attachment, Limit, Destination}) streams attachments.get
+fields=data through a bounded decoder (64-byte framing, 4096-character
+windows, strict base64url, exact padding) into the writer and returns
+AttachmentReceipt{Bytes, SHA256} via core.DigestWriter. Limit 1..50 MiB;
+past it ErrExchangeBodyLimit. Body projection is unchanged: a golden passes on
+531 and 532. The full read's field mask now adds attachmentId and size.
+Message is no longer comparable; Kernel bridge/gmail clients_test.go compares
+it with != and needs reflect.DeepEqual at adoption.
+Also fixed pre-existing staticcheck S1011 in mail_ingress_fuzz_test.go.
+14 mutants each red (3 survivors in round 1 led to new cases); fuzz 826,108
+and 555,749 executions; gmail package, vet and staticcheck clean.
+Evidence: /Users/d/code/.evidence/primitive-gmail-attachments.

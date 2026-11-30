@@ -34,6 +34,15 @@
 //     separate attachment ID. The SDK admits inline UTF-8 text/plain and
 //     text/html up to 16 KiB each. Plain text retains preference when both
 //     exist. HTML is decoded data for a caller-controlled display boundary.
+//     Each leaf with a file name is listed as an Attachment (ID, display name,
+//     declared type and size), except a multipart/related child with a
+//     Content-ID that is not Content-Disposition attachment: an image the
+//     HTML embeds by cid:. Names are untrusted display text, never a path.
+//
+//   - AttachmentReadRequest → AttachmentReceipt: attachments.get with
+//     fields=data streams base64url to the caller's writer under a hard byte
+//     limit (at most 50 MiB) and returns the count and SHA-256 of exactly the
+//     bytes delivered. No content check claims a file is safe.
 //
 //   - ConsentRequest → RefreshToken: exchange an owner-collected offline code
 //     for the exact read-only and send scope set and verify the Gmail profile.
@@ -58,7 +67,8 @@
 // Date search: https://developers.google.com/workspace/gmail/api/guides/filtering
 //
 // // The SDK's operation bounds are local policy. It refuses redirects and
-// withholds drafts, remote HTML and attachments on the read path.
+// withholds drafts and remote HTML on the read path; attachment bytes move
+// only through ReadAttachment.
 //
 // Mail send: https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/send
 // Multipart media: https://developers.google.com/workspace/gmail/api/guides/uploads

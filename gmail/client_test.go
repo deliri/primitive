@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"reflect"
 	"slices"
 	"strings"
 	"sync/atomic"
@@ -180,7 +181,7 @@ func TestGmailNativeReadThroughServer(t *testing.T) {
 			nativeFixtureWrite(t, w, http.StatusOK, thread)
 		case "/gmail/v1/users/me/messages/message_b":
 			if query.Get("format") != "full" || !strings.HasPrefix(query.Get("fields"), "id,threadId,labelIds,payload(") ||
-				strings.Contains(query.Get("fields"), "attachmentId") {
+				!strings.Contains(query.Get("fields"), "body(data,attachmentId,size)") {
 				t.Errorf("message query = %q", r.URL.RawQuery)
 			}
 			nativeFixtureWrite(t, w, http.StatusOK, message)
@@ -216,8 +217,9 @@ func TestGmailNativeReadThroughServer(t *testing.T) {
 		t.Fatalf("message header = %+v", got)
 	}
 	gotMessage, err := server.ReadMessage().Execute(t.Context(), MessageReadRequest{Access: access, Policy: refresh.Policy, Thread: fixtureThread, Message: fixtureMessage})
-	want := Message{ID: fixtureMessage, Thread: fixtureThread, Kind: BodyPlainText, Text: "Hello ✓\n", HTML: "<p>Hello</p>"}
-	if err != nil || gotMessage != want || calls.Load() != 5 {
+	// The named part is listed, never decoded: its inline bytes are invalid.
+	want := Message{ID: fixtureMessage, Thread: fixtureThread, Kind: BodyPlainText, Text: "Hello ✓\n", HTML: "<p>Hello</p>", Attachments: []Attachment{{Name: "private.txt", Type: "text/plain"}}}
+	if err != nil || !reflect.DeepEqual(gotMessage, want) || calls.Load() != 5 {
 		t.Fatalf("message, calls, error = (%+v,%d,%v), want (%+v,5,nil)", gotMessage, calls.Load(), err, want)
 	}
 }
@@ -286,7 +288,7 @@ func TestGmailNativeProviderBoundaries(t *testing.T) {
 				nativeFixtureWrite(t, w, tc.status, body)
 			})
 			got, err := server.ReadMessage().Execute(t.Context(), MessageReadRequest{Access: fixtureAccess(t), Policy: fixturePolicy(t), Thread: fixtureThread, Message: fixtureMessage})
-			if got != (Message{}) || !errors.Is(err, tc.want) || calls.Load() != 1 || strings.Contains(fmt.Sprint(err), "private-provider-text") {
+			if !reflect.DeepEqual(got, Message{}) || !errors.Is(err, tc.want) || calls.Load() != 1 || strings.Contains(fmt.Sprint(err), "private-provider-text") {
 				t.Fatalf("message, error and calls = (%+v,%v,%d), want zero, %v and one call", got, err, calls.Load(), tc.want)
 			}
 			if tc.status == 429 {

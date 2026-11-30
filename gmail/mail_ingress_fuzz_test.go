@@ -213,12 +213,10 @@ func FuzzGmailReplyMetadataResponse(f *testing.F) {
 	message := messageMetadataWire{messageHeaderWire: sentHeaderFixture(f, request),
 		Snippet: "  Synthetic &amp; preview   line  ",
 	}
-	for _, h := range []headerWire{
-		{Name: "Subject", Value: headerValueWire(request.Subject)},
-		{Name: "References", Value: "<first@example.invalid>\r\n <second@example.invalid>"},
-	} {
-		message.Payload.Headers = append(message.Payload.Headers, h)
-	}
+	message.Payload.Headers = append(message.Payload.Headers,
+		headerWire{Name: "Subject", Value: headerValueWire(request.Subject)},
+		headerWire{Name: "References", Value: "<first@example.invalid>\r\n <second@example.invalid>"},
+	)
 	f.Add(encodeFixture(f, message))
 	message.Labels = []labelWire{labelInbox}
 	message.Payload.Headers[0] = headerWire{Name: "From", Value: "Buyer <buyer@example.invalid>"}

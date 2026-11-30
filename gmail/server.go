@@ -81,6 +81,9 @@ func (s Server) ReadMessageMetadata() Operation[MessageReadRequest, MessageMetad
 func (s Server) ReadMessage() Operation[MessageReadRequest, Message] {
 	return bindOperation(s, s.client.ReadMessage)
 }
+func (s Server) ReadAttachment() Operation[AttachmentReadRequest, AttachmentReceipt] {
+	return bindOperation(s, s.client.ReadAttachment)
+}
 
 func bindOperation[Request core.Validatable, Response core.Validatable](s Server, run func(context.Context, Request) (Response, error)) Operation[Request, Response] {
 	if err := s.Validate(); err != nil {

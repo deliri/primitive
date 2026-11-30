@@ -3,6 +3,7 @@ package gmail
 import (
 	"encoding/base64"
 	"errors"
+	"reflect"
 	"slices"
 	"testing"
 
@@ -100,6 +101,8 @@ func FuzzMessageBodyIngress(f *testing.F) {
 	f.Add(encodeFixture(f, messageWire{ID: fixtureMessage, Thread: fixtureThread, Payload: mimePartWire{Type: "text/html"}}))
 	f.Add([]byte(`{"id":"message_b","threadId":"thread_a","payload":{"mimeType":"text/html","body":{"data":"PHA-eDwvcD4"}}}`))
 	f.Add([]byte(`{"id":"message_b","threadId":"thread_a","payload":{"mimeType":"text/plain","body":{"data":"***"}}}`))
+	f.Add([]byte(`{"id":"message_b","threadId":"thread_a","payload":{"mimeType":"application/pdf","filename":"../a\u0000.pdf","body":{"attachmentId":"ANG-x_1","size":42}}}`))
+	f.Add([]byte(`{"id":"message_b","threadId":"thread_a","payload":{"mimeType":"multipart/related","parts":[{"mimeType":"image/png","filename":"logo.png","headers":[{"name":"Content-ID","value":"<l>"}],"body":{"attachmentId":"ANG","size":1}}]}}`))
 	f.Fuzz(func(t *testing.T, data []byte) {
 		wire, err := decodeProvider[messageWire](data)
 		if err != nil {
@@ -110,13 +113,21 @@ func FuzzMessageBodyIngress(f *testing.F) {
 		}
 		got, err := wire.project(MessageReadRequest{Thread: fixtureThread, Message: fixtureMessage})
 		if err != nil {
-			if !errors.Is(err, core.ErrGmailContract) || got != (Message{}) {
+			if !errors.Is(err, core.ErrGmailContract) || !reflect.DeepEqual(got, Message{}) {
 				t.Fatalf("message refusal = (%+v,%v)", got, err)
 			}
 			return
 		}
 		if got.Validate() != nil || got.ID != fixtureMessage || got.Thread != fixtureThread || slices.Contains(wire.Labels, labelDraft) {
 			t.Fatalf("message escaped ownership = %+v", got)
+		}
+		for _, attachment := range got.Attachments {
+			if attachment.Validate() != nil || len(attachment.Name) > attachmentNameMaximum {
+				t.Fatalf("attachment escaped its bounds = %+v", attachment)
+			}
+		}
+		if leaf := wire.Payload; leaf.Filename != "" && len(leaf.Parts) == 0 && (len(got.Attachments) != 1 || got.Attachments[0].ID != leaf.Body.AttachmentID || got.Attachments[0].DeclaredBytes != uint64(leaf.Body.Size)) {
+			t.Fatalf("named leaf payload = %+v, want exactly its own attachment", got.Attachments)
 		}
 		if wire.Payload.Type == "text/plain" && wire.Payload.Filename == "" && wire.Payload.Body.Data != "" {
 			raw := string(wire.Payload.Body.Data)
