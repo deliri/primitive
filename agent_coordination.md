@@ -1155,7 +1155,7 @@ two excluded in a throwaway copy, the scans report the same output with and
 without this change. Evidence:
 `/Users/d/code/.evidence/kernel-letter-and-design-pdf/bid-response-cutover/opus-k500/primitive-fontcmap/`.
 
-## RELEASE · v2026.1.530 · timematch fully green · 2026-11-29
+## RELEASE · v2026.1.531 · timematch fully green · 2026-11-29
 
 Five tests had been red since 483-490 and shipped red through 529. Each was a
 test left behind by a deliberate shipped change; production code is unchanged:

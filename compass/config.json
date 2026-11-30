@@ -6,7 +6,7 @@
     "release": {
       "major": 2026,
       "minor": 1,
-      "patch": 530
+      "patch": 531
     },
     "release_notes": [
       "Bring five stale TimeMatch tests in line with shipped visitor contact, canonical Google identity scopes, appointment lifetime and single Apple SEQUENCE behaviour; timematch is fully green."
