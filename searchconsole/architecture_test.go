@@ -4,7 +4,7 @@ import (
 	"go/ast"
 	"go/parser"
 	"go/token"
-	"io/fs"
+	"os"
 	"slices"
 	"strings"
 	"testing"
@@ -12,14 +12,26 @@ import (
 
 func TestSearchConsoleProductionStructRoles(t *testing.T) {
 	t.Parallel()
-	packages, err := parser.ParseDir(token.NewFileSet(), ".", func(file fs.FileInfo) bool {
-		return !strings.HasSuffix(file.Name(), "_test.go")
-	}, 0)
-	if err != nil || packages["searchconsole"] == nil {
-		t.Fatalf("SDK source parse = %v, want package searchconsole", err)
+	entries, err := os.ReadDir(".")
+	if err != nil {
+		t.Fatalf("SDK source read = %v, want nil", err)
+	}
+	var files []*ast.File
+	for _, entry := range entries {
+		if entry.IsDir() || !strings.HasSuffix(entry.Name(), ".go") || strings.HasSuffix(entry.Name(), "_test.go") {
+			continue
+		}
+		file, err := parser.ParseFile(token.NewFileSet(), entry.Name(), nil, parser.SkipObjectResolution)
+		if err != nil || file.Name.Name != "searchconsole" {
+			t.Fatalf("SDK source parse %s = %v, want package searchconsole", entry.Name(), err)
+		}
+		files = append(files, file)
+	}
+	if len(files) == 0 {
+		t.Fatal("SDK source parse found no production files")
 	}
 	var structs, classified []string
-	for _, file := range packages["searchconsole"].Files {
+	for _, file := range files {
 		for _, decl := range file.Decls {
 			switch d := decl.(type) {
 			case *ast.GenDecl:

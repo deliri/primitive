@@ -15,6 +15,16 @@ const (
 // https://developers.google.com/workspace/calendar/api/v3/reference/events
 type EventAlerts []temporal.Duration
 
+// NewEventAlerts admits lead times before an event's start: whole minutes,
+// at most 28 days, distinct, and at most five.
+func NewEventAlerts(leads ...temporal.Duration) (EventAlerts, error) {
+	alerts := EventAlerts(leads)
+	if err := alerts.Validate(); err != nil {
+		return nil, err
+	}
+	return alerts, nil
+}
+
 func (a EventAlerts) Validate() error {
 	if len(a) > maximumEventAlerts {
 		return core.ErrTimeMatchContract

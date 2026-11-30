@@ -12,9 +12,9 @@ import (
 	"net/mail"
 	"net/textproto"
 	"strings"
-	"time"
 
 	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2026/temporal"
 )
 
 // PrepareMessage builds the exact RFC 5322 message before any provider call.
@@ -89,8 +89,16 @@ func bodyResult(body *bytes.Buffer, err error) ([]byte, error) {
 	return body.Bytes(), nil
 }
 
+// rfc5322DateLayout is Go's RFC1123Z reference layout.
+const rfc5322DateLayout temporal.TimeLayout = "Mon, 02 Jan 2006 15:04:05 -0700"
+
 func writeMessageHeaders(out *bytes.Buffer, r MessagePrepareRequest) error {
-	at, err := r.At.Time()
+	// RFC 5322 date-time in the RFC 1123 numeric-zone form, through Temporal.
+	utc, err := temporal.NewLocation(temporal.LocationUTC)
+	if err != nil {
+		return err
+	}
+	date, err := utc.Format(r.At, rfc5322DateLayout)
 	if err != nil {
 		return err
 	}
@@ -105,7 +113,7 @@ func writeMessageHeaders(out *bytes.Buffer, r MessagePrepareRequest) error {
 		{"Bcc", formatRecipients(r.Recipients.Bcc)},
 		{"Subject", mime.QEncoding.Encode("UTF-8", string(r.Subject))},
 		{"Message-ID", string(r.RFCID)},
-		{"Date", at.Format(time.RFC1123Z)},
+		{"Date", date},
 		{"MIME-Version", "1.0"},
 		{sendDigestHeader, digest},
 	}

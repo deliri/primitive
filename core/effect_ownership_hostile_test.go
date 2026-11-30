@@ -452,8 +452,9 @@ func declaredRealWorldImports() (realWorldImportInventory, error) {
 		// GCS owns its provider client's HTTP transport and shutdown.
 		// Cloudbilling and Googlecompute name only the official SDK's native client
 		// shape and status constants; their requests cross Exchange boundaries.
-		// TimeMatch names only HTTP status constants; every request crosses Exchange.
-		realWorldImportOwners(realWorldSubstrateHTTP, PackageExchange, PackageGoogleIdentity, PackageGCSObjects, PackageTailnet, PackageCloudBilling, PackageGoogleCompute, PackageTimeMatch),
+		// TimeMatch, Gmail and Search Console name only HTTP status constants;
+		// every request crosses Exchange.
+		realWorldImportOwners(realWorldSubstrateHTTP, PackageExchange, PackageGoogleIdentity, PackageGCSObjects, PackageTailnet, PackageCloudBilling, PackageGoogleCompute, PackageTimeMatch, PackageGmail, PackageSearchConsole),
 		// Hostfacts reads the zone database; Temporal alone owns wall-clock observation.
 		// Exchange, GCS objects, Runnercontrol and Background carry time.Time
 		// values only; the call inventory keeps observation with Temporal.
@@ -492,7 +493,7 @@ func declaredRealWorldCalls() (realWorldCallInventory, error) {
 		{owner: PackageHostFacts, substrate: realWorldSubstrateOperatingSystem, selector: "Setenv", count: 1},
 		{owner: PackageHostFacts, substrate: realWorldSubstrateOperatingSystem, selector: "Unsetenv", count: 1},
 		{owner: PackageTemporal, substrate: realWorldSubstrateClock, selector: "LoadLocationFromTZData", count: 1},
-		{owner: PackageTemporal, substrate: realWorldSubstrateClock, selector: "Month", count: 4},
+		{owner: PackageTemporal, substrate: realWorldSubstrateClock, selector: "Month", count: 6},
 		{owner: PackageTemporal, substrate: realWorldSubstrateClock, selector: "Weekday", count: 1},
 		{owner: PackageHostFacts, substrate: realWorldSubstrateUnix, selector: "IoctlGetWinsize", count: 1},
 		{owner: PackageCore, substrate: realWorldSubstrateOperatingSystem, selector: "IsPathSeparator", count: 2},
@@ -518,7 +519,7 @@ func declaredRealWorldCalls() (realWorldCallInventory, error) {
 		{owner: PackageProcess, substrate: realWorldSubstrateSyscall, selector: "Dup", count: 1},
 		{owner: PackageProcess, substrate: realWorldSubstrateSyscall, selector: "Getpgid", count: 1},
 		// Exchange owns HTTP: response control, cookie parsing and status text.
-		{owner: PackageExchange, substrate: realWorldSubstrateHTTP, selector: "NewResponseController", count: 2},
+		{owner: PackageExchange, substrate: realWorldSubstrateHTTP, selector: "NewResponseController", count: 3},
 		{owner: PackageExchange, substrate: realWorldSubstrateHTTP, selector: "ParseCookie", count: 1},
 		{owner: PackageExchange, substrate: realWorldSubstrateHTTP, selector: "StatusText", count: 1},
 		// Googleidentity names provider status text; it already owns its HTTP door.
@@ -553,8 +554,8 @@ func declaredRealWorldCalls() (realWorldCallInventory, error) {
 		{owner: PackageExchange, substrate: realWorldSubstrateHTTP, selector: "Redirect", count: 1},
 		{owner: PackageExchange, substrate: realWorldSubstrateHTTP, selector: "SetCookie", count: 1},
 		{owner: PackageHostFacts, substrate: realWorldSubstrateClock, selector: "LoadLocation", count: 1},
-		{owner: PackageTemporal, substrate: realWorldSubstrateClock, selector: "Duration", count: 6},
-		{owner: PackageTemporal, substrate: realWorldSubstrateClock, selector: "Date", count: 5},
+		{owner: PackageTemporal, substrate: realWorldSubstrateClock, selector: "Duration", count: 10},
+		{owner: PackageTemporal, substrate: realWorldSubstrateClock, selector: "Date", count: 9},
 		{owner: PackageTemporal, substrate: realWorldSubstrateClock, selector: "NewTicker", count: 1},
 		{owner: PackageTemporal, substrate: realWorldSubstrateClock, selector: "NewTimer", count: 1},
 		{owner: PackageTemporal, substrate: realWorldSubstrateClock, selector: "Now", count: 1},

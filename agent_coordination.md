@@ -1215,3 +1215,24 @@ Five existing tests that pinned the old closed list were moved to the new one;
 on 532 and 533. Mutants JOD at 0, 2 or 4 digits each red. Fuzz four parser and
 wire targets 1.3M-2.0M executions. currency, payment, cloudbilling, vet and
 staticcheck clean. Evidence: /Users/d/code/.evidence/primitive-currency-jod.
+
+## Core architecture catalog: gmail and searchconsole registered · 2026-11-29
+
+Eight core tests were red because gmail (512) and searchconsole were never in
+core's compiler-owned PackageIdentity catalog; every landed-package scan then
+refused, masking four other checks since 512. Registered both (production,
+wire protocol). The unmasked findings were fixed at their source: gmail now
+formats its Date header and bounds through Temporal (no time import; Date
+bytes proved identical on 533), searchconsole refuses IP literals with
+net/netip (equivalence test and fuzz vs net.ParseIP); declared HTTP owners;
+stale Temporal/Exchange call counts; provider contracts for single-provider
+Core vocabulary and a coherent admission for CheckedIntFromUint64 (Kernel
+uses it); doc comments; ValidatedJSONMarshaler witnesses (optionalDelegationText
+gains Validate); producer doors ParsePDFName, ParseSearchMessageID,
+NewEventAlerts. Pre-existing staticcheck findings in searchconsole and
+googleidentity fixed. core, gmail, searchconsole, googleidentity, timematch,
+vet and staticcheck clean. NOT released: the whole repository is still red in
+ten packages on unmodified 533 (firestoredocuments needs an emulator;
+gotoolchain needs retained Linux artifacts; about a dozen drift failures in
+attest, exchange, filestore, hostfacts, receipt, release, runnercontrol,
+gitrepo, gotoolchain). Triage: /Users/d/code/.evidence/primitive-core-registry.

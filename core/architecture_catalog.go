@@ -194,6 +194,10 @@ const (
 	PackageTimeMatch
 	// PackageFontCmap reads the Unicode character map of a WOFF2 font.
 	PackageFontCmap
+	// PackageGmail owns typed Gmail read, attachment and send wire contracts.
+	PackageGmail
+	// PackageSearchConsole owns bounded Search Console read wire contracts.
+	PackageSearchConsole
 	packageIdentityLimit
 )
 
@@ -319,6 +323,8 @@ func PrimitiveArchitecture() ArchitectureCatalog {
 			{Identity: PackageWebMCP, Kind: PackageKindProduction, Role: PackageRoleEffectCapability},
 			{Identity: PackageTimeMatch, Kind: PackageKindProduction, Role: PackageRoleWireProtocol},
 			{Identity: PackageFontCmap, Kind: PackageKindProduction, Role: PackageRoleValueContract},
+			{Identity: PackageGmail, Kind: PackageKindProduction, Role: PackageRoleWireProtocol},
+			{Identity: PackageSearchConsole, Kind: PackageKindProduction, Role: PackageRoleWireProtocol},
 		},
 	}
 }
@@ -584,6 +590,8 @@ func packageIdentityTexts() [packageIdentityLimit]string {
 		"webmcp",
 		"timematch",
 		"fontcmap",
+		"gmail",
+		"searchconsole",
 	}
 }
 

@@ -15,8 +15,11 @@ import (
 // are mutually exclusive. The zero value
 // leaves an existing event's location untouched; product policy can require it.
 type TimeMatchAppointmentVenue struct {
-	Kind    TimeMatchAppointmentVenueKind `json:",omitzero"`
+	// Kind selects a supplied destination or automatic video-call creation.
+	Kind TimeMatchAppointmentVenueKind `json:",omitzero"`
+	// Address is a physical destination for a supplied venue.
 	Address string
+	// JoinURL is an existing HTTPS video-call link for a supplied venue.
 	JoinURL string
 }
 

@@ -3,7 +3,7 @@ package searchconsole
 import (
 	"errors"
 	"math"
-	"net"
+	"net/netip"
 	"strings"
 	"unicode/utf8"
 
@@ -26,7 +26,7 @@ type Property struct{ domain string }
 
 func ParseProperty(text string) (Property, error) {
 	host, ok := strings.CutPrefix(text, propertyPrefix)
-	if !ok || len(host) > dnsMaximum || !strings.Contains(host, ".") || net.ParseIP(host) != nil {
+	if !ok || len(host) > dnsMaximum || !strings.Contains(host, ".") || isIPLiteral(host) {
 		return Property{}, core.ErrSearchConsoleContract
 	}
 	for label := range strings.SplitSeq(host, ".") {
@@ -40,6 +40,13 @@ func ParseProperty(text string) (Property, error) {
 		}
 	}
 	return Property{domain: host}, nil
+}
+
+// isIPLiteral refuses an address in place of a domain. netip parses values
+// only; it opens no network effect.
+func isIPLiteral(host string) bool {
+	_, err := netip.ParseAddr(host)
+	return err == nil
 }
 
 func (p Property) String() string {

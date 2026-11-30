@@ -701,11 +701,17 @@ const (
 	// ErrGoogleDelegationResponse identifies an invalid or refused keyless delegation response.
 	ErrGoogleDelegationResponse
 
+	// ErrSearchConsoleContract identifies an invalid Search Console request or capability.
 	ErrSearchConsoleContract
+	// ErrSearchConsoleResponse identifies a refused or malformed Search Console response.
 	ErrSearchConsoleResponse
+	// ErrSearchConsoleProperty identifies a property this reader cannot read.
 	ErrSearchConsoleProperty
+	// ErrSearchConsoleQuota identifies an exhausted Search Console quota.
 	ErrSearchConsoleQuota
+	// ErrSearchConsoleNotReady identifies a date whose data is still being collected.
 	ErrSearchConsoleNotReady
+	// ErrSearchConsoleCoverageUnknown identifies a date with no final-data evidence.
 	ErrSearchConsoleCoverageUnknown
 
 	// ErrGmailRecipient identifies a recipient address outside the send contract.

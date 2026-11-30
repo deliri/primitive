@@ -45,6 +45,15 @@ func (id InternetMessageID) Validate() error {
 // Reply headers may carry the broader RFC 5322 dot-atom grammar.
 type SearchMessageID InternetMessageID
 
+// ParseSearchMessageID admits one operator-safe outgoing Message-ID.
+func ParseSearchMessageID(text string) (SearchMessageID, error) {
+	id := SearchMessageID(text)
+	if err := id.Validate(); err != nil {
+		return "", err
+	}
+	return id, nil
+}
+
 func (id SearchMessageID) Validate() error {
 	if err := InternetMessageID(id).Validate(); err != nil {
 		return err
@@ -105,7 +114,27 @@ func (r ReplyReference) matchesSubject(subject Subject) bool {
 		!strings.HasPrefix(strings.ToLower(strings.TrimSpace(parent)), "re:")
 }
 
+// PDFName is one attachment file name: 5 to 168 bytes of UTF-8 ending in
+// .pdf, with no path separators or control characters.
 type PDFName string
+
+// ParsePDFName admits one outgoing PDF file name.
+func ParsePDFName(text string) (PDFName, error) {
+	name := PDFName(text)
+	if err := name.Validate(); err != nil {
+		return "", err
+	}
+	return name, nil
+}
+
+func (n PDFName) Validate() error {
+	name := string(n)
+	if len(name) < 5 || len(name) > sendFilenameMaximum || !strings.HasSuffix(strings.ToLower(name), ".pdf") ||
+		strings.ContainsAny(name, "/\\") || strings.ContainsFunc(name, unicode.IsControl) || !utf8.ValidString(name) {
+		return core.ErrGmailContract
+	}
+	return nil
+}
 
 // SendPDF borrows exactly one previously verified PDF stream. Prepare consumes
 // the declared extent, checks its digest and EOF, and leaves closing to its owner.
@@ -117,12 +146,10 @@ type SendPDF struct {
 }
 
 func (a SendPDF) Validate() error {
-	name := string(a.Name)
 	if a.Size.Uint64() > SendPDFMaximumBytes {
 		return core.ErrExchangeBodyLimit
 	}
-	if len(name) < 5 || len(name) > sendFilenameMaximum || !strings.HasSuffix(strings.ToLower(name), ".pdf") ||
-		strings.ContainsAny(name, "/\\") || strings.ContainsFunc(name, unicode.IsControl) || !utf8.ValidString(name) ||
+	if a.Name.Validate() != nil ||
 		a.Size.Validate() != nil || a.Size.Uint64() < 5 || a.SHA256.Validate() != nil || a.Source == nil {
 		return core.ErrGmailContract
 	}

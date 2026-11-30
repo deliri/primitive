@@ -100,6 +100,9 @@ func FuzzSearchIAMAccessTokenReply(f *testing.F) {
 			t.Fatalf("accepted expiry/lifetime = %d/%d, want %d/%d", endNanos, token.Lifetime().Nanoseconds(), expiry.UnixNano(), lifetime)
 		}
 		bearer, copyErr := token.CopyBearer()
+		if copyErr != nil {
+			t.Fatalf("CopyBearer() = %v, want nil", copyErr)
+		}
 		defer bearer.Close()
 		got, readErr := bearer.CopyBytes()
 		defer clear(got)

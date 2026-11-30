@@ -5,7 +5,6 @@ import (
 	"errors"
 	"net/url"
 	"strconv"
-	"time"
 
 	"github.com/deliri/primitive/v2026/core"
 	"github.com/deliri/primitive/v2026/exchange"
@@ -14,7 +13,7 @@ import (
 
 const (
 	InboxMessagePageMaximum = 25
-	inboxSearchMaximum      = 14 * 24 * time.Hour
+	inboxSearchMaximum      = int64(14 * 24 * temporal.NanosecondsPerHour)
 	inboxMessageListFields  = "messages(id,threadId),nextPageToken"
 )
 
@@ -32,11 +31,11 @@ type InboxMessageListRequest struct {
 
 func (r InboxMessageListRequest) Validate() error {
 	extent, err := r.Before.Since(r.From)
-	if err != nil || extent.IsZero() || extent.Nanoseconds() > int64(inboxSearchMaximum) {
+	if err != nil || extent.IsZero() || extent.Nanoseconds() > inboxSearchMaximum {
 		return errors.Join(core.ErrGmailContract, err)
 	}
 	from, err := r.From.Nanoseconds()
-	if err != nil || from < int64(time.Second) {
+	if err != nil || from < int64(temporal.NanosecondsPerSecond) {
 		return errors.Join(core.ErrGmailContract, err)
 	}
 	return errors.Join(r.Access.Validate(), validatePolicy(r.Policy), r.After.Validate())

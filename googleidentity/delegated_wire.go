@@ -8,6 +8,7 @@ import (
 	"errors"
 	"net/http"
 	"net/url"
+	"unicode/utf8"
 
 	"github.com/deliri/primitive/v2026/core"
 	"github.com/deliri/primitive/v2026/exchange"
@@ -114,9 +115,27 @@ type optionalDelegationText struct {
 
 func (s optionalDelegationText) IsZero() bool { return !s.present }
 
+// Validate admits an absent claim, or a present nonempty UTF-8 claim.
+func (s optionalDelegationText) Validate() error {
+	if s.present == (s.value == "") || !utf8.ValidString(s.value) {
+		return core.ErrGoogleIdentityContract
+	}
+	return nil
+}
+
 func (s optionalDelegationText) MarshalJSON() ([]byte, error) {
+	if err := s.Validate(); err != nil {
+		return nil, err
+	}
 	return core.MarshalCanonicalJSONString(s.value)
 }
+
+var (
+	_ core.ValidatedJSONMarshaler = DelegatedAccessToken{}
+	_ core.ValidatedJSONMarshaler = delegationTokenType(0)
+	_ core.ValidatedJSONMarshaler = delegationFaultCode(0)
+	_ core.ValidatedJSONMarshaler = optionalDelegationText{}
+)
 
 func (s *optionalDelegationText) UnmarshalJSON(data []byte) error {
 	text, err := core.DecodeJSONStringToken(data)

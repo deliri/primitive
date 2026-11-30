@@ -15,8 +15,8 @@ import (
 
 const (
 	coreExportDependencyMaximum     = 32
-	coreSpecialExportAdmissionCount = 110 // Includes the Firestore SDK package identity.
-	coreProviderExportContractCount = 238
+	coreSpecialExportAdmissionCount = 111 // Includes the Firestore SDK package identity.
+	coreProviderExportContractCount = 248
 )
 
 type coreExportName string
@@ -122,6 +122,10 @@ func coreSpecialExportAdmissions() [coreSpecialExportAdmissionCount]coreSpecialE
 		// The explicit zone name ceiling is shared with callers outside Primitive;
 		// adding a second in-repository consumer would invent an unrelated effect.
 		coherentDomainContractAdmission("TimeZoneNameMaximumBytes", TimeZoneNameMaximumBytes),
+		// The checked-conversion family is shared with Kernel (userphoto,
+		// telescope); no Primitive package converts uint64 to int today, and
+		// inventing one would couple an unrelated package to a census.
+		coherentDomainContractAdmission("CheckedIntFromUint64", CheckedIntFromUint64),
 		// Image observations cross provider and product boundaries in these units;
 		// another internal image implementation is not required to share them.
 		coherentDomainContractAdmission("PixelDimension", PixelDimension(0)),
@@ -243,6 +247,17 @@ func coreSpecialExportAdmissions() [coreSpecialExportAdmissionCount]coreSpecialE
 func coreProviderExportContracts() [coreProviderExportContractCount]coreProviderExportContract {
 	return [...]coreProviderExportContract{
 		{name: "OAuthClockSkewMaximumSeconds", witness: OAuthClockSkewMaximumSeconds, consumer: PackageGoogleIdentity},
+		{name: "CloudflareR2MetadataSHA256Header", witness: CloudflareR2MetadataSHA256Header, consumer: PackageCloudflare},
+		{name: "HTTPStatusSeeOther", witness: HTTPStatusSeeOther, consumer: PackageObjectStore},
+		{name: "PlunkAttachmentFilenameMaximumBytes", witness: PlunkAttachmentFilenameMaximumBytes, consumer: PackagePlunk},
+		{name: "PlunkAttachmentMaximumCount", witness: PlunkAttachmentMaximumCount, consumer: PackagePlunk},
+		{name: "PlunkAttachmentMediaTypeMaximumBytes", witness: PlunkAttachmentMediaTypeMaximumBytes, consumer: PackagePlunk},
+		{name: "PlunkAttachmentsMaximumBytes", witness: PlunkAttachmentsMaximumBytes, consumer: PackagePlunk},
+		// TimeMatch alone executes the venue; Kernel carries it across Bridge.
+		{name: "TimeMatchAppointmentVenue", witness: TimeMatchAppointmentVenue{}, consumer: PackageTimeMatch},
+		{name: "TimeMatchAppointmentVenueKind", witness: TimeMatchAppointmentVenueKind(0), consumer: PackageTimeMatch},
+		{name: "TimeMatchVenueAutomaticVideo", witness: TimeMatchVenueAutomaticVideo, consumer: PackageTimeMatch},
+		{name: "TimeMatchVenueSupplied", witness: TimeMatchVenueSupplied, consumer: PackageTimeMatch},
 		{name: "FilestoreRecordIndexFilename", witness: FilestoreRecordIndexFilename, consumer: PackageFilestore},
 		{name: "FilestoreRecordMergeFilename", witness: FilestoreRecordMergeFilename, consumer: PackageFilestore},
 		// Core owns protocol vocabulary; Exchange alone implements its mechanics.

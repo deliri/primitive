@@ -11,6 +11,8 @@ var (
 	_ core.ValidatedJSONMarshaler = AvailabilityState(0)
 	_ core.ValidatedJSONMarshaler = RevokeOutcome(0)
 	_ core.ValidatedJSONMarshaler = DeleteOutcome(0)
+	_ core.ValidatedJSONMarshaler = EventCreationAttempt(0)
+	_ core.ValidatedJSONMarshaler = InvitationMethod(0)
 	_ core.ValidatedJSONMarshaler = Secret{}
 	_ core.ValidatedJSONMarshaler = BrowserAvailabilityRequest{}
 	_ core.ValidatedJSONMarshaler = BrowserAvailability{}
