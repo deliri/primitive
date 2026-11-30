@@ -6,10 +6,10 @@
     "release": {
       "major": 2026,
       "minor": 1,
-      "patch": 528
+      "patch": 529
     },
     "release_notes": [
-      "Write owned Google Calendar events that are date-only (all-day) and/or free (transparent), keeping timed busy events byte-identical."
+      "List bounded Google Calendar events by window for matching, and remove one exact event by ID at its listed revision."
     ]
   }
 }

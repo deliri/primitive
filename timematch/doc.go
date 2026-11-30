@@ -39,6 +39,12 @@
 // documents as "does not block time on the calendar"). Timed busy events keep
 // their original document. Microsoft and Apple refuse both shapes.
 //
+// ListEvents and RemoveEvent reach Google events this package did not write,
+// so a caller can match old entries by title and time and remove one by its
+// exact ID at its listed revision. A listing reads one page of at most 250
+// events in a window of at most 366 days, and only id, etag, status, title,
+// transparency and start/end: never attendees, descriptions or locations.
+//
 // Microsoft getSchedule is not used: its documentation marks delegated
 // personal Microsoft accounts "Not supported". calendarView supports personal
 // and work/school accounts with Calendars.ReadBasic.

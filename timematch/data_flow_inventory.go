@@ -28,6 +28,14 @@ func (EventReceipt) timematchProtocolFact()         {}
 func (EventWrite) timematchProtocolFact()           {}
 func (EventUpdate) timematchProtocolFact()          {}
 func (EventDelete) timematchProtocolFact()          {}
+func (ProviderEventID) timematchProtocolFact()      {}
+func (EventRevision) timematchProtocolFact()        {}
+func (EventTitle) timematchProtocolFact()           {}
+func (EventPageToken) timematchProtocolFact()       {}
+func (ListedEvent) timematchProtocolFact()          {}
+func (EventListRequest) timematchProtocolFact()     {}
+func (EventPage) timematchProtocolFact()            {}
+func (EventRemoval) timematchProtocolFact()         {}
 
 // Browser wire documents exchanged with the application's own routes.
 func (BrowserAvailabilityRequest) timematchProtocolFact() {}

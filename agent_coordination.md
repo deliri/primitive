@@ -1103,3 +1103,27 @@ TestEnumsExhaustEveryUint8Value/Lifetime, TestAppleUpdatePreservesOwnedCalendarU
 17 new leaves pass; 8 mutation controls each go red; two fuzz targets passed
 227,824 and 383,896 executions; timematch vet and staticcheck clean.
 Evidence: /Users/d/code/.evidence/primitive-calendar-date-only.
+
+## START · List and remove Google events by exact ID · 2026-11-29
+
+Deliri Mail must remove ~46 old deadline events Calendar.app wrote with no
+kept IDs, after writing its own. VERIFIED on 528: no general events.list (only
+the private-marker filter) and DeleteEvent refuses events without the marker.
+Google documents calendar.events.owned for events.list and events.delete:
+"See, create, change, and delete events on Google calendars you own." No new
+scope. Google only.
+
+## RELEASE · v2026.1.529 · List and remove Google events by exact ID · 2026-11-29
+
+ListEvents(EventListRequest{Connection, Calendar, Window, Page, Policy}) reads
+one page (maxResults 250, singleEvents, window at most 366 days) with the field
+mask id, etag, status, summary, transparency, start/end date and dateTime.
+ListedEvent carries ProviderEventID, EventRevision, EventTitle (may be empty),
+Interval or Days, and Blocking. Cancelled entries are skipped; mixed, reversed,
+weak-revision or unknown-transparency items refuse the page. A repeated token
+is a loop. RemoveEvent(EventRemoval{Connection, Calendar, ID, Revision, Policy})
+sends one DELETE with If-Match and sendUpdates=none: Deleted, DeleteAlreadyAbsent
+on 404/410, conflict on 412. The 366-day window is a new privacy bound chosen
+here, not a Google limit. Same five 527 failures remain; nothing else red.
+9 mutation controls each go red; fuzz 370,094 executions; vet and staticcheck clean.
+Evidence: /Users/d/code/.evidence/primitive-calendar-date-only (files 1x).
