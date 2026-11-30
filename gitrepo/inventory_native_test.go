@@ -35,7 +35,7 @@ func TestInventoryStreamsMatchNativeGit(t *testing.T) {
 	runGitSetup(t, main, "worktree", "add", "--quiet", "--detach", filepath.Join(base, "detached"))
 	runGitSetup(t, main, "worktree", "lock", filepath.Join(base, "detached"))
 	c, status := statusFixtureCapability(t, main)
-	request := InventoryRequest{Root: status.Root}
+	request := InventoryRequest(status)
 
 	var refs referenceSink
 	count, err := c.StreamReferences(t.Context(), request, &refs)

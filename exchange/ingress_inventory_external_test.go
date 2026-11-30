@@ -57,6 +57,7 @@ func TestPublicIngressHasCompilerBoundSemanticFuzz(t *testing.T) {
 
 func externalIngressCoverage() []exchange.IngressCoverageForTest {
 	entries := []exchange.IngressCoverageForTest{
+		{Door: exchange.DownloadV4, Kind: exchange.IngressFuzzForTest, Fuzz: FuzzDownloadV4SignsExactRequest},
 		{Door: exchange.BrowserModule, Kind: exchange.IngressProjectionForTest, Reason: "Emits embedded browser source with compiled Core error identities; accepts no external input or decoding capability."},
 		{Door: exchange.WriteProduced, Kind: exchange.IngressFuzzForTest, Fuzz: FuzzWriteProducedExtentSemanticClosure},
 		{Door: exchange.ResolveIP, Kind: exchange.IngressFuzzForTest, Fuzz: FuzzResolveIPRequestHostSemanticClosure},

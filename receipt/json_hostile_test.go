@@ -6,6 +6,7 @@ import (
 	"errors"
 	"io"
 	"math"
+	"strconv"
 	"testing"
 
 	"github.com/deliri/primitive/v2026/attest"
@@ -370,5 +371,14 @@ func TestWatermarkNominalDigestJSONBoundaries(t *testing.T) {
 			t.Fatalf("ChainHash.UnmarshalJSON(%q) = (%v, %v), want preserved receiver and JSON rejection",
 				data, chainReceiver, gotErr)
 		}
+	}
+}
+
+// Counterexample: Receipt's narrowing must spend exactly Attest's real body
+// length digits. A hard-coded width went stale when v501 widened it.
+func TestAttestBodyLengthDigitsMatchAttestCeiling(t *testing.T) {
+	t.Parallel()
+	if want := len(strconv.FormatInt(attest.CanonicalBodyMaximumBytes, 10)); attestBodyLengthDigitsMaximum != want {
+		t.Fatalf("attestBodyLengthDigitsMaximum = %d, want %d digits of attest.CanonicalBodyMaximumBytes", attestBodyLengthDigitsMaximum, want)
 	}
 }

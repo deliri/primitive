@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"io"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"testing"
@@ -72,7 +73,12 @@ func TestMapWritesNativeOperandAndInstructionConservation(t *testing.T) {
 
 func TestMapWritesNativePhysicalSource(t *testing.T) {
 	t.Parallel()
-	directory := t.TempDir()
+	// The toolchain reports native, symlink-resolved paths (macOS /var is
+	// /private/var), so the expectation starts from the resolved directory.
+	directory, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
 	source := "package sample\n//line forged.go:900\nfunc F(){var values map[string]int;values[\"key\"]=1}"
 	analysis := nativeSymbolSourceAnalysis(t, directory, source)
 	seen := 0

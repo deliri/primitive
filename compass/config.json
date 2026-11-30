@@ -6,10 +6,10 @@
     "release": {
       "major": 2026,
       "minor": 1,
-      "patch": 533
+      "patch": 534
     },
     "release_notes": [
-      "Admit Jordanian dinars (JOD) with their three-digit fils minor unit."
+      "Repository test suite green: gmail and searchconsole registered in the core catalog, receipt evidence maximum corrected to 907 bytes, release refuses a zero build wait delay, DownloadV4 gains independent SigV4 proof, and stale tests follow shipped behaviour."
     ]
   }
 }

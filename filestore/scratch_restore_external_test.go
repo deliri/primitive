@@ -124,7 +124,7 @@ func TestScratchRestoreAdmissionAndNativeLifetime(t *testing.T) {
 		if _, err := filestore.WriteChunk(ctx, filestore.ChunkWriteRequest{Destination: file, Bytes: []byte("keep")}); err != nil {
 			t.Fatal(err)
 		}
-		if err := filestore.RestoreScratchPrefix(nil, filestore.ScratchRestoreRequest{File: file}); !errors.Is(err, core.ErrNilContext) {
+		if err := filestore.RestoreScratchPrefix(nilContext, filestore.ScratchRestoreRequest{File: file}); !errors.Is(err, core.ErrNilContext) {
 			t.Fatalf("nil context = %v", err)
 		}
 		stopped, cancel := context.WithCancelCause(ctx)

@@ -60,6 +60,11 @@ func prepareBuildProcess(request BuildProcessRequest) (process.Request, error) {
 	if err := request.WorkingDirectory.Validate(); err != nil {
 		return process.Request{}, contractError(errors.New("build working directory is invalid"), err)
 	}
+	// Release bounds every child's stream wait; process admits zero for
+	// callers that want Go's native wait (since e2d6b62b), release does not.
+	if request.WaitDelay.IsZero() {
+		return process.Request{}, contractError(errors.New("build wait delay is zero"))
+	}
 	if request.WorkingDirectory != request.Repository.Root() {
 		return process.Request{}, contractError(errors.New("build working directory differs from the verified repository"))
 	}

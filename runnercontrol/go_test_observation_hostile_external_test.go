@@ -105,7 +105,9 @@ func goObservationCases() []goObservationCase {
 		benchmarkCase("extra throughput metric does not hide required metrics", "valid", "BenchmarkEncode-8 1000 125 ns/op 12.5 MB/s 64 B/op 2 allocs/op\n", runprotocol.DecimalMeasurement{Coefficient: 125}),
 	}
 	rejections := []goObservationCase{
-		observationCase("empty JSON event is refused", "rejection", rawChunks([]byte("\n")), nil, unavailable, core.ErrJSONContract),
+		// Since 2f587d63 a blank physical record is neutral, not malformed JSON;
+		// a run of only blank records still has no terminal evidence.
+		observationCase("blank record alone carries no terminal evidence", "rejection", rawChunks([]byte("\n")), nil, unavailable, core.ErrPrimitiveContract),
 		observationCase("truncated JSON event is refused", "rejection", rawChunks([]byte("{\n")), nil, unavailable, core.ErrJSONContract),
 		observationCase("unknown JSON member is refused", "rejection", rawChunks([]byte(`{"Action":"pass","Package":"example.com/p","Future":true}`+"\n")), nil, unavailable, core.ErrJSONContract),
 		observationCase("duplicate JSON member is refused", "rejection", rawChunks([]byte(`{"Action":"pass","Action":"fail","Package":"example.com/p"}`+"\n")), nil, unavailable, core.ErrJSONContract),

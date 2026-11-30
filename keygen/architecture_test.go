@@ -6,6 +6,7 @@ import (
 	"go/parser"
 	"go/token"
 	"io/fs"
+	"reflect"
 	"slices"
 	"strconv"
 	"strings"
@@ -780,5 +781,24 @@ func keygenUnderlyingStruct(expression ast.Expr, declarations map[string]ast.Exp
 		return keygenUnderlyingStruct(value.X, declarations, remaining-1)
 	default:
 		return nil
+	}
+}
+
+func classifiedCapabilityName[T any](capabilityWrapper[T]) string {
+	return reflect.TypeFor[T]().Name()
+}
+
+// Unexported inventory labels must name exactly their classified type.
+func TestKeygenUnexportedInventoryLabelsNameTheirType(t *testing.T) {
+	t.Parallel()
+	inventory := keygenContractInventory{}
+	for label, classified := range map[string]string{
+		"keyStream":   classifiedCapabilityName(inventory.keyStream),
+		"keyPEMBody":  classifiedCapabilityName(inventory.keyPEMBody),
+		"keyPEMLines": classifiedCapabilityName(inventory.keyPEMLines),
+	} {
+		if label != classified {
+			t.Errorf("inventory label %s classifies %s, want the same type", label, classified)
+		}
 	}
 }

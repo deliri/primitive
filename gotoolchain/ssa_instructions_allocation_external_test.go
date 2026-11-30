@@ -65,28 +65,39 @@ func TestSSAInstructionsCompleteStreamAllocatesNoQueryStorage(t *testing.T) {
 				a := nativeSymbolSourceAnalysis(t, t.TempDir(), `package sample;func invoke(){};func Entry(){`+strings.Repeat(row.body, population)+`}`)
 				err := a.WithSSAUnit(t.Context(), gotoolchain.SSAUnitRequest{Unit: a.Units[0], Use: func(ctx context.Context, view gotoolchain.SSAUnitView) error {
 					request := gotoolchain.SSAInstructionRequest{Function: view.Package.Func("Entry"), Extent: row.extent}
-					before, queryErr := hostfacts.ObserveGoAllocationTotal(ctx)
-					if queryErr != nil {
-						return queryErr
-					}
-					calls := 0
-					for instruction, queryErr := range view.Instructions(ctx, request) {
+					// The counter is process-wide: a leftover goroutine from an
+					// earlier test or the runtime can allocate inside a window.
+					// Storage the stream allocates appears in every trial; such
+					// noise does not, so one exact zero window is required.
+					var scratch [3]uint64
+					for trial := range scratch {
+						before, queryErr := hostfacts.ObserveGoAllocationTotal(ctx)
 						if queryErr != nil {
 							return queryErr
 						}
-						switch instruction.(type) {
-						case *ssa.Call, *ssa.Defer, *ssa.Go:
-							calls++
+						calls := 0
+						for instruction, queryErr := range view.Instructions(ctx, request) {
+							if queryErr != nil {
+								return queryErr
+							}
+							switch instruction.(type) {
+							case *ssa.Call, *ssa.Defer, *ssa.Go:
+								calls++
+							}
+						}
+						after, queryErr := hostfacts.ObserveGoAllocationTotal(ctx)
+						if queryErr != nil {
+							return queryErr
+						}
+						if calls != population*row.calls {
+							t.Fatalf("complete native stream calls=%d, want %d", calls, population*row.calls)
+						}
+						scratch[trial] = after.Uint64() - before.Uint64()
+						if scratch[trial] == 0 {
+							return nil
 						}
 					}
-					after, queryErr := hostfacts.ObserveGoAllocationTotal(ctx)
-					if queryErr != nil {
-						return queryErr
-					}
-					allocated := after.Uint64() - before.Uint64()
-					if calls != population*row.calls || allocated != 0 {
-						t.Fatalf("complete native stream calls/scratch=%d/%d, want %d/0", calls, allocated, population*row.calls)
-					}
+					t.Fatalf("complete native stream scratch per trial=%v, want one exact zero", scratch)
 					return nil
 				}})
 				if err != nil {

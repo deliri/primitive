@@ -107,13 +107,16 @@ func TestSSABlockLinksRefuseDamagedCustody(t *testing.T) {
 		{"successor missing from owning slots", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockLinkRequest) {
 			r.Block.Parent().Blocks[r.Block.Succs[0].Index] = nil
 		}, core.ErrGoToolchainOutput, 0},
-		{"damaged later successor preserves prefix only", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockLinkRequest) { r.Block.Succs[1] = nil }, core.ErrGoToolchainOutput, 1},
-		{"damaged ancestor refuses after selected block", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockLinkRequest) {
+		// Since 3c2d9fe8 damaged branch ancestry is a typed refusal, not neutral:
+		// whether a successor is an untaken branch cannot be decided when its
+		// dominator's successors are damaged, so nothing is yielded first.
+		{"damaged sibling successor refuses before any successor", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockLinkRequest) { r.Block.Succs[1] = nil }, core.ErrGoToolchainOutput, 0},
+		{"damaged ancestor refuses before the selected block", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockLinkRequest) {
 			entry := r.Block
 			r.Block = entry.Succs[0]
 			r.Kind = gotoolchain.SSABlockLinkDominatorAncestry
 			entry.Index = -1
-		}, core.ErrGoToolchainOutput, 1},
+		}, core.ErrGoToolchainOutput, 0},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()

@@ -28,7 +28,7 @@ func TestHeadObservationConservesNativeGitIdentityAndReceipt(t *testing.T) {
 			runGitSetup(t, dir, "add", "source")
 			runGitSetup(t, dir, "commit", "-m", "native source")
 			capability, status := statusFixtureCapability(t, dir)
-			got, err := capability.ObserveHead(t.Context(), HeadRequest{Root: status.Root})
+			got, err := capability.ObserveHead(t.Context(), HeadRequest(status))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -68,7 +68,7 @@ func TestHeadObservationRefusesUnavailableNativeIdentity(t *testing.T) {
 				status.Root = core.AbsolutePath{}
 				want = core.ErrGitRepositoryContract
 			}
-			got, err := capability.ObserveHead(ctx, HeadRequest{Root: status.Root})
+			got, err := capability.ObserveHead(ctx, HeadRequest(status))
 			if got != (HeadObservation{}) || !errors.Is(err, want) {
 				t.Fatalf("observation=%+v error=%v want=%v", got, err, want)
 			}

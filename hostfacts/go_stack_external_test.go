@@ -27,7 +27,7 @@ func TestResolveGoProgramCounterMatchesRecordedGoFrame(t *testing.T) {
 	if frame, err := hostfacts.ResolveGoProgramCounter(t.Context(), 0); frame != (hostfacts.GoStackFrame{}) || !errors.Is(err, core.ErrHostFactsObservation) {
 		t.Fatalf("zero coordinate = %+v/%v, want typed refusal", frame, err)
 	}
-	if frame, err := hostfacts.ResolveGoProgramCounter(nil, hostfacts.GoProgramCounter(pcs[0])); frame != (hostfacts.GoStackFrame{}) || !errors.Is(err, core.ErrNilContext) {
+	if frame, err := hostfacts.ResolveGoProgramCounter(nilContext, hostfacts.GoProgramCounter(pcs[0])); frame != (hostfacts.GoStackFrame{}) || !errors.Is(err, core.ErrNilContext) {
 		t.Fatalf("nil context = %+v/%v, want typed refusal", frame, err)
 	}
 	ctx, cancel, err := temporal.WithCancellation(temporal.CancellationRequest{Parent: t.Context()})
@@ -156,7 +156,7 @@ func TestCurrentGoStackFramesLifetimeAndRefusal(t *testing.T) {
 	if stopped != 1 {
 		t.Fatalf("consumer stop = %d observations, want 1", stopped)
 	}
-	for frame, err := range hostfacts.CurrentGoStackFrames(nil) {
+	for frame, err := range hostfacts.CurrentGoStackFrames(nilContext) {
 		if !errors.Is(err, core.ErrNilContext) || frame != (hostfacts.GoStackFrame{}) {
 			t.Fatalf("nil context = %+v/%v, want typed refusal", frame, err)
 		}

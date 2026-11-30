@@ -456,3 +456,23 @@ func internalPublicKeyFixture(t testing.TB, label string) core.Ed25519PublicKey 
 	}
 	return publicKey
 }
+
+// A native refusal latches: smaller later writes and the final close stay
+// refused, so a defective owner cannot recover a stream it ignored failing.
+func TestCanonicalDigestWriterRefusalIsTerminal(t *testing.T) {
+	t.Parallel()
+	native := core.NewDigestWriter()
+	if _, _, err := native.Seal(); err != nil {
+		t.Fatal(err)
+	}
+	writer := &canonicalDigestWriter{digest: native}
+	if _, err := writer.Write([]byte("refused")); !errors.Is(err, core.ErrAttestContract) {
+		t.Fatalf("first write = %v, want native refusal", err)
+	}
+	if written, err := writer.Write([]byte("x")); written != 0 || !errors.Is(err, core.ErrAttestContract) {
+		t.Fatalf("smaller later write = (%d, %v), want latched refusal", written, err)
+	}
+	if _, _, err := writer.close(nil); !errors.Is(err, core.ErrAttestContract) {
+		t.Fatalf("close after ignored refusal = %v, want refusal", err)
+	}
+}

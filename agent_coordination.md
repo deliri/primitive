@@ -1236,3 +1236,30 @@ ten packages on unmodified 533 (firestoredocuments needs an emulator;
 gotoolchain needs retained Linux artifacts; about a dozen drift failures in
 attest, exchange, filestore, hostfacts, receipt, release, runnercontrol,
 gitrepo, gotoolchain). Triage: /Users/d/code/.evidence/primitive-core-registry.
+
+## RELEASE · v2026.1.534 · repository test suite green · 2026-11-29
+
+`go test ./...` passes for the whole repository (84 packages plus gotoolchain
+after its fix), with firestoredocuments against a real Firestore emulator (Mac
+and Furnace, isolated in-memory data) and gotoolchain metadata tests against
+go1.27.3 artifacts provisioned from source (recipe and SHA-256 in evidence).
+Includes 7bee1687 (gmail/searchconsole catalog). Findings fixed at source:
+- receipt: EvidenceDocumentCanonicalJSONMaximumBytes was 12 bytes too large
+  since 399ca515 (hard-coded 7-digit attest body length); now 907, tied to
+  attest.CanonicalBodyMaximumBytes by a test. No Kernel/Deliri reference.
+- release: PrepareBuildProcess accepted a zero wait delay since e2d6b62b
+  relaxed process; it now refuses, like its sibling requests. No Kernel/Deliri user.
+- exchange: DownloadV4 (0e6dc9e1) had no test or ingress fuzz; an independent
+  SigV4 header verifier checks every admitted request (137,653 fuzz inputs);
+  struct classified. Behaviour was correct.
+- gotoolchain: the zero-allocation stream test read a process-wide counter;
+  now one exact-zero window of three is required (per-item allocation mutant fails).
+Stale tests brought to shipped behaviour, each with its commit: attest (501
+quota removal), filestore (aa5c19cd writer, 376dcfbf os.ErrClosed), hostfacts
+(3198e194 structs), runnercontrol (2f587d63 blank records), gotoolchain
+(3c2d9fe8 ancestry refusal), gitrepo/gotoolchain macOS /private/var paths.
+Release timeouts were contention: both pass alone. Staticcheck: Linux build
+clean for the whole repository; macOS build has 5 hostfacts Linux-only
+helpers in untagged files (not restructured here). gosec not installed;
+witness-lint not run. Evidence: /Users/d/code/.evidence/primitive-green-534,
+/data/evidence/primitive/2026-11-29/claude-firestoredocuments-534 (Furnace).

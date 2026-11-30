@@ -130,6 +130,7 @@ func TestInventoryDocumentDrivesTheRealJSONWritePath(t *testing.T) {
 // names are labels only.
 type exchangeContractInventory struct {
 	V4PresignRequest                            protocolContract[V4PresignRequest]
+	V4DownloadSigning                           protocolContract[V4DownloadSigning]
 	SignedContentLength                         protocolContract[SignedContentLength]
 	V4QueryPair                                 internalFlow[v4QueryPair]
 	V4SigningFacts                              internalFlow[v4SigningFacts]

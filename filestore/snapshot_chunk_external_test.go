@@ -216,10 +216,10 @@ func TestSnapshotAndChunkAdmissionPreserveCallerCancellation(t *testing.T) {
 	if _, err := filestore.ObserveReadSnapshot(t.Context(), filestore.ReadSnapshotRequest{}); !errors.Is(err, core.ErrFilestoreContract) {
 		t.Fatalf("missing source = %v", err)
 	}
-	if _, err := filestore.WriteChunk(nil, filestore.ChunkWriteRequest{Destination: &destination}); !errors.Is(err, core.ErrNilContext) {
+	if _, err := filestore.WriteChunk(nilContext, filestore.ChunkWriteRequest{Destination: &destination}); !errors.Is(err, core.ErrNilContext) {
 		t.Fatalf("nil write context = %v", err)
 	}
-	if _, err := filestore.ObserveReadSnapshot(nil, filestore.ReadSnapshotRequest{}); !errors.Is(err, core.ErrNilContext) {
+	if _, err := filestore.ObserveReadSnapshot(nilContext, filestore.ReadSnapshotRequest{}); !errors.Is(err, core.ErrNilContext) {
 		t.Fatalf("nil read context = %v", err)
 	}
 }

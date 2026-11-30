@@ -23,8 +23,8 @@ const (
 	EvidencePayloadCanonicalJSONMaximumBytes = len(`{"header":,"body":}`) +
 		evidenceHeaderCanonicalJSONMaximumBytes + evidenceBodyCanonicalJSONMaximumBytes
 	// attestBodyLengthDigitsMaximum is the widest decimal body length Attest
-	// budgets for, at its own one-mebibyte canonical body ceiling.
-	attestBodyLengthDigitsMaximum = 7
+	// budgets for: attest.CanonicalBodyMaximumBytes is math.MaxInt64 (19 digits).
+	attestBodyLengthDigitsMaximum = len("9223372036854775807")
 	// evidenceBodyLengthDigitsMaximum is the widest decimal body length a
 	// Receipt payload can reach, since the payload is bounded far below Attest's
 	// ceiling. Attest's envelope maximum is narrowed by the digits Receipt

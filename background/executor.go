@@ -34,7 +34,7 @@ func Open(request OpenRequest) (*Executor, error) {
 		return nil, errors.Join(core.ErrBackgroundContract, err)
 	}
 	executor := &Executor{ctx: ctx, cancel: cancel, policy: request.Policy,
-		queue: make(chan Work, int(request.Policy.Waiting)), done: make(chan struct{}, 0)}
+		queue: make(chan Work, int(request.Policy.Waiting)), done: make(chan struct{})}
 	executor.workers.Add(int(request.Policy.Concurrent))
 	for range request.Policy.Concurrent {
 		go executor.worker()

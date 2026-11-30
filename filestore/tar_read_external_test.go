@@ -220,7 +220,7 @@ func TestReadTARRefusesInvalidRequestBeforeSource(t *testing.T) {
 	}
 	count := 0
 	request := filestore.TARReadRequest{Source: bytes.NewReader(nil), Compression: filestore.TARPlain, Visit: func(context.Context, filestore.TARReadEntry) error { count++; return nil }}
-	if err := filestore.ReadTAR(nil, request); !errors.Is(err, core.ErrNilContext) || count != 0 {
+	if err := filestore.ReadTAR(nilContext, request); !errors.Is(err, core.ErrNilContext) || count != 0 {
 		t.Fatalf("nil native context visits%d refusal%v want0/nil-context identity", count, err)
 	}
 }

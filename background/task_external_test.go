@@ -231,7 +231,7 @@ func TestParentTaskNilUnsetAndCopiedHandlesCannotSettleTheOriginal(t *testing.T)
 	if originalContext.Err() != nil {
 		t.Fatalf("copied handle canceled original: %v", originalContext.Err())
 	}
-	if result, err := task.Wait(nil); result != (background.TaskResult{}) || !errors.Is(err, core.ErrBackgroundContract) {
+	if result, err := task.Wait(nilContext); result != (background.TaskResult{}) || !errors.Is(err, core.ErrBackgroundContract) {
 		t.Fatalf("nil wait context=%+v/%v", result, err)
 	}
 	result, err := task.Close()

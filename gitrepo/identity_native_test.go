@@ -33,8 +33,14 @@ func TestRepositoryIdentityConservesNativeRootBranchAndTag(t *testing.T) {
 				t.Fatal(err)
 			}
 			c, request := statusFixtureCapability(t, child)
+			// Git reports its native, symlink-resolved top level; on macOS the
+			// temporary directory sits under /var -> /private/var.
+			native, err := filepath.EvalSymlinks(dir)
+			if err != nil {
+				t.Fatal(err)
+			}
 			root, err := c.ObserveRoot(t.Context(), RootRequest{Directory: request.Root})
-			if err != nil || root.Root.String() != dir || root.Validate() != nil {
+			if err != nil || root.Root.String() != native || root.Validate() != nil {
 				t.Fatalf("root=%+v err=%v", root, err)
 			}
 			branch, err := c.ObserveBranch(t.Context(), BranchRequest{Root: root.Root})
@@ -106,7 +112,7 @@ func TestRepositoryIdentityRefusesNativeExitWarningAndPartialOutput(t *testing.T
 					t.Fatal(err)
 				}
 			}
-			got, err := c.ObserveExactTag(ctx, ExactTagRequest{Root: request.Root})
+			got, err := c.ObserveExactTag(ctx, ExactTagRequest(request))
 			if mode == "long-label" {
 				if err != nil || len(got.Tag.String()) != 65537 || got.Validate() != nil {
 					t.Fatalf("extent=%d err=%v", len(got.Tag.String()), err)
@@ -189,7 +195,7 @@ func FuzzRepositoryIdentityNativeProducerConservesCompletedLabel(f *testing.F) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		got, err := c.ObserveBranch(t.Context(), BranchRequest{Root: request.Root})
+		got, err := c.ObserveBranch(t.Context(), BranchRequest(request))
 		text := string(data)
 		valid := strings.HasSuffix(text, "\n") && strings.Count(text, "\n") == 1 && len(text) > 1
 		if valid {

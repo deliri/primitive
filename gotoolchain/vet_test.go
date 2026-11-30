@@ -56,7 +56,11 @@ func TestObserveVetNativeProducerLayerTriad(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
-			directory := t.TempDir()
+			// Native vet positions are symlink-resolved (macOS /var is /private/var).
+			directory, err := filepath.EvalSymlinks(t.TempDir())
+			if err != nil {
+				t.Fatal(err)
+			}
 			compiler, request := nativeVetFixture(t, directory, tc.source)
 			request.Analyzers = tc.analyzers
 			lost, wait := 0, 0

@@ -64,7 +64,7 @@ func TestGoAllocationTotalObservesCumulativeRuntimeBytes(t *testing.T) {
 			t.Fatalf("terminal total = %v/%v, want %v", total, err, want)
 		}
 	}
-	if total, err := hostfacts.ObserveGoAllocationTotal(nil); total.Uint64() != 0 || err == nil {
+	if total, err := hostfacts.ObserveGoAllocationTotal(nilContext); total.Uint64() != 0 || err == nil {
 		t.Fatalf("absent context = %v/%v, want refusal", total, err)
 	}
 }

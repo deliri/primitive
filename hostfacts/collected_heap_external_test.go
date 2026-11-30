@@ -58,7 +58,7 @@ func TestCollectedGoHeapOwnsRuntimeCollectionAndObservation(t *testing.T) {
 			t.Fatalf("terminal heap = %v/%v, collections %d -> %d, want %v before collection", heap, err, before.NumGC, after.NumGC, want)
 		}
 	}
-	if heap, err := hostfacts.ObserveCollectedGoHeap(nil); heap.Uint64() != 0 || err == nil {
+	if heap, err := hostfacts.ObserveCollectedGoHeap(nilContext); heap.Uint64() != 0 || err == nil {
 		t.Fatalf("absent context = %v/%v, want refusal", heap, err)
 	}
 }

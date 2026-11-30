@@ -206,11 +206,11 @@ func TestOpenSSHCodecAdmissionAndCancellation(t *testing.T) {
 	if err := keygen.WriteOpenSSH(ctx, keygen.OpenSSHWriteRequest{Key: key, Destination: &output, Label: keygen.OpenSSHPrivateKeyLabel}); !errors.Is(err, context.Canceled) || !errors.Is(err, io.ErrNoProgress) || output.Len() != 0 {
 		t.Fatalf("canceled destination wrote bytes=%d error=%v", output.Len(), err)
 	}
-	got, err = keygen.ReadOpenSSH(nil, keygen.OpenSSHReadRequest{Source: bytes.NewReader(data)})
+	got, err = keygen.ReadOpenSSH(nilContext, keygen.OpenSSHReadRequest{Source: bytes.NewReader(data)})
 	if got != (keygen.SigningKey{}) || !errors.Is(err, core.ErrNilContext) {
 		t.Fatalf("nil context admitted: %v", err)
 	}
-	if err := keygen.WriteOpenSSH(nil, keygen.OpenSSHWriteRequest{Key: key, Destination: &output, Label: keygen.OpenSSHPrivateKeyLabel}); !errors.Is(err, core.ErrNilContext) {
+	if err := keygen.WriteOpenSSH(nilContext, keygen.OpenSSHWriteRequest{Key: key, Destination: &output, Label: keygen.OpenSSHPrivateKeyLabel}); !errors.Is(err, core.ErrNilContext) {
 		t.Fatalf("nil write context admitted: %v", err)
 	}
 }

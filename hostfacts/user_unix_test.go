@@ -36,7 +36,7 @@ func TestEffectiveUserNativeObservationLayerTriad(t *testing.T) {
 	if value, err := ObserveEffectiveUser(ctx); value != (UserName{}) || !errors.Is(err, context.Canceled) {
 		t.Fatalf("canceled observation=%v/%v, want zero typed refusal", value, err)
 	}
-	if value, err := ObserveEffectiveUser(nil); value != (UserName{}) || !errors.Is(err, core.ErrNilContext) {
+	if value, err := ObserveEffectiveUser(nilContext); value != (UserName{}) || !errors.Is(err, core.ErrNilContext) {
 		t.Fatalf("absent context observation=%v/%v, want zero typed refusal", value, err)
 	}
 	if err := (UserName{}).Validate(); !errors.Is(err, core.ErrHostFactsContract) {

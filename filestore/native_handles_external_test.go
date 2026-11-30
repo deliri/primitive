@@ -75,7 +75,7 @@ func TestNativeFileHandleLayerTriad(t *testing.T) {
 					t.Fatalf("cancelled sync=%v, want cancellation and its native cause", err)
 				}
 			case "nil context leaves ownership":
-				if err := filestore.SyncFile(nil, request); !errors.Is(err, core.ErrNilContext) {
+				if err := filestore.SyncFile(nilContext, request); !errors.Is(err, core.ErrNilContext) {
 					t.Fatalf("nil context sync=%v, want ErrNilContext", err)
 				}
 			case "synchronize and close":

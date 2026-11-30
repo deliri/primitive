@@ -15,7 +15,7 @@ const (
 	bodyExitComplete bodyExit = iota
 	bodyExitPartialError
 	bodyExitPartialPanic
-	bodyExitIgnoredOverflow
+	bodyExitPastFormerQuota
 )
 
 type bodyExecution struct {
@@ -42,9 +42,11 @@ func (b observedExecutionBody) WriteCanonical(destination io.Writer) error {
 		return fixtureErrorWrite
 	case bodyExitPartialPanic:
 		panic(fixtureErrorWrite)
-	case bodyExitIgnoredOverflow:
-		// The first byte plus this exact maximum exceeds the contract. The
-		// defective owner ignores the writer's refusal and attempts recovery.
+	case bodyExitPastFormerQuota:
+		// Since 399ca515 (v501) bodies stream without the former one-MiB
+		// quota: one byte plus that whole window plus a late tail is a valid
+		// body and signs once. The terminal latch for a real native refusal is
+		// proved in TestCanonicalDigestWriterRefusalIsTerminal.
 		body := sizedBody{size: canonicalBodyTestWindowBytes, chunkSize: 8192, domain: testDomainPrimary, ignoreErr: true}
 		_ = body.WriteCanonical(destination)
 		_, _ = io.WriteString(destination, "late")
@@ -66,7 +68,7 @@ func TestSignCanonicalWriterTerminalExitMatrix(t *testing.T) {
 		{name: "completed stream signs once and closes capability", exit: bodyExitComplete, wantSignCalls: 1},
 		{name: "partial writer error preserves identity and never signs", exit: bodyExitPartialError, wantErr: core.ErrAttestContract, wantNative: fixtureErrorWrite},
 		{name: "partial writer panic creates no envelope", exit: bodyExitPartialPanic, wantErr: core.ErrAttestContract},
-		{name: "ignored overflow remains terminal after smaller writes", exit: bodyExitIgnoredOverflow, wantErr: core.ErrAttestContract},
+		{name: "body past the former one-MiB quota signs once", exit: bodyExitPastFormerQuota, wantSignCalls: 1},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
@@ -93,6 +95,13 @@ func TestSignCanonicalWriterTerminalExitMatrix(t *testing.T) {
 			if tc.wantErr != nil {
 				if got != (attest.Envelope[testDomain]{}) {
 					t.Fatalf("failed Sign() envelope = %+v, want zero", got)
+				}
+				return
+			}
+			if tc.exit == bodyExitPastFormerQuota {
+				length, err := got.BodyLength.Uint64()
+				if want := uint64(1 + canonicalBodyTestWindowBytes + len("late")); err != nil || length != want {
+					t.Fatalf("signed body length = (%d, %v), want every byte %d", length, err, want)
 				}
 				return
 			}

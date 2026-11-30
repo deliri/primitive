@@ -81,7 +81,7 @@ func TestPublicKeyHexStreamWithdrawsCancellationDuringNativeRead(t *testing.T) {
 	if got != (core.Ed25519PublicKey{}) || !errors.Is(err, context.Canceled) || !errors.Is(err, io.ErrNoProgress) || !errors.Is(err, io.ErrClosedPipe) {
 		t.Fatalf("native read cancellation lost causes or emitted identity: %t/%v", got != (core.Ed25519PublicKey{}), err)
 	}
-	got, err = keygen.ReadPublicKeyHex(nil, keygen.PublicKeyHexReadRequest{Source: strings.NewReader("")})
+	got, err = keygen.ReadPublicKeyHex(nilContext, keygen.PublicKeyHexReadRequest{Source: strings.NewReader("")})
 	if got != (core.Ed25519PublicKey{}) || !errors.Is(err, core.ErrNilContext) {
 		t.Fatalf("nil context admitted: %v", err)
 	}

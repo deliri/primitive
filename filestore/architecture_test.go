@@ -628,7 +628,8 @@ func ownsGoInterfaceMethod(receiver, method string) bool {
 		receiver == reflect.TypeFor[heldAppendReadSource]().Name() && method == reflect.TypeFor[io.Reader]().Method(0).Name ||
 		receiver == reflect.TypeFor[heldAppendReadSource]().Name() && method == reflect.TypeFor[io.ReaderAt]().Method(0).Name ||
 		receiver == reflect.TypeFor[heldAppendReadSource]().Name() && method == reflect.TypeFor[io.Seeker]().Method(0).Name ||
-		receiver == reflect.TypeFor[contentComparisonWriter]().Name() && method == reflect.TypeFor[io.Writer]().Method(0).Name
+		receiver == reflect.TypeFor[contentComparisonWriter]().Name() && method == reflect.TypeFor[io.Writer]().Method(0).Name ||
+		receiver == reflect.TypeFor[tarStreamDestination]().Name() && method == reflect.TypeFor[io.Writer]().Method(0).Name
 }
 
 var (
@@ -640,6 +641,7 @@ var (
 	_ io.ReaderAt = heldAppendReadSource{}
 	_ io.Seeker   = heldAppendReadSource{}
 	_ io.Writer   = (*contentComparisonWriter)(nil)
+	_ io.Writer   = (*tarStreamDestination)(nil)
 )
 
 func declarationName(declaration ast.Decl) string {
@@ -721,3 +723,27 @@ func receiverName(expression ast.Expr) string {
 //
 //go:embed *.go
 var filestoreGoSources embed.FS
+
+func classifiedFlowName[T any](internalFlow[T]) string {
+	return reflect.TypeFor[T]().Name()
+}
+
+// Unexported inventory labels must name exactly their classified type, as
+// currentRelayOutput does above; a mismatched generic argument fails here.
+func TestFilestoreUnexportedInventoryLabelsNameTheirType(t *testing.T) {
+	t.Parallel()
+	inventory := filestoreContractInventory{}
+	for label, classified := range map[string]string{
+		"sortedRecordIndexReader": classifiedCapabilityName(inventory.sortedRecordIndexReader),
+		"heldAppendReadSource":    classifiedCapabilityName(inventory.heldAppendReadSource),
+		"pipeProducerResult":      classifiedFlowName(inventory.pipeProducerResult),
+		"relayUpwardResult":       classifiedFlowName(inventory.relayUpwardResult),
+		"fileScopeCallback":       classifiedFlowName(inventory.fileScopeCallback),
+		"tarStreamDestination":    classifiedFlowName(inventory.tarStreamDestination),
+		"contentComparisonWriter": classifiedFlowName(inventory.contentComparisonWriter),
+	} {
+		if label != classified {
+			t.Errorf("inventory label %s classifies %s, want the same type", label, classified)
+		}
+	}
+}

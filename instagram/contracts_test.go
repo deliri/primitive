@@ -144,7 +144,7 @@ func TestCredentialContract(t *testing.T) {
 		{"form feed", testToken + "\f", false},
 		// Boundary: encodings that are not ASCII.
 		{"invalid UTF-8", testToken + "\xff", false},
-		{"a zero-width space", testToken + "​", false},
+		{"a zero-width space", testToken + "\u200b", false},
 		{"a fullwidth letter", testToken + "ａ", false},
 		{"a high control byte", testToken + "\x85", false},
 	}

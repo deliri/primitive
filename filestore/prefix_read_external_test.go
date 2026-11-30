@@ -69,7 +69,7 @@ func TestPrefixReadInvalidIngressLeavesBorrowedDataUntouched(t *testing.T) {
 	if got.Bytes.Uint64() != 0 || !errors.Is(err, context.Canceled) || !errors.Is(err, io.ErrNoProgress) || destination[0] != 0xcc {
 		t.Fatalf("canceled prefix touched borrowed data or lost cause: %v", err)
 	}
-	if _, err := filestore.ReadPrefix(nil, filestore.PrefixReadRequest{Source: bytes.NewReader(nil), Destination: destination}); !errors.Is(err, core.ErrNilContext) {
+	if _, err := filestore.ReadPrefix(nilContext, filestore.PrefixReadRequest{Source: bytes.NewReader(nil), Destination: destination}); !errors.Is(err, core.ErrNilContext) {
 		t.Fatalf("nil context admitted: %v", err)
 	}
 }
