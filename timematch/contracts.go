@@ -754,17 +754,90 @@ func (s EventSummary) String() string { return s.value }
 // invitation is ever sent by this package. Mutation precision is whole seconds
 // for Google and Apple, and 100 nanoseconds for Microsoft. Finer endpoints are
 // refused before HTTP; the package never rounds a requested appointment.
+//
+// A timed event sets Interval. A date-only event sets Days and leaves Interval
+// zero. Days and EventFree are Google-only; other providers refuse them.
 type EventIntent struct {
 	Venue    core.TimeMatchAppointmentVenue
 	Calendar CalendarID
 	ID       EventID
 	Summary  EventSummary
 	Interval temporal.IntervalBounds
+	Days     EventDays
+	Blocking EventBlocking
 }
 
 func (i EventIntent) Validate() error {
-	if err := errors.Join(i.Calendar.Validate(), i.ID.Validate(), i.Summary.Validate(), i.Venue.Validate(), positiveInterval(i.Interval)); err != nil {
+	when := positiveInterval(i.Interval)
+	if i.dateOnly() {
+		when = i.Days.Validate()
+		if i.Interval != (temporal.IntervalBounds{}) {
+			when = core.ErrTimeMatchContract
+		}
+	}
+	if err := errors.Join(i.Calendar.Validate(), i.ID.Validate(), i.Summary.Validate(), i.Venue.Validate(), i.Blocking.Validate(), when); err != nil {
 		return errors.Join(core.ErrTimeMatchContract, err)
+	}
+	return nil
+}
+
+func (i EventIntent) dateOnly() bool { return i.Days != (EventDays{}) }
+
+// shaped is any intent other than the original timed busy event.
+func (i EventIntent) shaped() bool { return i.dateOnly() || i.Blocking != EventBusy }
+
+// EventDays is a date-only (all-day) span on the calendar's own dates: Start
+// inclusive, End exclusive, as Google's end.date. One day is Start, Start+1.
+type EventDays struct {
+	Start temporal.CivilDate
+	End   temporal.CivilDate
+}
+
+func (d EventDays) Validate() error {
+	start, startErr := d.Start.Text()
+	end, endErr := d.End.Text()
+	if err := errors.Join(startErr, endErr); err != nil {
+		return errors.Join(core.ErrTimeMatchContract, err)
+	}
+	// Canonical four-digit ISO dates order lexically as on the calendar.
+	if start >= end {
+		return core.ErrTimeMatchContract
+	}
+	return nil
+}
+
+// EventBlocking says whether an owned event blocks time. Busy is zero, the
+// original behaviour and Google's documented "opaque" default. Free is Google's
+// "transparent": "The event does not block time on the calendar."
+// https://developers.google.com/workspace/calendar/api/v3/reference/events
+type EventBlocking uint8
+
+const (
+	EventBusy EventBlocking = iota
+	EventFree
+)
+
+func (b EventBlocking) Validate() error {
+	switch b {
+	case EventBusy, EventFree:
+		return nil
+	default:
+		return core.ErrTimeMatchContract
+	}
+}
+
+func (EventBlocking) OffWireEnum() {}
+
+var (
+	_ core.Validatable = EventBusy
+	_ core.OffWireEnum = EventBusy
+)
+
+// validateEventShapeProvider keeps date-only and free events on Google, the
+// only provider whose mapping is implemented and proved.
+func validateEventShapeProvider(intent EventIntent, provider Provider) error {
+	if intent.shaped() && provider != ProviderGoogle {
+		return core.ErrTimeMatchContract
 	}
 	return nil
 }
@@ -824,7 +897,7 @@ func (w EventWrite) Validate() error {
 	if err := errors.Join(w.Alerts.ValidateForProvider(w.Connection.Provider), w.Attempt.Validate(), w.Connection.Validate(), w.Intent.Validate(), w.ObservedAt.Validate(), validatePolicy(w.Policy)); err != nil {
 		return errors.Join(core.ErrTimeMatchContract, err)
 	}
-	return validateAutomaticVideoProvider(w.Intent.Venue, w.Connection.Provider)
+	return errors.Join(validateEventShapeProvider(w.Intent, w.Connection.Provider), validateAutomaticVideoProvider(w.Intent.Venue, w.Connection.Provider))
 }
 
 // EventUpdate replaces an owned event's interval and summary.
@@ -843,7 +916,7 @@ func (u EventUpdate) Validate() error {
 	if u.Ref.Provider != u.Connection.Provider || u.Ref.Calendar != u.Intent.Calendar || u.Ref.ID != u.Intent.ID {
 		return core.ErrTimeMatchContract
 	}
-	return validateAutomaticVideoProvider(u.Intent.Venue, u.Connection.Provider)
+	return errors.Join(validateEventShapeProvider(u.Intent, u.Connection.Provider), validateAutomaticVideoProvider(u.Intent.Venue, u.Connection.Provider))
 }
 
 // EventDelete removes one owned event.

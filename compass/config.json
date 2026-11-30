@@ -6,10 +6,10 @@
     "release": {
       "major": 2026,
       "minor": 1,
-      "patch": 527
+      "patch": 528
     },
     "release_notes": [
-      "Read bounded inline HTML from exact Gmail messages while preserving plain-text preference."
+      "Write owned Google Calendar events that are date-only (all-day) and/or free (transparent), keeping timed busy events byte-identical."
     ]
   }
 }

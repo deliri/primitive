@@ -22,6 +22,7 @@ func (Availability) timematchProtocolFact()         {}
 func (EventID) timematchProtocolFact()              {}
 func (EventSummary) timematchProtocolFact()         {}
 func (EventIntent) timematchProtocolFact()          {}
+func (EventDays) timematchProtocolFact()            {}
 func (EventRef) timematchProtocolFact()             {}
 func (EventReceipt) timematchProtocolFact()         {}
 func (EventWrite) timematchProtocolFact()           {}

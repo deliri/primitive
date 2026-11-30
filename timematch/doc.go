@@ -34,6 +34,11 @@
 // event's id and etag, which are discarded. Event readback is limited to the
 // owned deterministic event this package wrote.
 //
+// Owned Google events may be date-only (EventDays: start.date and exclusive
+// end.date) and free (EventFree: transparency "transparent", which Google
+// documents as "does not block time on the calendar"). Timed busy events keep
+// their original document. Microsoft and Apple refuse both shapes.
+//
 // Microsoft getSchedule is not used: its documentation marks delegated
 // personal Microsoft accounts "Not supported". calendarView supports personal
 // and work/school accounts with Calendars.ReadBasic.

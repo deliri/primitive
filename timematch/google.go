@@ -22,6 +22,10 @@ const (
 	googleOwnershipProperty   = "timematchEventId"
 	googleOwnedMetadataFields = "items(id,etag),nextPageToken"
 	googleOwnedDetailsFields  = "id,etag,status,summary,location,start/dateTime,end/dateTime,extendedProperties/private"
+	// Date-only and free intents also read the all-day dates and transparency.
+	// Timed busy intents keep the original mask byte for byte.
+	googleOwnedShapeFields = ",start/date,end/date,transparency"
+	googleTransparent      = "transparent"
 )
 
 // googleCalendarList reads every page. A repeated page token is a provider
@@ -271,12 +275,14 @@ func rfc3339Span(startText, endText string) ([2]int64, error) {
 	return [2]int64{startNanos, endNanos}, nil
 }
 
-// googleEventBody is the owned event: caller id, summary and UTC instants,
-// opaque (busy). No attendees exist, and sendUpdates=none is set on every write.
+// googleEventBody is the owned event: caller id, summary, and either UTC
+// instants or all-day dates, opaque (busy) or transparent (free). No attendees
+// exist, and sendUpdates=none is set on every write.
 // Google warns sendUpdates=none can affect external synchronization: no
 // receipt here proves another person's calendar received anything.
 type googleEventTime struct {
-	DateTime string `json:"dateTime"`
+	DateTime string `json:"dateTime,omitzero"`
+	Date     string `json:"date,omitzero"`
 }
 
 // Google private extensions are scoped to this calendarId/eventId copy.
@@ -316,6 +322,18 @@ type googleEventBody struct {
 }
 
 func googleEventProjection(intent EventIntent) (googleEventBody, error) {
+	transparency := "opaque"
+	if intent.Blocking == EventFree {
+		transparency = googleTransparent
+	}
+	if intent.dateOnly() {
+		start, startErr := intent.Days.Start.Text()
+		end, endErr := intent.Days.End.Text()
+		if err := errors.Join(intent.Days.Validate(), startErr, endErr); err != nil {
+			return googleEventBody{}, errors.Join(core.ErrTimeMatchContract, err)
+		}
+		return googleEventBody{ConferenceData: googleMeetCreateData(intent), Location: intent.Venue.Text(), Summary: intent.Summary.value, Start: googleEventTime{Date: start}, End: googleEventTime{Date: end}, Transparency: transparency}, nil
+	}
 	// The SDK's Google mutation contract is whole UTC seconds. Reject finer
 	// instants before dispatch instead of allowing a provider to quantize an
 	// accepted write and subsequently misclassifying its readback as conflict.
@@ -328,7 +346,7 @@ func googleEventProjection(intent EventIntent) (googleEventBody, error) {
 	if err := errors.Join(startErr, endErr); err != nil {
 		return googleEventBody{}, errors.Join(core.ErrTimeMatchContract, err)
 	}
-	return googleEventBody{ConferenceData: googleMeetCreateData(intent), Location: intent.Venue.Text(), Summary: intent.Summary.value, Start: googleEventTime{DateTime: start}, End: googleEventTime{DateTime: end}, Transparency: "opaque"}, nil
+	return googleEventBody{ConferenceData: googleMeetCreateData(intent), Location: intent.Venue.Text(), Summary: intent.Summary.value, Start: googleEventTime{DateTime: start}, End: googleEventTime{DateTime: end}, Transparency: transparency}, nil
 }
 
 func googleEvent(intent EventIntent, alerts EventAlerts) ([]byte, error) {
@@ -524,7 +542,7 @@ func (c Client) googleReadBack(ctx context.Context, w EventWrite, ref EventRef, 
 	if len(condition.Values) == 0 {
 		return EventReceipt{}, googleMissingOwnedIdentity(duplicate)
 	}
-	observed, err := c.googleOwnedObservation(ctx, w.Connection, ref, w.Policy, condition, w.Intent.Venue.Kind == core.TimeMatchVenueAutomaticVideo)
+	observed, err := c.googleOwnedObservation(ctx, w.Connection, ref, w.Policy, condition, googleOwnedFields(w.Intent, w.Intent.Venue.Kind == core.TimeMatchVenueAutomaticVideo))
 	if err != nil {
 		return EventReceipt{}, err
 	}
@@ -533,7 +551,19 @@ func (c Client) googleReadBack(ctx context.Context, w EventWrite, ref EventRef, 
 
 // The metadata filter admits ownership before any event details are read.
 // The conditional GET binds those details to the same observed revision.
-func (c Client) googleOwnedObservation(ctx context.Context, connection Connection, ref EventRef, policy exchange.OperationPolicy, condition exchange.Header, conference bool) (googleEventObservation, error) {
+// googleOwnedFields is the response mask for one intent.
+func googleOwnedFields(intent EventIntent, conference bool) string {
+	fields := googleOwnedDetailsFields
+	if conference {
+		fields += googleOwnedConferenceFields
+	}
+	if intent.shaped() {
+		fields += googleOwnedShapeFields
+	}
+	return fields
+}
+
+func (c Client) googleOwnedObservation(ctx context.Context, connection Connection, ref EventRef, policy exchange.OperationPolicy, condition exchange.Header, fields string) (googleEventObservation, error) {
 	secrets, err := bearer(connection.AccessToken)
 	if err != nil {
 		return googleEventObservation{}, err
@@ -541,10 +571,6 @@ func (c Client) googleOwnedObservation(ctx context.Context, connection Connectio
 	base, err := googleEventURL(ref.Calendar, ref.Resource, false)
 	if err != nil {
 		return googleEventObservation{}, err
-	}
-	fields := googleOwnedDetailsFields
-	if conference {
-		fields += googleOwnedConferenceFields
 	}
 	query := url.Values{"fields": {fields}}
 	target, err := endpoint(base.String() + "?" + query.Encode())
@@ -616,7 +642,7 @@ func (c Client) googleUpdateBody(ctx context.Context, u EventUpdate, condition e
 	}
 	previous := EventReceipt{}
 	if u.Intent.Venue.Kind == core.TimeMatchVenueAutomaticVideo {
-		observed, err := c.googleOwnedObservation(ctx, u.Connection, u.Ref, u.Policy, condition, true)
+		observed, err := c.googleOwnedObservation(ctx, u.Connection, u.Ref, u.Policy, condition, googleOwnedFields(u.Intent, true))
 		if err != nil {
 			return nil, EventReceipt{}, err
 		}
@@ -681,15 +707,18 @@ func (c Client) googleDelete(ctx context.Context, d EventDelete) (DeleteOutcome,
 }
 
 type googleEventObservation struct {
-	conference *googleConferenceData
-	location   string
-	etag       string
-	marker     string
-	id         string
-	status     string
-	summary    string
-	start      string
-	end        string
+	conference   *googleConferenceData
+	location     string
+	etag         string
+	marker       string
+	id           string
+	status       string
+	summary      string
+	start        string
+	end          string
+	startDate    string
+	endDate      string
+	transparency string
 }
 
 func (o *googleEventObservation) UnmarshalJSON(raw []byte) error {
@@ -703,11 +732,12 @@ func (o *googleEventObservation) UnmarshalJSON(raw []byte) error {
 		Location           string                   `json:"location"`
 		Start              googleEventTime          `json:"start"`
 		End                googleEventTime          `json:"end"`
+		Transparency       string                   `json:"transparency"`
 	}
 	if err := unmarshalExtensible(raw, &document); err != nil {
 		return err
 	}
-	*o = googleEventObservation{conference: document.ConferenceData, location: document.Location, etag: document.ETag, marker: document.ExtendedProperties.Private.EventID, id: document.ID, status: document.Status, summary: document.Summary, start: document.Start.DateTime, end: document.End.DateTime}
+	*o = googleEventObservation{startDate: document.Start.Date, endDate: document.End.Date, transparency: document.Transparency, conference: document.ConferenceData, location: document.Location, etag: document.ETag, marker: document.ExtendedProperties.Private.EventID, id: document.ID, status: document.Status, summary: document.Summary, start: document.Start.DateTime, end: document.End.DateTime}
 	return nil
 }
 
@@ -733,14 +763,41 @@ func verifyGoogleObservation(observed googleEventObservation, intent EventIntent
 	if err := verifyGoogleOwnedIdentity(observed, intent); err != nil {
 		return EventReceipt{}, err
 	}
-	span, err := rfc3339Span(observed.start, observed.end)
-	if err != nil {
-		return EventReceipt{}, errors.Join(core.ErrTimeMatchIndeterminate, err)
+	if err := verifyGoogleWhen(observed, intent); err != nil {
+		return EventReceipt{}, err
 	}
-	if observed.id != intent.ID.value || observed.status == "cancelled" || observed.summary != intent.Summary.value || intent.Venue.Text() != "" && observed.location != intent.Venue.Text() || !sameSpan(span, intent.Interval) {
+	if observed.id != intent.ID.value || observed.status == "cancelled" || observed.summary != intent.Summary.value || intent.Venue.Text() != "" && observed.location != intent.Venue.Text() {
 		return EventReceipt{}, core.ErrTimeMatchConflict
 	}
 	return googleEventReceipt(observed, intent, ref)
+}
+
+// verifyGoogleWhen admits the exact owned instants or all-day dates. A timed
+// busy intent keeps its original check; any other shape also proves the
+// observed transparency and that no all-day date is mixed with an instant.
+func verifyGoogleWhen(observed googleEventObservation, intent EventIntent) error {
+	if intent.shaped() && (observed.transparency == googleTransparent) != (intent.Blocking == EventFree) {
+		return core.ErrTimeMatchConflict
+	}
+	if intent.dateOnly() {
+		start, startErr := intent.Days.Start.Text()
+		end, endErr := intent.Days.End.Text()
+		if err := errors.Join(startErr, endErr); err != nil {
+			return errors.Join(core.ErrTimeMatchContract, err)
+		}
+		if observed.start != "" || observed.end != "" || observed.startDate != start || observed.endDate != end {
+			return core.ErrTimeMatchConflict
+		}
+		return nil
+	}
+	span, err := rfc3339Span(observed.start, observed.end)
+	if err != nil {
+		return errors.Join(core.ErrTimeMatchIndeterminate, err)
+	}
+	if !sameSpan(span, intent.Interval) || observed.startDate != "" || observed.endDate != "" {
+		return core.ErrTimeMatchConflict
+	}
+	return nil
 }
 
 func sameSpan(span [2]int64, interval temporal.IntervalBounds) bool {

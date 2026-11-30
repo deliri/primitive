@@ -1076,3 +1076,30 @@ oversize, malformed data, declared charset and multipart boundary refusals.
 The 44,839-input ingress fuzz run and scoped vet passed on Furnace.
 Receipts: /data/evidence/primitive/2026-11-29/gmail-html-527 and
 /Users/d/code/.evidence/primitive-gmail-html.
+
+## START · Date-only and free owned Google events · 2026-11-29
+
+Own timematch EventIntent, the Google event projection/readback and proof.
+Deliri Mail item 12 needs bid deadlines and dated tasks as all-day reminders
+that do not block TimeMatch, beside busy timed meetings. VERIFIED on 527: the
+writer sent only start/end.dateTime and hard-coded transparency "opaque".
+No new scope, no Microsoft/Apple mapping, no event-length bound invented.
+
+## RELEASE · v2026.1.528 · Date-only and free owned Google events · 2026-11-29
+
+EventIntent gains Days (EventDays: temporal.CivilDate Start inclusive, End
+exclusive, Google's start.date/end.date) and Blocking (EventBusy zero, the
+original behaviour; EventFree is transparency "transparent"). A timed busy
+event writes the same bytes and response mask as 527; the golden assertion
+passes on both. Date-only and free intents also read back start/end.date and
+transparency, and any mismatch, mixed date/instant or opaque free event is a
+conflict. Microsoft and Apple refuse both shapes before HTTP. Same deterministic
+ID, sendUpdates=none, no attendees, calendar.events.owned scope.
+Also aligned two Google owned-event tests that already failed on 527 (drift
+from 70387594 and 49394211). Five other 527 failures remain, unchanged and
+outside this change: TestVisitorOneShotLifecycleNative,
+TestExchangeCodeNativeOutcomes, TestVisitorBookingPermissionRequestsProfileAndCalendarTogether,
+TestEnumsExhaustEveryUint8Value/Lifetime, TestAppleUpdatePreservesOwnedCalendarUserProperties.
+17 new leaves pass; 8 mutation controls each go red; two fuzz targets passed
+227,824 and 383,896 executions; timematch vet and staticcheck clean.
+Evidence: /Users/d/code/.evidence/primitive-calendar-date-only.

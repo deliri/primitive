@@ -247,12 +247,11 @@ func googleOwnedWriteTarget(target core.HTTPEndpoint, intent EventIntent) (core.
 		return core.HTTPEndpoint{}, errors.Join(core.ErrTimeMatchContract, err)
 	}
 	query := parsed.Query()
-	fields := googleOwnedDetailsFields
-	if intent.Venue.Kind == core.TimeMatchVenueAutomaticVideo {
+	conference := intent.Venue.Kind == core.TimeMatchVenueAutomaticVideo
+	if conference {
 		query.Set("conferenceDataVersion", "1")
-		fields += googleOwnedConferenceFields
 	}
-	query.Set("fields", fields)
+	query.Set("fields", googleOwnedFields(intent, conference))
 	parsed.RawQuery = query.Encode()
 	return endpoint(parsed.String())
 }
