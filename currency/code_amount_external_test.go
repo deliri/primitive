@@ -193,7 +193,7 @@ func TestCodeRejectsOutsideDomainAndNoncanonicalTokens(t *testing.T) {
 		code currency.Code
 	}{
 		{name: "zero rejected", code: currency.CodeUnknown},
-		{name: "one past admitted range rejected", code: currency.CodeCLF + 1},
+		{name: "one past admitted range rejected", code: currency.CodeJOD + 1},
 		{name: "maximum backing value rejected", code: currency.Code(math.MaxUint8)},
 	}
 	for _, tc := range codeCases {

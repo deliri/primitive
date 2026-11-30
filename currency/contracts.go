@@ -32,6 +32,8 @@ const (
 	CodeTokenBHD = "BHD"
 	// CodeTokenCLF is the canonical CLF token.
 	CodeTokenCLF = "CLF"
+	// CodeTokenJOD is the canonical JOD token.
+	CodeTokenJOD = "JOD"
 )
 
 const currencyTokenNotAdmittedReason = "currency token is not admitted"
@@ -97,6 +99,8 @@ const (
 	CodeBHD
 	// CodeCLF identifies Chilean unidades de fomento.
 	CodeCLF
+	// CodeJOD identifies Jordanian dinars: 1 dinar is 1,000 fils.
+	CodeJOD
 	codeLimit
 )
 
@@ -126,6 +130,7 @@ func currencyDefinitions() [codeLimit]currencyDefinition {
 		{token: CodeTokenHKD, code: CodeHKD, fractionDigits: MinorUnitDigitsTwo},
 		{token: CodeTokenBHD, code: CodeBHD, fractionDigits: MinorUnitDigitsThree},
 		{token: CodeTokenCLF, code: CodeCLF, fractionDigits: MinorUnitDigitsFour},
+		{token: CodeTokenJOD, code: CodeJOD, fractionDigits: MinorUnitDigitsThree},
 	}
 }
 

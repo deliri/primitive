@@ -49,7 +49,7 @@ func TestDecimalBoundaryAndNormalizationMatrix(t *testing.T) {
 		{name: "CLF minimum", code: currency.CodeCLF, raw: "-922337203685477.5808", want: "-922337203685477.5808", wantMinor: math.MinInt64},
 		{name: "empty rejected", code: currency.CodeCAD, wantErr: core.ErrCurrencyDecimal},
 		{name: "unknown currency rejected before decimal", code: currency.CodeUnknown, raw: "1.00", wantErr: core.ErrCurrencyContract},
-		{name: "future currency rejected before decimal", code: currency.CodeCLF + 1, raw: "1.00", wantErr: core.ErrCurrencyContract},
+		{name: "future currency rejected before decimal", code: currency.CodeJOD + 1, raw: "1.00", wantErr: core.ErrCurrencyContract},
 		{name: "plus rejected", code: currency.CodeCAD, raw: "+1.00", wantErr: core.ErrCurrencyDecimal},
 		{name: "minus without magnitude rejected", code: currency.CodeCAD, raw: "-", wantErr: core.ErrCurrencyDecimal},
 		{name: "double minus rejected", code: currency.CodeCAD, raw: "--1.00", wantErr: core.ErrCurrencyDecimal},

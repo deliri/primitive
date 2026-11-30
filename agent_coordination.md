@@ -1199,3 +1199,19 @@ Also fixed pre-existing staticcheck S1011 in mail_ingress_fuzz_test.go.
 14 mutants each red (3 survivors in round 1 led to new cases); fuzz 826,108
 and 555,749 executions; gmail package, vet and staticcheck clean.
 Evidence: /Users/d/code/.evidence/primitive-gmail-attachments.
+
+## RELEASE · v2026.1.533 · Jordanian dinars (JOD) · 2026-11-29
+
+Deliri recorded a UN bid at JOD 21,000. VERIFIED on 532: currency already
+carries each currency's own minor unit (JPY 0, BHD 3, CLF 4) and nothing in
+Primitive assumes two decimals; JOD was simply outside the closed list. Added
+CodeJOD/CodeTokenJOD after CLF (existing Code values unchanged) with three
+digits. Parse admits 0 to 3 fraction digits, zero-padded ("21000.00" is
+21,000,000 fils), refuses a fourth; canonical text and the wire form
+{"currency":"JOD","minor_units":"<fils>"} round-trip byte for byte from 0.001 to
+±9223372036854775.807/808. KWD, OMR, TND and KRW remain unsupported (not asked).
+Five existing tests that pinned the old closed list were moved to the new one;
+"future currency" counterexamples now use CodeJOD+1. USD/CAD/EUR golden passes
+on 532 and 533. Mutants JOD at 0, 2 or 4 digits each red. Fuzz four parser and
+wire targets 1.3M-2.0M executions. currency, payment, cloudbilling, vet and
+staticcheck clean. Evidence: /Users/d/code/.evidence/primitive-currency-jod.

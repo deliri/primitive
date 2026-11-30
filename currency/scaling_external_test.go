@@ -307,7 +307,7 @@ func TestProviderCodeASCIIAdmissionAndProjection(t *testing.T) {
 			}
 		})
 	}
-	for _, code := range []currency.Code{currency.CodeUnknown, currency.CodeCLF + 1, currency.Code(255)} {
+	for _, code := range []currency.Code{currency.CodeUnknown, currency.CodeJOD + 1, currency.Code(255)} {
 		if wire, err := code.ProviderCode(); wire != "" || !errors.Is(err, core.ErrCurrencyContract) {
 			t.Fatalf("invalid provider projection = (%q,%v), want empty/contract", wire, err)
 		}

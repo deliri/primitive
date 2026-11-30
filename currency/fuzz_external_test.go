@@ -36,6 +36,10 @@ func FuzzDecimalParserAgainstStandardGrammarAndBigRationalOracle(f *testing.F) {
 		{code: currency.CodeBHD, minorUnits: math.MaxInt64},
 		{code: currency.CodeCLF, minorUnits: math.MaxInt64},
 		{code: currency.CodeCLF, minorUnits: math.MinInt64},
+		{code: currency.CodeJOD, minorUnits: 1},
+		{code: currency.CodeJOD, minorUnits: 21_000_000},
+		{code: currency.CodeJOD, minorUnits: math.MaxInt64},
+		{code: currency.CodeJOD, minorUnits: math.MinInt64},
 	}
 	for _, seed := range typedSeeds {
 		amount, gotNewErr := currency.New(seed.code, seed.minorUnits)
@@ -404,7 +408,7 @@ func oracleFractionDigits(code currency.Code) (uint8, bool) {
 		currency.CodeCAD, currency.CodeAUD, currency.CodeCHF,
 		currency.CodeNZD, currency.CodeSGD, currency.CodeHKD:
 		return currency.MinorUnitDigitsTwo, true
-	case currency.CodeBHD:
+	case currency.CodeBHD, currency.CodeJOD:
 		return currency.MinorUnitDigitsThree, true
 	case currency.CodeCLF:
 		return currency.MinorUnitDigitsFour, true
@@ -882,6 +886,8 @@ func oracleCode(token string) (currency.Code, bool) {
 		return currency.CodeBHD, true
 	case currency.CodeTokenCLF:
 		return currency.CodeCLF, true
+	case currency.CodeTokenJOD:
+		return currency.CodeJOD, true
 	default:
 		return currency.CodeUnknown, false
 	}
