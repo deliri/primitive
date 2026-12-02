@@ -1,0 +1,240 @@
+package exchange
+
+import (
+	"bufio"
+	"bytes"
+	"context"
+	"crypto/ed25519"
+	"crypto/tls"
+	"crypto/x509"
+	"errors"
+	"io"
+	"math"
+	"math/big"
+	"net"
+	"net/http"
+	"path/filepath"
+	"slices"
+	"testing"
+	"time"
+
+	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2026/temporal"
+)
+
+func TestMLKEMNativeHandshake(t *testing.T) {
+	t.Parallel()
+	for _, tc := range []struct {
+		name                          string
+		group                         tls.CurveID
+		version                       uint16
+		untrusted, wrongName, expired bool
+		wantRefusal                   bool
+	}{
+		{name: "X25519 hybrid MLKEM768", group: tls.X25519MLKEM768},
+		{name: "P256 hybrid MLKEM768", group: tls.SecP256r1MLKEM768},
+		{name: "P384 hybrid MLKEM1024", group: tls.SecP384r1MLKEM1024},
+		{name: "classical X25519 has no fallback", group: tls.X25519, wantRefusal: true},
+		{name: "classical P256 has no fallback", group: tls.CurveP256, wantRefusal: true},
+		{name: "classical P384 has no fallback", group: tls.CurveP384, wantRefusal: true},
+		{name: "TLS12 cannot downgrade", group: tls.CurveP256, version: tls.VersionTLS12, wantRefusal: true},
+		{name: "hybrid does not bypass unknown CA", group: tls.X25519MLKEM768, untrusted: true, wantRefusal: true},
+		{name: "hybrid does not bypass hostname", group: tls.X25519MLKEM768, wrongName: true, wantRefusal: true},
+		{name: "hybrid does not bypass certificate expiry", group: tls.X25519MLKEM768, expired: true, wantRefusal: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			client, err := NewPostQuantumKeyAgreementClient(postQuantumAttemptTimeout(t))
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer client.CloseIdleConnections()
+			transport := client.http.Transport.(*http.Transport)
+			ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+			defer cancel()
+			directory := t.TempDir()
+			socket := filepath.Join(directory, "s")
+			listener, err := net.Listen("unix", socket)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer listener.Close()
+			transport.Proxy = nil
+			transport.DialContext = func(ctx context.Context, _, _ string) (net.Conn, error) {
+				return (&net.Dialer{}).DialContext(ctx, "unix", socket)
+			}
+			now := time.Date(2030, 1, 2, 3, 4, 5, 0, time.UTC)
+			private := ed25519.NewKeyFromSeed(bytes.Repeat([]byte{17}, ed25519.SeedSize))
+			template := &x509.Certificate{SerialNumber: big.NewInt(1), DNSNames: []string{"example.test"}, NotBefore: now.Add(-time.Hour), NotAfter: now.Add(time.Hour), IsCA: true, BasicConstraintsValid: true, KeyUsage: x509.KeyUsageDigitalSignature | x509.KeyUsageCertSign, ExtKeyUsage: []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth}}
+			if tc.wrongName {
+				template.DNSNames = []string{"foreign.test"}
+			}
+			if tc.expired {
+				template.NotAfter = now.Add(-time.Minute)
+			}
+			der, err := x509.CreateCertificate(bytes.NewReader(bytes.Repeat([]byte{19}, 4096)), template, template, private.Public(), private)
+			if err != nil {
+				t.Fatal(err)
+			}
+			certificate, err := x509.ParseCertificate(der)
+			if err != nil {
+				t.Fatal(err)
+			}
+			transport.TLSClientConfig.Time = func() time.Time { return now }
+			transport.TLSClientConfig.RootCAs = x509.NewCertPool()
+			if !tc.untrusted {
+				transport.TLSClientConfig.RootCAs.AddCert(certificate)
+			}
+			version := tc.version
+			if version == 0 {
+				version = tls.VersionTLS13
+			}
+			serverConfig := &tls.Config{Certificates: []tls.Certificate{{Certificate: [][]byte{der}, PrivateKey: private}}, MinVersion: version, MaxVersion: version, CurvePreferences: []tls.CurveID{tc.group}}
+			type peerResult struct {
+				state tls.ConnectionState
+				err   error
+			}
+			joined := make(chan peerResult, 1)
+			go func() {
+				remote, err := listener.Accept()
+				if err != nil {
+					joined <- peerResult{err: err}
+					return
+				}
+				defer remote.Close()
+				server := tls.Server(remote, serverConfig)
+				if err := server.HandshakeContext(ctx); err != nil {
+					joined <- peerResult{err: err}
+					return
+				}
+				request, err := http.ReadRequest(bufio.NewReader(server))
+				if err == nil {
+					err = request.Body.Close()
+				}
+				if err == nil {
+					_, err = io.WriteString(server, "HTTP/1.1 200 OK\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")
+				}
+				joined <- peerResult{state: server.ConnectionState(), err: err}
+			}()
+			request, err := http.NewRequestWithContext(ctx, http.MethodGet, "https://example.test/", nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			response, gotErr := client.http.Do(request)
+			if response != nil {
+				if err := response.Body.Close(); err != nil {
+					t.Fatal(err)
+				}
+			}
+			listener.Close()
+			cancel()
+			var peer peerResult
+			select {
+			case peer = <-joined:
+			case <-time.After(10 * time.Second):
+				t.Fatalf("native TLS peer join = absent after cancellation, want completion before %v backstop", 10*time.Second)
+			}
+			if tc.wantRefusal {
+				if gotErr == nil || response != nil {
+					t.Fatalf("HTTP result = (%v,%v), want refusal with no response", response, gotErr)
+				}
+				if tc.untrusted {
+					var cause x509.UnknownAuthorityError
+					if !errors.As(gotErr, &cause) {
+						t.Fatalf("trust refusal = %v, want UnknownAuthorityError", gotErr)
+					}
+				}
+				if tc.wrongName {
+					var cause x509.HostnameError
+					if !errors.As(gotErr, &cause) {
+						t.Fatalf("name refusal = %v, want HostnameError", gotErr)
+					}
+				}
+				if tc.expired {
+					var cause x509.CertificateInvalidError
+					if !errors.As(gotErr, &cause) || cause.Reason != x509.Expired {
+						t.Fatalf("expiry refusal = %v, want expired CertificateInvalidError", gotErr)
+					}
+				}
+				return
+			}
+			if gotErr != nil || peer.err != nil || response == nil || response.StatusCode != http.StatusOK {
+				t.Fatalf("HTTP result = (%v,%v), peer = %v, want 200 and nil", response, gotErr, peer.err)
+			}
+			if response.TLS.CurveID != tc.group || peer.state.CurveID != tc.group || response.TLS.Version != tls.VersionTLS13 || len(response.TLS.VerifiedChains) == 0 {
+				t.Fatalf("native TLS = client %v, peer %v, want verified TLS13 group %v", response.TLS, peer.state, tc.group)
+			}
+		})
+	}
+}
+
+func TestPostQuantumClientPrivatePolicy(t *testing.T) {
+	t.Parallel()
+	original := http.DefaultTransport.(*http.Transport)
+	got, err := NewPostQuantumKeyAgreementClient(postQuantumAttemptTimeout(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer got.CloseIdleConnections()
+	second, err := NewPostQuantumKeyAgreementClient(postQuantumAttemptTimeout(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer second.CloseIdleConnections()
+	owned := got.http.Transport.(*http.Transport)
+	other := second.http.Transport.(*http.Transport)
+	want := []tls.CurveID{tls.X25519MLKEM768, tls.SecP256r1MLKEM768, tls.SecP384r1MLKEM1024}
+	if got.Validate() != nil || got.http.Timeout != 0 || owned.Proxy == nil || !owned.ForceAttemptHTTP2 || owned == original || owned == other || owned.TLSClientConfig == other.TLSClientConfig || owned.TLSClientConfig == original.TLSClientConfig || owned.TLSClientConfig.MinVersion != tls.VersionTLS13 || owned.TLSClientConfig.InsecureSkipVerify || !slices.Equal(owned.TLSClientConfig.CurvePreferences, want) {
+		t.Fatalf("private client = %v, want independent TLS13 verified hybrid policy", got.http)
+	}
+	owned.TLSClientConfig.CurvePreferences[0] = tls.X25519
+	if !slices.Equal(other.TLSClientConfig.CurvePreferences, want) {
+		t.Fatalf("second client groups = %v, want unchanged %v", other.TLSClientConfig.CurvePreferences, want)
+	}
+}
+
+func postQuantumAttemptTimeout(t testing.TB) temporal.Duration {
+	t.Helper()
+	timeout, err := temporal.DurationFromSeconds(10)
+	if err != nil {
+		t.Fatalf("DurationFromSeconds(10) error = %v, want nil", err)
+	}
+	return timeout
+}
+
+func TestPostQuantumClientTimeoutPolicy(t *testing.T) {
+	t.Parallel()
+	for _, tc := range []struct {
+		name        string
+		nanoseconds int64
+		wantErr     error
+	}{
+		{name: "zero deadline refuses capability", wantErr: core.ErrExchangeContract},
+		{name: "smallest positive native deadline", nanoseconds: 1},
+		{name: "ordinary owning operation deadline", nanoseconds: int64(10 * time.Second)},
+		{name: "maximum native duration cannot overflow", nanoseconds: math.MaxInt64},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			timeout, err := temporal.DurationFromNanoseconds(tc.nanoseconds)
+			if err != nil {
+				t.Fatal(err)
+			}
+			got, gotErr := NewPostQuantumKeyAgreementClient(timeout)
+			if !errors.Is(gotErr, tc.wantErr) {
+				t.Fatalf("constructor deadline %d error = %v, want %v", tc.nanoseconds, gotErr, tc.wantErr)
+			}
+			if tc.wantErr != nil {
+				if got != (Client{}) {
+					t.Fatalf("refused constructor = %v, want zero capability", got)
+				}
+				return
+			}
+			defer got.CloseIdleConnections()
+			native := got.http.Transport.(*http.Transport)
+			if int64(native.TLSHandshakeTimeout) != tc.nanoseconds || int64(native.ResponseHeaderTimeout) != tc.nanoseconds || got.http.Timeout != 0 {
+				t.Fatalf("native handshake/header/client timeouts = %v/%v/%v, want owning %d/%d/0ns", native.TLSHandshakeTimeout, native.ResponseHeaderTimeout, got.http.Timeout, tc.nanoseconds, tc.nanoseconds)
+			}
+		})
+	}
+}
