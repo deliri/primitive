@@ -1313,34 +1313,3 @@ Smallest contract Mail needs:
 Proof Mail would rely on: the round-trip property above (fuzzed); a
 one-word substitution yields exactly one Removed and one Added; inputs at the
 limits succeed and one past them refuse; worst case bounded in time.
-
-## START · Codex · Auth post-quantum key agreement · 2026-12-02
-
-Owner authorized necessary Primitive upgrades for Kernel's post-quantum auth
-migration; Kernel must be upgraded and proven before downstream sync/deploy.
-Own exchange/client_post_quantum.go, new focused native TLS tests and one ingress
-inventory entry, then config.json release metadata after proof. Native Go1.27.4
-already implements hybrid ML-KEM; Exchange lacks a constructor that requires it
-without classical fallback. Add only a standard-client constructor with TLS1.3
-and the three native hybrid groups; preserve certificate verification. This is
-key-agreement policy, not post-quantum certificate authentication or an upgrade
-to Google's RSA-signed identity tokens. No provider calls or production writes.
-Detached worktree at origin/main55c20030; main-only publication after focused
-sandboxed native downgrade, trust, isolation and concurrency proof. Stoker and
-Anvil disabled by the newer shared November21 execution direction.
-
-### Auth transport proof · Codex · 2026-12-02
-
-Native evidence: /data/evidence/primitive/2026-12-02/auth-post-quantum. red1
-classical-only mutation genuinely fails all three hybrid positives and admits
-a forbidden classical X25519 peer. green1 retains the net.Pipe TLS retry fixture
-stalls; green2 proves P256/P384 over native per-test Unix sockets. green3-final
-passes the full native handshake matrix, certificate trust/name/expiry refusals,
-independent transport custody and compiler-bound ingress inventory with race.
-green4-timeout proves zero refusal and exact 1ns/10s/MaxInt64 native handshake
-and response-header budgets; final vet/staticcheck0. Native Witness has exactly
-the same six records as an actual base55c20030 run; no suppression or whole-package
-clean claim. Earlier deprecated-field/zero-timeout/test-message findings were
-fixed by constructing a fresh native transport and taking its existing owning
-Temporal attempt budget. No custom TLS callbacks, crypto or global mutation.
-Sole535 publication reservation; Compass metadata proof follows before main/tag.

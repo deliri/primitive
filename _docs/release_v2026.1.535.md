@@ -36,5 +36,13 @@ sandboxes use private bounded scratch and local synthetic certificates only.
   native preservation/copy-isolation leaves. Version-only changes do not repeat
   the unchanged handshake/fuzz/package suites.
 
-No provider connection, production account operation, hosted TLS change or
-CNSA certification is claimed. Kernel adoption is the next dependent step.
+Release535 is published at `5c1c95290408b49d9356f0d250306b56dfe2f91f`.
+Kernel release2026.17.507 adopts that exact GitHub module at
+`807e044424ce30325283c0cc4670755bbaec7681`; direct module Origin and h1 checks match.
+Its focused boot/race and real browser/storage evidence is retained under
+`/data/evidence/blink-kernel/2026-12-02/post-quantum/`. Read-only native peer
+handshakes establish that Google accepts hybrid ML-KEM while GitHub currently
+rejects all three required groups. Downstream rollout remains blocked by that
+compatibility gap, Google's RSA identity signatures and hosted certificate
+migration. No production account operation, hosted TLS change or CNSA
+certification is claimed.
