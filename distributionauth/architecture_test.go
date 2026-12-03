@@ -20,6 +20,9 @@ type (
 )
 
 type contractInventory struct {
+	CertificateUpgradeDeliveryProjection      protocolFact[CertificateUpgradeDeliveryProjection]
+	CertificateUpgradeDeliveryDocument        protocolFact[CertificateUpgradeDeliveryDocument]
+	CertificateUpgradeVerification            protocolFact[CertificateUpgradeVerification]
 	UpgradeDeliveryProjection                 protocolFact[UpgradeDeliveryProjection]
 	UpgradeDeliveryDocument                   protocolFact[UpgradeDeliveryDocument]
 	MaterialResponseIssuance                  protocolFact[MaterialResponseIssuance]
