@@ -6,10 +6,10 @@
     "release": {
       "major": 2026,
       "minor": 1,
-      "patch": 540
+      "patch": 541
     },
     "release_notes": [
-      "Google Cloud Storage can prove a retention lock on one exact object generation. Download capabilities can carry an absolute deadline and expose the provider's expiry without disclosing the bearer."
+      "Control-wire projects the two custody manifest paths while preserving the signed retrieval family and nonce."
     ]
   }
 }

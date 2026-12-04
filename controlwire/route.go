@@ -201,16 +201,22 @@ func (f *RouteFamily) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-// RouteContract owns the two facts that decide one control-plane route.
-//
-// The path, method, and replay semantics are projections of those two facts and
-// are never stored, so a contract whose parts disagree with each other is
-// unrepresentable rather than merely rejected. This is the type that stops a
-// client addressing one route while the authority mounted another: both ends
-// build their string from the same pair.
+// RetrievalManifestDoor selects the exact wire path for a custody manifest read.
+type RetrievalManifestDoor uint8
+
+const (
+	// RetrievalManifestReconcile returns the published custody document.
+	RetrievalManifestReconcile RetrievalManifestDoor = iota + 1
+	// RetrievalManifestEntries streams ordered entries and the terminal custody document.
+	RetrievalManifestEntries
+)
+
+// RouteContract derives the path, method, and replay semantics for one
+// control-plane route. Manifest doors use the same signed retrieval family.
 type RouteContract struct {
 	offering core.Offering
 	family   RouteFamily
+	manifest RetrievalManifestDoor
 }
 
 // NewRouteContract owns the only admitted offering and family pair.
@@ -222,13 +228,29 @@ func NewRouteContract(offering core.Offering, family RouteFamily) (RouteContract
 	return contract, nil
 }
 
-// Validate closes both facts the contract is built from.
+// NewRetrievalManifestRoute projects an existing signed retrieval onto one of
+// the two manifest paths. Protocol support and nonce binding remain retrieval.
+func NewRetrievalManifestRoute(offering core.Offering, door RetrievalManifestDoor) (RouteContract, error) {
+	if door != RetrievalManifestReconcile && door != RetrievalManifestEntries {
+		return RouteContract{}, routeError()
+	}
+	route := RouteContract{offering: offering, family: RouteFamilyRetrievals, manifest: door}
+	if err := route.Validate(); err != nil {
+		return RouteContract{}, err
+	}
+	return route, nil
+}
+
+// Validate closes the facts the contract is built from.
 func (c RouteContract) Validate() error {
 	if err := c.offering.Validate(); err != nil {
 		return routeError(err)
 	}
 	if err := c.family.Validate(); err != nil {
 		return routeError(err)
+	}
+	if c.manifest != 0 && (c.family != RouteFamilyRetrievals || c.manifest > RetrievalManifestEntries) {
+		return routeError()
 	}
 	return nil
 }
@@ -238,7 +260,15 @@ func (c RouteContract) Path() (string, error) {
 	if err := c.Validate(); err != nil {
 		return "", err
 	}
-	return routeControlPrefix + c.offering.String() + c.family.String(), nil
+	path := routeControlPrefix + c.offering.String() + c.family.String()
+	switch c.manifest {
+	case RetrievalManifestReconcile:
+		return path + "/manifest", nil
+	case RetrievalManifestEntries:
+		return path + "/manifest/entries", nil
+	default:
+		return path, nil
+	}
 }
 
 // Method projects the exact HTTP method. Every control-plane route submits a
