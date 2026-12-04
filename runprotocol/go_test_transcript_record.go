@@ -2,6 +2,7 @@ package runprotocol
 
 import (
 	"bufio"
+	"bytes"
 	"context"
 	"errors"
 	"io"
@@ -60,7 +61,7 @@ func GoTestTranscriptRecords(ctx context.Context, request GoTestTranscriptReques
 			yield(GoTestRecordSyntax{}, goFuzzSignalRefusal(ctx, err))
 			return
 		}
-		window, err := core.NewByteCount(4096)
+		window, err := core.NewByteCount(goFuzzRecordFrameBufferBytes)
 		if err != nil {
 			yield(GoTestRecordSyntax{}, err)
 			return
@@ -77,7 +78,7 @@ func GoTestTranscriptRecords(ctx context.Context, request GoTestTranscriptReques
 			}
 			section := io.NewSectionReader(request.Source, int64(record.Offset), length)
 			guard := &goFuzzFrameSource{ctx: ctx, source: section}
-			observed, readErr := readGoTestRecordSyntax(bufio.NewReaderSize(guard, 4096))
+			observed, readErr := readGoTestPositionalSyntax(guard, section, length)
 			consumed, positionErr := section.Seek(0, io.SeekCurrent)
 			refusal := errors.Join(readErr, guard.readErr, positionErr, contextstate.Validate(ctx))
 			if consumed != length {
@@ -108,7 +109,7 @@ func GoTestTranscriptStreamRecords(ctx context.Context, request GoTestTranscript
 			yield(GoTestRecordSyntax{}, goFuzzSignalRefusal(ctx, err))
 			return
 		}
-		window, err := core.NewByteCount(4096)
+		window, err := core.NewByteCount(goFuzzRecordFrameBufferBytes)
 		if err != nil {
 			yield(GoTestRecordSyntax{}, err)
 			return
@@ -166,6 +167,46 @@ const (
 )
 
 const goTestSyntaxWindowRunes = len(goTestSyntaxContextDeadlineExceededText)
+
+func readGoTestPositionalSyntax(guard *goFuzzFrameSource, section *io.SectionReader, length int64) (GoTestRecordSyntax, error) {
+	if length > goFuzzSpanReaderMaximumBytes {
+		possible, err := goTestNativeSyntaxDelimiter(guard)
+		if err != nil || !possible {
+			return GoTestRecordSyntax{}, err
+		}
+		if _, err := section.Seek(0, io.SeekStart); err != nil {
+			return GoTestRecordSyntax{}, err
+		}
+	}
+	return readGoTestRecordSyntax(goFuzzSpanReader(guard, length))
+}
+
+// Every native syntax spells a colon, an ASCII space, or a tab. The
+// complete positional extent is still checked by the owning reader.
+func goTestNativeSyntaxDelimiter(reader *goFuzzFrameSource) (bool, error) {
+	var window [goFuzzRecordFrameBufferBytes]byte
+	empty := 0
+	for {
+		n, err := reader.Read(window[:])
+		if err != nil && err != io.EOF {
+			return false, err
+		}
+		if bytes.ContainsAny(window[:n], ": \t") {
+			return true, nil
+		}
+		if err == io.EOF {
+			return false, nil
+		}
+		if n > 0 {
+			empty = 0
+			continue
+		}
+		empty++
+		if empty == core.ReaderConsecutiveEmptyReadMaximum {
+			return false, io.ErrNoProgress
+		}
+	}
+}
 
 func readGoTestRecordSyntax(reader *bufio.Reader) (GoTestRecordSyntax, error) {
 	var facts GoTestRecordSyntax

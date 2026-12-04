@@ -86,6 +86,12 @@ func goFuzzMetricRecordHints(ctx context.Context, source lineio.RecordSource, sp
 // lowered, contains the lowercase literal. It compares in place instead of
 // copying a folded window.
 func containsASCIIFolded(window []byte, literal string) bool {
+	if len(literal) != 0 && len(window) >= goFuzzSpanReaderMaximumBytes {
+		first := literal[0]
+		if first >= 'a' && first <= 'z' && bytes.IndexByte(window, first) < 0 && bytes.IndexByte(window, first-('a'-'A')) < 0 {
+			return false
+		}
+	}
 	for start := 0; start+len(literal) <= len(window); start++ {
 		matched := true
 		for offset := range len(literal) {

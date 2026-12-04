@@ -66,7 +66,7 @@ func GoFuzzSignalRecords(ctx context.Context, request GoFuzzSignalSourceRequest)
 			yield(GoFuzzSignalRecord{}, goFuzzSignalRefusal(ctx, err))
 			return
 		}
-		buffer, err := core.NewByteCount(4096)
+		buffer, err := core.NewByteCount(goFuzzRecordFrameBufferBytes)
 		if err != nil {
 			yield(GoFuzzSignalRecord{}, goFuzzSignalRefusal(ctx, err))
 			return
@@ -227,6 +227,11 @@ func readGoFuzzSignalPrefixes(reader *bufio.Reader, record lineio.RecordRange, c
 }
 
 func observeGoFuzzSignalWindow(observation *GoFuzzSignalRecord, window []byte, offset int64) error {
+	if len(window) >= goFuzzSpanReaderMaximumBytes && !bytes.Contains(window, []byte("panic:")) &&
+		bytes.IndexByte(window, 'c') < 0 && bytes.IndexByte(window, 'C') < 0 &&
+		bytes.IndexByte(window, 'f') < 0 && bytes.IndexByte(window, 'F') < 0 {
+		return nil
+	}
 	var folded [32768 + len("context deadline exceeded") - 1]byte
 	for index, value := range window {
 		if value >= 'A' && value <= 'Z' {

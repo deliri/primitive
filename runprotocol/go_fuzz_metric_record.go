@@ -134,7 +134,7 @@ func GoFuzzMetricRecords(ctx context.Context, request GoFuzzMetricSourceRequest)
 			yield(GoFuzzMetricRecord{}, goFuzzMetricRefusal(ctx, err))
 			return
 		}
-		buffer, err := core.NewByteCount(4096)
+		buffer, err := core.NewByteCount(goFuzzRecordFrameBufferBytes)
 		if err != nil {
 			yield(GoFuzzMetricRecord{}, goFuzzMetricRefusal(ctx, err))
 			return

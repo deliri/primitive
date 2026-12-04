@@ -50,7 +50,7 @@ func GoFuzzInputRecords(ctx context.Context, request GoFuzzInputSourceRequest) i
 			yield(GoFuzzInputRecord{}, err)
 			return
 		}
-		buffer, err := core.NewByteCount(4096)
+		buffer, err := core.NewByteCount(goFuzzRecordFrameBufferBytes)
 		if err != nil {
 			yield(GoFuzzInputRecord{}, err)
 			return
@@ -68,7 +68,7 @@ func GoFuzzInputRecords(ctx context.Context, request GoFuzzInputSourceRequest) i
 				return
 			}
 			span := goFuzzMetricSpan{offset: int64(record.Offset), bytes: length}
-			match, matchErr := goFuzzMetricMatch(ctx, request.Source, span, marker)
+			match, matchErr := matchGoFuzzInputMarker(ctx, request.Source, span, marker)
 			if matchErr != nil {
 				yield(GoFuzzInputRecord{}, matchErr)
 				return
@@ -110,6 +110,16 @@ func GoFuzzInputRecords(ctx context.Context, request GoFuzzInputSourceRequest) i
 			}
 		}
 	}
+}
+
+func matchGoFuzzInputMarker(ctx context.Context, source lineio.RecordSource, span goFuzzMetricSpan, marker *regexp.Regexp) ([]int, error) {
+	if span.bytes > goFuzzSpanReaderMaximumBytes {
+		hints, err := goFuzzMetricRecordHints(ctx, source, span)
+		if err != nil || !hints[goFuzzMetricHintFailing] {
+			return nil, err
+		}
+	}
+	return goFuzzMetricMatch(ctx, source, span, marker)
 }
 
 func (GoFuzzInputRecord) runProtocolSealedProjection()           {}

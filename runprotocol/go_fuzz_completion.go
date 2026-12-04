@@ -16,6 +16,8 @@ import (
 	"github.com/deliri/primitive/v2026/lineio"
 )
 
+const goFuzzRecordFrameBufferBytes = 32 * 1024
+
 // GoFuzzTarget is a compiler identifier admitted by cmd/go's fuzz-name rule.
 type GoFuzzTarget struct{ name string }
 
@@ -113,7 +115,7 @@ func ObserveGoFuzzCompletion(ctx context.Context, request GoFuzzCompletionReques
 	if err := errors.Join(contextstate.Validate(ctx), request.Validate()); err != nil {
 		return GoFuzzCompletionObservation{}, err
 	}
-	buffer, err := core.NewByteCount(4096)
+	buffer, err := core.NewByteCount(goFuzzRecordFrameBufferBytes)
 	if err != nil {
 		return GoFuzzCompletionObservation{}, err
 	}
