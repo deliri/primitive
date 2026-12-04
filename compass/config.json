@@ -6,10 +6,10 @@
     "release": {
       "major": 2026,
       "minor": 1,
-      "patch": 541
+      "patch": 542
     },
     "release_notes": [
-      "Control-wire projects the two custody manifest paths while preserving the signed retrieval family and nonce."
+      "Filestore can visit the starting directory and stream its descendants from the same held directory."
     ]
   }
 }

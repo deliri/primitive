@@ -19,6 +19,17 @@ const walkDirectoryBatchEntries = 64
 // directory is not delivered to Visit. Native ReadDir order is not stable
 // across platforms or filesystem changes; callers own any ordering policy.
 func Walk(ctx context.Context, request WalkRequest) error {
+	return walk(ctx, request, false)
+}
+
+// WalkIncludingStart streams the starting directory followed by its descendants.
+// The first entry comes from the same held directory used to read descendants.
+// A skip directive on that entry leaves all descendants unread.
+func WalkIncludingStart(ctx context.Context, request WalkRequest) error {
+	return walk(ctx, request, true)
+}
+
+func walk(ctx context.Context, request WalkRequest, includeStart bool) error {
 	if err := contextstate.Validate(ctx); err != nil {
 		return err
 	}
@@ -29,6 +40,7 @@ func Walk(ctx context.Context, request WalkRequest) error {
 		ctx:           ctx,
 		request:       request,
 		directoryPath: request.Location.Path,
+		includeStart:  includeStart,
 	})
 }
 
@@ -37,6 +49,7 @@ type walkDirectoryInput struct {
 	expectedIdentity fs.FileInfo
 	directoryPath    core.RelativePath
 	request          WalkRequest
+	includeStart     bool
 }
 
 func walkDirectory(input walkDirectoryInput) error {
@@ -63,12 +76,32 @@ func walkOwnedDirectory(input walkDirectoryInput, directory *os.File) (resultErr
 	if input.expectedIdentity != nil && !os.SameFile(input.expectedIdentity, info) {
 		return sourceError(fs.ErrInvalid)
 	}
+	if input.includeStart {
+		visit, err := visitWalkStart(input, info)
+		if !visit || err != nil {
+			return err
+		}
+	}
 	return readDirectoryEntries(readDirectoryInput{
 		ctx:           input.ctx,
 		request:       input.request,
 		directoryPath: input.directoryPath,
 		directory:     directory,
 	})
+}
+
+func visitWalkStart(input walkDirectoryInput, info fs.FileInfo) (bool, error) {
+	directive, err := input.request.Visit(WalkEntry{
+		Entry: fs.FileInfoToDirEntry(info),
+		Path:  input.directoryPath,
+	})
+	if err != nil {
+		return false, err
+	}
+	if err := directive.Validate(); err != nil {
+		return false, err
+	}
+	return directive == WalkContinue, contextstate.Validate(input.ctx)
 }
 
 type readDirectoryInput struct {

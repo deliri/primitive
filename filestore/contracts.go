@@ -631,7 +631,7 @@ func (d WalkDirective) String() string {
 	return walkDirectiveDiagnostics()[d]
 }
 
-// WalkEntry is one descendant observed from a rooted streaming traversal.
+// WalkEntry is one entry observed from a rooted streaming traversal.
 type WalkEntry struct {
 	Entry fs.DirEntry
 	Path  core.RelativePath
