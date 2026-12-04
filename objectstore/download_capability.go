@@ -138,6 +138,14 @@ func (p DownloadCapabilityProjection) Validate() error {
 // IsZero reports whether the projection has been constructed.
 func (p DownloadCapabilityProjection) IsZero() bool { return !p.set }
 
+// ExpiresAt reports the provider target's deadline without exposing its bearer.
+func (p DownloadCapabilityProjection) ExpiresAt() (temporal.Instant, error) {
+	if err := p.Validate(); err != nil {
+		return temporal.Instant{}, err
+	}
+	return p.target.ExpiresAt, nil
+}
+
 // Commitment returns the non-secret closure of the emitted bearer.
 func (p DownloadCapabilityProjection) Commitment() (DownloadCapabilityCommitment, error) {
 	if err := p.Validate(); err != nil {

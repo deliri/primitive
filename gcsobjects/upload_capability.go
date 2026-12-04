@@ -217,7 +217,7 @@ func IssueGCSUploadCapability(
 	return projectGCSUploadCapability(rawURL, request.ExpiresAt)
 }
 
-func gcsCapabilityExpiry(lifetime temporal.Duration) (temporal.Instant, error) {
+func gcsCapabilityExpiry(lifetime temporal.Duration, deadline temporal.Instant) (temporal.Instant, error) {
 	observation, err := temporal.Observe()
 	if err != nil {
 		return temporal.Instant{}, errors.Join(core.ErrObjectStoreContract, err)
@@ -226,11 +226,25 @@ func gcsCapabilityExpiry(lifetime temporal.Duration) (temporal.Instant, error) {
 	if err != nil {
 		return temporal.Instant{}, errors.Join(core.ErrObjectStoreContract, err)
 	}
+	if deadline.IsSet() {
+		return boundedGCSCapabilityExpiry(now, lifetime, deadline)
+	}
 	expiresAt, err := now.Add(lifetime)
 	if err != nil {
 		return temporal.Instant{}, errors.Join(core.ErrObjectStoreContract, err)
 	}
 	return expiresAt, nil
+}
+
+func boundedGCSCapabilityExpiry(now temporal.Instant, lifetime temporal.Duration, deadline temporal.Instant) (temporal.Instant, error) {
+	remaining, err := deadline.Since(now)
+	if err != nil || remaining.Nanoseconds() <= 0 {
+		return temporal.Instant{}, errors.Join(core.ErrObjectStoreContract, err)
+	}
+	if remaining.Nanoseconds() <= lifetime.Nanoseconds() {
+		return deadline, nil
+	}
+	return now.Add(lifetime)
 }
 
 func validateGCSCapabilityIssuer(
@@ -318,7 +332,7 @@ func projectGCSUploadCapability(
 	rawURL string,
 	expiresAt temporal.Instant,
 ) (objectstore.UploadCapabilityProjection, error) {
-	effective, err := gcsUploadSignedExpiry(rawURL, expiresAt)
+	effective, err := gcsSignedExpiry(rawURL, expiresAt)
 	if err != nil {
 		return objectstore.UploadCapabilityProjection{}, err
 	}
@@ -354,7 +368,7 @@ func validateGCSUploadWindow(issuedAt, expiresAt temporal.Instant) error {
 
 // Google signs whole seconds using its own clock. Report that exact signature
 // deadline and refuse a provider projection that widens caller authorization.
-func gcsUploadSignedExpiry(rawURL string, ceiling temporal.Instant) (temporal.Instant, error) {
+func gcsSignedExpiry(rawURL string, ceiling temporal.Instant) (temporal.Instant, error) {
 	parsed, err := url.Parse(rawURL)
 	if err != nil {
 		return temporal.Instant{}, errors.Join(core.ErrObjectStoreContract, err)

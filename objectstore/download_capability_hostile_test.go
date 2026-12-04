@@ -49,6 +49,10 @@ func TestDownloadCapabilityProjectionLayerTriad(t *testing.T) {
 				t.Parallel()
 
 				projection := downloadCapabilityProjectionRequestFixture(t, tc.request)
+				want := downloadTargetFixture(t, tc.request).ExpiresAt
+				if expiry, err := projection.ExpiresAt(); err != nil || expiry != want {
+					t.Fatalf("download expiry = (%v, %v), want %v", expiry, err, want)
+				}
 				encoded, marshalErr := projection.MarshalJSON()
 				if marshalErr != nil || len(encoded) > CapabilityJSONMaximumBytes {
 					t.Fatalf("DownloadCapabilityProjection.MarshalJSON() = (%d bytes, %v), want bounded document and nil", len(encoded), marshalErr)
@@ -108,6 +112,9 @@ func TestDownloadCapabilityProjectionLayerTriad(t *testing.T) {
 		t.Parallel()
 
 		projection := DownloadCapabilityProjection{}
+		if expiry, err := projection.ExpiresAt(); !errors.Is(err, core.ErrObjectStoreContract) || expiry.IsSet() {
+			t.Fatalf("unset download expiry = (%v, %v), want no instant and a contract error", expiry, err)
+		}
 		encoded, marshalErr := projection.MarshalJSON()
 		commitment, commitmentErr := projection.Commitment()
 		if !errors.Is(marshalErr, core.ErrObjectStoreContract) || encoded != nil ||

@@ -50,7 +50,7 @@ func TestGCSUploadDeadlineNeverWidensCallerAuthority(t *testing.T) {
 			t.Parallel()
 			const epoch = int64(1_893_456_000_000_000_000)
 			target := "https://storage.googleapis.com/example-bucket/object?X-Goog-Date=" + url.QueryEscape(tc.date) + "&X-Goog-Expires=" + url.QueryEscape(tc.expiry) + tc.extra
-			got, err := gcsUploadSignedExpiry(target, temporal.InstantFromNanoseconds(epoch+tc.ceiling*1_000_000_000))
+			got, err := gcsSignedExpiry(target, temporal.InstantFromNanoseconds(epoch+tc.ceiling*1_000_000_000))
 			if tc.wantErr {
 				if !errors.Is(err, core.ErrObjectStoreContract) || got != (temporal.Instant{}) {
 					t.Fatalf("deadline = (%v,%v), want zero and contract refusal", got, err)

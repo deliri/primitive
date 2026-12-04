@@ -14,14 +14,49 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/deliri/primitive/v2026/core"
 	"github.com/deliri/primitive/v2026/objectstore"
+	"github.com/deliri/primitive/v2026/temporal"
 	iamcredentials "google.golang.org/api/iamcredentials/v1"
 	"google.golang.org/api/option"
 )
 
 const gcsGenerationProofValue int64 = 1360887697105000
+
+func TestGCSGenerationDownloadCapabilityHonorsRetentionDeadline(t *testing.T) {
+	t.Parallel()
+	issuer, payloads := gcsCapturingCapabilityIssuer(t)
+	request := gcsGenerationDownloadCapabilityRequest(t, gcsGenerationProofValue)
+	request.Download.NotAfter = temporal.InstantFromNanoseconds(time.Now().Add(-time.Minute).UnixNano())
+	refused, err := IssueGCSGenerationDownloadCapability(t.Context(), issuer, request)
+	if !errors.Is(err, core.ErrObjectStoreContract) || !refused.IsZero() {
+		t.Fatalf("expired retention issuance = (%v, %v), want no capability", refused, err)
+	}
+	request.Download.NotAfter = temporal.InstantFromNanoseconds(time.Now().Add(time.Minute).UnixNano())
+	admitted, err := IssueGCSGenerationDownloadCapability(t.Context(), issuer, request)
+	if err != nil {
+		t.Fatal(err)
+	}
+	actual, err := admitted.ExpiresAt()
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw := gcsCapabilityBearerURL(t, admitted)
+	parsed, err := url.Parse(raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	canonical := gcsSignedCanonicalDigest(t, payloads.only(t))
+	if got := gcsCanonicalRequestDigest(parsed, nil); got != canonical {
+		t.Fatal("expiry was not inside the provider signature")
+	}
+	bound, err := gcsSignedExpiry(raw, request.Download.NotAfter)
+	if err != nil || actual != bound {
+		t.Fatalf("issued deadline = (%v, %v), want exact signed deadline %v", actual, err, bound)
+	}
+}
 
 func TestGCSGenerationDownloadCapabilityRequestBoundaryTable(t *testing.T) {
 	t.Parallel()

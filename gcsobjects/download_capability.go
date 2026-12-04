@@ -20,6 +20,7 @@ type GCSDownloadCapabilityRequest struct {
 	Name           GCSObjectName
 	ServiceAccount GCSServiceAccount
 	Lifetime       temporal.Duration
+	NotAfter       temporal.Instant // Optional ceiling on the signed expiry.
 }
 
 // Validate closes every fact before a provider signing request begins.
@@ -33,6 +34,9 @@ func (r GCSDownloadCapabilityRequest) Validate() error {
 		if err != nil {
 			return errors.Join(core.ErrObjectStoreContract, err)
 		}
+	}
+	if r.NotAfter.IsSet() {
+		return r.NotAfter.Validate()
 	}
 	return nil
 }
@@ -101,13 +105,19 @@ func issueGCSDownloadCapability(
 	if err := validateGCSCapabilityIssuer(ctx, issuer); err != nil {
 		return objectstore.DownloadCapabilityProjection{}, err
 	}
-	expiresAt, err := gcsCapabilityExpiry(request.Lifetime)
+	expiresAt, err := gcsCapabilityExpiry(request.Lifetime, request.NotAfter)
 	if err != nil {
 		return objectstore.DownloadCapabilityProjection{}, err
 	}
 	rawURL, err := issueGCSDownloadURL(ctx, issuer, request, query, expiresAt)
 	if err != nil {
 		return objectstore.DownloadCapabilityProjection{}, err
+	}
+	if request.NotAfter.IsSet() {
+		expiresAt, err = gcsSignedExpiry(rawURL, expiresAt)
+		if err != nil {
+			return objectstore.DownloadCapabilityProjection{}, err
+		}
 	}
 	return projectGCSDownloadCapability(rawURL, expiresAt)
 }

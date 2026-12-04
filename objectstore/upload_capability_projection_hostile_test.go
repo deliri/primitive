@@ -67,6 +67,9 @@ func TestUploadCapabilityProjectionRoundTripsEveryPublishedProvider(t *testing.T
 			if gotValidateErr := projection.Validate(); gotValidateErr != nil {
 				t.Fatalf("UploadCapabilityProjection.Validate() error = %v, want nil", gotValidateErr)
 			}
+			if expiry, err := projection.ExpiresAt(); err != nil || expiry != target.ExpiresAt {
+				t.Fatalf("upload expiry = (%v, %v), want %v", expiry, err, target.ExpiresAt)
+			}
 
 			encoded, gotMarshalErr := projection.MarshalJSON()
 			if gotMarshalErr != nil {

@@ -475,6 +475,14 @@ func (p UploadCapabilityProjection) Validate() error {
 // IsZero reports whether no already-issued target has crossed the constructor.
 func (p UploadCapabilityProjection) IsZero() bool { return !p.set }
 
+// ExpiresAt reports the provider target's deadline without exposing its bearer.
+func (p UploadCapabilityProjection) ExpiresAt() (temporal.Instant, error) {
+	if err := p.Validate(); err != nil {
+		return temporal.Instant{}, err
+	}
+	return p.target.ExpiresAt, nil
+}
+
 // Commitment returns the non-secret closure of the exact canonical capability
 // emitted by this issuer projection.
 func (p UploadCapabilityProjection) Commitment() (UploadCapabilityCommitment, error) {
