@@ -6,10 +6,10 @@
     "release": {
       "major": 2026,
       "minor": 1,
-      "patch": 538
+      "patch": 539
     },
     "release_notes": [
-      "Native Go transcript readers use a bounded 32 KiB framing window and skip syntax parsing when a large record cannot contain a native marker. Read failures and exact record coordinates are preserved."
+      "A bounded native Go fuzz observer reports when seed execution ends and rejects contradictory phase progress. The observer conserves the transition across arbitrary output chunk boundaries."
     ]
   }
 }
