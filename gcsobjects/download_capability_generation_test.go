@@ -7,6 +7,7 @@ import (
 	"encoding/hex"
 	json "encoding/json/v2"
 	"errors"
+	"mime"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -157,6 +158,73 @@ func TestGCSGenerationDownloadCapabilitySignsExactGeneration(t *testing.T) {
 				if got, signedDigest := gcsCanonicalRequestDigest(parsed, []string{altered}), gcsSignedCanonicalDigest(t, signed); got == signedDigest {
 					t.Fatalf("canonical digest with generation %s = signed digest, want generation inside signature", altered)
 				}
+			}
+		})
+	}
+}
+
+func TestGCSDownloadSignsTheReturnedAttachmentName(t *testing.T) {
+	t.Parallel()
+	const filename = "peachfuzz-2026.1.54-windows-amd64.exe"
+	attachment, err := core.ParsePathComponent(filename)
+	if err != nil {
+		t.Fatal(err)
+	}
+	issuer, payloads := gcsCapturingCapabilityIssuer(t)
+	request := gcsGenerationDownloadCapabilityRequest(t, gcsGenerationProofValue)
+	request.Download.Attachment = attachment
+	capability, err := IssueGCSGenerationDownloadCapability(t.Context(), issuer, request)
+	if err != nil {
+		t.Fatal(err)
+	}
+	parsed, err := url.Parse(gcsCapabilityBearerURL(t, capability))
+	if err != nil {
+		t.Fatal(err)
+	}
+	query := parsed.Query()
+	values := query[gcsAttachmentQuery]
+	if len(values) != 1 || query.Get(gcsGenerationQuery) != strconv.FormatInt(gcsGenerationProofValue, 10) {
+		t.Fatal("signature must include the exact generation and one response disposition")
+	}
+	disposition, params, err := mime.ParseMediaType(values[0])
+	if err != nil || disposition != "attachment" || len(params) != 1 || params["filename"] != filename {
+		t.Fatalf("provider response disposition = %q, %v, want the admitted filename", values[0], err)
+	}
+	signed := gcsSignedCanonicalDigest(t, payloads.only(t))
+	if want := gcsCanonicalRequestDigest(parsed, nil); signed != want {
+		t.Fatalf("signed digest = %s, want the canonical request %s", signed, want)
+	}
+	query.Set(gcsAttachmentQuery, `attachment; filename="other.exe"`)
+	parsed.RawQuery = query.Encode()
+	if got := gcsCanonicalRequestDigest(parsed, nil); got == signed {
+		t.Fatal("editing only the attachment filename did not change the signed digest")
+	}
+}
+
+func TestGCSDownloadRefusesUnsafeAttachmentNames(t *testing.T) {
+	t.Parallel()
+	for _, row := range []struct{ name, file string }{
+		{"line break", "tool.exe\r\n"},
+		{"portable path separator", "some\\tool.exe"},
+		{"beyond maximum capability URL", strings.Repeat("a", objectstore.CapabilityURLMaximumBytes+1)},
+	} {
+		t.Run(row.name, func(t *testing.T) {
+			attachment, err := core.ParsePathComponent(row.file)
+			if err != nil {
+				if row.name == "portable path separator" {
+					return
+				}
+				t.Fatal(err)
+			}
+			request := gcsDownloadCapabilityRequest(t)
+			request.Attachment = attachment
+			issuer, payloads := gcsCapturingCapabilityIssuer(t)
+			projection, err := IssueGCSDownloadCapability(t.Context(), issuer, request)
+			payloads.mu.Lock()
+			calls := len(payloads.values)
+			payloads.mu.Unlock()
+			if !errors.Is(err, core.ErrObjectStoreContract) || !projection.IsZero() || calls != 0 {
+				t.Fatalf("unsafe attachment reached signing: %v", err)
 			}
 		})
 	}

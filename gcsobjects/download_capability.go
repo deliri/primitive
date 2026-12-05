@@ -3,8 +3,11 @@ package gcsobjects
 import (
 	"context"
 	"errors"
+	"mime"
 	"net/url"
 	"strconv"
+	"strings"
+	"unicode"
 
 	"cloud.google.com/go/storage"
 	"github.com/deliri/primitive/v2026/core"
@@ -13,11 +16,12 @@ import (
 )
 
 // GCSDownloadCapabilityRequest is one exact whole-object retrieval capability
-// issuance intent. It carries provider facts only; display, attachment, user,
-// and workflow policy remain downstream.
+// issuance intent. Attachment names the optional filename returned with the
+// authenticated response.
 type GCSDownloadCapabilityRequest struct {
 	Bucket         GCSBucket
 	Name           GCSObjectName
+	Attachment     core.PathComponent
 	ServiceAccount GCSServiceAccount
 	Lifetime       temporal.Duration
 	NotAfter       temporal.Instant // Optional ceiling on the signed expiry.
@@ -35,6 +39,9 @@ func (r GCSDownloadCapabilityRequest) Validate() error {
 			return errors.Join(core.ErrObjectStoreContract, err)
 		}
 	}
+	if name := r.Attachment.String(); len(name) > objectstore.CapabilityURLMaximumBytes || strings.ContainsAny(name, `/\`) || strings.ContainsFunc(name, unicode.IsControl) {
+		return core.ErrObjectStoreContract
+	}
 	if r.NotAfter.IsSet() {
 		return r.NotAfter.Validate()
 	}
@@ -43,7 +50,10 @@ func (r GCSDownloadCapabilityRequest) Validate() error {
 
 // gcsGenerationQuery is the XML API GET Object parameter that selects one
 // exact object generation. V4 signing places it in the canonical query.
-const gcsGenerationQuery = "generation"
+const (
+	gcsGenerationQuery = "generation"
+	gcsAttachmentQuery = "response-content-disposition"
+)
 
 // GCSGenerationDownloadCapabilityRequest is one exact whole-object retrieval
 // capability issuance intent bound to one provider-issued generation.
@@ -108,6 +118,12 @@ func issueGCSDownloadCapability(
 	expiresAt, err := gcsCapabilityExpiry(request.Lifetime, request.NotAfter)
 	if err != nil {
 		return objectstore.DownloadCapabilityProjection{}, err
+	}
+	if name := request.Attachment.String(); name != "" {
+		if query == nil {
+			query = make(url.Values)
+		}
+		query.Set(gcsAttachmentQuery, mime.FormatMediaType("attachment", map[string]string{"filename": name}))
 	}
 	rawURL, err := issueGCSDownloadURL(ctx, issuer, request, query, expiresAt)
 	if err != nil {
