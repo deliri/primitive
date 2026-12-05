@@ -6,6 +6,7 @@ type internalFlow interface{ proofLedgerInternalFlow() }
 func (LedgerIdentity) proofLedgerProtocolFact()        {}
 func (EventIdentity) proofLedgerProtocolFact()         {}
 func (PageLimit) proofLedgerProtocolFact()             {}
+func (ClosureEvidence) proofLedgerProtocolFact()       {}
 func (SealedEvidence) proofLedgerProtocolFact()        {}
 func (Head) proofLedgerProtocolFact()                  {}
 func (AppendIntent[P]) proofLedgerProtocolFact()       {}
