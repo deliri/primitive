@@ -26,6 +26,7 @@ const (
 	timeproofJSONDoorAuthorityEvidence
 	timeproofJSONDoorSerialNumber
 	timeproofJSONDoorAuthoritativeTimestamp
+	timeproofJSONDoorTimestampSource
 	timeproofJSONDoorLimit
 )
 
@@ -45,6 +46,8 @@ func (d timeproofJSONDoor) receiverName() string {
 		return "SerialNumber"
 	case timeproofJSONDoorAuthoritativeTimestamp:
 		return "AuthoritativeTimestamp"
+	case timeproofJSONDoorTimestampSource:
+		return "TimestampSource"
 	case timeproofJSONDoorUnknown, timeproofJSONDoorLimit:
 		return ""
 	default:
@@ -100,6 +103,8 @@ func FuzzTimeproofExternalJSONDoorInventory(f *testing.F) {
 			fuzzTimeproofJSONValue(t, data, fixtures.serial)
 		case timeproofJSONDoorAuthoritativeTimestamp:
 			fuzzAuthoritativeTimestamp(t, data, fixtures)
+		case timeproofJSONDoorTimestampSource:
+			fuzzTimeproofJSONValue(t, data, TimestampSource{Request: fixtures.request, Response: fixtures.response})
 		case timeproofJSONDoorUnknown, timeproofJSONDoorLimit:
 			return
 		default:
@@ -241,6 +246,7 @@ func timeproofJSONSeedsForFuzz(t testing.TB, fixtures timeproofFuzzFixtures) []t
 		timeproofJSONSeedForFuzz(t, timeproofJSONDoorAuthorityEvidence, fixtures.evidence),
 		timeproofJSONSeedForFuzz(t, timeproofJSONDoorSerialNumber, fixtures.serial),
 		timeproofJSONSeedForFuzz(t, timeproofJSONDoorAuthoritativeTimestamp, fixtures.timestamp),
+		timeproofJSONSeedForFuzz(t, timeproofJSONDoorTimestampSource, TimestampSource{Request: fixtures.request, Response: fixtures.response}),
 	}
 }
 

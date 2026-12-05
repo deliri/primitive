@@ -43,6 +43,7 @@ type timeproofContractInventory struct {
 	AuthorityEvidence          sealedProjection[AuthorityEvidence]
 	AuthorityEvidenceInput     internalFlow[authorityEvidenceInput]
 	AuthorityEvidenceWire      wireProjection[authorityEvidenceWire]
+	TimestampSource            wireProjection[TimestampSource]
 	Request                    sealedProjection[Request]
 	TSTBindingVerification     internalFlow[tstBindingVerification]
 	VerifyRequest              operationRequest[VerifyRequest]

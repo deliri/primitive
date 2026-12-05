@@ -6,10 +6,10 @@
     "release": {
       "major": 2026,
       "minor": 1,
-      "patch": 542
+      "patch": 543
     },
     "release_notes": [
-      "Filestore can visit the starting directory and stream its descendants from the same held directory."
+      "Timeproof retains the exact timestamp request and signed response for independent verification."
     ]
   }
 }
