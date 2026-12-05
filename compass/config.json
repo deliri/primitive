@@ -6,10 +6,10 @@
     "release": {
       "major": 2026,
       "minor": 1,
-      "patch": 544
+      "patch": 545
     },
     "release_notes": [
-      "Cloud Storage download capabilities can sign the filename returned to the browser."
+      "Proof ledger evidence binds an independently verified timestamp to the exact sealed ledger chain."
     ]
   }
 }

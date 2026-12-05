@@ -51,6 +51,7 @@ func TestProofLedgerProductionStructsHaveCompilerVisibleDataFlowRoles(t *testing
 // The compiler binds every decoder coordinate to its concrete call signature.
 var proofLedgerIngress = struct {
 	Ledger     func(*LedgerIdentity, []byte) error
+	Sealed     func(*SealedEvidence, []byte) error
 	Event      func(*EventIdentity, []byte) error
 	Sequence   func(*Sequence, []byte) error
 	Position   func(*Position, []byte) error
@@ -61,7 +62,7 @@ var proofLedgerIngress = struct {
 	DomainText func(AppendReceiptSigningDomain, []byte) (AppendReceiptSigningDomain, error)
 	Envelope   func([]byte) (Envelope[ledgerTestPayload], error)
 }{
-	Ledger: (*LedgerIdentity).UnmarshalJSON, Event: (*EventIdentity).UnmarshalJSON,
+	Ledger: (*LedgerIdentity).UnmarshalJSON, Sealed: (*SealedEvidence).UnmarshalJSON, Event: (*EventIdentity).UnmarshalJSON,
 	Sequence: (*Sequence).UnmarshalJSON, Position: (*Position).UnmarshalJSON, PageLimit: (*PageLimit).UnmarshalJSON,
 	Receipt: (*AppendReceipt).UnmarshalJSON, Document: (*AppendReceiptDocument).UnmarshalJSON,
 	Domain: (*AppendReceiptSigningDomain).UnmarshalJSON, DomainText: AppendReceiptSigningDomain.ParseCanonicalText,
@@ -69,11 +70,11 @@ var proofLedgerIngress = struct {
 }
 
 var proofLedgerFuzzInventory = struct {
-	Envelope, JSON, Receipt, Replay, Domain func(*testing.F)
+	Envelope, JSON, Receipt, Replay, Domain, Sealed func(*testing.F)
 }{
 	Envelope: FuzzEnvelopeSemanticClosure, JSON: FuzzProofLedgerExternalJSONDoorsSemanticClosure,
 	Receipt: FuzzProofLedgerReceiptAuthentication, Replay: FuzzProofLedgerReplayAndAppendHead,
-	Domain: FuzzProofLedgerSigningDomainText,
+	Domain: FuzzProofLedgerSigningDomainText, Sealed: FuzzSealedEvidenceCanonicalClosure,
 }
 
 func TestProofLedgerExternalIngressInventory(t *testing.T) {
@@ -109,7 +110,7 @@ func TestProofLedgerExternalIngressInventory(t *testing.T) {
 			got = append(got, coordinate)
 		}
 	}
-	want := []string{"AppendReceipt.UnmarshalJSON", "AppendReceiptDocument.UnmarshalJSON", "AppendReceiptSigningDomain.ParseCanonicalText", "AppendReceiptSigningDomain.UnmarshalJSON", "DecodeEnvelope", "EventIdentity.UnmarshalJSON", "LedgerIdentity.UnmarshalJSON", "PageLimit.UnmarshalJSON", "Position.UnmarshalJSON", "Sequence.UnmarshalJSON"}
+	want := []string{"AppendReceipt.UnmarshalJSON", "AppendReceiptDocument.UnmarshalJSON", "AppendReceiptSigningDomain.ParseCanonicalText", "AppendReceiptSigningDomain.UnmarshalJSON", "DecodeEnvelope", "EventIdentity.UnmarshalJSON", "LedgerIdentity.UnmarshalJSON", "PageLimit.UnmarshalJSON", "Position.UnmarshalJSON", "SealedEvidence.UnmarshalJSON", "Sequence.UnmarshalJSON"}
 	slices.Sort(got)
 	if !slices.Equal(got, want) {
 		t.Fatalf("external ingress = %v, want compiler-bound fuzz inventory %v", got, want)
