@@ -37,6 +37,7 @@ type processExternalDoorInventory struct {
 	Begin                      func(context.Context, process.Request) (*process.Execution, error)
 	DiscardDeviceArgument      func() (process.Argument, error)
 	ExitCurrent                func(process.ExitStatus) error
+	ReplaceCurrent             func(process.ReplaceRequest) error
 	NewArgument                func(string) (process.Argument, error)
 	NewEnvironmentName         func(string) (process.EnvironmentName, error)
 	NewEnvironmentValue        func(string) (process.EnvironmentValue, error)
@@ -78,6 +79,7 @@ var processExternalDoors = processExternalDoorInventory{
 	Alive:                      process.Alive, AmbientArguments: process.AmbientArguments, Begin: process.Begin,
 	DiscardDeviceArgument: process.DiscardDeviceArgument,
 	ExitCurrent:           process.ExitCurrent,
+	ReplaceCurrent:        process.ReplaceCurrent,
 	NewArgument:           process.NewArgument, NewEnvironmentName: process.NewEnvironmentName, NewEnvironmentValue: process.NewEnvironmentValue,
 	NewTruncatingWriter: process.NewTruncatingWriter, ObserveProcesses: process.ObserveProcesses,
 	NewTailBuffer: process.NewTailBuffer, TailBuffer_Write: (*process.TailBuffer).Write,
@@ -98,6 +100,7 @@ type processExternalFuzzProofInventory struct {
 	OutputMode_UnmarshalJSON                                                                          func(*testing.F)
 	OutputPolicy_Validate                                                                             func(*testing.F)
 	ExitCurrent                                                                                       func(*testing.F)
+	ReplaceCurrent                                                                                    func(*testing.F)
 	NewTailBuffer, TailBuffer_Write                                                                   func(*testing.F)
 	AmbientArguments, Begin, NewArgument, NewEnvironmentName, NewEnvironmentValue, NewTruncatingWriter,
 	ParseArguments, ParseEffectiveEnvironment, ParseExactEnvironment, Resolve, ResolveExecutable, Run,
@@ -115,6 +118,7 @@ func processExternalFuzzProofs() processExternalFuzzProofInventory {
 		OutputMode_UnmarshalJSON:   FuzzOutputModeJSONSemanticClosure,
 		OutputPolicy_Validate:      FuzzOutputPolicyExternalIngress,
 		ExitCurrent:                FuzzExitStatusValidation,
+		ReplaceCurrent:             FuzzReplaceRequestRefusalKeepsCaller,
 		NewTailBuffer:              FuzzTailBufferExternalIngress,
 		TailBuffer_Write:           FuzzTailBufferExternalIngress,
 		AmbientArguments:           FuzzParseArgumentsAndAmbientExternalIngress, Begin: FuzzRunAndBeginStreamingExternalIngress,

@@ -1313,3 +1313,24 @@ Smallest contract Mail needs:
 Proof Mail would rely on: the round-trip property above (fuzzed); a
 one-word substitution yields exactly one Removed and one Added; inputs at the
 limits succeed and one past them refuse; worst case bounded in time.
+
+## RELEASE · v2026.2.0 · Process image replacement · 2026-12-07
+
+Owner, 2026-12-07, for the Witness upgrade launcher: "do the best no short
+cuts. no shims. no wrappers" and "you can bump that to 2026.2.0 or whatever".
+Claude (Witness lane) added `process.ReplaceCurrent` and `ReplaceRequest`
+from one detached worktree at `22baafb1`. Files: `process/replace_current*.go`
+and their tests, the process ratchets and `process/doc.go`.
+
+Proof, run directly with Go 1.27.4 on the Mac (arm64) and Furnace (Linux
+amd64): the native triad compares the kernel identity of the started child
+with the identity the new image reports, plus exact argv, environment,
+working directory, exit status and absent deferred output. A child-relay
+implementation fails exactly the two identity rows and the caught-signal
+test; the relayed-child row and the refusal rows stay green. Kernel refusals
+return `ErrProcessStart` with the native cause. 3 s fuzz of the request door
+ran 272,445 executions. Vet and Staticcheck report nothing for the package on
+darwin, linux and windows. The Windows refusal is compiled, not executed.
+
+Witness adopts it next. Peachfuzz and Bug may carry the same launcher relay;
+that is noted for their owners in their own coordination files.

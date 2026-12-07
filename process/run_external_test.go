@@ -1530,6 +1530,12 @@ func runHelperBehavior(t *testing.T, behavior string, arguments []string) {
 		helperExit(strings.TrimPrefix(behavior, "exit:"))
 	case strings.HasPrefix(behavior, "self-exit:"):
 		helperExitCurrent(t, strings.TrimPrefix(behavior, "self-exit:"))
+	case strings.HasPrefix(behavior, "replace-image:"):
+		helperReplaceCurrent(t, strings.TrimPrefix(behavior, "replace-image:"), arguments)
+	case behavior == "replaced-image":
+		helperReplacedImage(arguments)
+	case behavior == "relay-image":
+		helperRelayImage(arguments)
 	case strings.HasPrefix(behavior, "output:"):
 		helperWrite(os.Stdout, strings.TrimPrefix(behavior, "output:"))
 	case strings.HasPrefix(behavior, "both:"):

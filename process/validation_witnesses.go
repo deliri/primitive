@@ -13,6 +13,7 @@ var (
 	_ core.Validatable = Environment{}
 	_ core.Validatable = Streams{}
 	_ core.Validatable = Request{}
+	_ core.Validatable = ReplaceRequest{}
 	_ core.Validatable = StreamUnknown
 	_ core.Validatable = FailureKindUnknown
 	_ core.Validatable = failure{}

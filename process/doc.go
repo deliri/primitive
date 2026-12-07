@@ -38,6 +38,10 @@
 // Ambient termination policy belongs to the caller at its process boundary.
 // ExitCurrent executes immediate termination through Go; product libraries
 // return typed failures and do not choose to terminate their host process.
+// ReplaceCurrent hands the calling process to another command image on Unix
+// hosts: the command keeps the caller's identity, terminal and streams, so no
+// relay stands between it and its parent. Hosts without image replacement
+// refuse the request instead of starting a child under the caller's name.
 // DiscardDeviceArgument exposes the platform null device as a validated argv
 // value for compiler and linker outputs that are intentionally not retained.
 //
