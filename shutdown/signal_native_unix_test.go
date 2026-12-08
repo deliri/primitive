@@ -9,6 +9,7 @@ import (
 	"os/signal"
 	"syscall"
 	"testing"
+	"time"
 
 	"github.com/deliri/primitive/v2026/core"
 	"github.com/deliri/primitive/v2026/testserial"
@@ -74,6 +75,40 @@ func TestWatchNativeUnixLifecycle(t *testing.T) {
 				t.Fatalf("extra escalation = (%+v,%t), want zero/closed", got, open)
 			}
 		})
+	}
+}
+
+// The guard receives the signal from the same runtime delivery as the
+// controller's subscription, so once it has the signal the process caught it
+// and os/signal.Stop will not return before the controller's channel holds
+// it. Close arrives before the observer is certain to have run.
+func TestWatchNativeUnixCloseNeverDiscardsACaughtSignal(t *testing.T) {
+	testserial.Declare(t, core.TestIsolationDeclaration{Hazard: core.TestIsolationHazardProcessSignal, Scope: core.TestIsolationScopePackageProcess})
+	guard := make(chan os.Signal, signalTransitionCapacity)
+	signal.Notify(guard, syscall.SIGINT)
+	defer signal.Stop(guard)
+	for attempt := range 64 {
+		controller, err := Watch(WatchRequest{Parent: t.Context(), Policy: defaultSignalPolicy(), Set: SignalSetInteractive})
+		if err != nil {
+			t.Fatalf("attempt %d Watch = %v, want nil", attempt, err)
+		}
+		if err := syscall.Kill(os.Getpid(), syscall.SIGINT); err != nil {
+			t.Errorf("attempt %d native signal = %v, want nil", attempt, err)
+		} else {
+			select {
+			case <-guard:
+			case <-shutdownBackstop(t).Done():
+				t.Errorf("attempt %d guard observed the signal = false after %s, want true", attempt, 10*time.Second)
+			}
+		}
+		if err := controller.Close(); err != nil {
+			t.Fatalf("attempt %d Close = %v, want nil", attempt, err)
+		}
+		var cause SignalCause
+		got := context.Cause(controller.Context())
+		if !errors.As(got, &cause) || cause.Validate() != nil || cause.Kind() != SignalKindInterrupt {
+			t.Fatalf("attempt %d cause = %v kind:%s, want authentic %s", attempt, got, cause.Kind(), SignalKindInterrupt)
+		}
 	}
 }
 

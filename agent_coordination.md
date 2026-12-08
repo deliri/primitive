@@ -1332,5 +1332,29 @@ return `ErrProcessStart` with the native cause. 3 s fuzz of the request door
 ran 272,445 executions. Vet and Staticcheck report nothing for the package on
 darwin, linux and windows. The Windows refusal is compiled, not executed.
 
-Witness adopts it next. Peachfuzz and Bug may carry the same launcher relay;
-that is noted for their owners in their own coordination files.
+Witness adopted it in `3cf497ae1`. Peachfuzz and Bug may carry the same
+launcher relay; that was reported to the owner and not written into their
+trees.
+
+## RELEASE · v2026.2.1 · Close keeps a caught signal · 2026-12-07
+
+Claude (Witness lane), under the same owner direction, from one detached
+worktree at `76c9b423`. Files: `shutdown/signal.go`, `shutdown/doc.go`,
+`shutdown/signal_hostile_test.go`, `shutdown/signal_native_unix_test.go`.
+
+`Controller.Close` cancelled with `context.Canceled` while a signal the
+process had caught could still sit on the subscribed channel, so a launcher
+that closed the observer and then replaced its image lost that signal. The
+observer now ends the subscription and admits a waiting first signal before
+Close settles its own cause.
+
+Proof, run directly with Go 1.27.4 on the Mac (arm64) and Furnace (Linux
+amd64): a modelled source that delivers during release fails three of five
+rows on v2026.2.0 and passes after; a native test sends a real SIGINT, waits
+until a guard subscription shows the process caught it, and closes: v2026.2.0
+lost the signal in every one of five runs, the fix in none of twenty. Three
+controls each fail the intended rows: Close settling its cause before the
+observer, admission stopping at an unsupported signal, admission before the
+subscription ends. Whole package passes with the race detector on both
+hosts. Vet and Staticcheck report nothing on darwin, linux and windows. No
+external input changed, so no fuzz run. Windows is compiled, not executed.

@@ -6,10 +6,10 @@
     "release": {
       "major": 2026,
       "minor": 2,
-      "patch": 0
+      "patch": 1
     },
     "release_notes": [
-      "A process can hand itself to another command image and keep its identity, terminal and streams."
+      "Closing a signal observer no longer discards a signal the process had already caught."
     ]
   }
 }

@@ -241,10 +241,11 @@ func (c *Controller) Close() error {
 	}
 	c.closeOnce.Do(func() {
 		close(c.stop)
-		c.release()
+		// The observer ends the subscription and admits a signal it had
+		// already been handed, so its cause is settled before this one.
+		<-c.done
 		c.closeErr = cancelContext(c.cancel, context.Canceled)
 	})
-	<-c.done
 	return errors.Join(c.closeErr, c.runErr)
 }
 
@@ -298,6 +299,7 @@ func (c *Controller) waitFirst() (SignalKind, bool) {
 	for {
 		select {
 		case <-c.stop:
+			c.admitDelivered()
 			return SignalKindUnknown, false
 		case <-c.ctx.Done():
 			return SignalKindUnknown, false
@@ -310,6 +312,30 @@ func (c *Controller) waitFirst() (SignalKind, bool) {
 			if kind.IsValid() {
 				return kind, true
 			}
+		}
+	}
+}
+
+// admitDelivered ends the subscription and cancels with a first signal that
+// reached the source before it ended. os/signal either delivers a signal to
+// the channel or leaves it to the default action, so a delivered signal that
+// Close discarded would be lost to the process and to any image that
+// replaces it. Close ends the observation, so nothing escalates afterwards.
+func (c *Controller) admitDelivered() {
+	c.release()
+	for {
+		select {
+		case observed, open := <-c.source.events:
+			if !open {
+				return
+			}
+			kind := classifyOperatingSystemSignal(observed)
+			if kind.IsValid() {
+				c.cancel(SignalCause{kind: kind, authentic: true})
+				return
+			}
+		default:
+			return
 		}
 	}
 }

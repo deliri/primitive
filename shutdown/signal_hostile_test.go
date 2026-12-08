@@ -289,6 +289,63 @@ func TestControllerSourceClosureParentCancellationAndConcurrentClose(t *testing.
 	})
 }
 
+// The source models os/signal.Stop: a signal the runtime caught before the
+// subscription ended is on the channel by the time the release returns. The
+// earlier Close order lost that signal to scheduling, so every row repeats.
+func TestControllerCloseAdmitsASignalDeliveredBeforeTheSubscriptionEnded(t *testing.T) {
+	t.Parallel()
+
+	for _, tc := range []struct {
+		name      string
+		delivered []os.Signal
+		want      SignalKind
+	}{
+		{name: "a delivered signal is the cause", delivered: []os.Signal{firstPlatformSignal()}, want: SignalKindInterrupt},
+		{name: "an unsupported signal ahead of it is skipped", delivered: []os.Signal{unknownSignal{}, firstPlatformSignal()}, want: SignalKindInterrupt},
+		{name: "a second delivered signal escalates nothing", delivered: []os.Signal{firstPlatformSignal(), secondPlatformSignal()}, want: SignalKindInterrupt},
+		{name: "unsupported signals alone leave Close as the cause", delivered: []os.Signal{unknownSignal{}, unknownSignal{}}},
+		{name: "nothing delivered leaves Close as the cause"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			for attempt := range 64 {
+				events := make(chan os.Signal, signalTransitionCapacity)
+				releases := 0
+				controller, err := watchSource(WatchRequest{
+					Parent: t.Context(), Set: SignalSetStandard,
+					Policy: SignalPolicy{SecondSignal: SecondSignalEscalate, GraceExpiry: GraceExpiryDisabled},
+				}, signalSource{events: events, release: func() {
+					releases++
+					for _, observed := range tc.delivered {
+						events <- observed
+					}
+				}})
+				if err != nil {
+					t.Fatalf("attempt %d watchSource = %v, want nil", attempt, err)
+				}
+				if err := controller.Close(); err != nil {
+					t.Fatalf("attempt %d Close = %v, want nil", attempt, err)
+				}
+				got := context.Cause(controller.Context())
+				var cause SignalCause
+				if tc.want.IsValid() {
+					if !errors.As(got, &cause) || cause.Validate() != nil || cause.Kind() != tc.want || !errors.Is(got, core.ErrShutdownSignalReceived) {
+						t.Fatalf("attempt %d cause = %v kind:%s, want authentic %s", attempt, got, cause.Kind(), tc.want)
+					}
+				} else if !errors.Is(got, context.Canceled) || errors.As(got, &cause) {
+					t.Fatalf("attempt %d cause = %v, want %v and no signal", attempt, got, context.Canceled)
+				}
+				if escalation, open := <-controller.Escalated(); open {
+					t.Fatalf("attempt %d escalation after Close = %+v, want none", attempt, escalation)
+				}
+				if releases != 1 {
+					t.Fatalf("attempt %d release count = %d, want 1", attempt, releases)
+				}
+			}
+		})
+	}
+}
+
 func TestEscalationAndTypedNilImpossibleStates(t *testing.T) {
 	t.Parallel()
 
