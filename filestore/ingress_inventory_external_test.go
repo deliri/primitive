@@ -185,6 +185,7 @@ func filestoreIngressProofs() []filestoreIngressProof {
 		{door: reflect.ValueOf(filestore.FinishStageDestination), fuzz: FuzzStageDestinationNativeWriterCustody},
 		{door: reflect.ValueOf(filestore.AbandonStageDestination), fuzz: FuzzStageDestinationNativeWriterCustody},
 		{door: reflect.ValueOf(filestore.Walk), fuzz: FuzzWalkCardinalitySemanticClosure},
+		{door: reflect.ValueOf(filestore.WalkIncludingStart), proof: TestWalkIncludingStartUsesHeldDirectoryAndHonorsFirstDecision, reason: "The native start-directory test proves visit order and refusal of descent. Descendant path validation is shared with Walk."},
 		{door: reflect.ValueOf(filestore.Remove), fuzz: FuzzRemovalPolicyConservesRefusedNativeBytes},
 		{door: reflect.ValueOf(filestore.RemoveTree), fuzz: FuzzRemovalNativeNamespaceSemanticClosure},
 		{door: reflect.ValueOf(filestore.RemoveDirectoryContents), fuzz: FuzzDirectoryContentsRemovalConservesNativeNamespace},

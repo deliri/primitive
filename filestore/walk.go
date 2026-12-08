@@ -167,6 +167,9 @@ type visitWalkEntryInput struct {
 func visitWalkEntry(input visitWalkEntryInput) error {
 	name, err := core.ParsePathComponent(input.entry.Name())
 	if err != nil {
+		if input.request.OnInvalidName != nil {
+			return input.request.OnInvalidName()
+		}
 		return contractError(err)
 	}
 	path, err := input.directoryPath.Join(name)

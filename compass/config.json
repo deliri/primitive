@@ -6,10 +6,10 @@
     "release": {
       "major": 2026,
       "minor": 2,
-      "patch": 1
+      "patch": 2
     },
     "release_notes": [
-      "Closing a signal observer no longer discards a signal the process had already caught."
+      "Rooted walks can report invalid directory entry names and continue visiting valid siblings when explicitly requested."
     ]
   }
 }

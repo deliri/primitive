@@ -653,6 +653,10 @@ func (e WalkEntry) Validate() error {
 type WalkRequest struct {
 	Visit    func(WalkEntry) (WalkDirective, error)
 	Location Location
+	// OnInvalidName observes one entry that cannot be represented as a path
+	// component. A nil callback keeps the walk strict. A nil result skips
+	// that entry without opening it or descending into it.
+	OnInvalidName func() error
 }
 
 // Validate rejects an unset root, path, or visitor.
