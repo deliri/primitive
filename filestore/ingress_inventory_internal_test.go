@@ -50,6 +50,8 @@ func FilestoreIngressSymbolForTest(value reflect.Value) string {
 	if !owned {
 		return ""
 	}
+	// Go names an instantiated generic function with its type arguments.
+	symbol, _, _ = strings.Cut(symbol, "[")
 	return strings.NewReplacer("(*", "", ")", "").Replace(symbol)
 }
 

@@ -58,6 +58,7 @@ type filestoreContractInventory struct {
 	AppendSyncObservation             streamedObservation[AppendSyncObservation]
 	RecordRangeSortRequest            validatedRequest[RecordRangeSortRequest]
 	RecordRangeStreamRequest          validatedRequest[RecordRangeStreamRequest]
+	RecordRangeDecodedOrder           validatedRequest[RecordRangeDecodedOrder[struct{}]]
 	RecordRangeIndexStreamRequest     validatedRequest[RecordRangeIndexStreamRequest]
 	RecordRangeSortObservation        streamedObservation[RecordRangeSortObservation]
 	RecordRangeIndexSearchRequest     validatedRequest[RecordRangeIndexSearchRequest]
@@ -179,10 +180,13 @@ type filestoreContractInventory struct {
 	createdFileAbandonment  internalFlow[createdFileAbandonment]
 	createdPathCleanup      internalFlow[createdPathCleanup]
 	contentComparisonWriter internalFlow[contentComparisonWriter]
-	readDirectoryInput      internalFlow[readDirectoryInput]
-	visitWalkEntryInput     internalFlow[visitWalkEntryInput]
-	walkDirectoryInput      internalFlow[walkDirectoryInput]
-	rootedOpenRequest       internalFlow[rootedOpenRequest]
+	// One sort's decoded values, remembered by range for one run at a time.
+	recordRangeDecodedSlot   internalFlow[recordRangeDecodedSlot[struct{}]]
+	recordRangeDecodedWindow internalFlow[recordRangeDecodedWindow[struct{}]]
+	readDirectoryInput       internalFlow[readDirectoryInput]
+	visitWalkEntryInput      internalFlow[visitWalkEntryInput]
+	walkDirectoryInput       internalFlow[walkDirectoryInput]
+	rootedOpenRequest        internalFlow[rootedOpenRequest]
 }
 
 var (
@@ -200,6 +204,8 @@ var (
 	_ = filestoreContractInventory{}.visitWalkEntryInput
 	_ = filestoreContractInventory{}.walkDirectoryInput
 	_ = filestoreContractInventory{}.rootedOpenRequest
+	_ = filestoreContractInventory{}.recordRangeDecodedSlot
+	_ = filestoreContractInventory{}.recordRangeDecodedWindow
 )
 
 // Every platform source is checked, not just files selected on the host. The

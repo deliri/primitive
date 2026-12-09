@@ -113,6 +113,7 @@ func filestoreIngressProofs() []filestoreIngressProof {
 		{door: reflect.ValueOf(filestore.SortRecordStream), fuzz: FuzzRecordRangeSortMatchesIndependentStableBytes},
 		{door: reflect.ValueOf(filestore.SortRecordIndexStream), fuzz: FuzzRecordRangeSortMatchesIndependentStableBytes},
 		{door: reflect.ValueOf(filestore.SortRecordRanges), fuzz: FuzzRecordRangeSortMatchesIndependentStableBytes},
+		{door: reflect.ValueOf(filestore.CompareDecodedRecordRanges[int]), proof: TestDecodedRecordOrderSortsStablyAndDecodesEachRangeOncePerPass, reason: "The door admits two caller functions and no external bytes. The native sort matrix proves stable order and the decode count across run, merge and walk boundaries; focused tests prove pairing, both refusals and missing functions."},
 		{door: reflect.ValueOf(filestore.ReadRecordRangeIndex), fuzz: FuzzRecordRangeIndexCanonicalTuple},
 		{door: reflect.ValueOf(filestore.ObserveRecordRangeIndexAt), fuzz: FuzzRecordRangeReadObservationMatchesNativeTupleOracle},
 		{door: reflect.ValueOf(filestore.ReadRecordRangeIndexAt), fuzz: FuzzRecordRangeLookupMatchesIndependentForwardOracle},

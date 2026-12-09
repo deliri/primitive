@@ -6,10 +6,10 @@
     "release": {
       "major": 2026,
       "minor": 2,
-      "patch": 2
+      "patch": 3
     },
     "release_notes": [
-      "Rooted walks can report invalid directory entry names and continue visiting valid siblings when explicitly requested."
+      "Record range sorts can compare decoded values while decoding each range once per run, merge pass and ordered walk."
     ]
   }
 }
