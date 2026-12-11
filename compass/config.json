@@ -6,10 +6,10 @@
     "release": {
       "major": 2026,
       "minor": 2,
-      "patch": 3
+      "patch": 4
     },
     "release_notes": [
-      "Record range sorts can compare decoded values while decoding each range once per run, merge pass and ordered walk."
+      "Require Go 1.27.5 for signed release construction and retain the observed compiler version in published evidence."
     ]
   }
 }
