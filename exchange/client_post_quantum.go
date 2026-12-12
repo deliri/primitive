@@ -4,6 +4,7 @@ import (
 	"crypto/tls"
 	"crypto/x509"
 	"net/http"
+	"net/http/cookiejar"
 	"net/url"
 
 	"github.com/deliri/primitive/v2026/core"
@@ -25,7 +26,12 @@ func NewPostQuantumKeyAgreementClient(attemptTimeout temporal.Duration) (Client,
 	// Own a fresh native transport rather than inheriting ambient TLS dial
 	// callbacks. The caller passes its existing Exchange attempt budget.
 	transport := &http.Transport{Proxy: http.ProxyFromEnvironment, ForceAttemptHTTP2: true, TLSHandshakeTimeout: deadline, ResponseHeaderTimeout: deadline}
-	transport.TLSClientConfig = &tls.Config{
+	transport.TLSClientConfig = hybridTLSConfig()
+	return NewClient(&http.Client{Transport: transport})
+}
+
+func hybridTLSConfig() *tls.Config {
+	return &tls.Config{
 		MinVersion: tls.VersionTLS13,
 		CurvePreferences: []tls.CurveID{
 			tls.X25519MLKEM768,
@@ -33,25 +39,37 @@ func NewPostQuantumKeyAgreementClient(attemptTimeout temporal.Duration) (Client,
 			tls.SecP384r1MLKEM1024,
 		},
 	}
-	return NewClient(&http.Client{Transport: transport})
+
+}
+
+// PostQuantumTLSConfig returns a private client policy for native SDKs.
+// Normal trust and hostname verification must remain enabled.
+func PostQuantumTLSConfig() *tls.Config {
+	cfg := hybridTLSConfig()
+	cfg.VerifyConnection = verifyPostQuantumChain
+	return cfg
 }
 
 // NewPostQuantumClient requires HTTPS with TLS 1.3, hybrid ML-KEM and
-// ML-DSA authentication. Go verifies the hostname, time and trust path
-// before the additional algorithm restriction. No system defaults change.
+// ML-DSA authentication. Each client owns its native connection pool.
 func NewPostQuantumClient(attemptTimeout temporal.Duration) (Client, error) {
-	client, err := NewPostQuantumKeyAgreementClient(attemptTimeout)
-	if err != nil {
-		return Client{}, err
-	}
-	transport, ok := client.http.Transport.(*http.Transport)
-	if !ok || transport == nil || transport.TLSClientConfig == nil {
+	deadline, err := attemptTimeout.Stdlib()
+	if err != nil || deadline <= 0 {
 		return Client{}, core.ErrExchangeContract
 	}
-	transport.TLSClientConfig.VerifyConnection = verifyPostQuantumChain
-	transport.Proxy = proxyHTTPS
-	client.requireHTTPS = true
-	return client, nil
+	transport := &http.Transport{Proxy: proxyHTTPS, TLSClientConfig: PostQuantumTLSConfig(), ForceAttemptHTTP2: true, TLSHandshakeTimeout: deadline, ResponseHeaderTimeout: deadline}
+	return Client{http: &http.Client{Transport: transport}, requireHTTPS: true}, nil
+}
+
+// WithCookieJar derives a session sharing the original transport and policy.
+func (c Client) WithCookieJar(jar *cookiejar.Jar) (Client, error) {
+	if c.Validate() != nil || jar == nil {
+		return Client{}, core.ErrExchangeContract
+	}
+	session := *c.http
+	session.Jar = jar
+	c.http = &session
+	return c, nil
 }
 
 func verifyPostQuantumChain(state tls.ConnectionState) error {

@@ -15,6 +15,7 @@ import (
 	"math/big"
 	"net"
 	"net/http"
+	"net/http/cookiejar"
 	"path/filepath"
 	"slices"
 	"testing"
@@ -293,6 +294,30 @@ func TestPostQuantumClientCannotLosePolicy(t *testing.T) {
 	for _, chain := range [][][]*x509.Certificate{nil, {{}}, {{leaf, old}}, {{old, leaf}}, {{nil}}} {
 		if err := verifyPostQuantumChain(tls.ConnectionState{VerifiedChains: chain}); !errors.Is(err, core.ErrExchangeContract) {
 			t.Fatalf("unusable path error = %v, want refusal", err)
+		}
+	}
+}
+
+func TestHTTPPostQuantumCookieJar(t *testing.T) {
+	t.Parallel()
+	original, err := NewPostQuantumClient(postQuantumAttemptTimeout(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	jar, err := cookiejar.New(nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	session, err := original.WithCookieJar(jar)
+	if err != nil || original.http.Jar != nil || session.http.Jar != jar || session.http.Transport != original.http.Transport || !session.requireHTTPS {
+		t.Fatalf("derived session lost transport or jar isolation: %v", err)
+	}
+	for _, tc := range []struct {
+		client Client
+		jar    *cookiejar.Jar
+	}{{original, nil}, {Client{}, jar}} {
+		if got, err := tc.client.WithCookieJar(tc.jar); !errors.Is(err, core.ErrExchangeContract) || got.Validate() == nil {
+			t.Fatalf("invalid session = %v, want exchange refusal", err)
 		}
 	}
 }

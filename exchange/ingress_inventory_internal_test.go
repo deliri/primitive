@@ -195,6 +195,8 @@ func ingressProjectionTypeForTest(file *ast.File, expression ast.Expr, wanted re
 
 func InternalIngressCoverageForTest() []IngressCoverageForTest {
 	return []IngressCoverageForTest{
+		{Door: PostQuantumTLSConfig, Kind: IngressCapabilityForTest, Proof: TestMLKEMNativeHandshake, Reason: "Constructs fresh native TLS policy without inputs."},
+		{Door: Client.WithCookieJar, Kind: IngressCapabilityForTest, Proof: TestHTTPPostQuantumCookieJar, Reason: "Accepts a native cookie jar while retaining transport policy."},
 		{Door: NewPostQuantumClient, Kind: IngressCapabilityForTest, Proof: TestMLKEMNativeHandshake, Reason: "Requires HTTPS and a verified ML-DSA trust chain in addition to hybrid ML-KEM."},
 		{Door: NewPostQuantumKeyAgreementClient, Kind: IngressCapabilityForTest, Proof: TestMLKEMNativeHandshake, Reason: "Creates a native TLS13 client restricted to hybrid ML-KEM; no external representation input."},
 		{Door: SanitizeOAuthTokenError, Kind: IngressFuzzForTest, Fuzz: FuzzOAuthSDKErrorProjectionSemanticClosure},
