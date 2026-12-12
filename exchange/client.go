@@ -18,7 +18,8 @@ import (
 // Client is a validated reference to the caller-owned real net/http client.
 // Exchange never mutates the referenced client.
 type Client struct {
-	http *http.Client
+	http         *http.Client
+	requireHTTPS bool
 }
 
 // NewClient admits one real net/http client.
@@ -55,10 +56,8 @@ func (c Client) CloneStandardTransport() (Client, error) {
 	}
 	client := *c.http
 	client.Transport = transport
-	if _, strict := c.http.Transport.(*postQuantumTransport); strict {
-		client.Transport = (*postQuantumTransport)(transport)
-	}
-	return NewClient(&client)
+	c.http = &client
+	return c, c.Validate()
 }
 
 // WithoutProxy derives an immutable client whose standard transport connects
@@ -73,12 +72,13 @@ func (c Client) WithoutProxy() (Client, error) {
 	if err != nil {
 		return Client{}, err
 	}
+	if c.requireHTTPS {
+		transport.Proxy = directHTTPS
+	}
 	client := *c.http
 	client.Transport = transport
-	if _, strict := c.http.Transport.(*postQuantumTransport); strict {
-		client.Transport = (*postQuantumTransport)(transport)
-	}
-	return NewClient(&client)
+	c.http = &client
+	return c, c.Validate()
 }
 
 func directHTTPTransport(roundTripper http.RoundTripper) (*http.Transport, error) {
@@ -93,9 +93,6 @@ func directHTTPTransport(roundTripper http.RoundTripper) (*http.Transport, error
 func cloneStandardHTTPTransport(roundTripper http.RoundTripper) (*http.Transport, error) {
 	if roundTripper == nil {
 		roundTripper = http.DefaultTransport
-	}
-	if strict, ok := roundTripper.(*postQuantumTransport); ok {
-		roundTripper = (*http.Transport)(strict)
 	}
 	transport, ok := roundTripper.(*http.Transport)
 	if !ok || transport == nil {

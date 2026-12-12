@@ -62,10 +62,7 @@ func TestMLKEMNativeHandshake(t *testing.T) {
 				t.Fatal(err)
 			}
 			defer client.CloseIdleConnections()
-			transport, _ := client.http.Transport.(*http.Transport)
-			if tc.strict {
-				transport = (*http.Transport)(client.http.Transport.(*postQuantumTransport))
-			}
+			transport := client.http.Transport.(*http.Transport)
 			ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 			defer cancel()
 			directory := t.TempDir()
@@ -276,7 +273,7 @@ func TestPostQuantumClientCannotLosePolicy(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, c := range []Client{client, cloned, direct} {
-		transport, ok := c.http.Transport.(*postQuantumTransport)
+		transport, ok := c.http.Transport.(*http.Transport)
 		if !ok || transport.TLSClientConfig.VerifyConnection == nil {
 			t.Fatalf("strict transport preserved = %t, want true with chain verification", ok)
 		}

@@ -3,8 +3,8 @@ package exchange
 import (
 	"crypto/tls"
 	"crypto/x509"
-	"errors"
 	"net/http"
+	"net/url"
 
 	"github.com/deliri/primitive/v2026/core"
 	"github.com/deliri/primitive/v2026/temporal"
@@ -49,7 +49,8 @@ func NewPostQuantumClient(attemptTimeout temporal.Duration) (Client, error) {
 		return Client{}, core.ErrExchangeContract
 	}
 	transport.TLSClientConfig.VerifyConnection = verifyPostQuantumChain
-	client.http.Transport = (*postQuantumTransport)(transport)
+	transport.Proxy = proxyHTTPS
+	client.requireHTTPS = true
 	return client, nil
 }
 
@@ -79,16 +80,18 @@ func verifyPostQuantumChain(state tls.ConnectionState) error {
 	return core.ErrExchangeContract
 }
 
-// Gate every request, including redirects and SDK calls, before dialing.
-type postQuantumTransport http.Transport
-
-func (t *postQuantumTransport) RoundTrip(req *http.Request) (*http.Response, error) {
+// Go calls Proxy before selecting a connection, including on redirects
+// and SDK requests. Direct clients keep the scheme check without a proxy.
+func directHTTPS(req *http.Request) (*url.URL, error) {
 	if req == nil || req.URL == nil || req.URL.Scheme != "https" {
-		if req != nil && req.Body != nil {
-			return nil, errors.Join(core.ErrExchangeContract, req.Body.Close())
-		}
 		return nil, core.ErrExchangeContract
 	}
-	return (*http.Transport)(t).RoundTrip(req)
+	return nil, nil
 }
-func (t *postQuantumTransport) CloseIdleConnections() { (*http.Transport)(t).CloseIdleConnections() }
+
+func proxyHTTPS(req *http.Request) (*url.URL, error) {
+	if _, err := directHTTPS(req); err != nil {
+		return nil, err
+	}
+	return http.ProxyFromEnvironment(req)
+}
