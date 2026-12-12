@@ -2,7 +2,9 @@ package secretstore
 
 import (
 	"context"
+	"crypto/x509"
 	"errors"
+	"net/netip"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -99,5 +101,48 @@ func TestGoogleConnectionConstructorTransfersNativeCloseOwnership(t *testing.T) 
 	got, err := reader.Access(t.Context(), request)
 	if got != (AccessResult{}) || !errors.Is(err, core.ErrSecretStoreContract) || calls.Load() != 1 {
 		t.Fatalf("closed reader access = (%v,%v,%d calls), want zero,contract,1", got, err, calls.Load())
+	}
+}
+
+func TestPostQuantumLoopbackConnectionOwnership(t *testing.T) {
+	t.Parallel()
+	roots := x509.NewCertPool()
+	for _, tc := range []struct {
+		address string
+		pool    *x509.CertPool
+		allow   bool
+	}{
+		{"127.0.0.1:443", roots, true}, {"[::1]:443", roots, true},
+		{"127.0.0.1:0", roots, false}, {"[::1%lo0]:443", roots, false},
+		{"192.0.2.1:443", roots, false}, {"127.0.0.1:443", nil, false},
+	} {
+		address, err := netip.ParseAddrPort(tc.address)
+		if err != nil {
+			t.Fatal(err)
+		}
+		request, openErr := NewPostQuantumLoopbackConnection(address, tc.pool)
+		if !tc.allow {
+			if request.Connection != nil {
+				_ = request.Connection.Close()
+			}
+			if !errors.Is(openErr, core.ErrSecretStoreContract) || request.Connection != nil {
+				t.Fatalf("%s returned connection = %t, error = %v, want contract refusal", tc.address, request.Connection != nil, openErr)
+			}
+			continue
+		}
+		if openErr != nil {
+			t.Fatal(openErr)
+		}
+		if err := request.Validate(); err != nil {
+			t.Fatal(err)
+		}
+		reader, readErr := NewGoogleReaderWithConnection(t.Context(), request)
+		if readErr != nil {
+			t.Fatal(errors.Join(readErr, request.Connection.Close()))
+		}
+		before := request.Connection.GetState()
+		if err := reader.Close(); err != nil || before != connectivity.Idle || request.Connection.GetState() != connectivity.Shutdown {
+			t.Fatalf("%s connection = %v to %v, close = %v, want idle to shutdown without an RPC", tc.address, before, request.Connection.GetState(), err)
+		}
 	}
 }
