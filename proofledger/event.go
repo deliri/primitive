@@ -24,7 +24,8 @@ type AppendIntent[P CanonicalPayload] struct {
 	Payload      P                        `json:"payload"`
 	ExpectedHead Head                     `json:"expected_head"`
 	Request      controlwire.RequestNonce `json:"request"`
-	Actor        core.Ed25519PublicKey    `json:"actor"`
+	Actor        core.Ed25519PublicKey    `json:"actor,omitzero"`
+	ActorKeyID   core.SHA256Digest        `json:"mldsa87_actor_id,omitzero"`
 	Ledger       LedgerIdentity           `json:"ledger"`
 }
 
@@ -41,7 +42,8 @@ type Envelope[P CanonicalPayload] struct {
 	Request      controlwire.RequestNonce `json:"request"`
 	PreviousHash core.SHA256Digest        `json:"previous_hash"`
 	Hash         core.SHA256Digest        `json:"hash"`
-	Actor        core.Ed25519PublicKey    `json:"actor"`
+	Actor        core.Ed25519PublicKey    `json:"actor,omitzero"`
+	ActorKeyID   core.SHA256Digest        `json:"mldsa87_actor_id,omitzero"`
 	Ledger       LedgerIdentity           `json:"ledger"`
 	Event        EventIdentity            `json:"event"`
 }
@@ -52,7 +54,8 @@ type eventCommitment[P CanonicalPayload] struct {
 	Sequence     Sequence                 `json:"sequence"`
 	Request      controlwire.RequestNonce `json:"request"`
 	PreviousHash core.SHA256Digest        `json:"previous_hash"`
-	Actor        core.Ed25519PublicKey    `json:"actor"`
+	Actor        core.Ed25519PublicKey    `json:"actor,omitzero"`
+	ActorKeyID   core.SHA256Digest        `json:"mldsa87_actor_id,omitzero"`
 	Ledger       LedgerIdentity           `json:"ledger"`
 	Event        EventIdentity            `json:"event"`
 }
@@ -81,7 +84,7 @@ func (h Head) Validate() error {
 }
 
 func (i AppendIntent[P]) Validate() error {
-	if err := errors.Join(i.Request.Validate(), i.Ledger.Validate(), i.ExpectedHead.Validate(), i.Actor.Validate(), i.Payload.Validate()); err != nil {
+	if err := errors.Join(i.Request.Validate(), i.Ledger.Validate(), i.ExpectedHead.Validate(), validateSigningIdentity(i.Actor, i.ActorKeyID), i.Payload.Validate()); err != nil {
 		return contractError(err)
 	}
 	if i.ExpectedHead.Ledger != i.Ledger {
@@ -123,7 +126,7 @@ func NewEnvelope[P CanonicalPayload](issue Issue[P]) (Envelope[P], error) {
 	event := Envelope[P]{
 		Ledger: issue.Intent.Ledger, Event: issue.Event, Request: issue.Intent.Request,
 		Sequence: sequence, PreviousHash: issue.Intent.ExpectedHead.Hash,
-		Actor: issue.Intent.Actor, RecordedAt: issue.RecordedAt, Payload: issue.Intent.Payload,
+		Actor: issue.Intent.Actor, ActorKeyID: issue.Intent.ActorKeyID, RecordedAt: issue.RecordedAt, Payload: issue.Intent.Payload,
 	}
 	event.Hash, err = event.expectedHash()
 	if err != nil {
@@ -148,7 +151,7 @@ func issueSequence(previous Position) (Sequence, error) {
 
 func (e Envelope[P]) Validate() error {
 	if err := errors.Join(e.Ledger.Validate(), e.Event.Validate(), e.Request.Validate(), e.Sequence.Validate(),
-		e.PreviousHash.Validate(), e.Hash.Validate(), e.Actor.Validate(), e.RecordedAt.Validate(), e.Payload.Validate()); err != nil {
+		e.PreviousHash.Validate(), e.Hash.Validate(), validateSigningIdentity(e.Actor, e.ActorKeyID), e.RecordedAt.Validate(), e.Payload.Validate()); err != nil {
 		return contractError(err)
 	}
 	if e.Sequence == 1 && e.PreviousHash != GenesisHash() {
@@ -170,7 +173,7 @@ func (e Envelope[P]) Validate() error {
 func (e Envelope[P]) expectedHash() (core.SHA256Digest, error) {
 	commitment := eventCommitment[P]{
 		Ledger: e.Ledger, Event: e.Event, Request: e.Request, Sequence: e.Sequence,
-		PreviousHash: e.PreviousHash, Actor: e.Actor, RecordedAt: e.RecordedAt, Payload: e.Payload,
+		PreviousHash: e.PreviousHash, Actor: e.Actor, ActorKeyID: e.ActorKeyID, RecordedAt: e.RecordedAt, Payload: e.Payload,
 	}
 	encoded, err := core.MarshalCanonicalJSONDocument(commitment)
 	if err != nil {
@@ -215,4 +218,16 @@ func DecodeEnvelope[P CanonicalPayload, PPtr interface {
 		return Envelope[P]{}, jsonError(err)
 	}
 	return candidate, nil
+}
+
+// Historical events retain their exact committed bytes. A new ML-DSA actor
+// is the SHA-256 identifier of its independently trusted public key.
+func validateSigningIdentity(legacy core.Ed25519PublicKey, id core.SHA256Digest) error {
+	if id == (core.SHA256Digest{}) {
+		return legacy.Validate()
+	}
+	if legacy != (core.Ed25519PublicKey{}) {
+		return contractError()
+	}
+	return id.Validate()
 }

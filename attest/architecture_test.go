@@ -29,7 +29,7 @@ type (
 	productionStructName     string
 )
 
-const attestProductionStructMaximum = 20
+const attestProductionStructMaximum = 23
 
 type productionStructInventory struct {
 	names [attestProductionStructMaximum]productionStructName
@@ -39,6 +39,9 @@ type productionStructInventory struct {
 // attestContractInventory classifies every production struct by its real role.
 // It is a compiler-visible wiring ratchet, not behavioral proof.
 type attestContractInventory struct {
+	MLDSA87Key            capabilityWrapper[MLDSA87Key]
+	MLDSA87PublicKey      sealedProjection[MLDSA87PublicKey]
+	MLDSA87Signature      sealedProjection[MLDSA87Signature]
 	canonicalFacts        internalFlow[canonicalFacts[internalTestDomain]]
 	canonicalDigestWriter capabilityWrapper[canonicalDigestWriter]
 	CanonicalObject       capabilityWrapper[CanonicalObject]
@@ -103,6 +106,12 @@ func TestAttestExactPublicSurfaceAndNoTypeAliases(t *testing.T) {
 		t.Fatalf("productionPublicSurface() error = %v, want nil", gotErr)
 	}
 	wantSurface := []string{
+		"const MLDSA87SeedBytes", "const MLDSA87PublicKeyBytes", "const MLDSA87SignatureBytes",
+		"type MLDSA87Key", "type MLDSA87PublicKey", "type MLDSA87Signature",
+		"func AdoptMLDSA87Key", "func ParseMLDSA87Signature", "func SignMLDSA87", "func VerifyMLDSA87",
+		"method MLDSA87Key.Validate", "method MLDSA87Key.Destroy", "method MLDSA87Key.Format", "method MLDSA87Key.PublicKey",
+		"method MLDSA87PublicKey.Validate", "method MLDSA87PublicKey.Bytes", "method MLDSA87PublicKey.ID",
+		"method MLDSA87Signature.Validate", "method MLDSA87Signature.Bytes", "method MLDSA87Signature.MarshalJSON", "method MLDSA87Signature.UnmarshalJSON",
 		"const CanonicalBodyMaximumBytes",
 		"const CanonicalFieldNameMaximumBytes",
 		"const CanonicalFieldNameSeparator",
@@ -174,13 +183,16 @@ func TestAttestProductionImportsStayOnApprovedStandardLibraryAndCoreSubstrate(t 
 		"bytes",
 		"crypto",
 		"crypto/ed25519",
+		"crypto/mldsa",
 		"crypto/sha256",
 		"crypto/subtle",
 		"encoding",
+		"encoding/base64",
 		"encoding/binary",
 		"encoding/hex",
 		"encoding/json/jsontext",
 		"errors",
+		"fmt",
 		"github.com/deliri/primitive/v2026/core",
 		"github.com/deliri/primitive/v2026/keygen",
 		"io",
@@ -210,6 +222,7 @@ func TestAttestRawCryptographicEffectsHaveOneCompilerVisibleOwner(t *testing.T) 
 		t.Fatalf("productionSelectorCalls() error = %v, want nil", gotErr)
 	}
 	wantCalls := []string{
+		"mldsa.go:mldsa.Verify", "mldsa.go:mldsa.Verify", "mldsa.go:signer.Sign",
 		"operations.go:ed25519.Verify",
 		"operations.go:ed25519.Verify",
 		"operations.go:signer.Sign",
@@ -575,7 +588,7 @@ func productionSelectorCalls(root fs.FS) ([]string, error) {
 			}
 			qualified := owner.Name + "." + selector.Sel.Name
 			switch qualified {
-			case "ed25519.Sign", "ed25519.Verify", "sha256.New", "signer.Sign":
+			case "mldsa.Verify", "ed25519.Sign", "ed25519.Verify", "sha256.New", "signer.Sign":
 				calls = append(calls, name+":"+qualified)
 			}
 			return true

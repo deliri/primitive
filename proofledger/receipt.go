@@ -15,17 +15,21 @@ import (
 // ledger append. It has no independent receipt identity: the ledger, event,
 // and idempotency request already name the operation it proves.
 type AppendReceipt struct {
-	RecordedAt   temporal.Instant         `json:"recorded_at"`
-	Sequence     Sequence                 `json:"sequence"`
-	Request      controlwire.RequestNonce `json:"request"`
-	PreviousHash core.SHA256Digest        `json:"previous_hash"`
-	Hash         core.SHA256Digest        `json:"hash"`
-	Producer     core.Ed25519PublicKey    `json:"producer"`
-	Ledger       LedgerIdentity           `json:"ledger"`
-	Event        EventIdentity            `json:"event"`
+	RecordedAt    temporal.Instant         `json:"recorded_at"`
+	Sequence      Sequence                 `json:"sequence"`
+	Request       controlwire.RequestNonce `json:"request"`
+	PreviousHash  core.SHA256Digest        `json:"previous_hash"`
+	Hash          core.SHA256Digest        `json:"hash"`
+	Producer      core.Ed25519PublicKey    `json:"producer,omitzero"`
+	ProducerKeyID core.SHA256Digest        `json:"mldsa87_producer_id,omitzero"`
+	Ledger        LedgerIdentity           `json:"ledger"`
+	Event         EventIdentity            `json:"event"`
 }
 
 func NewAppendReceipt[P CanonicalPayload](event Envelope[P], producer core.Ed25519PublicKey) (AppendReceipt, error) {
+	if event.ActorKeyID != (core.SHA256Digest{}) {
+		return AppendReceipt{}, contractError()
+	}
 	if err := errors.Join(event.Validate(), producer.Validate()); err != nil {
 		return AppendReceipt{}, contractError(err)
 	}
@@ -39,7 +43,7 @@ func NewAppendReceipt[P CanonicalPayload](event Envelope[P], producer core.Ed255
 
 func (r AppendReceipt) Validate() error {
 	if err := errors.Join(r.Ledger.Validate(), r.Event.Validate(), r.Request.Validate(), r.Sequence.Validate(),
-		r.PreviousHash.Validate(), r.Hash.Validate(), r.RecordedAt.Validate(), r.Producer.Validate()); err != nil {
+		r.PreviousHash.Validate(), r.Hash.Validate(), r.RecordedAt.Validate(), validateSigningIdentity(r.Producer, r.ProducerKeyID)); err != nil {
 		return contractError(err)
 	}
 	if r.Sequence == 1 && r.PreviousHash != GenesisHash() {
@@ -77,7 +81,7 @@ func VerifyAppendReceipt[P CanonicalPayload](event Envelope[P], receipt AppendRe
 	if err := errors.Join(event.Validate(), receipt.Validate()); err != nil {
 		return err
 	}
-	if event.Ledger != receipt.Ledger || event.Event != receipt.Event || event.Request != receipt.Request ||
+	if event.ActorKeyID != receipt.ProducerKeyID || event.Ledger != receipt.Ledger || event.Event != receipt.Event || event.Request != receipt.Request ||
 		event.Sequence != receipt.Sequence || event.PreviousHash != receipt.PreviousHash || event.Hash != receipt.Hash ||
 		event.RecordedAt != receipt.RecordedAt {
 		return errors.Join(core.ErrProofLedgerAppendReceiptMismatch, contractError())

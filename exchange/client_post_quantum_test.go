@@ -4,7 +4,9 @@ import (
 	"bufio"
 	"bytes"
 	"context"
+	"crypto"
 	"crypto/ed25519"
+	"crypto/mldsa"
 	"crypto/tls"
 	"crypto/x509"
 	"errors"
@@ -28,9 +30,16 @@ func TestMLKEMNativeHandshake(t *testing.T) {
 		name                          string
 		group                         tls.CurveID
 		version                       uint16
+		strict, mlDSA                 bool
 		untrusted, wrongName, expired bool
 		wantRefusal                   bool
 	}{
+		{name: "authenticated MLDSA87 and MLKEM768", group: tls.X25519MLKEM768, strict: true, mlDSA: true},
+		{name: "authenticated refuses classical certificate", group: tls.X25519MLKEM768, strict: true, wantRefusal: true},
+		{name: "authenticated refuses classical group", group: tls.X25519, strict: true, mlDSA: true, wantRefusal: true},
+		{name: "authenticated refuses unknown CA", group: tls.X25519MLKEM768, strict: true, mlDSA: true, untrusted: true, wantRefusal: true},
+		{name: "authenticated refuses wrong hostname", group: tls.X25519MLKEM768, strict: true, mlDSA: true, wrongName: true, wantRefusal: true},
+		{name: "authenticated refuses expired", group: tls.X25519MLKEM768, strict: true, mlDSA: true, expired: true, wantRefusal: true},
 		{name: "X25519 hybrid MLKEM768", group: tls.X25519MLKEM768},
 		{name: "P256 hybrid MLKEM768", group: tls.SecP256r1MLKEM768},
 		{name: "P384 hybrid MLKEM1024", group: tls.SecP384r1MLKEM1024},
@@ -44,12 +53,19 @@ func TestMLKEMNativeHandshake(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
-			client, err := NewPostQuantumKeyAgreementClient(postQuantumAttemptTimeout(t))
+			constructor := NewPostQuantumKeyAgreementClient
+			if tc.strict {
+				constructor = NewPostQuantumClient
+			}
+			client, err := constructor(postQuantumAttemptTimeout(t))
 			if err != nil {
 				t.Fatal(err)
 			}
 			defer client.CloseIdleConnections()
-			transport := client.http.Transport.(*http.Transport)
+			transport, _ := client.http.Transport.(*http.Transport)
+			if tc.strict {
+				transport = (*http.Transport)(client.http.Transport.(*postQuantumTransport))
+			}
 			ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 			defer cancel()
 			directory := t.TempDir()
@@ -64,7 +80,13 @@ func TestMLKEMNativeHandshake(t *testing.T) {
 				return (&net.Dialer{}).DialContext(ctx, "unix", socket)
 			}
 			now := time.Date(2030, 1, 2, 3, 4, 5, 0, time.UTC)
-			private := ed25519.NewKeyFromSeed(bytes.Repeat([]byte{17}, ed25519.SeedSize))
+			var private crypto.Signer = ed25519.NewKeyFromSeed(bytes.Repeat([]byte{17}, ed25519.SeedSize))
+			if tc.mlDSA {
+				private, err = mldsa.NewPrivateKey(mldsa.MLDSA87(), bytes.Repeat([]byte{11}, mldsa.PrivateKeySize))
+				if err != nil {
+					t.Fatal(err)
+				}
+			}
 			template := &x509.Certificate{SerialNumber: big.NewInt(1), DNSNames: []string{"example.test"}, NotBefore: now.Add(-time.Hour), NotAfter: now.Add(time.Hour), IsCA: true, BasicConstraintsValid: true, KeyUsage: x509.KeyUsageDigitalSignature | x509.KeyUsageCertSign, ExtKeyUsage: []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth}}
 			if tc.wrongName {
 				template.DNSNames = []string{"foreign.test"}
@@ -236,5 +258,44 @@ func TestPostQuantumClientTimeoutPolicy(t *testing.T) {
 				t.Fatalf("native handshake/header/client timeouts = %v/%v/%v, want owning %d/%d/0ns", native.TLSHandshakeTimeout, native.ResponseHeaderTimeout, got.http.Timeout, tc.nanoseconds, tc.nanoseconds)
 			}
 		})
+	}
+}
+
+func TestPostQuantumClientCannotLosePolicy(t *testing.T) {
+	t.Parallel()
+	client, err := NewPostQuantumClient(postQuantumAttemptTimeout(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	cloned, err := client.CloneStandardTransport()
+	if err != nil {
+		t.Fatal(err)
+	}
+	direct, err := client.WithoutProxy()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range []Client{client, cloned, direct} {
+		transport, ok := c.http.Transport.(*postQuantumTransport)
+		if !ok || transport.TLSClientConfig.VerifyConnection == nil {
+			t.Fatalf("strict transport preserved = %t, want true with chain verification", ok)
+		}
+		req, err := http.NewRequestWithContext(t.Context(), http.MethodGet, "http://example.test/", nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := c.http.Do(req); !errors.Is(err, core.ErrExchangeContract) {
+			t.Fatalf("HTTP result = %v, want refusal before dialing", err)
+		}
+		if err := c.CloseIdleConnections(); err != nil {
+			t.Fatal(err)
+		}
+	}
+	leaf := &x509.Certificate{PublicKeyAlgorithm: x509.MLDSA, SignatureAlgorithm: x509.MLDSA87}
+	old := &x509.Certificate{PublicKeyAlgorithm: x509.Ed25519, SignatureAlgorithm: x509.PureEd25519}
+	for _, chain := range [][][]*x509.Certificate{nil, {{}}, {{leaf, old}}, {{old, leaf}}, {{nil}}} {
+		if err := verifyPostQuantumChain(tls.ConnectionState{VerifiedChains: chain}); !errors.Is(err, core.ErrExchangeContract) {
+			t.Fatalf("unusable path error = %v, want refusal", err)
+		}
 	}
 }

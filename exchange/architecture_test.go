@@ -338,7 +338,7 @@ func TestRawHTTPAdmissionIsSealedSocketOrGoSDKTransport(t *testing.T) {
 	// These exceptions are compiler bound and cannot grow silently.
 	// Public mutable variables are forbidden too: they could replace a checked
 	// function with an unclassified function-valued ingress after initialization.
-	want := []string{IngressSymbolForTest(NewSocketServerCall), IngressSymbolForTest(officialSDKResponseTransport.RoundTrip), IngressSymbolForTest((*socketStallWriter).Unwrap), IngressSymbolForTest(NewResponseForwarder), reflect.TypeFor[ResponseForwarder]().Name()}
+	want := []string{IngressSymbolForTest((*postQuantumTransport).RoundTrip), IngressSymbolForTest(NewSocketServerCall), IngressSymbolForTest(officialSDKResponseTransport.RoundTrip), IngressSymbolForTest((*socketStallWriter).Unwrap), IngressSymbolForTest(NewResponseForwarder), reflect.TypeFor[ResponseForwarder]().Name()}
 	slices.Sort(want)
 	if !slices.Equal(got, want) {
 		t.Fatalf("public raw HTTP or mutable-global exposure=%q,want sealed socket and required Go transport contract %q", got, want)

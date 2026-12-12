@@ -55,6 +55,9 @@ func (c Client) CloneStandardTransport() (Client, error) {
 	}
 	client := *c.http
 	client.Transport = transport
+	if _, strict := c.http.Transport.(*postQuantumTransport); strict {
+		client.Transport = (*postQuantumTransport)(transport)
+	}
 	return NewClient(&client)
 }
 
@@ -72,6 +75,9 @@ func (c Client) WithoutProxy() (Client, error) {
 	}
 	client := *c.http
 	client.Transport = transport
+	if _, strict := c.http.Transport.(*postQuantumTransport); strict {
+		client.Transport = (*postQuantumTransport)(transport)
+	}
 	return NewClient(&client)
 }
 
@@ -87,6 +93,9 @@ func directHTTPTransport(roundTripper http.RoundTripper) (*http.Transport, error
 func cloneStandardHTTPTransport(roundTripper http.RoundTripper) (*http.Transport, error) {
 	if roundTripper == nil {
 		roundTripper = http.DefaultTransport
+	}
+	if strict, ok := roundTripper.(*postQuantumTransport); ok {
+		roundTripper = (*http.Transport)(strict)
 	}
 	transport, ok := roundTripper.(*http.Transport)
 	if !ok || transport == nil {
