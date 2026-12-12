@@ -228,6 +228,7 @@ func InternalIngressCoverageForTest() []IngressCoverageForTest {
 		{Door: WriteBounded, Kind: IngressFuzzForTest, Fuzz: FuzzWriteJSONNoBodyBoundedStreamAndSocketCustody},
 		{Door: WriteStream, Kind: IngressFuzzForTest, Fuzz: FuzzWriteJSONNoBodyBoundedStreamAndSocketCustody},
 		{Door: WriteSocketJSON[admissionJSONDocument], Kind: IngressFuzzForTest, Fuzz: FuzzWriteJSONNoBodyBoundedStreamAndSocketCustody},
+		{Door: ListenPostQuantumLoopback, Kind: IngressCapabilityForTest, Proof: TestPostQuantumLoopback, Reason: "Acquires a native TLS listener using a typed loopback address and duration. Issues its own identity without external credential input."},
 		{Door: Listen, Kind: IngressCapabilityForTest, Proof: TestServerListenerConfigurationAgreementTable, Reason: "Go acquires a listener from validated typed configuration; address representation is fuzzed at ParseListenAddress."},
 		{Door: (*ServerListener).Address, Kind: IngressCapabilityForTest, Proof: TestServerListenerConfigurationAgreementTable, Reason: "Observes the OS-assigned address of the owned Go listener."},
 		{Door: (*ServerListener).Close, Kind: IngressCapabilityForTest, Proof: TestServerListenerConfigurationAgreementTable, Reason: "Closes the owned Go listener; no external document ingestion."},
