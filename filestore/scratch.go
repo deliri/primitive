@@ -33,6 +33,12 @@ func OpenScratch(ctx context.Context, request ScratchRequest) (*os.File, error) 
 	return openScratch(ctx, request, os.O_WRONLY)
 }
 
+// OpenScratchReadWrite creates one exclusive scratch file for writing and
+// replaying through the same handle without a second path lookup.
+func OpenScratchReadWrite(ctx context.Context, request ScratchRequest) (*os.File, error) {
+	return openScratch(ctx, request, os.O_RDWR)
+}
+
 func openScratch(ctx context.Context, request ScratchRequest, access int) (*os.File, error) {
 	if err := contextstate.Validate(ctx); err != nil {
 		return nil, err

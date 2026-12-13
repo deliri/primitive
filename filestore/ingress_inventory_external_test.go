@@ -155,6 +155,7 @@ func filestoreIngressProofs() []filestoreIngressProof {
 		{door: reflect.ValueOf(filestore.FinishCreatedDirectoryDestination), fuzz: FuzzCreatedDirectoryDestinationNativeBytesAndSettlement},
 		{door: reflect.ValueOf(filestore.AbandonCreatedDirectoryDestination), fuzz: FuzzCreatedDirectoryDestinationNativeBytesAndSettlement},
 		{door: reflect.ValueOf(filestore.EnsureScratchDirectory), fuzz: FuzzScratchCreationModesSemanticClosure},
+		{door: reflect.ValueOf(filestore.OpenScratchReadWrite), fuzz: FuzzScratchCreationModesSemanticClosure},
 		{door: reflect.ValueOf(filestore.OpenScratch), fuzz: FuzzScratchCreationModesSemanticClosure},
 		{door: reflect.ValueOf(filestore.ResetScratch), proof: TestScratchResetDiscardsBytesAndRestoresWriteCoordinate, reason: "Consumes an owned native scratch handle and proves exact zero extent plus restored write offset across transfer boundaries."},
 		{door: reflect.ValueOf(filestore.RestoreScratchPrefix), fuzz: FuzzScratchRestoreMatchesNativePrefix},

@@ -58,12 +58,13 @@ func TestPublicBoundaryAndStructInventory(t *testing.T) {
 	doors := []struct{ name, fuzz string }{
 		{"EditRequirements", "FuzzRequireEditSemanticPreservation"},
 		{"ObserveDeclaration", "FuzzModuleDeclarationProjectionHasExclusivePresenceAndRefusal"},
+		{"ObserveLinkedRequirement", "FuzzLinkedRequirement"},
 		{"ParsePath", "FuzzPathTextAdmission"},
 		{"ParseImportPath", "FuzzImportPathTextAdmission"},
 		{"Path.UnmarshalJSON", "FuzzPathJSONSemanticClosure"},
 		{"ImportPath.UnmarshalJSON", "FuzzImportPathJSONSemanticClosure"},
 	}
-	wantExports := []string{"DeclarationObservation.Validate", "DeclarationPresence.Validate", "DeclarationRequest.Validate", "DeclaredPath.String", "DeclaredPath.Validate", "EditRequirements", "ImportPath.MarshalJSON", "ImportPath.String", "ImportPath.UnmarshalJSON", "ImportPath.Validate", "ObserveDeclaration", "ParseImportPath", "ParsePath", "Path.MarshalJSON", "Path.String", "Path.UnmarshalJSON", "Path.Validate", "RequireEditRequest.Validate", "Requirement.Validate"}
+	wantExports := []string{"DeclarationObservation.Validate", "DeclarationPresence.Validate", "DeclarationRequest.Validate", "DeclaredPath.String", "DeclaredPath.Validate", "EditRequirements", "ImportPath.MarshalJSON", "ImportPath.String", "ImportPath.UnmarshalJSON", "ImportPath.Validate", "ObserveDeclaration", "ObserveLinkedRequirement", "ParseImportPath", "ParsePath", "Path.MarshalJSON", "Path.String", "Path.UnmarshalJSON", "Path.Validate", "RequireEditRequest.Validate", "Requirement.Validate"}
 	files, err := os.ReadDir(".")
 	if err != nil {
 		t.Fatalf("ReadDir() error = %v, want nil", err)

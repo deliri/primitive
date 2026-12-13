@@ -154,60 +154,75 @@ func FuzzScratchCreationModesSemanticClosure(f *testing.F) {
 	f.Add(uint32(0))
 	f.Add(uint32(fs.ModeSymlink))
 	f.Fuzz(func(t *testing.T, mode uint32) {
-		directory := t.TempDir()
-		root := requireTestRoot(t, directory)
-		path := mustRelativePath(t, "scratch")
-		request := filestore.ScratchRequest{Location: filestore.Location{Root: root, Path: path}, Mode: fs.FileMode(mode)}
-		file, err := filestore.OpenScratch(t.Context(), request)
-		directoryRequest := filestore.DirectoryRequest{Location: filestore.Location{Root: root, Path: mustRelativePath(t, "tree")}, Mode: request.Mode}
-		directoryErr := filestore.EnsureScratchDirectory(t.Context(), directoryRequest)
-		if mode == 0 || fs.FileMode(mode)&^fs.ModePerm != 0 {
-			if !errors.Is(err, core.ErrFilestoreContract) || file != nil || !errors.Is(directoryErr, core.ErrFilestoreContract) {
-				t.Fatalf("invalid mode = %v/%v/%v, want nil handles and typed refusals", file, err, directoryErr)
-			}
-			entries, err := os.ReadDir(directory)
-			if err != nil || len(entries) != 0 {
-				t.Fatalf("rejected entries = %v/%v, want empty", entries, err)
-			}
-			return
-		}
-		if err != nil || file == nil {
-			t.Fatalf("accepted mode = %v/%v/%v", file, err, directoryErr)
-		}
-		// The OS may refuse to reopen a directory whose requested mode removes
-		// read permission. Preserve that native refusal; it is not invalid input.
-		if directoryErr != nil && (!errors.Is(directoryErr, core.ErrFilestoreActivation) || !errors.Is(directoryErr, fs.ErrPermission)) {
-			t.Fatalf("directory refusal = %v, want native permission refusal", directoryErr)
-		}
-		info, statErr := file.Stat()
-		payload := []byte{1, 3, 5, 7}
-		_, writeErr := file.Write(payload)
-		closeErr := file.Close()
-		if statErr != nil || writeErr != nil || closeErr != nil || info.Mode().Perm() != request.Mode {
-			t.Fatalf("file mode/write/close = %v/%v/%v/%v", info, statErr, writeErr, closeErr)
-		}
-		duplicate, repeatErr := filestore.OpenScratch(t.Context(), request)
-		if duplicate != nil || !errors.Is(repeatErr, core.ErrFilestoreConflict) || !errors.Is(repeatErr, fs.ErrExist) {
-			t.Fatalf("repeat creation = %v/%v, want nil/existing conflict", duplicate, repeatErr)
-		}
-		// Some valid modes remove read/search permission. Restore only for the
-		// independent content oracle, after exact production modes were checked.
-		if err := os.Chmod(filepath.Join(directory, "scratch"), 0o600); err != nil {
-			t.Fatal(err)
-		}
-		got, readErr := os.ReadFile(filepath.Join(directory, "scratch"))
-		if readErr != nil || !bytes.Equal(got, payload) {
-			t.Fatalf("preserved bytes = %v/%v, want %v", got, readErr, payload)
-		}
-		dirInfo, statErr := os.Stat(filepath.Join(directory, "tree"))
-		if statErr != nil || !dirInfo.IsDir() {
-			t.Fatalf("created directory = %v/%v, want a directory after successful MkdirAll", dirInfo, statErr)
-		}
-		if directoryErr == nil && dirInfo.Mode().Perm() != request.Mode {
-			t.Fatalf("successful directory mode = %v, want %v", dirInfo.Mode().Perm(), request.Mode)
-		}
-		if directoryErr != nil && dirInfo.Mode().Perm()&^request.Mode != 0 {
-			t.Fatalf("refused directory mode = %v, want no permissions beyond requested %v", dirInfo.Mode().Perm(), request.Mode)
+		for _, open := range []struct {
+			replay bool
+			create func(context.Context, filestore.ScratchRequest) (*os.File, error)
+		}{{false, filestore.OpenScratch}, {true, filestore.OpenScratchReadWrite}} {
+			checkScratchCreation(t, mode, open.replay, open.create)
 		}
 	})
+}
+
+func checkScratchCreation(t *testing.T, mode uint32, replay bool, create func(context.Context, filestore.ScratchRequest) (*os.File, error)) {
+	t.Helper()
+	directory := t.TempDir()
+	root := requireTestRoot(t, directory)
+	path := mustRelativePath(t, "scratch")
+	request := filestore.ScratchRequest{Location: filestore.Location{Root: root, Path: path}, Mode: fs.FileMode(mode)}
+	file, err := create(t.Context(), request)
+	directoryRequest := filestore.DirectoryRequest{Location: filestore.Location{Root: root, Path: mustRelativePath(t, "tree")}, Mode: request.Mode}
+	directoryErr := filestore.EnsureScratchDirectory(t.Context(), directoryRequest)
+	if mode == 0 || fs.FileMode(mode)&^fs.ModePerm != 0 {
+		if !errors.Is(err, core.ErrFilestoreContract) || file != nil || !errors.Is(directoryErr, core.ErrFilestoreContract) {
+			t.Fatalf("invalid mode = %v/%v/%v, want nil handles and typed refusals", file, err, directoryErr)
+		}
+		entries, err := os.ReadDir(directory)
+		if err != nil || len(entries) != 0 {
+			t.Fatalf("rejected entries = %v/%v, want empty", entries, err)
+		}
+		return
+	}
+	if err != nil || file == nil {
+		t.Fatalf("accepted mode = %v/%v/%v", file, err, directoryErr)
+	}
+	// The OS may refuse to reopen a directory whose requested mode removes
+	// read permission. Preserve that native refusal; it is not invalid input.
+	if directoryErr != nil && (!errors.Is(directoryErr, core.ErrFilestoreActivation) || !errors.Is(directoryErr, fs.ErrPermission)) {
+		t.Fatalf("directory refusal = %v, want native permission refusal", directoryErr)
+	}
+	info, statErr := file.Stat()
+	payload := []byte{1, 3, 5, 7}
+	_, writeErr := file.Write(payload)
+	var readback [4]byte
+	n, replayErr := file.ReadAt(readback[:], 0)
+	closeErr := file.Close()
+	if replay && (replayErr != nil || n != len(payload) || !bytes.Equal(readback[:], payload)) || !replay && (n != 0 || replayErr == nil) {
+		t.Fatalf("replay=%t: same-handle read = %v/%d/%v, expected read permission only for replay", replay, readback, n, replayErr)
+	}
+	if statErr != nil || writeErr != nil || closeErr != nil || info.Mode().Perm() != request.Mode {
+		t.Fatalf("file mode/write/close = %v/%v/%v/%v", info, statErr, writeErr, closeErr)
+	}
+	duplicate, repeatErr := create(t.Context(), request)
+	if duplicate != nil || !errors.Is(repeatErr, core.ErrFilestoreConflict) || !errors.Is(repeatErr, fs.ErrExist) {
+		t.Fatalf("repeat creation = %v/%v, want nil/existing conflict", duplicate, repeatErr)
+	}
+	// Some valid modes remove read/search permission. Restore only for the
+	// independent content oracle, after exact production modes were checked.
+	if err := os.Chmod(filepath.Join(directory, "scratch"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	got, readErr := os.ReadFile(filepath.Join(directory, "scratch"))
+	if readErr != nil || !bytes.Equal(got, payload) {
+		t.Fatalf("preserved bytes = %v/%v, want %v", got, readErr, payload)
+	}
+	dirInfo, statErr := os.Stat(filepath.Join(directory, "tree"))
+	if statErr != nil || !dirInfo.IsDir() {
+		t.Fatalf("created directory = %v/%v, want a directory after successful MkdirAll", dirInfo, statErr)
+	}
+	if directoryErr == nil && dirInfo.Mode().Perm() != request.Mode {
+		t.Fatalf("successful directory mode = %v, want %v", dirInfo.Mode().Perm(), request.Mode)
+	}
+	if directoryErr != nil && dirInfo.Mode().Perm()&^request.Mode != 0 {
+		t.Fatalf("refused directory mode = %v, want no permissions beyond requested %v", dirInfo.Mode().Perm(), request.Mode)
+	}
 }
