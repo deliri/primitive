@@ -180,11 +180,24 @@ func standardMethodRules(importPath string) []standardMethodRule {
 }
 func standardReceiverRules1(importPath string) []standardMethodRule {
 	switch importPath {
+	// These methods operate on memory only. ReadFrom and WriteTo can
+	// dispatch to arbitrary I/O and are deliberately outside these lists.
+	case "strings":
+		return []standardMethodRule{
+			{importPath: importPath, receiver: "Builder", disposition: StandardSymbolPure, selectors: []string{"Cap", "Len", symbolString, "Grow", symbolReset, symbolWrite, "WriteByte", "WriteRune", "WriteString"}},
+		}
+	case "bytes":
+		return []standardMethodRule{
+			{importPath: importPath, receiver: "Buffer", disposition: StandardSymbolPure, selectors: []string{"Bytes", "Cap", "Len", symbolString, "Grow", symbolReset, symbolWrite, "WriteByte", "WriteRune", "WriteString"}},
+		}
 	case testingPackagePath:
 		// go/types resolves promoted methods to testing.common. Keep TB
 		// interface calls unresolved because the implementation can differ.
 		const common = "common"
 		return []standardMethodRule{
+			// Add records a seed in memory. Fuzz itself runs user code.
+			{importPath: importPath, receiver: "F", disposition: StandardSymbolPure, selectors: []string{"Add"}},
+			{importPath: importPath, receiver: "B", disposition: StandardSymbolPure, selectors: []string{"ReportAllocs", "SetBytes", "ReportMetric"}},
 			{importPath: importPath, receiver: common, disposition: StandardSymbolPure, selectors: []string{symbolName, "Context"}},
 			{importPath: importPath, receiver: common, disposition: StandardSymbolEffect, effect: EffectProcess, selectors: []string{"Fatal", "Fatalf", "Fail", "FailNow", symbolError, "Errorf", "Skip", "Skipf", "SkipNow", "Log", "Logf", "Helper", "Cleanup"}},
 			{importPath: importPath, receiver: common, disposition: StandardSymbolEffect, effect: EffectFilesystem, selectors: []string{symbolTempDir, symbolChdir}},
