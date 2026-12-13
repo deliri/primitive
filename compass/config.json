@@ -6,10 +6,10 @@
     "release": {
       "major": 2026,
       "minor": 2,
-      "patch": 6
+      "patch": 7
     },
     "release_notes": [
-      "Replay exclusive scratch files through the original handle and identify uniquely linked, unreplaced Go dependencies."
+      "Distinguish Go fuzz mutations from completed seed baselines in native progress output."
     ]
   }
 }

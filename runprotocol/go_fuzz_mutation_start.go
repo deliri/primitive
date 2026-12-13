@@ -9,10 +9,13 @@ import (
 	"github.com/deliri/primitive/v2026/core"
 )
 
-const goFuzzProgressLineBytes = 192
+// GoFuzzProgressLineBytes bounds one native progress line before the newline.
+const GoFuzzProgressLineBytes = 192
 const goFuzzElapsedRecord = `\Afuzz: elapsed: [0-9]+(?:h[0-9]+m[0-9]+s|m[0-9]+s|s), `
 
 var goFuzzBaselineProgress = regexp.MustCompile(goFuzzElapsedRecord + `(?:gathering baseline coverage|testing seed corpus): ([0-9]+)/([0-9]+) completed(?:, now fuzzing with ([0-9]+) workers)?\z`)
+
+var goFuzzExecutionProgress = regexp.MustCompile(goFuzzElapsedRecord + `execs: ([0-9]+) \([0-9]+/sec\)(?:, new interesting: [0-9]+ \(total: [0-9]+\))?\z`)
 
 var goFuzzEmptyProgress = regexp.MustCompile(goFuzzElapsedRecord + `execs: 0 \(0/sec\)(?:, new interesting: 0 \(total: 0\))?\z`)
 
@@ -21,15 +24,17 @@ var goFuzzEmptyProgress = regexp.MustCompile(goFuzzElapsedRecord + `execs: 0 \(0
 // A single caller owns Write and Check. The complete transcript belongs to the
 // caller. Unrelated records do not accumulate in this observer.
 type GoFuzzMutationStart struct {
-	begin     func()
-	line      [goFuzzProgressLineBytes]byte
-	size      int
-	total     uint64
-	completed uint64
-	overflow  bool
-	empty     bool
-	started   bool
-	refused   bool
+	begin        func()
+	line         [GoFuzzProgressLineBytes]byte
+	size         int
+	total        uint64
+	completed    uint64
+	executions   uint64
+	overflow     bool
+	empty        bool
+	started      bool
+	refused      bool
+	invalidCount bool
 }
 
 func NewGoFuzzMutationStart(begin func()) (*GoFuzzMutationStart, error) {
@@ -81,7 +86,18 @@ func (s *GoFuzzMutationStart) observeLine(line []byte) {
 		s.observeBaseline(fields[1], fields[2], fields[3])
 		return
 	}
-	if s.empty && !s.started && goFuzzEmptyProgress.Match(line) {
+	if s.started {
+		if fields := goFuzzExecutionProgress.FindSubmatch(line); fields != nil {
+			count, err := strconv.ParseUint(string(fields[1]), 10, 64)
+			if err != nil || count < s.executions {
+				s.invalidCount = true
+				return
+			}
+			s.executions = count
+		}
+		return
+	}
+	if s.empty && goFuzzEmptyProgress.Match(line) {
 		s.start()
 	}
 }
@@ -126,6 +142,12 @@ func (s *GoFuzzMutationStart) start() {
 	}
 	s.started = true
 	s.begin()
+}
+
+// ObservedMutation requires cumulative executions beyond the seed count.
+// A worker announcement alone does not establish a mutation.
+func (s *GoFuzzMutationStart) ObservedMutation() bool {
+	return s.Check() == nil && !s.invalidCount && s.executions > s.total
 }
 
 // Check requires one complete, coherent native transition. A missing or

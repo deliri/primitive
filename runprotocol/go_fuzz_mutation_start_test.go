@@ -60,7 +60,7 @@ func FuzzGoFuzzMutationStartConservesChunkedProgress(f *testing.F) {
 		mutationProgressFinal + mutationProgressInitial,
 		mutationProgressInitial + mutationProgressFinal + mutationProgressFinal,
 		"warning: starting with empty corpus\nfuzz: elapsed: 0s, execs: 0 (0/sec)\n",
-		strings.Repeat("x", goFuzzProgressLineBytes+1) + "\n" + mutationProgressInitial + mutationProgressFinal,
+		strings.Repeat("x", GoFuzzProgressLineBytes+1) + "\n" + mutationProgressInitial + mutationProgressFinal,
 	} {
 		f.Add(text, uint8(17))
 	}
@@ -87,4 +87,44 @@ func mutationStartFromChunks(t *testing.T, raw string, step int) (int, error) {
 		}
 	}
 	return calls, start.Check()
+}
+
+func TestFuzzMutationAfterBaseline(t *testing.T) {
+	t.Parallel()
+	const seeds = mutationProgressInitial + mutationProgressFinal
+	const justSeeds = "fuzz: elapsed: 12s, execs: 3 (0/sec)\n"
+	const empty = "warning: starting with empty corpus\nfuzz: elapsed: 0s, execs: 0 (0/sec)\n"
+	for _, tc := range []struct {
+		name, transcript string
+		want             bool
+	}{
+		{"absent", "", false},
+		{"partial", mutationProgressInitial + mutationProgressRunning, false},
+		{"worker only", seeds, false},
+		{"seeds only", seeds + justSeeds, false},
+		{"one mutation", seeds + "fuzz: elapsed: 13s, execs: 4 (1/sec)\n", true},
+		{"native progress", seeds + justSeeds + mutationProgressRunning, true},
+		{"unrelated", seeds + "log " + mutationProgressRunning, false},
+		{"overflow", seeds + "fuzz: elapsed: 18s, execs: 18446744073709551616 (0/sec)\n", false},
+		{"regression", seeds + mutationProgressRunning + justSeeds, false},
+		{"late contradiction", seeds + mutationProgressRunning + mutationProgressInitial, false},
+		{"empty", empty, false},
+		{"empty advanced", empty + mutationProgressRunning, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			observer, err := NewGoFuzzMutationStart(func() {})
+			if err != nil {
+				t.Fatalf("observer: %v", err)
+			}
+			for i := 0; i < len(tc.transcript); i++ {
+				if _, err := observer.Write([]byte(tc.transcript[i : i+1])); err != nil {
+					t.Fatalf("write %d: %v", i, err)
+				}
+			}
+			if got := observer.ObservedMutation(); got != tc.want {
+				t.Fatalf("mutation=%t, want %t", got, tc.want)
+			}
+		})
+	}
 }
