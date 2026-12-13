@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"os"
+	"path/filepath"
 
 	"github.com/deliri/primitive/v2026/contextstate"
 	"github.com/deliri/primitive/v2026/core"
@@ -15,6 +16,14 @@ func Executable() (core.AbsolutePath, error) {
 	value, err := os.Executable()
 	if err != nil {
 		return core.AbsolutePath{}, errors.Join(core.ErrHostFactsObservation, err)
+	}
+	// Darwin preserves parent components from argv[0]. Resolve them
+	// against the filesystem so a symlink before ".." keeps its meaning.
+	if filepath.Clean(value) != value {
+		value, err = filepath.EvalSymlinks(value)
+		if err != nil {
+			return core.AbsolutePath{}, errors.Join(core.ErrHostFactsObservation, err)
+		}
 	}
 	path, err := core.ParseAbsolutePath(value)
 	if err != nil {

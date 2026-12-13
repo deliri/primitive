@@ -6,10 +6,10 @@
     "release": {
       "major": 2026,
       "minor": 2,
-      "patch": 4
+      "patch": 5
     },
     "release_notes": [
-      "Require Go 1.27.5 for signed release construction and retain the observed compiler version in published evidence."
+      "Resolve executable paths with parent components on macOS before validating their filesystem identity."
     ]
   }
 }
