@@ -276,6 +276,11 @@ func (r Result) ValidateAgainst(claim sourceclaim.Claim) error {
 		if err := r.Requirements[index].ValidateAgainst(claim.Requirements[index], r.Snapshot, claim.Subject); err != nil {
 			return err
 		}
+		for _, reference := range r.Requirements[index].Evidence {
+			if reference.Authority == claim.Author {
+				return conflictError(errors.New("source claim author cannot issue evidence for its own claim"))
+			}
+		}
 	}
 	return nil
 }

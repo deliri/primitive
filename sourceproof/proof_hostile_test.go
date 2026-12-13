@@ -364,3 +364,34 @@ func proofID(t testing.TB, value string) sourceclaim.ID {
 	}
 	return got
 }
+
+func TestResultRejectsClaimAuthorAsEvidenceAuthority(t *testing.T) {
+	t.Parallel()
+	subject := proofSubject(t, core.SourceSubjectPackage, "exchange")
+	snapshot := proofSnapshot(t, "independent proof")
+	target, err := sourceclaim.NewReference("TestExchange")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, kind := range []sourceproof.EvidenceKind{sourceproof.EvidenceHumanReviewReceipt, sourceproof.EvidenceTestReceipt} {
+		t.Run(kind.String(), func(t *testing.T) {
+			claim := proofClaim(t, subject)
+			if kind == sourceproof.EvidenceTestReceipt {
+				requirement := &claim.Requirements[0]
+				requirement.Mode = sourceclaim.RequirementExecutionEvidence
+				requirement.Execution = &sourceclaim.ExecutionRequirement{Subject: subject, Target: target, Kind: sourceclaim.ExecutionTest}
+			}
+			receipt := proofEvidence(t, subject, snapshot)
+			receipt.Kind = kind
+			result := proofResult(t, claim, snapshot, sourceproof.StateProven, []sourceproof.EvidenceReference{receipt})
+			if err := result.ValidateAgainst(claim); err != nil {
+				t.Fatalf("independent receipt rejected: %v", err)
+			}
+			// Changing only the issuer must fail even with a separate verifier.
+			result.Requirements[0].Evidence[0].Authority = claim.Author
+			if err := result.ValidateAgainst(claim); !errors.Is(err, core.ErrSourceProofConflict) {
+				t.Fatalf("claim author's receipt accepted through independent verifier: %v", err)
+			}
+		})
+	}
+}
