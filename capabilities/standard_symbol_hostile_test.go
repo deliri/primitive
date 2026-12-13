@@ -127,6 +127,20 @@ func TestStandardSymbolReceiverOwnershipLayerTriad(t *testing.T) {
 		name, imported, receiver, selector string
 		want                               Classification
 	}{
+		{name: "test failure stops the running goroutine", imported: "testing", receiver: "common", selector: "Fatalf", want: Classification{Disposition: StandardSymbolEffect, Effect: EffectProcess}},
+		{name: "failure message changes the test result", imported: "testing", receiver: "common", selector: "Errorf", want: Classification{Disposition: StandardSymbolEffect, Effect: EffectProcess}},
+		{name: "helper registration reads the stack", imported: "testing", receiver: "common", selector: "Helper", want: Classification{Disposition: StandardSymbolEffect, Effect: EffectProcess}},
+		{name: "subtest runs on another goroutine", imported: "testing", receiver: "T", selector: "Run", want: Classification{Disposition: StandardSymbolEffect, Effect: EffectProcess}},
+		{name: "parallel changes scheduling", imported: "testing", receiver: "T", selector: "Parallel", want: Classification{Disposition: StandardSymbolEffect, Effect: EffectProcess}},
+		{name: "test scratch directory creates files", imported: "testing", receiver: "common", selector: "TempDir", want: Classification{Disposition: StandardSymbolEffect, Effect: EffectFilesystem}},
+		{name: "test changes working directory", imported: "testing", receiver: "T", selector: "Chdir", want: Classification{Disposition: StandardSymbolEffect, Effect: EffectFilesystem}},
+		{name: "test changes environment", imported: "testing", receiver: "T", selector: "Setenv", want: Classification{Disposition: StandardSymbolEffect, Effect: EffectHost}},
+		{name: "test name only reads the stored name", imported: "testing", receiver: "common", selector: "Name", want: Classification{Disposition: StandardSymbolPure}},
+		{name: "context accessor returns existing context", imported: "testing", receiver: "common", selector: "Context", want: Classification{Disposition: StandardSymbolPure}},
+		{name: "benchmark resets its measurement clock", imported: "testing", receiver: "B", selector: "ResetTimer", want: Classification{Disposition: StandardSymbolEffect, Effect: EffectTime}},
+		{name: "method on interface remains open", imported: "testing", receiver: "TB", selector: "Fatalf", want: Classification{Disposition: StandardSymbolUnresolved}},
+		{name: "no guessing future methods", imported: "testing", receiver: "common", selector: "WriteReport", want: Classification{Disposition: StandardSymbolUnresolved}},
+		{name: "foreign common is not a test", imported: "example.org/different", receiver: "common", selector: "Fatalf", want: Classification{Disposition: StandardSymbolUnresolved}},
 		{name: "file close is a filesystem effect", imported: "os", receiver: "File", selector: "Close", want: Classification{Disposition: StandardSymbolEffect, Effect: EffectFilesystem}},
 		{name: "file name is a pure coordinate", imported: "os", receiver: "File", selector: "Name", want: Classification{Disposition: StandardSymbolPure, Effect: EffectUnknown}},
 		{name: "unknown receiver cannot inherit the function classification", imported: "os", receiver: "FutureFile", selector: "ReadFile", want: Classification{Disposition: StandardSymbolUnresolved, Effect: EffectUnknown}},

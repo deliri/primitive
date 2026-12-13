@@ -180,6 +180,20 @@ func standardMethodRules(importPath string) []standardMethodRule {
 }
 func standardReceiverRules1(importPath string) []standardMethodRule {
 	switch importPath {
+	case testingPackagePath:
+		// go/types resolves promoted methods to testing.common. Keep TB
+		// interface calls unresolved because the implementation can differ.
+		const common = "common"
+		return []standardMethodRule{
+			{importPath: importPath, receiver: common, disposition: StandardSymbolPure, selectors: []string{symbolName, "Context"}},
+			{importPath: importPath, receiver: common, disposition: StandardSymbolEffect, effect: EffectProcess, selectors: []string{"Fatal", "Fatalf", "Fail", "FailNow", symbolError, "Errorf", "Skip", "Skipf", "SkipNow", "Log", "Logf", "Helper", "Cleanup"}},
+			{importPath: importPath, receiver: common, disposition: StandardSymbolEffect, effect: EffectFilesystem, selectors: []string{symbolTempDir, symbolChdir}},
+			{importPath: importPath, receiver: common, disposition: StandardSymbolEffect, effect: EffectHost, selectors: []string{"Setenv"}},
+			{importPath: importPath, receiver: "T", disposition: StandardSymbolEffect, effect: EffectProcess, selectors: []string{"Parallel", "Run"}},
+			{importPath: importPath, receiver: "T", disposition: StandardSymbolEffect, effect: EffectFilesystem, selectors: []string{symbolChdir}},
+			{importPath: importPath, receiver: "T", disposition: StandardSymbolEffect, effect: EffectHost, selectors: []string{"Setenv"}},
+			{importPath: importPath, receiver: "B", disposition: StandardSymbolEffect, effect: EffectTime, selectors: []string{"ResetTimer", "StartTimer", "StopTimer", "Elapsed", "Loop"}},
+		}
 	case standardPackageBuiltin:
 		return []standardMethodRule{
 			{importPath: importPath, receiver: "error", selectors: []string{symbolError}, disposition: StandardSymbolContextual},
