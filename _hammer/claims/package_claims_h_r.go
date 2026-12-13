@@ -3,6 +3,15 @@ package claims
 func emitPackageClaimSpecsHThroughR(emit func(packageClaimSpec) bool) bool {
 	specs := [...]packageClaimSpec{
 		{
+			path: "hashio", title: "Byte and text fingerprints",
+			problem:  "Repeated hashing implementations can disagree about how ordered text parts reach a digest.",
+			solution: "Apply native hash functions to borrowed bytes or ordered text without choosing product framing.",
+			benefit:  "Callers can reproduce a fingerprint from the same input sequence.",
+			removal:  "Retire when no caller needs the shared fingerprint operations.",
+			owns:     "Native hash execution and byte comparison.",
+			excludes: "Input selection, field separation and trust decisions.",
+		},
+		{
 			path: "hostfacts", title: "Bounded host observations and ambient process effects",
 			problem:  "Applications repeatedly probe machine resources through platform-specific files and syscalls that can escape roots, block, or disagree.",
 			solution: "Hostfacts reports bounded disk, memory, CPU, terminal, platform, filesystem, host-path and environment observations, streams current-goroutine frames in fixed working windows, and executes typed ambient environment and Go soft-memory-limit changes.",
@@ -19,6 +28,15 @@ func emitPackageClaimSpecsHThroughR(emit func(packageClaimSpec) bool) bool {
 			removal:  "Remove an Id type when Go provides the same nominal contract and every consumer can adopt it without losing domain separation.",
 			owns:     "Id owns pure identifier construction, validation, ordering, and canonical encoding.",
 			excludes: "It does not read clocks or entropy, persist identities, assign business meaning, or provide a global generator.",
+		},
+		{
+			path: "instagram", title: "Recent professional media",
+			problem:  "A publishing application needs a bounded view of recent media without owning Meta wire details.",
+			solution: "Read the selected professional account's media through the Graph API and project typed results.",
+			benefit:  "Applications can make publication decisions from provider observations.",
+			removal:  "Retire when no consumer reads Instagram media.",
+			owns:     "Credential custody, media-list projection and response validation.",
+			excludes: "Account selection, cache policy and permission to publish.",
 		},
 		{
 			path: "jsonio", title: "Typed JSON document, object and token streams",

@@ -3,6 +3,15 @@ package claims
 func emitPackageClaimSpecsSThroughZ(emit func(packageClaimSpec) bool) bool {
 	specs := [...]packageClaimSpec{
 		{
+			path: "searchconsole", title: "Search performance observations",
+			problem:  "Search analysis depends on the requested dimensions, date window and property access.",
+			solution: "Issue bounded Search Console requests for performance data and domain property permissions.",
+			benefit:  "Callers can distinguish the observed page and query combinations from their own recommendations.",
+			removal:  "Retire when no consumer reads Search Console performance or permissions.",
+			owns:     "Property validation, dimension ordering, filters and result decoding.",
+			excludes: "Site selection, optimization strategy and the meaning of changes in traffic.",
+		},
+		{
 			path: "secretstore", title: "Exact-version secret access",
 			problem:  "Secret lookup through ambient environment or provider SDKs leaks provider types, mutable latest-version semantics, and sensitive diagnostics into callers.",
 			solution: "Secretstore isolates official provider clients and returns bounded redacted material for one exact requested secret version.",
@@ -120,6 +129,15 @@ func emitPackageClaimSpecsSThroughZ(emit func(packageClaimSpec) bool) bool {
 			excludes: "It does not own source acquisition, file effects, transport, or product text policy.",
 		},
 		{
+			path: "timematch", title: "Calendar provider execution",
+			problem:  "Providers differ in consent flows, availability queries and the handling of event changes.",
+			solution: "Execute typed calendar operations for Google, Outlook and iCloud through Exchange.",
+			benefit:  "Applications can apply a consistent booking policy across calendar providers.",
+			removal:  "Retire when no application connects to supported calendars.",
+			owns:     "Provider consent, credential custody, discovery, availability and owned event effects.",
+			excludes: "Business hours, guest selection, persistence and booking decisions.",
+		},
+		{
 			path: "timeproof", title: "Verified RFC 3161 time evidence",
 			problem:  "A local clock assertion cannot prove that specific bytes existed by an independently attested time.",
 			solution: "Timeproof prepares bounded timestamp requests and verifies RFC 3161 CMS evidence against closed authorities and trust anchors.",
@@ -163,6 +181,15 @@ func emitPackageClaimSpecsSThroughZ(emit func(packageClaimSpec) bool) bool {
 			removal:  "Remove Version when no consumer derives release identities from the shared project declaration.",
 			owns:     "Version owns release coordinate validation, canonical tag parsing, and derived representations.",
 			excludes: "It does not choose a release number, modify configuration, create commits, publish tags, or certify a build.",
+		},
+		{
+			path: "webmcp", title: "Browser tool execution module",
+			problem:  "Separate copies of browser tool registration can drift across applications.",
+			solution: "Publish the browser-native WebMCP executor as one shared module.",
+			benefit:  "Product teams can keep action contracts separate from browser integration.",
+			removal:  "Retire when no consumer registers tools through WebMCP.",
+			owns:     "The browser executor and its module projection.",
+			excludes: "Tool metadata, schemas, validation of product inputs and results, and the actions themselves.",
 		},
 	}
 	for _, spec := range specs {
