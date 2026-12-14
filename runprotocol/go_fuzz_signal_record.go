@@ -28,20 +28,22 @@ type GoFuzzSignalRecord struct {
 }
 
 func (r GoFuzzSignalRecord) Validate() error {
-	if err := r.Record.Validate(); err != nil {
+	base, whole, err := r.Record.Coordinates()
+	if err != nil {
 		return err
 	}
-	whole, _ := r.Record.Bytes.Int64()
+
 	lengths := [...]int64{int64(len("panic:")), int64(len("context deadline exceeded")), int64(len("--- FAIL:")), int64(len("failing input")), int64(len("to re-run:")), int64(len("go test ")), int64(len("# "))}
 	for i, span := range [...]lineio.RecordRange{r.Panic, r.Deadline, r.FailureHeader, r.FailingInput, r.RerunHeader, r.ReplayCommand, r.BuildHeader} {
 		if span == (lineio.RecordRange{}) {
 			continue
 		}
-		if err := span.Validate(); err != nil {
+		start, size, err := span.Coordinates()
+		if err != nil {
 			return err
 		}
-		size, _ := span.Bytes.Int64()
-		if size != lengths[i] || span.Framing != lineio.RecordFramingOpaque || span.Offset < r.Record.Offset || int64(span.Offset)-int64(r.Record.Offset) > whole-size {
+
+		if size != lengths[i] || span.Framing != lineio.RecordFramingOpaque || start < base || start-base > whole-size {
 			return core.ErrGoToolchainContract
 		}
 	}
@@ -101,23 +103,14 @@ func goFuzzSignalRefusal(ctx context.Context, cause error) error {
 	return errors.Join(cause, context.Cause(ctx))
 }
 
-func goFuzzSignalMarker(offset int64, length int) (lineio.RecordRange, error) {
-	extent, err := core.NewByteLength(uint64(length))
-	if err != nil {
-		return lineio.RecordRange{}, err
-	}
-	marker := lineio.RecordRange{Offset: lineio.SourceByteOffset(offset), Bytes: extent, Framing: lineio.RecordFramingOpaque}
-	return marker, marker.Validate()
-}
-
 // Read the physical record once after framing. Leading whitespace contributes
 // only its native offset. The fixed overlap preserves markers across reads.
 func readGoFuzzSignalRecord(ctx context.Context, source lineio.RecordSource, record lineio.RecordRange) (GoFuzzSignalRecord, error) {
-	length, extentErr := record.Bytes.Int64()
+	offset, length, extentErr := record.Coordinates()
 	if extentErr != nil {
 		return GoFuzzSignalRecord{}, extentErr
 	}
-	guard := &goFuzzFrameSource{ctx: ctx, source: io.NewSectionReader(source, int64(record.Offset), length)}
+	guard := &goFuzzFrameSource{ctx: ctx, source: io.NewSectionReader(source, offset, length)}
 	reader := goFuzzSpanReader(guard, length)
 	observation := GoFuzzSignalRecord{Record: record}
 	var consumed int64
@@ -143,7 +136,7 @@ func readGoFuzzSignalRecord(ctx context.Context, source lineio.RecordSource, rec
 		}
 		consumed += int64(width)
 	}
-	observation, prefixErr := readGoFuzzSignalPrefixes(reader, record, consumed)
+	observation, prefixErr := readGoFuzzSignalPrefixes(reader, record, offset+consumed)
 	if prefixErr != nil {
 		return GoFuzzSignalRecord{}, errors.Join(prefixErr, guard.readErr)
 	}
@@ -159,7 +152,7 @@ func readGoFuzzSignalRecord(ctx context.Context, source lineio.RecordSource, rec
 		if n > 0 {
 			empty = 0
 			window := buffer[:carry+n]
-			if windowErr := observeGoFuzzSignalWindow(&observation, window, int64(record.Offset)+consumed-int64(carry)); windowErr != nil {
+			if windowErr := observeGoFuzzSignalWindow(&observation, window, offset+consumed-int64(carry)); windowErr != nil {
 				return GoFuzzSignalRecord{}, windowErr
 			}
 
@@ -187,7 +180,7 @@ func readGoFuzzSignalRecord(ctx context.Context, source lineio.RecordSource, rec
 	}
 }
 
-func readGoFuzzSignalPrefixes(reader *bufio.Reader, record lineio.RecordRange, consumed int64) (GoFuzzSignalRecord, error) {
+func readGoFuzzSignalPrefixes(reader *bufio.Reader, record lineio.RecordRange, prefixOffset int64) (GoFuzzSignalRecord, error) {
 	observation := GoFuzzSignalRecord{Record: record}
 	prefix, peekErr := reader.Peek(len("to re-run:"))
 	if peekErr != nil && peekErr != io.EOF {
@@ -208,7 +201,7 @@ func readGoFuzzSignalPrefixes(reader *bufio.Reader, record lineio.RecordRange, c
 		if !bytes.HasPrefix(candidate, []byte(literal)) {
 			continue
 		}
-		marker, err := goFuzzSignalMarker(int64(record.Offset)+consumed, len(literal))
+		marker, err := lineio.NewRecordRange(prefixOffset, int64(len(literal)), lineio.RecordFramingOpaque)
 		if err != nil {
 			return GoFuzzSignalRecord{}, err
 		}
@@ -258,7 +251,7 @@ func observeGoFuzzSignalWindow(observation *GoFuzzSignalRecord, window []byte, o
 		if position < 0 {
 			continue
 		}
-		marker, err := goFuzzSignalMarker(offset+int64(position), len(literal))
+		marker, err := lineio.NewRecordRange(offset+int64(position), int64(len(literal)), lineio.RecordFramingOpaque)
 		if err != nil {
 			return err
 		}

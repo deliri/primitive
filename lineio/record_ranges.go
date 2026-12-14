@@ -45,18 +45,40 @@ type RecordRange struct {
 	Framing RecordFraming
 }
 
-func (r RecordRange) Validate() error {
-	if err := errors.Join(r.Offset.Validate(), r.Framing.Validate()); err != nil {
-		return err
+// NewRecordRange admits the coordinates used by io.ReaderAt. A range must
+// contain at least one byte and its exclusive end must fit in int64.
+func NewRecordRange(offset, length int64, framing RecordFraming) (RecordRange, error) {
+	if offset < 0 || length < 0 {
+		return RecordRange{}, core.ErrNumericOverflow
 	}
-	size, err := r.Bytes.Int64()
+	size, err := core.NewByteLength(uint64(length))
 	if err != nil {
-		return err
+		return RecordRange{}, err
 	}
-	if size == 0 || int64(r.Offset) > math.MaxInt64-size {
-		return core.ErrLineIOContract
+	r := RecordRange{Offset: SourceByteOffset(offset), Bytes: size, Framing: framing}
+	if err := r.Validate(); err != nil {
+		return RecordRange{}, err
 	}
-	return nil
+	return r, nil
+}
+
+// Coordinates returns the offset and length for io.NewSectionReader.
+// A malformed range never yields a usable partial coordinate.
+func (r RecordRange) Coordinates() (int64, int64, error) {
+	offset, offsetErr := core.CheckedInt64FromUint64(uint64(r.Offset))
+	size, sizeErr := r.Bytes.Int64()
+	if err := errors.Join(offsetErr, sizeErr, r.Framing.Validate()); err != nil {
+		return 0, 0, err
+	}
+	if size == 0 || offset > math.MaxInt64-size {
+		return 0, 0, core.ErrLineIOContract
+	}
+	return offset, size, nil
+}
+
+func (r RecordRange) Validate() error {
+	_, _, err := r.Coordinates()
+	return err
 }
 
 // RecordRangeRequest selects a native source at its current byte position.
@@ -129,19 +151,11 @@ func (r *RangeReader) ReadRecord(ctx context.Context) (RecordRange, error) {
 		if r.offset == start {
 			return RecordRange{}, io.EOF
 		}
-		size, sizeErr := core.NewByteLength(uint64(r.offset - start))
-		if sizeErr != nil {
-			return RecordRange{}, sizeErr
-		}
 		framing := RecordFramingLF
 		if err == io.EOF {
 			framing = RecordFramingEOF
 		}
-		record := RecordRange{Offset: SourceByteOffset(start), Bytes: size, Framing: framing}
-		if err := record.Validate(); err != nil {
-			return RecordRange{}, err
-		}
-		return record, nil
+		return NewRecordRange(start, r.offset-start, framing)
 	}
 }
 
@@ -220,11 +234,11 @@ func newRecordFragmentReader(ctx context.Context, request RecordFragmentRequest)
 	if err := errors.Join(contextstate.Validate(ctx), request.Validate()); err != nil {
 		return nil, err
 	}
-	size, err := request.Record.Bytes.Int64()
+	offset, size, err := request.Record.Coordinates()
 	if err != nil {
 		return nil, err
 	}
-	cursor := &recordFragmentReader{source: recordRangeReadGuard{source: io.NewSectionReader(request.Source, int64(request.Record.Offset), size)}, size: size, framing: request.Record.Framing}
+	cursor := &recordFragmentReader{source: recordRangeReadGuard{source: io.NewSectionReader(request.Source, offset, size)}, size: size, framing: request.Record.Framing}
 	cursor.reader, err = New(Request{Source: &cursor.source, BufferBytes: request.BufferBytes})
 	if err != nil {
 		return nil, err

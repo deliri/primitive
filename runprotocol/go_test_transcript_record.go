@@ -71,12 +71,12 @@ func GoTestTranscriptRecords(ctx context.Context, request GoTestTranscriptReques
 				yield(GoTestRecordSyntax{}, goFuzzSignalRefusal(ctx, err))
 				return
 			}
-			length, extentErr := record.Bytes.Int64()
+			offset, length, extentErr := record.Coordinates()
 			if extentErr != nil {
 				yield(GoTestRecordSyntax{}, extentErr)
 				return
 			}
-			section := io.NewSectionReader(request.Source, int64(record.Offset), length)
+			section := io.NewSectionReader(request.Source, offset, length)
 			guard := &goFuzzFrameSource{ctx: ctx, source: section}
 			observed, readErr := readGoTestPositionalSyntax(guard, section, length)
 			consumed, positionErr := section.Seek(0, io.SeekCurrent)

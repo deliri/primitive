@@ -21,12 +21,12 @@ type GoFuzzInputRecord struct {
 func (r GoFuzzInputRecord) Record() lineio.RecordRange { return r.record }
 func (r GoFuzzInputRecord) Path() lineio.RecordRange   { return r.path }
 func (r GoFuzzInputRecord) Validate() error {
-	if err := errors.Join(r.record.Validate(), r.path.Validate()); err != nil {
+	base, whole, recordErr := r.record.Coordinates()
+	start, size, pathErr := r.path.Coordinates()
+	if err := errors.Join(recordErr, pathErr); err != nil {
 		return err
 	}
-	whole, _ := r.record.Bytes.Int64()
-	size, _ := r.path.Bytes.Int64()
-	if r.path.Framing != lineio.RecordFramingOpaque || r.path.Offset < r.record.Offset || int64(r.path.Offset)-int64(r.record.Offset) > whole-size {
+	if r.path.Framing != lineio.RecordFramingOpaque || start < base || start-base > whole-size {
 		return core.ErrGoToolchainContract
 	}
 	return nil
@@ -62,12 +62,12 @@ func GoFuzzInputRecords(ctx context.Context, request GoFuzzInputSourceRequest) i
 				yield(GoFuzzInputRecord{}, err)
 				return
 			}
-			length, extentErr := record.Bytes.Int64()
+			offset, length, extentErr := record.Coordinates()
 			if extentErr != nil {
 				yield(GoFuzzInputRecord{}, extentErr)
 				return
 			}
-			span := goFuzzMetricSpan{offset: int64(record.Offset), bytes: length}
+			span := goFuzzMetricSpan{offset: offset, bytes: length}
 			match, matchErr := matchGoFuzzInputMarker(ctx, request.Source, span, marker)
 			if matchErr != nil {
 				yield(GoFuzzInputRecord{}, matchErr)
@@ -95,12 +95,12 @@ func GoFuzzInputRecords(ctx context.Context, request GoFuzzInputSourceRequest) i
 			if span.bytes == 0 {
 				continue
 			}
-			extent, matchErr := core.NewByteLength(uint64(span.bytes))
+			path, matchErr := lineio.NewRecordRange(span.offset, span.bytes, lineio.RecordFramingOpaque)
 			if matchErr != nil {
 				yield(GoFuzzInputRecord{}, matchErr)
 				return
 			}
-			observation := GoFuzzInputRecord{record: record, path: lineio.RecordRange{Offset: lineio.SourceByteOffset(span.offset), Bytes: extent, Framing: lineio.RecordFramingOpaque}}
+			observation := GoFuzzInputRecord{record: record, path: path}
 			if validationErr := observation.Validate(); validationErr != nil {
 				yield(GoFuzzInputRecord{}, validationErr)
 				return

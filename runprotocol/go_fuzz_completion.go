@@ -128,11 +128,11 @@ func ObserveGoFuzzCompletion(ctx context.Context, request GoFuzzCompletionReques
 		if record.Framing != lineio.RecordFramingLF {
 			continue
 		}
-		length, extentErr := record.Bytes.Int64()
+		offset, length, extentErr := record.Coordinates()
 		if extentErr != nil {
 			return GoFuzzCompletionObservation{}, extentErr
 		}
-		guard := &goFuzzFrameSource{ctx: ctx, source: io.NewSectionReader(request.Source, int64(record.Offset), length)}
+		guard := &goFuzzFrameSource{ctx: ctx, source: io.NewSectionReader(request.Source, offset, length)}
 		source := goFuzzSpanReader(guard, length)
 		match := pattern.FindReaderSubmatchIndex(source)
 		_, drainErr := io.Copy(io.Discard, source)

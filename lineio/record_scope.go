@@ -73,7 +73,7 @@ func (r *Reader) WithRecord(ctx context.Context, request RecordReadRequest) (res
 	if source.sourceErr == io.EOF {
 		framing = RecordFramingEOF
 	}
-	extent, err := core.NewByteLength(uint64(source.consumed))
+	extent, err := core.NewByteLength(source.consumed)
 	if err != nil {
 		return RecordReadObservation{}, err
 	}
@@ -91,7 +91,7 @@ type recordReadSource struct {
 	context   context.Context
 	fragment  Fragment
 	sourceErr error
-	consumed  int64
+	consumed  uint64
 	capture   io.Writer
 }
 
@@ -115,7 +115,7 @@ func (s *recordReadSource) Read(destination []byte) (int, error) {
 		s.fragment, s.sourceErr = s.reader.ReadFragment(s.context)
 	}
 	count := min(len(destination), len(s.fragment.Bytes))
-	if int64(count) > math.MaxInt64-s.consumed {
+	if uint64(count) > math.MaxInt64-s.consumed {
 		return 0, core.ErrLineIOContract
 	}
 	if s.capture != nil {
@@ -132,7 +132,7 @@ func (s *recordReadSource) Read(destination []byte) (int, error) {
 		}
 	}
 	copy(destination, s.fragment.Bytes[:count])
-	s.consumed += int64(count)
+	s.consumed += uint64(count)
 	s.fragment.Bytes = s.fragment.Bytes[count:]
 	return count, nil
 }

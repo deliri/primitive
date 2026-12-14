@@ -100,21 +100,21 @@ func ObserveLastRecordRange(ctx context.Context, request LastRecordRangeRequest)
 				continue
 			}
 			if window[index] == '\n' {
-				size, err := core.NewByteLength(uint64(extent - offset - 1))
+				record, err := NewRecordRange(offset+1, extent-offset-1, framing)
 				if err != nil {
 					return observation, err
 				}
-				observation = RecordRangeObservation{Record: RecordRange{Offset: SourceByteOffset(offset + 1), Bytes: size, Framing: framing}, Present: true}
+				observation = RecordRangeObservation{Record: record, Present: true}
 				return observation, errors.Join(observation.Validate(), contextstate.Validate(ctx))
 			}
 		}
 		end = start
 	}
-	size, err := core.NewByteLength(uint64(extent))
+	record, err := NewRecordRange(0, extent, framing)
 	if err != nil {
 		return observation, err
 	}
-	observation = RecordRangeObservation{Record: RecordRange{Bytes: size, Framing: framing}, Present: true}
+	observation = RecordRangeObservation{Record: record, Present: true}
 	return observation, errors.Join(observation.Validate(), contextstate.Validate(ctx))
 }
 

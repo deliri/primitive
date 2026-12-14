@@ -36,17 +36,25 @@ type ReplaceStreamRequest struct {
 }
 
 func (r ReplaceStreamRequest) Validate() error {
-	if core.ReaderIsNil(r.Source) || core.WriterIsNil(r.Destination) {
-		return core.ErrLineIOContract
+	_, err := r.windowSize()
+	return err
+}
+
+func (r ReplaceStreamRequest) windowSize() (int, error) {
+	if core.WriterIsNil(r.Destination) {
+		return 0, core.ErrLineIOContract
 	}
 	if err := r.Literal.Validate(); err != nil {
-		return err
+		return 0, err
 	}
-	size, err := r.BufferBytes.Uint64()
-	if err != nil || size > math.MaxInt || uint64(len(r.Literal.Pattern)-1) > uint64(math.MaxInt)-size {
-		return errors.Join(core.ErrLineIOContract, err)
+	size, err := (Request{Source: r.Source, BufferBytes: r.BufferBytes}).bufferSize()
+	if err != nil {
+		return 0, err
 	}
-	return nil
+	if len(r.Literal.Pattern)-1 > math.MaxInt-size {
+		return 0, core.ErrLineIOContract
+	}
+	return size, nil
 }
 
 type ReplacementCount uint64
@@ -74,13 +82,14 @@ func (r ReplaceStreamObservation) Validate() error {
 // supplied pattern, not source length, record length or match count. The caller
 // owns interruption and cleanup of the borrowed native capabilities.
 func ReplaceStream(ctx context.Context, request ReplaceStreamRequest) (ReplaceStreamObservation, error) {
-	if err := errors.Join(contextstate.Validate(ctx), request.Validate()); err != nil {
+	size, sizeErr := request.windowSize()
+	if err := errors.Join(contextstate.Validate(ctx), sizeErr); err != nil {
 		return ReplaceStreamObservation{}, err
 	}
-	size, _ := request.BufferBytes.Uint64()
-	window := make([]byte, int(size)+len(request.Literal.Pattern)-1)
-	source := bufio.NewReaderSize(checkedReader{source: request.Source}, int(size))
-	var inputBytes, outputBytes int64
+
+	window := make([]byte, size+(len(request.Literal.Pattern)-1))
+	source := bufio.NewReaderSize(checkedReader{source: request.Source}, size)
+	var inputBytes, outputBytes uint64
 	var matches ReplacementCount
 	pending := 0
 	write := func(data []byte) error {
@@ -90,14 +99,14 @@ func ReplaceStream(ctx context.Context, request ReplaceStreamRequest) (ReplaceSt
 		if len(data) == 0 {
 			return nil
 		}
-		if int64(len(data)) > math.MaxInt64-outputBytes {
+		if uint64(len(data)) > math.MaxInt64-outputBytes {
 			return core.ErrLineIOContract
 		}
 		count, err := request.Destination.Write(data)
 		if count < 0 || count > len(data) {
 			return errors.Join(core.ErrLineIOContract, err)
 		}
-		outputBytes += int64(count)
+		outputBytes += uint64(count)
 		if count != len(data) && err == nil {
 			err = io.ErrShortWrite
 		}
@@ -107,11 +116,11 @@ func ReplaceStream(ctx context.Context, request ReplaceStreamRequest) (ReplaceSt
 		if err := contextstate.Validate(ctx); err != nil {
 			return ReplaceStreamObservation{}, err
 		}
-		count, readErr := source.Read(window[pending : pending+int(size)])
-		if int64(count) > math.MaxInt64-inputBytes {
+		count, readErr := source.Read(window[pending : pending+size])
+		if count < 0 || count > size || uint64(count) > math.MaxInt64-inputBytes {
 			return ReplaceStreamObservation{}, core.ErrLineIOContract
 		}
-		inputBytes += int64(count)
+		inputBytes += uint64(count)
 		if err := contextstate.Validate(ctx); err != nil {
 			return ReplaceStreamObservation{}, errors.Join(err, readErr)
 		}
@@ -156,11 +165,11 @@ func ReplaceStream(ctx context.Context, request ReplaceStreamRequest) (ReplaceSt
 			if readErr != io.EOF {
 				return ReplaceStreamObservation{}, errors.Join(core.ErrLineIOScan, readErr)
 			}
-			inputExtent, err := core.NewByteLength(uint64(inputBytes))
+			inputExtent, err := core.NewByteLength(inputBytes)
 			if err != nil {
 				return ReplaceStreamObservation{}, err
 			}
-			outputExtent, err := core.NewByteLength(uint64(outputBytes))
+			outputExtent, err := core.NewByteLength(outputBytes)
 			if err != nil {
 				return ReplaceStreamObservation{}, err
 			}

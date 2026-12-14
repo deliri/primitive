@@ -384,11 +384,11 @@ func (patterns goFuzzMetricPatterns) readTotal(ctx context.Context, source linei
 }
 
 func readGoFuzzMetricRecord(ctx context.Context, source lineio.RecordSource, record lineio.RecordRange, patterns goFuzzMetricPatterns) (GoFuzzMetricRecord, error) {
-	length, err := record.Bytes.Int64()
+	offset, length, err := record.Coordinates()
 	if err != nil {
 		return GoFuzzMetricRecord{}, err
 	}
-	hints, err := goFuzzMetricRecordHints(ctx, source, goFuzzMetricSpan{offset: int64(record.Offset), bytes: length})
+	hints, err := goFuzzMetricRecordHints(ctx, source, goFuzzMetricSpan{offset: offset, bytes: length})
 	if err != nil {
 		return GoFuzzMetricRecord{}, err
 	}
@@ -399,7 +399,7 @@ func readGoFuzzMetricRecord(ctx context.Context, source lineio.RecordSource, rec
 	if !present {
 		return GoFuzzMetricRecord{record: record}, nil
 	}
-	span, err := goFuzzMetricTrimmed(ctx, source, goFuzzMetricSpan{offset: int64(record.Offset), bytes: length}, goFuzzMetricTrimWhitespace)
+	span, err := goFuzzMetricTrimmed(ctx, source, goFuzzMetricSpan{offset: offset, bytes: length}, goFuzzMetricTrimWhitespace)
 	if err != nil {
 		return GoFuzzMetricRecord{}, err
 	}

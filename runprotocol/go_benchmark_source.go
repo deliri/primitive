@@ -42,19 +42,37 @@ type GoBenchmarkSourceExtent struct {
 	Bytes  core.ByteLength
 }
 
+func newGoBenchmarkSourceExtent(offset, size int64) (GoBenchmarkSourceExtent, error) {
+	if offset < 0 || size < 0 || offset > math.MaxInt64-size {
+		return GoBenchmarkSourceExtent{}, core.ErrGoToolchainOutput
+	}
+	length, err := core.NewByteLength(uint64(size))
+	if err != nil {
+		return GoBenchmarkSourceExtent{}, err
+	}
+	return GoBenchmarkSourceExtent{Offset: lineio.SourceByteOffset(offset), Bytes: length}, nil
+}
+
 // Validate checks native source-coordinate representability.
 func (s GoBenchmarkSourceExtent) Validate() error {
-	if err := s.Offset.Validate(); err != nil {
-		return err
+	_, _, err := s.coordinates()
+	return err
+}
+
+// A benchmark may describe an empty span. Physical line records may not.
+func (s GoBenchmarkSourceExtent) coordinates() (int64, int64, error) {
+	offset, err := core.CheckedInt64FromUint64(uint64(s.Offset))
+	if err != nil {
+		return 0, 0, err
 	}
 	size, err := s.Bytes.Int64()
 	if err != nil {
-		return err
+		return 0, 0, err
 	}
-	if int64(s.Offset) > math.MaxInt64-size {
-		return core.ErrGoToolchainOutput
+	if offset > math.MaxInt64-size {
+		return 0, 0, core.ErrGoToolchainOutput
 	}
-	return nil
+	return offset, size, nil
 }
 
 // GoBenchmarkRecords scans native Go rows with fixed working buffers. Names
@@ -333,22 +351,22 @@ func readGoBenchmarkSourceRecord(c *goBenchmarkFieldCursor) (GoBenchmarkSourceRe
 	if !pairs {
 		return GoBenchmarkSourceRecord{Presence: GoBenchmarkRecordRefused}, nil
 	}
-	nameBytes, err := core.NewByteLength(uint64(name.length))
+	nameRange, err := newGoBenchmarkSourceExtent(name.offset, name.length)
 	if err != nil {
 		return GoBenchmarkSourceRecord{}, err
 	}
 	return sourceGoBenchmarkRecord(c, start, GoBenchmarkSourceRecord{
-		name:       GoBenchmarkNameExtent{extent: GoBenchmarkSourceExtent{Offset: lineio.SourceByteOffset(name.offset), Bytes: nameBytes}},
+		name:       GoBenchmarkNameExtent{extent: nameRange},
 		Iterations: record.Iterations, Nanoseconds: record.Nanoseconds, Bytes: record.Bytes, Allocations: record.Allocations, Presence: GoBenchmarkRecordPresent, Fields: record.Fields,
 	})
 }
 
 func sourceGoBenchmarkRecord(c *goBenchmarkFieldCursor, start int64, record GoBenchmarkSourceRecord) (GoBenchmarkSourceRecord, error) {
-	extent, err := core.NewByteLength(uint64(c.offset - start))
+	extent, err := newGoBenchmarkSourceExtent(start, c.offset-start)
 	if err != nil {
 		return GoBenchmarkSourceRecord{}, err
 	}
-	record.source = GoBenchmarkSourceExtent{Offset: lineio.SourceByteOffset(start), Bytes: extent}
+	record.source = extent
 	if err := record.Validate(); err != nil {
 		return GoBenchmarkSourceRecord{}, err
 	}

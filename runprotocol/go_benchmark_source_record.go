@@ -124,12 +124,12 @@ func GoBenchmarkNameFragments(ctx context.Context, request GoBenchmarkNameSource
 			return
 		}
 		extent := request.Name.extent
-		size, err := extent.Bytes.Int64()
+		offset, size, err := extent.coordinates()
 		if err != nil {
 			yield(GoBenchmarkNameFragment{}, err)
 			return
 		}
-		source := goBenchmarkSourceReader{ctx: ctx, source: io.NewSectionReader(request.Source, int64(extent.Offset), size)}
+		source := goBenchmarkSourceReader{ctx: ctx, source: io.NewSectionReader(request.Source, offset, size)}
 		var buffer [4096]byte
 		for remaining := size; remaining > 0; {
 			count := min(int64(len(buffer)), remaining)

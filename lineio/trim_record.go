@@ -28,7 +28,7 @@ func TrimRecordWhitespace(ctx context.Context, request RecordFragmentRequest) (r
 	if err := errors.Join(contextstate.Validate(ctx), request.Validate()); err != nil {
 		return RecordRange{}, err
 	}
-	length, err := request.Record.Bytes.Int64()
+	offset, length, err := request.Record.Coordinates()
 	if err != nil {
 		return RecordRange{}, err
 	}
@@ -36,7 +36,7 @@ func TrimRecordWhitespace(ctx context.Context, request RecordFragmentRequest) (r
 	if err != nil {
 		return RecordRange{}, err
 	}
-	guard := recordRangeReadGuard{source: io.NewSectionReader(request.Source, int64(request.Record.Offset), length)}
+	guard := recordRangeReadGuard{source: io.NewSectionReader(request.Source, offset, length)}
 	native := bufio.NewReaderSize(&guard, bufferSize)
 	checked := characterSource{source: native, ctx: ctx}
 	reader := bufio.NewReaderSize(&checked, bufferSize)
@@ -90,10 +90,5 @@ func TrimRecordWhitespace(ctx context.Context, request RecordFragmentRequest) (r
 	if start < 0 {
 		return RecordRange{}, nil
 	}
-	size, err := core.NewByteLength(uint64(end - start))
-	if err != nil {
-		return RecordRange{}, err
-	}
-	result = RecordRange{Offset: SourceByteOffset(int64(request.Record.Offset) + start), Bytes: size, Framing: RecordFramingOpaque}
-	return result, result.Validate()
+	return NewRecordRange(offset+start, end-start, RecordFramingOpaque)
 }

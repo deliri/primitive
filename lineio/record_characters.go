@@ -37,14 +37,14 @@ func (c RecordCharacter) Validate() error {
 		return err
 	}
 	width, _ := c.Bytes.Uint64()
-	if width > utf8.UTFMax || int64(c.Offset) > math.MaxInt64-int64(width) {
+	if width > utf8.UTFMax || uint64(c.Offset) > math.MaxInt64-width {
 		return core.ErrLineIOContract
 	}
 	if c.Value == RecordRune(utf8.RuneError) {
 		if width != 1 && width != 3 {
 			return core.ErrLineIOContract
 		}
-	} else if width != uint64(utf8.RuneLen(rune(c.Value))) {
+	} else if int(width) != utf8.RuneLen(rune(c.Value)) {
 		return core.ErrLineIOContract
 	}
 	return nil
@@ -59,12 +59,12 @@ func RecordCharacters(ctx context.Context, request RecordFragmentRequest) iter.S
 			yield(RecordCharacter{}, err)
 			return
 		}
-		size, err := request.Record.Bytes.Int64()
+		offset, size, err := request.Record.Coordinates()
 		if err != nil {
 			yield(RecordCharacter{}, err)
 			return
 		}
-		source := recordRangeReadGuard{source: io.NewSectionReader(request.Source, int64(request.Record.Offset), size)}
+		source := recordRangeReadGuard{source: io.NewSectionReader(request.Source, offset, size)}
 		bufferSize, err := (Request{Source: &source, BufferBytes: request.BufferBytes}).bufferSize()
 		if err != nil {
 			yield(RecordCharacter{}, err)
@@ -93,7 +93,7 @@ func RecordCharacters(ctx context.Context, request RecordFragmentRequest) iter.S
 				yield(RecordCharacter{}, errors.Join(core.ErrLineIOScan, err, io.ErrUnexpectedEOF))
 				return
 			}
-			if int64(width) > size-observed {
+			if width <= 0 || int64(width) > size-observed {
 				yield(RecordCharacter{}, core.ErrLineIOScan)
 				return
 			}
@@ -107,7 +107,12 @@ func RecordCharacters(ctx context.Context, request RecordFragmentRequest) iter.S
 				yield(RecordCharacter{}, err)
 				return
 			}
-			character := RecordCharacter{Offset: SourceByteOffset(int64(request.Record.Offset) + observed), Value: RecordRune(value), Bytes: count}
+			position, err := core.CheckedUint64FromInt64(offset + observed)
+			if err != nil {
+				yield(RecordCharacter{}, err)
+				return
+			}
+			character := RecordCharacter{Offset: SourceByteOffset(position), Value: RecordRune(value), Bytes: count}
 			if err := character.Validate(); err != nil {
 				yield(RecordCharacter{}, err)
 				return

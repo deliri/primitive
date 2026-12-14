@@ -112,6 +112,9 @@ func (r *DelimitedReader) ReadFragment(ctx context.Context) (result DelimitedFra
 	}
 	r.checked.ctx = ctx
 	start, field := r.offset, r.field
+	if start < 0 {
+		return DelimitedFragment{}, core.ErrLineIOContract
+	}
 	data := r.window[:0]
 	boundary := DelimitedBoundaryMore
 	for len(data) <= cap(data)-utf8.UTFMax {

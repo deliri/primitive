@@ -6,7 +6,6 @@ import (
 	"context"
 	"errors"
 	"io"
-	"math"
 
 	"github.com/deliri/primitive/v2026/core"
 	"github.com/deliri/primitive/v2026/temporal"
@@ -37,10 +36,11 @@ func (r Request) bufferSize() (int, error) {
 	if err != nil {
 		return 0, errors.Join(core.ErrLineIOContract, err)
 	}
-	if size > math.MaxInt {
+	native, err := core.CheckedIntFromUint64(size)
+	if err != nil {
 		return 0, core.ErrLineIOContract
 	}
-	return int(size), nil // #nosec G115 -- native representability checked above.
+	return native, nil
 }
 
 // Fragment is a borrowed view of the next exact source bytes, including LF if
