@@ -6,9 +6,12 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 	"testing"
+
+	"github.com/deliri/primitive/v2026/testserial"
 
 	"github.com/deliri/primitive/v2026/core"
 )
@@ -170,7 +173,12 @@ func FuzzCgroupCacheFieldCanonicalValue(f *testing.F) {
 // this is not a grant or a claim that concurrently changing parent charge drops.
 // The separate private-group fixture earns the actual charge-reduction claim.
 func TestReclaimIdleWorkloadMemoryCacheNativeEntry(t *testing.T) {
-	t.Parallel()
+	if runtime.GOOS == "linux" {
+		testserial.Declare(t, core.TestIsolationDeclaration{Hazard: core.TestIsolationHazardProcessEnvironment, Scope: core.TestIsolationScopePackageProcess})
+		t.Setenv("XDG_RUNTIME_DIR", "/run/user/"+strconv.Itoa(os.Getuid()))
+	} else {
+		t.Parallel()
+	}
 	before, err := ObserveWorkloadMemoryScopeParent(t.Context())
 	if err != nil {
 		t.Fatal(err)

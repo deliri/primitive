@@ -5,6 +5,8 @@ package process_test
 import (
 	"bytes"
 	"io"
+	"os"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -33,6 +35,10 @@ func TestMemoryMaxKillsOnlyTheOverLimitTree(t *testing.T) {
 			var stderr bytes.Buffer
 			request := processRequest(t, "copy", process.Streams{Stdin: strings.NewReader(""), Stdout: io.Discard, Stderr: &stderr})
 			request.Command = absolutePath(t, "/bin/sh")
+			request.Environment = process.Environment{Mode: process.EnvironmentModeExact, Variables: []process.EnvironmentVariable{
+				environmentVariable(t, "XDG_RUNTIME_DIR", "/run/user/"+strconv.Itoa(os.Getuid())),
+				environmentVariable(t, "PATH", "/usr/bin:/bin"),
+			}}
 			request.Arguments = arguments(t, "-c", "head -c 300000000 /dev/zero | tail -c 300000000 > /dev/null")
 			// The group containment Anvil uses: Begin, then Wait and Sweep.
 			request.Containment = process.Containment{Isolation: process.IsolationGroup, CancelSignal: process.CancelSignalKill, MemoryMax: limit}

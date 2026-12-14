@@ -7,9 +7,10 @@ import (
 	"github.com/deliri/primitive/v2026/core"
 )
 
-// LogicalCPUCount is the Go runtime's immutable observation of the logical
-// CPUs accessible at process startup. It does not observe a container CPU
-// quota; use ObserveGoCPUConcurrency for Go's current execution budget.
+// LogicalCPUCount describes the CPUs covered by an observation. A resource
+// sample covers the host. ObserveLogicalCPUCount covers the process at startup.
+// Neither measures a container quota. Use ObserveGoCPUConcurrency for Go's
+// current execution budget.
 // https://pkg.go.dev/runtime#NumCPU
 type LogicalCPUCount struct {
 	count int

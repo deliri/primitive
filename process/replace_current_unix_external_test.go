@@ -66,12 +66,14 @@ func TestReplaceCurrentNativeLayerTriad(t *testing.T) {
 				t.Fatalf("observation = (%+v, %v, stderr %q), want the reporting image's own status %d", observed, err, stderr.String(), replacedImageStatus)
 			}
 			var report replacedImageReport
-			if err := gob.NewDecoder(bytes.NewReader(stdout.Bytes())).Decode(&report); err != nil {
+			// Gob type IDs are local to each process. The bytes.Reader implements
+			// io.ByteReader, so the decoder leaves any trailing output in it.
+			wire := bytes.NewReader(stdout.Bytes())
+			if err := gob.NewDecoder(wire).Decode(&report); err != nil {
 				t.Fatalf("report decode error = %v, want nil; stdout %q", err, stdout.String())
 			}
-			var exact bytes.Buffer
-			if err := gob.NewEncoder(&exact).Encode(report); err != nil || !bytes.Equal(stdout.Bytes(), exact.Bytes()) {
-				t.Fatalf("stdout = %q (%v), want only the report with no abandoned deferred output", stdout.String(), err)
+			if wire.Len() != 0 {
+				t.Fatalf("extra stdout after report = %d bytes, want 0", wire.Len())
 			}
 			if same := report.Identity == int(started); same != row.wantSameProcess {
 				t.Fatalf("reporting identity = %d beside started %d, want same process %t", report.Identity, started, row.wantSameProcess)

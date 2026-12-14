@@ -12,6 +12,9 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2026/testserial"
+
 	"github.com/deliri/primitive/v2026/filestore"
 	"github.com/deliri/primitive/v2026/temporal"
 )
@@ -20,7 +23,8 @@ import (
 // scope. The managed outer job still owns its complete admitted reservation.
 // No existing fleet group is reclaimed by this kernel fixture.
 func TestIdleCgroupCacheReclaimNativeOwnedGroup(t *testing.T) {
-	t.Parallel()
+	testserial.Declare(t, core.TestIsolationDeclaration{Hazard: core.TestIsolationHazardProcessEnvironment, Scope: core.TestIsolationScopePackageProcess})
+	t.Setenv("XDG_RUNTIME_DIR", "/run/user/"+strconv.Itoa(os.Getuid()))
 	unit := "primitive-cache-" + strconv.Itoa(os.Getpid()) + ".slice"
 	output := filepath.Join(t.TempDir(), "owned-cache")
 	t.Cleanup(func() {

@@ -3,14 +3,20 @@
 package hostfacts
 
 import (
+	"os"
+	"strconv"
 	"strings"
 	"testing"
+
+	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2026/testserial"
 )
 
 // This queries the actual user manager but creates no scope or reservation.
 // The managed test's own transient scope is not the future job's parent.
 func TestWorkloadMemoryScopeParentNativeUserManager(t *testing.T) {
-	t.Parallel()
+	testserial.Declare(t, core.TestIsolationDeclaration{Hazard: core.TestIsolationHazardProcessEnvironment, Scope: core.TestIsolationScopePackageProcess})
+	t.Setenv("XDG_RUNTIME_DIR", "/run/user/"+strconv.Itoa(os.Getuid()))
 	got, err := ObserveWorkloadMemoryScopeParent(t.Context())
 	if err != nil || got.Validate() != nil {
 		t.Fatalf("native scope parent=%+v/%v, want validated observation", got, err)
