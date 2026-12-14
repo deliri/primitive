@@ -38,9 +38,9 @@ func (r GoFuzzSignalRecord) Validate() error {
 		if span == (lineio.RecordRange{}) {
 			continue
 		}
-		start, size, err := span.Coordinates()
-		if err != nil {
-			return err
+		start, size, spanErr := span.Coordinates()
+		if spanErr != nil {
+			return spanErr
 		}
 
 		if size != lengths[i] || span.Framing != lineio.RecordFramingOpaque || start < base || start-base > whole-size {
@@ -112,48 +112,65 @@ func readGoFuzzSignalRecord(ctx context.Context, source lineio.RecordSource, rec
 	}
 	guard := &goFuzzFrameSource{ctx: ctx, source: io.NewSectionReader(source, offset, length)}
 	reader := goFuzzSpanReader(guard, length)
-	observation := GoFuzzSignalRecord{Record: record}
-	var consumed int64
-	for {
-		value, width, err := reader.ReadRune()
-		if err == io.EOF {
-			if refusal := errors.Join(guard.readErr, contextstate.Validate(ctx)); refusal != nil {
-				return GoFuzzSignalRecord{}, refusal
-			}
-			if consumed != length {
-				return GoFuzzSignalRecord{}, io.ErrUnexpectedEOF
-			}
-			return observation, nil
+	consumed, err := skipGoFuzzWhitespace(reader)
+	if err == io.EOF {
+		if refusal := guard.finishSignalRecord(consumed, length); refusal != nil {
+			return GoFuzzSignalRecord{}, refusal
 		}
-		if err != nil {
-			return GoFuzzSignalRecord{}, errors.Join(err, guard.readErr)
-		}
-		if !unicode.IsSpace(value) {
-			if err := reader.UnreadRune(); err != nil {
-				return GoFuzzSignalRecord{}, err
-			}
-			break
-		}
-		consumed += int64(width)
+		return GoFuzzSignalRecord{Record: record}, nil
+	}
+	if err != nil {
+		return GoFuzzSignalRecord{}, errors.Join(err, guard.readErr)
 	}
 	observation, prefixErr := readGoFuzzSignalPrefixes(reader, record, offset+consumed)
 	if prefixErr != nil {
 		return GoFuzzSignalRecord{}, errors.Join(prefixErr, guard.readErr)
 	}
+	if scanErr := guard.readSignalWindows(reader, &observation, goFuzzMetricSpan{offset: offset + consumed, bytes: length - consumed}); scanErr != nil {
+		return GoFuzzSignalRecord{}, scanErr
+	}
+	return observation, nil
+}
 
-	const overlap = len("context deadline exceeded") - 1
+func skipGoFuzzWhitespace(reader *bufio.Reader) (int64, error) {
+	var consumed int64
+	for {
+		value, width, err := reader.ReadRune()
+		if err != nil {
+			return consumed, err
+		}
+		if !unicode.IsSpace(value) {
+			return consumed, reader.UnreadRune()
+		}
+		consumed += int64(width)
+	}
+}
+
+func (guard *goFuzzFrameSource) finishSignalRecord(consumed, length int64) error {
+	if refusal := errors.Join(guard.readErr, contextstate.Validate(guard.ctx)); refusal != nil {
+		return refusal
+	}
+	if consumed != length {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+
+func (guard *goFuzzFrameSource) readSignalWindows(reader *bufio.Reader, observation *GoFuzzSignalRecord, span goFuzzMetricSpan) error {
+	var consumed int64
+	const overlap = len(goTestSyntaxContextDeadlineExceededText) - 1
 	var buffer [32768 + overlap]byte
 	carry, empty := 0, 0
 	for {
 		n, readErr := reader.Read(buffer[carry:])
-		if n < 0 || n > len(buffer)-carry || int64(n) > length-consumed {
-			return GoFuzzSignalRecord{}, errors.Join(core.ErrGoToolchainOutput, readErr, guard.readErr)
+		if n < 0 || int64(n) > min(int64(len(buffer)-carry), span.bytes-consumed) {
+			return errors.Join(core.ErrGoToolchainOutput, readErr, guard.readErr)
 		}
 		if n > 0 {
 			empty = 0
 			window := buffer[:carry+n]
-			if windowErr := observeGoFuzzSignalWindow(&observation, window, offset+consumed-int64(carry)); windowErr != nil {
-				return GoFuzzSignalRecord{}, windowErr
+			if windowErr := observeGoFuzzSignalWindow(observation, window, span.offset+consumed-int64(carry)); windowErr != nil {
+				return windowErr
 			}
 
 			consumed += int64(n)
@@ -162,20 +179,14 @@ func readGoFuzzSignalRecord(ctx context.Context, source lineio.RecordSource, rec
 		} else if readErr == nil {
 			empty++
 			if empty == core.ReaderConsecutiveEmptyReadMaximum {
-				return GoFuzzSignalRecord{}, io.ErrNoProgress
+				return io.ErrNoProgress
 			}
 		}
+		if readErr == io.EOF {
+			return guard.finishSignalRecord(consumed, span.bytes)
+		}
 		if readErr != nil {
-			if readErr != io.EOF {
-				return GoFuzzSignalRecord{}, errors.Join(readErr, guard.readErr, contextstate.Validate(ctx))
-			}
-			if refusal := errors.Join(guard.readErr, contextstate.Validate(ctx)); refusal != nil {
-				return GoFuzzSignalRecord{}, refusal
-			}
-			if consumed != length {
-				return GoFuzzSignalRecord{}, io.ErrUnexpectedEOF
-			}
-			return observation, nil
+			return errors.Join(readErr, guard.readErr, contextstate.Validate(guard.ctx))
 		}
 	}
 }
@@ -187,12 +198,8 @@ func readGoFuzzSignalPrefixes(reader *bufio.Reader, record lineio.RecordRange, p
 		return GoFuzzSignalRecord{}, peekErr
 	}
 	var foldedPrefix [len("to re-run:")]byte
-	for index, value := range prefix {
-		if value >= 'A' && value <= 'Z' {
-			value += 'a' - 'A'
-		}
-		foldedPrefix[index] = value
-	}
+	foldGoFuzzASCII(foldedPrefix[:], prefix)
+	targets := [...]*lineio.RecordRange{&observation.FailureHeader, &observation.RerunHeader, &observation.ReplayCommand, &observation.BuildHeader}
 	for index, literal := range [...]string{"--- FAIL:", "to re-run:", "go test ", "# "} {
 		candidate := prefix
 		if index == 1 {
@@ -205,57 +212,52 @@ func readGoFuzzSignalPrefixes(reader *bufio.Reader, record lineio.RecordRange, p
 		if err != nil {
 			return GoFuzzSignalRecord{}, err
 		}
-		switch index {
-		case 0:
-			observation.FailureHeader = marker
-		case 1:
-			observation.RerunHeader = marker
-		case 2:
-			observation.ReplayCommand = marker
-		case 3:
-			observation.BuildHeader = marker
-		}
+		*targets[index] = marker
 	}
 	return observation, nil
 }
 
-func observeGoFuzzSignalWindow(observation *GoFuzzSignalRecord, window []byte, offset int64) error {
-	if len(window) >= goFuzzSpanReaderMaximumBytes && !bytes.Contains(window, []byte("panic:")) &&
-		bytes.IndexByte(window, 'c') < 0 && bytes.IndexByte(window, 'C') < 0 &&
-		bytes.IndexByte(window, 'f') < 0 && bytes.IndexByte(window, 'F') < 0 {
-		return nil
-	}
-	var folded [32768 + len("context deadline exceeded") - 1]byte
-	for index, value := range window {
+func foldGoFuzzASCII(dst, src []byte) {
+	for index, value := range src {
 		if value >= 'A' && value <= 'Z' {
 			value += 'a' - 'A'
 		}
-		folded[index] = value
+		dst[index] = value
 	}
-	for index, literal := range [...]string{"panic:", "context deadline exceeded", "failing input"} {
-		destination := &observation.Panic
-		candidate := window
-		switch index {
-		case 0:
-		case 1:
-			destination = &observation.Deadline
-			candidate = folded[:len(window)]
-		case 2:
-			destination = &observation.FailingInput
-			candidate = folded[:len(window)]
-		}
+}
+
+func neutralGoFuzzSignalWindow(window []byte) bool {
+	return len(window) >= goFuzzSpanReaderMaximumBytes && !bytes.Contains(window, []byte("panic:")) &&
+		bytes.IndexByte(window, 'c') < 0 && bytes.IndexByte(window, 'C') < 0 &&
+		bytes.IndexByte(window, 'f') < 0 && bytes.IndexByte(window, 'F') < 0
+}
+
+func observeGoFuzzSignalWindow(observation *GoFuzzSignalRecord, window []byte, offset int64) error {
+	if neutralGoFuzzSignalWindow(window) {
+		return nil
+	}
+	var folded [32768 + len(goTestSyntaxContextDeadlineExceededText) - 1]byte
+	foldGoFuzzASCII(folded[:], window)
+	first := func(destination *lineio.RecordRange, data []byte, literal string) error {
 		if *destination != (lineio.RecordRange{}) {
-			continue
+			return nil
 		}
-		position := bytes.Index(candidate, []byte(literal))
+		position := bytes.Index(data, []byte(literal))
 		if position < 0 {
-			continue
+			return nil
 		}
 		marker, err := lineio.NewRecordRange(offset+int64(position), int64(len(literal)), lineio.RecordFramingOpaque)
 		if err != nil {
 			return err
 		}
 		*destination = marker
+		return nil
 	}
-	return nil
+	if err := first(&observation.Panic, window, "panic:"); err != nil {
+		return err
+	}
+	if err := first(&observation.Deadline, folded[:len(window)], goTestSyntaxContextDeadlineExceededText); err != nil {
+		return err
+	}
+	return first(&observation.FailingInput, folded[:len(window)], "failing input")
 }

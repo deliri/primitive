@@ -44,6 +44,19 @@ func (r RunReceipt) Validate() error {
 	if !experimentTerminalMatches(r.Outcome, r.Terminal) {
 		return conflictError(nil)
 	}
+	if err := r.validateResources(); err != nil {
+		return err
+	}
+	if err := r.validateReplay(); err != nil {
+		return err
+	}
+	if err := r.validateSummaryScope(); err != nil {
+		return err
+	}
+	return r.Summary.validateOutcome(r.Kind, r.Outcome)
+}
+
+func (r *RunReceipt) validateResources() error {
 	if r.Worker != nil {
 		if err := r.Worker.Validate(); err != nil {
 			return err
@@ -57,6 +70,10 @@ func (r RunReceipt) Validate() error {
 	if r.Worker != nil && r.Budget != nil && (uint32(r.Budget.CPU) > r.Worker.LogicalCPUs || r.Budget.MemoryBytes.Uint64() > r.Worker.TotalMemoryBytes.Uint64() || r.Budget.ScratchBytes.Uint64() > r.Worker.ScratchTotalBytes.Uint64()) {
 		return conflictError(nil)
 	}
+	return nil
+}
+
+func (r *RunReceipt) validateReplay() error {
 	if r.Seed != nil {
 		if err := r.Seed.Validate(); err != nil {
 			return err
@@ -70,35 +87,28 @@ func (r RunReceipt) Validate() error {
 			return conflictError(nil)
 		}
 	}
+	return nil
+}
+
+func (r *RunReceipt) validateSummaryScope() error {
 	if r.Kind != RunKindBenchmark && r.Summary.Benchmarks != nil || r.Kind != RunKindFuzz && r.Summary.Fuzz != nil {
 		return conflictError(nil)
 	}
 	if r.Summary.ExitCode != nil && (r.Source.Captured == nil || r.Worker == nil || r.Budget == nil) {
 		return conflictError(nil)
 	}
-	switch r.Outcome {
+	return nil
+}
+
+func (s RunSummary) validateOutcome(kind RunKind, outcome Outcome) error {
+	switch outcome {
 	case OutcomePassed:
-		if r.Summary.ExitCode == nil || *r.Summary.ExitCode != core.ProcessExitCodeSuccess || r.Summary.Tests.Failed != 0 || r.Summary.Packages.Failed != 0 || r.Summary.BuildFailed || !r.Summary.StreamDecoded {
+		if !s.cleanExit() {
 			return conflictError(nil)
 		}
-		switch r.Kind {
-		case RunKindTest:
-			if r.Summary.Tests.Passed == 0 {
-				return conflictError(nil)
-			}
-		case RunKindBenchmark:
-			if r.Summary.Benchmarks == nil || r.Summary.Benchmarks.Measured == 0 {
-				return conflictError(nil)
-			}
-		case RunKindFuzz:
-			if r.Summary.Fuzz == nil || r.Summary.Fuzz.Executions == nil || *r.Summary.Fuzz.Executions == 0 {
-				return conflictError(nil)
-			}
-		default:
-			return core.ErrRunProtocolContract
-		}
+		return s.validateMeasurements(kind)
 	case OutcomeFailed:
-		if r.Summary.ExitCode == nil || *r.Summary.ExitCode == core.ProcessExitCodeSuccess {
+		if s.ExitCode == nil || *s.ExitCode == core.ProcessExitCodeSuccess {
 			return conflictError(nil)
 		}
 	case OutcomeSkipped, OutcomeUnavailable, OutcomeTimedOut, OutcomeCancelled, OutcomeNotRun, OutcomeSetupFailed, OutcomeInfrastructureFailed, OutcomeNonAccepting:
@@ -107,4 +117,30 @@ func (r RunReceipt) Validate() error {
 	}
 	return nil
 }
+
+func (s RunSummary) cleanExit() bool {
+	return s.ExitCode != nil && *s.ExitCode == core.ProcessExitCodeSuccess &&
+		s.Tests.Failed == 0 && s.Packages.Failed == 0 && !s.BuildFailed && s.StreamDecoded
+}
+
+func (s RunSummary) validateMeasurements(kind RunKind) error {
+	switch kind {
+	case RunKindTest:
+		if s.Tests.Passed == 0 {
+			return conflictError(nil)
+		}
+	case RunKindBenchmark:
+		if s.Benchmarks == nil || s.Benchmarks.Measured == 0 {
+			return conflictError(nil)
+		}
+	case RunKindFuzz:
+		if s.Fuzz == nil || s.Fuzz.Executions == nil || *s.Fuzz.Executions == 0 {
+			return conflictError(nil)
+		}
+	default:
+		return core.ErrRunProtocolContract
+	}
+	return nil
+}
+
 func (RunReceipt) runProtocolFact() {}
