@@ -108,7 +108,11 @@ func TestGoogleMeetRequestIdentityUsesExistingClosedEventDomain(t *testing.T) {
 		t.Fatal(err)
 	}
 	two.ID = id
-	if googleMeetCreateData(one).CreateRequest.RequestID == googleMeetCreateData(two).CreateRequest.RequestID {
+	first, second := googleMeetCreateData(one), googleMeetCreateData(two)
+	if first == nil || first.CreateRequest == nil || second == nil || second.CreateRequest == nil {
+		t.Fatalf("conference creation = (%v,%v), want a request for each event", first, second)
+	}
+	if first.CreateRequest.RequestID == second.CreateRequest.RequestID {
 		t.Fatalf("conference identities got(%q,%q), want distinct event identities", one.ID.String(), two.ID.String())
 	}
 }

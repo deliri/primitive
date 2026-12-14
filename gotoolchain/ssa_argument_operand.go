@@ -91,9 +91,6 @@ func (v SSAUnitView) validateArgumentFrame(ctx context.Context, r SSAArgumentOpe
 // it. Native instruction ordering also refuses forged operand cycles.
 func (v SSAUnitView) authenticateArgumentRepresentations(ctx context.Context, value ssa.Value) (bool, error) {
 	for {
-		if err := temporal.Wait(temporal.WaitRequest{Context: ctx}); err != nil {
-			return false, err
-		}
 		if err := v.authenticateArgumentCell(ctx, value); err != nil {
 			return false, err
 		}
@@ -109,6 +106,9 @@ func (v SSAUnitView) authenticateArgumentRepresentations(ctx context.Context, va
 		if err != nil || !follow {
 			return err == nil, err
 		}
+		if operand == nil {
+			return false, core.ErrGoToolchainOutput
+		}
 		if err := v.fieldReadOperandBefore(ctx, operand, instruction); err != nil {
 			return false, err
 		}
@@ -117,6 +117,9 @@ func (v SSAUnitView) authenticateArgumentRepresentations(ctx context.Context, va
 }
 
 func (v SSAUnitView) authenticateArgumentCell(ctx context.Context, value ssa.Value) error {
+	if err := temporal.Wait(temporal.WaitRequest{Context: ctx}); err != nil {
+		return err
+	}
 	switch value.(type) {
 	case *ssa.Alloc, *ssa.FreeVar:
 		return v.argumentOperandCellCustody(ctx, value)
@@ -182,19 +185,23 @@ func (v SSAUnitView) argumentOperandCellCustody(ctx context.Context, cell ssa.Va
 				return core.ErrGoToolchainOutput
 			}
 			if store, ok := reference.(*ssa.Store); ok {
-				if store.Addr != cell && store.Val != cell {
-					return core.ErrGoToolchainOutput
-				}
-				if err := v.fieldReadOperandBefore(ctx, store.Addr, store); err != nil {
-					return err
-				}
-				if err := v.functionArgumentBefore(ctx, store.Val, store); err != nil {
+				if err := v.validateCellStore(ctx, cell, store); err != nil {
 					return err
 				}
 			}
 		}
 	}
 	return nil
+}
+
+func (v SSAUnitView) validateCellStore(ctx context.Context, cell ssa.Value, store *ssa.Store) error {
+	if store.Addr != cell && store.Val != cell {
+		return core.ErrGoToolchainOutput
+	}
+	if err := v.fieldReadOperandBefore(ctx, store.Addr, store); err != nil {
+		return err
+	}
+	return v.functionArgumentBefore(ctx, store.Val, store)
 }
 
 var _ internalFlow = SSAArgumentOperandRequest{}

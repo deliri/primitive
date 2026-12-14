@@ -48,22 +48,7 @@ func (r QueryRequest[T]) validatedQueryParent(bound *firestore.Client) (string, 
 	if r.Visit == nil || reflect.TypeFor[T]().Kind() != reflect.Struct {
 		return "", core.ErrFirestoreDocumentsContract
 	}
-	// Firestore v1.28.0 exposes no client accessor. Serialize admits a query
-	// deserialized on a zero receiver, but Documents then dereferences nil c.
-	// Observe only that pinned native slot; a layout change fails closed.
-	// Borrow the original query unchanged so native read options survive.
-	client := reflect.ValueOf(r.Query).FieldByName("c")
-	if !client.IsValid() || client.Type() != reflect.TypeFor[*firestore.Client]() || client.IsNil() {
-		return "", core.ErrFirestoreDocumentsContract
-	}
-	if bound != nil && client.Pointer() != reflect.ValueOf(bound).Pointer() {
-		return "", core.ErrFirestoreDocumentsContract
-	}
-	// The pinned client owns its native RPC capability in c. A zero Client
-	// has the query pointer above but no capability; a closed initialized
-	// client retains this slot and reports its ordinary native transport error.
-	rpcClient := client.Elem().FieldByName("c")
-	if !rpcClient.IsValid() || rpcClient.Type() != reflect.TypeFor[*firestoreapi.Client]() || rpcClient.IsNil() {
+	if !r.hasQueryClient(bound) {
 		return "", core.ErrFirestoreDocumentsContract
 	}
 	encoded, err := r.Query.Serialize()
@@ -75,6 +60,28 @@ func (r QueryRequest[T]) validatedQueryParent(bound *firestore.Client) (string, 
 		return "", errors.Join(core.ErrFirestoreDocumentsContract, err)
 	}
 	return native.Parent, nil
+}
+
+func (r QueryRequest[T]) hasQueryClient(bound *firestore.Client) bool {
+	// Firestore v1.28.0 exposes no client accessor. Serialize admits a query
+	// deserialized on a zero receiver, but Documents then dereferences nil c.
+	// Observe only that pinned native slot; a layout change fails closed.
+	// Borrow the original query unchanged so native read options survive.
+	client := reflect.ValueOf(r.Query).FieldByName("c")
+	if !client.IsValid() || client.Type() != reflect.TypeFor[*firestore.Client]() || client.IsNil() {
+		return false
+	}
+	if bound != nil && client.Pointer() != reflect.ValueOf(bound).Pointer() {
+		return false
+	}
+	// The pinned client owns its native RPC capability in c. A zero Client
+	// has the query pointer above but no capability; a closed initialized
+	// client retains this slot and reports its ordinary native transport error.
+	rpcClient := client.Elem().FieldByName("c")
+	if !rpcClient.IsValid() || rpcClient.Type() != reflect.TypeFor[*firestoreapi.Client]() || rpcClient.IsNil() {
+		return false
+	}
+	return true
 }
 
 func (r QueryRequest[T]) Validate() error {
@@ -93,7 +100,11 @@ func (r QueryRequest[T]) ValidateClient(client *firestore.Client) error {
 		return err
 	}
 	const collection = "primitive-query-binding"
-	root := strings.TrimSuffix(client.Collection(collection).Path, "/"+collection)
+	ref := client.Collection(collection)
+	if ref == nil {
+		return core.ErrFirestoreDocumentsContract
+	}
+	root := strings.TrimSuffix(ref.Path, "/"+collection)
 	if parent != root && !strings.HasPrefix(parent, root+"/") {
 		return core.ErrFirestoreDocumentsContract
 	}
@@ -133,25 +144,16 @@ func query[T core.Validatable](ctx context.Context, request QueryRequest[T], dec
 	if err := documentContext(ctx); err != nil {
 		return errors.Join(core.ErrFirestoreDocumentsContract, err)
 	}
-	parent, err := request.validatedQueryParent(nil)
-	if err != nil {
-		return err
+	parent, bindingErr := request.validatedQueryParent(nil)
+	if bindingErr != nil {
+		return bindingErr
 	}
 	documents := request.Query.Documents(ctx)
 	defer documents.Stop()
 	for {
-		if err := documentContext(ctx); err != nil {
-			return errors.Join(core.ErrFirestoreDocumentsOperation, err)
-		}
-		snapshot, err := documents.Next()
-		if err == iterator.Done {
-			if err := documentContext(ctx); err != nil {
-				return errors.Join(core.ErrFirestoreDocumentsOperation, err)
-			}
-			return nil
-		}
-		if err != nil {
-			return errors.Join(core.ErrFirestoreDocumentsOperation, err, documentContext(ctx))
+		snapshot, readErr := nextQuerySnapshot(ctx, documents)
+		if readErr != nil || snapshot == nil {
+			return readErr
 		}
 		document, err := decode(ctx, snapshot)
 		if err != nil {
@@ -161,20 +163,46 @@ func query[T core.Validatable](ctx context.Context, request QueryRequest[T], dec
 		if err := errors.Join(document.Validate(), observedReference(snapshot.Ref, parent)); err != nil {
 			return errors.Join(err, documentContext(ctx))
 		}
-		if err := documentContext(ctx); err != nil {
-			return errors.Join(core.ErrFirestoreDocumentsOperation, err)
-		}
-		decision, visitErr := request.Visit(ctx, document)
+		decision, visitErr := request.visitDocument(ctx, document)
 		if visitErr != nil {
-			return errors.Join(core.ErrFirestoreDocumentsOperation, visitErr, documentContext(ctx))
-		}
-		if err := errors.Join(decision.Validate(), documentContext(ctx)); err != nil {
-			return errors.Join(core.ErrFirestoreDocumentsOperation, err)
+			return visitErr
 		}
 		if decision == QueryStop {
 			return nil
 		}
 	}
+}
+
+// A nil snapshot without an error marks clean iterator exhaustion only.
+func nextQuerySnapshot(ctx context.Context, documents *firestore.DocumentIterator) (*firestore.DocumentSnapshot, error) {
+	if err := documentContext(ctx); err != nil {
+		return nil, errors.Join(core.ErrFirestoreDocumentsOperation, err)
+	}
+	snapshot, err := documents.Next()
+	if err == iterator.Done {
+		if cause := documentContext(ctx); cause != nil {
+			return nil, errors.Join(core.ErrFirestoreDocumentsOperation, cause)
+		}
+		return nil, nil
+	}
+	if err != nil || snapshot == nil {
+		return nil, errors.Join(core.ErrFirestoreDocumentsOperation, err, documentContext(ctx))
+	}
+	return snapshot, nil
+}
+
+func (r QueryRequest[T]) visitDocument(ctx context.Context, document Document[T]) (QueryVisitDecision, error) {
+	if err := documentContext(ctx); err != nil {
+		return 0, errors.Join(core.ErrFirestoreDocumentsOperation, err)
+	}
+	decision, visitErr := r.Visit(ctx, document)
+	if visitErr != nil {
+		return 0, errors.Join(core.ErrFirestoreDocumentsOperation, visitErr, documentContext(ctx))
+	}
+	if err := errors.Join(decision.Validate(), documentContext(ctx)); err != nil {
+		return 0, errors.Join(core.ErrFirestoreDocumentsOperation, err)
+	}
+	return decision, nil
 }
 
 // observedReference admits only a native document reference inside the

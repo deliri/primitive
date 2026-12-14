@@ -99,6 +99,9 @@ func TestSocketWriteStallQuietNativeHTTP(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	if response == nil || response.Body == nil {
+		t.Fatalf("HTTP response = %v, want a non-nil response and body", response)
+	}
 	defer response.Body.Close()
 	reader := bufio.NewReader(response.Body)
 	first, err := reader.ReadString('\n')
@@ -181,6 +184,9 @@ func TestSocketWriteStallQuietNativeHTTP2(t *testing.T) {
 	response, err := client.Do(request)
 	if err != nil {
 		t.Fatalf("native HTTP2 request = %v, want response and nil", err)
+	}
+	if response == nil || response.Body == nil {
+		t.Fatalf("HTTP response = %v, want a non-nil response and body", response)
 	}
 	defer response.Body.Close()
 	if response.ProtoMajor != 2 {

@@ -154,6 +154,9 @@ func BenchmarkTruncatingWriterBoundedCapture(b *testing.B) {
 			}
 		}
 	}
+	if writer == nil {
+		b.Fatal("writer = nil, want a capture from the measured loop")
+	}
 	retained, retainedErr := writer.RetainedBytes()
 	dropped, droppedErr := writer.DroppedBytes()
 	if retainedErr != nil || droppedErr != nil || retained.Uint64() != 48<<10 || dropped.Uint64() != 16<<10 || destination.count != uint64(b.N)*(48<<10) {

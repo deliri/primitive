@@ -21,6 +21,9 @@ type uploadAckNativeTransport struct {
 func (t uploadAckNativeTransport) RoundTrip(request *http.Request) (*http.Response, error) {
 	response, err := t.transport.RoundTrip(request)
 	if err == nil {
+		if response == nil || response.Body == nil {
+			return nil, core.ErrExchangeResponse
+		}
 		response.Body = uploadAckNativeBody{ReadCloser: response.Body, read: t.read, closed: t.closed}
 	}
 	return response, err

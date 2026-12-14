@@ -86,10 +86,10 @@ func proveHeldRead(t testing.TB, owner *filestore.AppendDestination, want []byte
 	err := owner.WithHeldReadScope(t.Context(), filestore.HeldAppendReadRequest{Use: func(_ context.Context, read filestore.InspectedRead) error {
 		borrowed = read.Source
 		if _, writable := read.Source.(io.Writer); writable {
-			t.Fatal("borrowed writer authority")
+			t.Fatalf("borrowed source %T grants write access, want read only", read.Source)
 		}
 		if _, closable := read.Source.(io.Closer); closable {
-			t.Fatal("borrowed close authority")
+			t.Fatalf("borrowed source %T grants close access, want read only", read.Source)
 		}
 		actual, err := io.ReadAll(read.Source)
 		if err != nil {
@@ -106,6 +106,9 @@ func proveHeldRead(t testing.TB, owner *filestore.AppendDestination, want []byte
 	}})
 	if err != nil {
 		t.Fatal(err)
+	}
+	if borrowed == nil {
+		t.Fatal("callback reader = nil, want a borrowed handle before testing expiry")
 	}
 	if _, err := borrowed.Read(make([]byte, 1)); !errors.Is(err, fs.ErrClosed) {
 		t.Fatalf("read escaped native lifetime: %v", err)
@@ -154,8 +157,11 @@ func TestHeldAppendReadPreservesNativeAccessAndLifecycleRefusals(t *testing.T) {
 			} else if !errors.Is(err, context.Canceled) || !errors.Is(err, fs.ErrPermission) {
 				t.Fatalf("native cancellation lost cause=%v", err)
 			}
+			if borrowed == nil {
+				t.Fatal("callback reader = nil, want a borrowed handle before testing expiry")
+			}
 			if _, err := borrowed.Read(make([]byte, 1)); err == nil {
-				t.Fatal("refused callback retained usable source")
+				t.Fatalf("borrowed source after callback failure = %v, want closed", err)
 			}
 			if _, err := owner.Write([]byte("still owned")); err != nil {
 				t.Fatalf("borrower stole append custody: %v", err)

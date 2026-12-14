@@ -32,51 +32,17 @@ func (SSAClosureBindingsRequest) goToolchainInternalFlow() {}
 func (v SSAUnitView) ClosureBindings(ctx context.Context, r SSAClosureBindingsRequest) iter.Seq2[SSAArgumentBindingObservation, error] {
 	return func(yield func(SSAArgumentBindingObservation, error) bool) {
 		refuse := func(err error) { yield(SSAArgumentBindingObservation{}, err) }
-		if err := errors.Join(temporal.Wait(temporal.WaitRequest{Context: ctx}), v.Validate(), r.Validate()); err != nil {
+		target, targetErr := v.bindingClosure(ctx, r)
+		if targetErr != nil {
+			refuse(targetErr)
+			return
+		}
+		if target == nil {
+			return
+		}
+		if err := v.validateCaptures(ctx, r.Closure, target); err != nil {
 			refuse(err)
 			return
-		}
-		if err := v.referrerInstructionMembership(r.Closure); err != nil {
-			refuse(err)
-			return
-		}
-		if r.Argument.Parent() != r.Closure.Parent() || !v.ownsStorageValue(r.Argument) {
-			refuse(core.ErrGoToolchainContract)
-			return
-		}
-		untaken, err := argumentCallUntakenBlock(r.Closure.Block())
-		if err != nil {
-			refuse(err)
-			return
-		}
-		if untaken {
-			return
-		}
-		if !nativeReceiverValuePresent(r.Closure.Fn) {
-			refuse(core.ErrGoToolchainOutput)
-			return
-		}
-		target, native := r.Closure.Fn.(*ssa.Function)
-		if !native {
-			refuse(core.ErrGoToolchainOutput)
-			return
-		}
-		if target.Syntax() == nil {
-			return
-		}
-		if target.Parent() != r.Closure.Parent() || target.Pkg != v.Package || !v.argumentBindingFunctionOwned(target) || len(r.Closure.Bindings) != len(target.FreeVars) {
-			refuse(core.ErrGoToolchainOutput)
-			return
-		}
-		for index, operand := range r.Closure.Bindings {
-			if err := temporal.Wait(temporal.WaitRequest{Context: ctx}); err != nil {
-				refuse(err)
-				return
-			}
-			if err := v.argumentBindingOperand(ctx, operand, target.FreeVars[index], target, r.Closure); err != nil {
-				refuse(err)
-				return
-			}
 		}
 		for index, operand := range r.Closure.Bindings {
 			if err := temporal.Wait(temporal.WaitRequest{Context: ctx}); err != nil {
@@ -98,18 +64,56 @@ func (v SSAUnitView) ClosureBindings(ctx context.Context, r SSAClosureBindingsRe
 	}
 }
 
+func (v SSAUnitView) bindingClosure(ctx context.Context, r SSAClosureBindingsRequest) (*ssa.Function, error) {
+	if err := errors.Join(temporal.Wait(temporal.WaitRequest{Context: ctx}), v.Validate(), r.Validate()); err != nil {
+		return nil, err
+	}
+	if err := v.referrerInstructionMembership(r.Closure); err != nil {
+		return nil, err
+	}
+	if r.Argument.Parent() != r.Closure.Parent() || !v.ownsStorageValue(r.Argument) {
+		return nil, core.ErrGoToolchainContract
+	}
+	untaken, err := argumentCallUntakenBlock(r.Closure.Block())
+	if untaken || err != nil {
+		return nil, err
+	}
+	return v.bindingClosureTarget(r.Closure)
+}
+
+func (v SSAUnitView) bindingClosureTarget(closure *ssa.MakeClosure) (*ssa.Function, error) {
+	if !nativeReceiverValuePresent(closure.Fn) {
+		return nil, core.ErrGoToolchainOutput
+	}
+	target, native := closure.Fn.(*ssa.Function)
+	if !native {
+		return nil, core.ErrGoToolchainOutput
+	}
+	if target.Syntax() == nil {
+		return nil, nil
+	}
+	if target.Parent() != closure.Parent() || target.Pkg != v.Package || !v.argumentBindingFunctionOwned(target) {
+		return nil, core.ErrGoToolchainOutput
+	}
+	return target, nil
+}
+
 // A native capture cell is an address. Its later initial store cannot prove
 // the selected value was bound at construction. Matching already rejects
 // replacement and opaque escape; Go's dominance supplies the remaining order.
 func (v SSAUnitView) closureBindingBefore(ctx context.Context, operand, argument ssa.Value, before *ssa.MakeClosure) (bool, error) {
-	matched, err := argumentCallOperand(operand, argument)
-	if !matched || err != nil {
-		return matched, err
+	matched, matchErr := argumentCallOperand(operand, argument)
+	if !matched || matchErr != nil {
+		return matched, matchErr
 	}
 	cell, localCell := operand.(*ssa.Alloc)
 	if !localCell {
 		return true, nil
 	}
+	return v.cellStoreDominates(ctx, cell, before)
+}
+
+func (v SSAUnitView) cellStoreDominates(ctx context.Context, cell *ssa.Alloc, before *ssa.MakeClosure) (bool, error) {
 	references := cell.Referrers()
 	if references == nil {
 		return false, nil

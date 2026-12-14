@@ -450,9 +450,7 @@ func FuzzVisitGCSUsageLogSemanticClosure(f *testing.F) {
 	f.Add(usageCSVFixture(f, duplicateHeader))
 	f.Add([]byte{})
 	f.Add(canonical[:len(canonical)-3])
-	duplicate := slices.Clone(names[:])
-	duplicate[len(duplicate)-1] = duplicate[0]
-	f.Add(usageCSVFixture(f, duplicate, values))
+	f.Add(usageCSVFixture(f, duplicateHeader, values))
 	f.Add(usageCSVFixture(f, append([]string{"future_nullable"}, names[:]...), append([]string{""}, values...)))
 	f.Fuzz(func(t *testing.T, data []byte) {
 		const maximum = 64 * 1024

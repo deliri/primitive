@@ -53,23 +53,30 @@ func LockGCSObjectRetention(ctx context.Context, client *GCSClient, request GCSO
 	if err != nil {
 		return GCSLockedObject{}, projectGCSError(err, core.ErrObjectStoreSource)
 	}
+	if current == nil {
+		return GCSLockedObject{}, errors.Join(core.ErrObjectStoreConflict, core.ErrObjectStoreContract)
+	}
 	retained, enough, err := observedGCSObjectRetention(request, current)
 	if err != nil || enough {
 		return retained, err
 	}
+	return extendLockedRetention(ctx, object.If(storage.Conditions{
+		GenerationMatch: generation, MetagenerationMatch: current.Metageneration,
+	}), request)
+}
+
+func extendLockedRetention(ctx context.Context, object *storage.ObjectHandle, request GCSObjectRetentionRequest) (GCSLockedObject, error) {
 	until, err := request.RetainUntil.Time()
 	if err != nil {
 		return GCSLockedObject{}, err
 	}
-	protected, err := object.If(storage.Conditions{
-		GenerationMatch: generation, MetagenerationMatch: current.Metageneration,
-	}).Update(ctx, storage.ObjectAttrsToUpdate{
+	protected, err := object.Update(ctx, storage.ObjectAttrsToUpdate{
 		Retention: &storage.ObjectRetention{Mode: lockedGCSObjectRetention, RetainUntil: until},
 	})
 	if err != nil {
 		return GCSLockedObject{}, projectGCSError(err, core.ErrObjectStoreDestination)
 	}
-	retained, enough, err = observedGCSObjectRetention(request, protected)
+	retained, enough, err := observedGCSObjectRetention(request, protected)
 	if err != nil || !enough {
 		return GCSLockedObject{}, errors.Join(core.ErrObjectStoreConflict, err)
 	}
@@ -78,7 +85,7 @@ func LockGCSObjectRetention(ctx context.Context, client *GCSClient, request GCSO
 
 func observedGCSObjectRetention(request GCSObjectRetentionRequest, attrs *storage.ObjectAttrs) (GCSLockedObject, bool, error) {
 	metadata, err := metadataFromGCSAttrs(attrs)
-	if err != nil || !sameListedGCSObject(request.Object, metadata) || attrs.Metageneration <= 0 {
+	if err != nil || attrs == nil || !sameListedGCSObject(request.Object, metadata) || attrs.Metageneration <= 0 {
 		return GCSLockedObject{}, false, errors.Join(core.ErrObjectStoreConflict, err)
 	}
 	if attrs.Retention == nil {

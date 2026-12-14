@@ -1,7 +1,6 @@
 package filestore
 
 import (
-	"bufio"
 	"encoding/binary"
 	"errors"
 	"io"
@@ -34,7 +33,7 @@ func (e ContentIndexEntry) Validate() error {
 // WriteContentIndexEntry writes one complete typed record. The caller owns the
 // destination and must discard provisional output after any write failure.
 func WriteContentIndexEntry(destination io.Writer, entry ContentIndexEntry) error {
-	if core.WriterIsNil(destination) {
+	if destination == nil || core.WriterIsNil(destination) {
 		return core.ErrFilestoreContract
 	}
 	if err := entry.Validate(); err != nil {
@@ -66,12 +65,12 @@ func ReadContentIndexEntry(source io.Reader) (ContentIndexEntry, error) {
 	if core.ReaderIsNil(source) {
 		return ContentIndexEntry{}, core.ErrFilestoreContract
 	}
-	if data, buffered, err := bufferedIndexRecord(source, ContentIndexRecordBytes); buffered {
-		if err != nil {
-			return ContentIndexEntry{}, err
+	if data, reader, readErr := bufferedIndexRecord(source, ContentIndexRecordBytes); reader != nil {
+		if readErr != nil {
+			return ContentIndexEntry{}, readErr
 		}
 		entry, err := decodeContentIndexEntry(data)
-		if _, discardErr := source.(*bufio.Reader).Discard(len(data)); discardErr != nil {
+		if _, discardErr := reader.Discard(len(data)); discardErr != nil {
 			return ContentIndexEntry{}, sourceError(discardErr)
 		}
 		return entry, err

@@ -125,15 +125,22 @@ func TestCompareContentOwnsCallbackRefusalCancellationAndWriterLoan(t *testing.T
 	if err != nil || !got.Equal {
 		t.Fatalf("comparison = (%+v, %v), want equality", got, err)
 	}
+	if escaped == nil {
+		t.Fatal("callback writer = nil, want a borrowed handle before testing expiry")
+	}
 	if count, err := escaped.Write([]byte("late")); count != 0 || !errors.Is(err, io.ErrClosedPipe) {
 		t.Fatalf("expired loan = (%d, %v), want zero and closed pipe", count, err)
 	}
+	escaped = nil
 	got, err = filestore.CompareContent(t.Context(), filestore.CompareContentRequest{Source: bytes.NewReader(nil), Expected: func(_ context.Context, destination io.Writer) error {
 		escaped = destination
 		return io.ErrUnexpectedEOF
 	}})
 	if !errors.Is(err, io.ErrUnexpectedEOF) || got != (filestore.ContentComparison{}) {
 		t.Fatalf("producer refusal = (%+v, %v), want no proof and original cause", got, err)
+	}
+	if escaped == nil {
+		t.Fatal("callback writer = nil, want a borrowed handle before testing expiry")
 	}
 	if _, err := escaped.Write(nil); !errors.Is(err, io.ErrClosedPipe) {
 		t.Fatalf("failed callback loan = %v, want closed pipe", err)

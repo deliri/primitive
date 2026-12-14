@@ -8,28 +8,28 @@ import (
 )
 
 // bufferedIndexRecord borrows one complete fixed tuple from Go's buffered reader
-// without copying it through a heap-escaping caller array. ok is false when the
+// without copying it through a heap-escaping caller array. reader is nil when the
 // reader's window cannot hold the tuple; the caller then uses readIndexRecord.
 // Go's Peek owns the fill, consecutive-empty-read and native-error loop, so the
 // refusals match readIndexRecord: clean EOF before any byte is io.EOF, a short
 // tuple is ErrUnexpectedEOF and every other native refusal is a Source failure.
 // The borrowed bytes are valid until the next read; the caller discards them.
-func bufferedIndexRecord(source io.Reader, size int) (data []byte, ok bool, err error) {
+func bufferedIndexRecord(source io.Reader, size int) ([]byte, *bufio.Reader, error) {
 	reader, buffered := source.(*bufio.Reader)
-	if !buffered || reader.Size() < size {
-		return nil, false, nil
+	if !buffered || reader == nil || reader.Size() < size {
+		return nil, nil, nil
 	}
-	data, err = reader.Peek(size)
+	data, err := reader.Peek(size)
 	if len(data) == size {
-		return data, true, nil
+		return data, reader, nil
 	}
 	if err == io.EOF && len(data) == 0 {
-		return nil, true, io.EOF
+		return nil, reader, io.EOF
 	}
 	if err == io.EOF || err == nil {
-		return nil, true, sourceError(io.ErrUnexpectedEOF)
+		return nil, reader, sourceError(io.ErrUnexpectedEOF)
 	}
-	return nil, true, sourceError(err)
+	return nil, reader, sourceError(err)
 }
 
 // appendIndexRecordScratch lends Go's unused buffered-writer window so a fixed
@@ -62,17 +62,22 @@ func readIndexRecord(source io.Reader, data []byte) error {
 			}
 		}
 		if err == io.EOF {
-			if observed == 0 {
-				return io.EOF
-			}
-			if observed == len(data) {
-				return nil
-			}
-			return sourceError(io.ErrUnexpectedEOF)
+			return indexRecordEnd(observed, len(data))
 		}
 		if err != nil {
 			return sourceError(err)
 		}
 	}
 	return nil
+}
+
+func indexRecordEnd(observed, size int) error {
+	switch observed {
+	case 0:
+		return io.EOF
+	case size:
+		return nil
+	default:
+		return sourceError(io.ErrUnexpectedEOF)
+	}
 }

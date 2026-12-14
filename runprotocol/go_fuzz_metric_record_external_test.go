@@ -430,9 +430,7 @@ func fuzzMetricOracleRecord(line []byte) ([5]fuzzMetricOracleField, bool, bool) 
 			continue
 		}
 		token := bytes.TrimSpace(line[start+len(prefix):])
-		if end := bytes.IndexByte(token, ' '); end >= 0 {
-			token = token[:end]
-		}
+		token, _, _ = bytes.Cut(token, []byte(" "))
 		token = bytes.TrimRight(token, ",")
 		fields[index] = fuzzMetricOracleInteger(token)
 	}

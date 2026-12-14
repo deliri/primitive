@@ -68,6 +68,9 @@ func nativeFieldSemanticObservation(ctx context.Context, t *testing.T, view goto
 	t.Helper()
 	field := (mode & 3) != 3
 	read := nativeFieldReadInstruction(t, fn, field)
+	if read == nil {
+		t.Fatalf("mode=%d field read = nil, want a native instruction", mode)
+	}
 	if read.Op != token.MUL {
 		t.Fatalf("mode=%d read opcode got=%v, want dereference", mode, read.Op)
 	}

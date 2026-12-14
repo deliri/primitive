@@ -223,7 +223,11 @@ func TestQueryEmulatorAdmissionStopAndCauses(t *testing.T) {
 func TestQueryRefusesBeforeNativeEffects(t *testing.T) {
 	t.Parallel()
 	client, costs := nativeClient(t)
-	query := client.Collection("query-contract").Query
+	collection := client.Collection("query-contract")
+	if collection == nil {
+		t.Fatal("fixture collection = nil, want a native Firestore reference")
+	}
+	query := collection.Query
 	visitor := func(gotContext context.Context, gotDocument Document[nativeRecord]) (QueryVisitDecision, error) {
 		t.Fatalf("refused query visitor = %v/%+v, want no visit", gotContext, gotDocument)
 		return QueryContinue, nil
@@ -410,7 +414,11 @@ func TestQueryBindsNativeClientProjectAndDatabase(t *testing.T) {
 			}
 		})
 	}
-	if err := (QueryRequest[nativeRecord]{Query: client.Collection("items").Query, Visit: visitor}).ValidateClient(nil); !errors.Is(err, core.ErrFirestoreDocumentsContract) {
+	collection := client.Collection("items")
+	if collection == nil {
+		t.Fatal("fixture collection = nil, want a native Firestore reference")
+	}
+	if err := (QueryRequest[nativeRecord]{Query: collection.Query, Visit: visitor}).ValidateClient(nil); !errors.Is(err, core.ErrFirestoreDocumentsContract) {
 		t.Fatalf("nil binding client = %v, want contract", err)
 	}
 	if err := (QueryRequest[nativeRecord]{Visit: visitor}).ValidateClient(client); !errors.Is(err, core.ErrFirestoreDocumentsContract) {
@@ -533,7 +541,11 @@ func TestQueryClientlessDeserializeRefusesBeforeEffects(t *testing.T) {
 			t.Errorf("clientless query RPCs = %d, want 0", got)
 		}
 	}()
-	encoded, err := client.Collection("clientless-query").Query.Serialize()
+	collection := client.Collection("clientless-query")
+	if collection == nil {
+		t.Fatal("fixture collection = nil, want a native Firestore reference")
+	}
+	encoded, err := collection.Query.Serialize()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -697,7 +709,11 @@ func TestQueryRefusesUninitializedNativeClientBeforeEffects(t *testing.T) {
 		}
 	}()
 	client := &firestore.Client{}
-	request := QueryRequest[nativeRecord]{Query: client.Collection("items").Query, Visit: func(context.Context, Document[nativeRecord]) (QueryVisitDecision, error) {
+	collection := client.Collection("items")
+	if collection == nil {
+		t.Fatal("fixture collection = nil, want a native Firestore reference")
+	}
+	request := QueryRequest[nativeRecord]{Query: collection.Query, Visit: func(context.Context, Document[nativeRecord]) (QueryVisitDecision, error) {
 		visits++
 		return QueryContinue, nil
 	}}
@@ -730,7 +746,11 @@ func TestQueryClosedInitializedClientPreservesNativeFailure(t *testing.T) {
 		t.Fatalf("closed client connection = %v, want Shutdown", connection.GetState())
 	}
 	visits := 0
-	request := QueryRequest[nativeRecord]{Query: client.Collection("items").Query, Visit: func(context.Context, Document[nativeRecord]) (QueryVisitDecision, error) {
+	collection := client.Collection("items")
+	if collection == nil {
+		t.Fatal("fixture collection = nil, want a native Firestore reference")
+	}
+	request := QueryRequest[nativeRecord]{Query: collection.Query, Visit: func(context.Context, Document[nativeRecord]) (QueryVisitDecision, error) {
 		visits++
 		return QueryContinue, nil
 	}}

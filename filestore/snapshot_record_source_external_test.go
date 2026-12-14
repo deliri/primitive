@@ -52,6 +52,9 @@ func TestReadSnapshotLendsBoundedIndependentRecordCoordinates(t *testing.T) {
 		}
 	})
 	var pair [2]byte
+	if expired == nil {
+		t.Fatal("callback reader = nil, want a borrowed handle before testing expiry")
+	}
 	if n, err := expired.ReadAt(pair[:], 0); n != 0 || !errors.Is(err, os.ErrClosed) {
 		t.Fatalf("expired positional source = %d/%v, want native closed handle", n, err)
 	}

@@ -22,7 +22,7 @@ func (o SSAFunctionValueObservation) Validate() error {
 	if o.Function == nil && o.Value == nil {
 		return nil
 	}
-	if o.Function == nil || o.Function.Prog == nil || o.Function.Pkg == nil || o.Function.Signature == nil || o.Function.Syntax() == nil || len(o.Function.Blocks) == 0 || !nativeReceiverValuePresent(o.Value) {
+	if !sourceFunctionPresent(o.Function) || !nativeReceiverValuePresent(o.Value) {
 		return core.ErrGoToolchainOutput
 	}
 	if _, function := types.Unalias(o.Value.Type()).Underlying().(*types.Signature); !function || !types.ConvertibleTo(o.Function.Type(), o.Value.Type()) {
@@ -30,109 +30,155 @@ func (o SSAFunctionValueObservation) Validate() error {
 	}
 	return nil
 }
+
+func sourceFunctionPresent(fn *ssa.Function) bool {
+	return fn != nil && fn.Prog != nil && fn.Pkg != nil && fn.Signature != nil && fn.Syntax() != nil && len(fn.Blocks) > 0
+}
+
 func (SSAFunctionValueObservation) goToolchainInternalFlow() {}
 
 // sourceFunctionValue follows native representation edges without retaining a graph.
-func (v SSAUnitView) sourceFunctionValue(ctx context.Context, original ssa.Value, before ssa.Instruction, invocation *SSAArgumentInvocationFrame) (out SSAFunctionValueObservation, closure *ssa.MakeClosure, err error) {
-	value := original
-	if err = v.functionArgumentBefore(ctx, value, before); err != nil {
-		return out, nil, err
+func (v SSAUnitView) sourceFunctionValue(ctx context.Context, original ssa.Value, before ssa.Instruction, invocation *SSAArgumentInvocationFrame) (SSAFunctionValueObservation, *ssa.MakeClosure, error) {
+	var empty SSAFunctionValueObservation
+	if err := v.functionArgumentBefore(ctx, original, before); err != nil {
+		return empty, nil, err
 	}
-	for {
-		if err = temporal.Wait(temporal.WaitRequest{Context: ctx}); err != nil {
-			return out, nil, err
+	value := original
+	for value != nil {
+		if err := temporal.Wait(temporal.WaitRequest{Context: ctx}); err != nil {
+			return empty, nil, err
 		}
+		var err error
 		switch operand := value.(type) {
 		case *ssa.Parameter:
-			if invocation == nil || invocation.kind != SSAInvocationKindArgument || invocation.caller == nil {
-				return out, nil, nil
+			if invocation == nil || !invocation.hasArgumentCaller() {
+				return empty, nil, nil
 			}
-			if invocation.owner != v.Program || operand.Parent() != invocation.binding.Function || before.Parent() != invocation.binding.Function || invocation.call == nil || invocation.call.Parent() != invocation.caller.binding.Function {
-				return out, nil, core.ErrGoToolchainContract
-			}
-			if err = v.referrerInstructionMembership(invocation.call); err != nil {
-				return out, nil, err
-			}
-			parent, _, parentErr := v.sourceFunctionValue(ctx, invocation.call.Common().Value, invocation.call, invocation.caller)
-			if parentErr != nil {
-				return out, nil, parentErr
-			}
-			if parent.Function != invocation.binding.Function || len(invocation.call.Common().Args) != len(parent.Function.Params) {
-				return out, nil, core.ErrGoToolchainOutput
-			}
-			signature, signatureErr := nativeArgumentCallSignature(invocation.call.Common())
-			if signatureErr != nil {
-				return out, nil, signatureErr
-			}
-			if err = v.sourceCallArguments(ctx, invocation.call, signature); err != nil {
-				return out, nil, err
-			}
-			index := 0
-			for index < len(parent.Function.Params) && parent.Function.Params[index] != operand {
-				index++
-			}
-			if index == len(parent.Function.Params) {
-				return out, nil, core.ErrGoToolchainOutput
-			}
-			original = invocation.call.Common().Args[index]
-			before, value, invocation = invocation.call, original, invocation.caller
-			if err = v.functionArgumentBefore(ctx, value, before); err != nil {
-				return out, nil, err
-			}
+			value, err = v.callerArgument(ctx, invocation, SSAArgumentBindingObservation{Function: before.Parent(), Local: operand})
+			before, original, invocation = invocation.call, value, invocation.caller
 		case *ssa.UnOp:
-			if operand.Op != token.MUL {
-				return out, nil, nil
-			}
-			if _, function := operand.Type().Underlying().(*types.Signature); !function {
-				return out, nil, nil
-			}
-			stored, queryErr := v.storedValue(ctx, operand)
-			if queryErr != nil {
-				return out, nil, queryErr
-			}
-			if stored == operand {
-				return out, nil, nil
-			}
-			before, value = operand, stored
+			value, err = v.storedFunction(ctx, operand)
+			before = operand
 		case *ssa.ChangeType:
-			if err = v.functionArgumentBefore(ctx, operand.X, operand); err != nil {
-				return out, nil, err
-			}
-			if !types.ConvertibleTo(operand.X.Type(), operand.Type()) {
-				return out, nil, core.ErrGoToolchainOutput
-			}
+			err = v.validateFunctionChange(ctx, operand)
 			before, value = operand, operand.X
-		case *ssa.MakeClosure:
-			target, native := operand.Fn.(*ssa.Function)
-			if !native || target == nil || target.Signature == nil || target.Prog != v.Program {
-				return out, nil, core.ErrGoToolchainOutput
-			}
-			if target.Syntax() == nil {
-				return out, nil, nil
-			}
-			if target.Parent() != operand.Parent() || !v.argumentBindingFunctionOwned(target) || len(operand.Bindings) != len(target.FreeVars) {
-				return out, nil, core.ErrGoToolchainOutput
-			}
-			for index, binding := range operand.Bindings {
-				if err = v.argumentBindingOperand(ctx, binding, target.FreeVars[index], target, operand); err != nil {
-					return out, nil, err
-				}
-			}
-			closure = operand
-			before, value = operand, target
-		case *ssa.Function:
-			if err = v.functionArgumentBefore(ctx, operand, before); err != nil {
-				return out, nil, err
-			}
-			if operand.Pkg != v.Package || operand.Syntax() == nil || len(operand.Blocks) == 0 {
-				return out, nil, nil
-			}
-			out = SSAFunctionValueObservation{Function: operand, Value: original}
-			return out, closure, out.Validate()
 		default:
-			return out, nil, nil
+			return v.observeFunctionSource(ctx, original, value, before)
+		}
+		if err != nil {
+			return empty, nil, err
 		}
 	}
+	return empty, nil, nil
+}
+
+func (f *SSAArgumentInvocationFrame) hasArgumentCaller() bool {
+	return f.kind == SSAInvocationKindArgument && f.caller != nil
+}
+
+func (v SSAUnitView) callerArgument(ctx context.Context, f *SSAArgumentInvocationFrame, parameter SSAArgumentBindingObservation) (ssa.Value, error) {
+	if f.owner != v.Program || parameter.Local.Parent() != f.binding.Function || parameter.Function != f.binding.Function || f.call == nil || f.call.Parent() != f.caller.binding.Function {
+		return nil, core.ErrGoToolchainContract
+	}
+	if err := v.referrerInstructionMembership(f.call); err != nil {
+		return nil, err
+	}
+	parent, _, err := v.sourceFunctionValue(ctx, f.call.Common().Value, f.call, f.caller)
+	if err != nil {
+		return nil, err
+	}
+	if parent.Function == nil || parent.Function != f.binding.Function {
+		return nil, core.ErrGoToolchainOutput
+	}
+	return v.selectCallerArgument(ctx, f.call, parameter)
+}
+
+func (v SSAUnitView) selectCallerArgument(ctx context.Context, call *ssa.Call, parameter SSAArgumentBindingObservation) (ssa.Value, error) {
+	args := call.Common().Args
+	if len(args) != len(parameter.Function.Params) {
+		return nil, core.ErrGoToolchainOutput
+	}
+	signature, signatureErr := nativeArgumentCallSignature(call.Common())
+	if signatureErr != nil {
+		return nil, signatureErr
+	}
+	if err := v.sourceCallArguments(ctx, call, signature); err != nil {
+		return nil, err
+	}
+	for i, param := range parameter.Function.Params {
+		if param == parameter.Local {
+			if err := v.functionArgumentBefore(ctx, args[i], call); err != nil {
+				return nil, err
+			}
+			return args[i], nil
+		}
+	}
+	return nil, core.ErrGoToolchainOutput
+}
+
+func (v SSAUnitView) storedFunction(ctx context.Context, operand *ssa.UnOp) (ssa.Value, error) {
+	if operand.Op != token.MUL {
+		return nil, nil
+	}
+	if _, function := operand.Type().Underlying().(*types.Signature); !function {
+		return nil, nil
+	}
+	stored, err := v.storedValue(ctx, operand)
+	if stored == operand {
+		return nil, err
+	}
+	return stored, err
+}
+
+func (v SSAUnitView) validateFunctionChange(ctx context.Context, operand *ssa.ChangeType) error {
+	if err := v.functionArgumentBefore(ctx, operand.X, operand); err != nil {
+		return err
+	}
+	if !types.ConvertibleTo(operand.X.Type(), operand.Type()) {
+		return core.ErrGoToolchainOutput
+	}
+	return nil
+}
+
+func (v SSAUnitView) observeFunctionSource(ctx context.Context, original, value ssa.Value, before ssa.Instruction) (SSAFunctionValueObservation, *ssa.MakeClosure, error) {
+	var empty SSAFunctionValueObservation
+	closure, bound := value.(*ssa.MakeClosure)
+	if bound {
+		target, err := v.sourceClosure(ctx, closure)
+		if err != nil || target == nil {
+			return empty, nil, err
+		}
+		if err := temporal.Wait(temporal.WaitRequest{Context: ctx}); err != nil {
+			return empty, nil, err
+		}
+		before, value = closure, target
+	}
+	fn, ok := value.(*ssa.Function)
+	if !ok {
+		return empty, nil, nil
+	}
+	if err := v.functionArgumentBefore(ctx, fn, before); err != nil {
+		return empty, nil, err
+	}
+	if fn.Pkg != v.Package || fn.Syntax() == nil || len(fn.Blocks) == 0 {
+		return empty, nil, nil
+	}
+	out := SSAFunctionValueObservation{Function: fn, Value: original}
+	return out, closure, out.Validate()
+}
+
+func (v SSAUnitView) sourceClosure(ctx context.Context, closure *ssa.MakeClosure) (*ssa.Function, error) {
+	target, native := closure.Fn.(*ssa.Function)
+	if !native || target == nil || target.Signature == nil || target.Prog != v.Program {
+		return nil, core.ErrGoToolchainOutput
+	}
+	if target.Syntax() == nil {
+		return nil, nil
+	}
+	if target.Parent() != closure.Parent() || !v.argumentBindingFunctionOwned(target) {
+		return nil, core.ErrGoToolchainOutput
+	}
+	return target, v.validateCaptures(ctx, closure, target)
 }
 
 func (v SSAUnitView) functionArgumentBefore(ctx context.Context, value ssa.Value, before ssa.Instruction) error {
@@ -145,7 +191,7 @@ func (v SSAUnitView) functionArgumentBefore(ctx context.Context, value ssa.Value
 	return v.fieldReadOperandBefore(ctx, value, before)
 }
 
-func (v SSAUnitView) sourceCallArguments(ctx context.Context, call ssa.CallInstruction, signature *types.Signature) (err error) {
+func (v SSAUnitView) sourceCallArguments(ctx context.Context, call ssa.CallInstruction, signature *types.Signature) error {
 	common := call.Common()
 	count := signature.Params().Len()
 	if signature.Recv() != nil && !common.IsInvoke() {
@@ -155,7 +201,7 @@ func (v SSAUnitView) sourceCallArguments(ctx context.Context, call ssa.CallInstr
 		return core.ErrGoToolchainOutput
 	}
 	for index, argument := range common.Args {
-		if err = v.functionArgumentBefore(ctx, argument, call); err != nil {
+		if err := v.functionArgumentBefore(ctx, argument, call); err != nil {
 			return err
 		}
 		var parameter *types.Var

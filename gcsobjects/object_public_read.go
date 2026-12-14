@@ -69,6 +69,9 @@ func GrantGCSObjectPublicRead(ctx context.Context, client *GCSClient, request GC
 	if err != nil {
 		return GCSObjectPublicReadGrant{}, projectGCSError(err, core.ErrObjectStoreSource)
 	}
+	if before == nil {
+		return GCSObjectPublicReadGrant{}, core.ErrObjectStoreContract
+	}
 	metadata, err := publicReadMetadata(request, before)
 	if err != nil {
 		return GCSObjectPublicReadGrant{}, err
@@ -81,12 +84,16 @@ func GrantGCSObjectPublicRead(ctx context.Context, client *GCSClient, request GC
 	if gcsACLHasPublicRead(before.ACL) {
 		return GCSObjectPublicReadGrant{metadata: metadata, set: true}, nil
 	}
+	return addPublicReadACL(ctx, object, request, before)
+}
+
+func addPublicReadACL(ctx context.Context, object *storage.ObjectHandle, request GCSObjectPublicReadRequest, before *storage.ObjectAttrs) (GCSObjectPublicReadGrant, error) {
 	acl := append(slices.Clone(before.ACL), storage.ACLRule{Entity: storage.AllUsers, Role: storage.RoleReader})
 	after, err := gcsObjectPublicReadUpdate(ctx, object.If(storage.Conditions{MetagenerationMatch: before.Metageneration}), acl)
 	if err != nil {
 		return GCSObjectPublicReadGrant{}, projectGCSError(err, core.ErrObjectStoreDestination)
 	}
-	metadata, err = publicReadMetadata(request, after)
+	metadata, err := publicReadMetadata(request, after)
 	if err != nil || after == nil || after.Metageneration <= before.Metageneration || !sameGCSPublicationACL(acl, after.ACL) {
 		return GCSObjectPublicReadGrant{}, errors.Join(core.ErrObjectStoreContract, core.ErrObjectStoreDestination, core.ErrObjectStoreConflict, err)
 	}
@@ -118,7 +125,7 @@ func recoverGCSPublicationResponse(attributes **storage.ObjectAttrs, err *error)
 
 func publicReadMetadata(request GCSObjectPublicReadRequest, attributes *storage.ObjectAttrs) (GCSObjectMetadata, error) {
 	metadata, err := metadataFromGCSAttrs(attributes)
-	if err != nil || attributes.Metageneration <= 0 {
+	if err != nil || attributes == nil || attributes.Metageneration <= 0 {
 		return GCSObjectMetadata{}, errors.Join(core.ErrObjectStoreContract, err)
 	}
 	if metadata.Bucket() != request.Bucket || metadata.Name() != request.Name || metadata.Generation() != request.Generation {
@@ -132,7 +139,7 @@ func validateGCSPublicationACL(acl []storage.ACLRule) error {
 		return core.ErrObjectStoreContract
 	}
 	for index, rule := range acl {
-		if rule.Entity == "" || (rule.Entity == storage.AllUsers && rule.Role != storage.RoleReader) || (rule.Role != storage.RoleReader && rule.Role != storage.RoleWriter && rule.Role != storage.RoleOwner) {
+		if !validPublicationRule(rule) {
 			return core.ErrObjectStoreContract
 		}
 		for _, previous := range acl[:index] {
@@ -142,6 +149,17 @@ func validateGCSPublicationACL(acl []storage.ACLRule) error {
 		}
 	}
 	return nil
+}
+
+func validPublicationRule(rule storage.ACLRule) bool {
+	switch rule.Role {
+	case storage.RoleReader:
+		return rule.Entity != ""
+	case storage.RoleWriter, storage.RoleOwner:
+		return rule.Entity != "" && rule.Entity != storage.AllUsers
+	default:
+		return false
+	}
 }
 
 func gcsACLHasPublicRead(acl []storage.ACLRule) bool {

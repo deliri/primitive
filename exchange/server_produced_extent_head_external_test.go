@@ -73,6 +73,9 @@ func TestWriteProducedZeroExtentFailureUsesCallerStatus(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	if response == nil || response.Body == nil {
+		t.Fatalf("HTTP response = %v, want a non-nil response and body", response)
+	}
 	body, readErr := io.ReadAll(response.Body)
 	closeErr := response.Body.Close()
 	serverErr := <-served
@@ -120,6 +123,9 @@ func TestWriteProducedExactExtentHEADRefusesBeforeNativeCommit(t *testing.T) {
 	response, err := server.Client().Do(request)
 	if err != nil {
 		t.Fatal(err)
+	}
+	if response == nil || response.Body == nil {
+		t.Fatalf("HTTP response = %v, want a non-nil response and body", response)
 	}
 	if err := response.Body.Close(); err != nil {
 		t.Fatal(err)

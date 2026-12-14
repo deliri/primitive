@@ -77,7 +77,10 @@ func proveRetiredRead(t testing.TB, owner *filestore.AppendDestination, location
 		return nil
 	}})
 	if err != nil || scope.Validate() != nil || scope.OperationError() != nil || scope.CleanupError() != nil {
-		t.Fatalf("actual retired read=%+v/%v", scope, err)
+		t.Fatalf("retired read = %+v/%v, want a valid scope without errors", scope, err)
+	}
+	if borrowed == nil {
+		t.Fatal("callback reader = nil, want a borrowed handle before testing expiry")
 	}
 	if _, err := borrowed.Read(make([]byte, 1)); !errors.Is(err, fs.ErrClosed) {
 		t.Fatalf("retired native read escaped cleanup: %v", err)

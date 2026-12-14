@@ -91,6 +91,9 @@ func sdkCloneConnection(t *testing.T, client exchange.Client, target string) str
 	if err != nil {
 		t.Fatalf("SDK request error = %v, want nil through the configured proxy", err)
 	}
+	if response == nil || response.Body == nil {
+		t.Fatalf("HTTP response = %v, want a non-nil response and body", response)
+	}
 	body, readErr := io.ReadAll(response.Body)
 	closeErr := response.Body.Close()
 	if err := errors.Join(readErr, closeErr); err != nil {

@@ -123,6 +123,9 @@ func FuzzGCSUsageCSVFieldsNativeParity(f *testing.F) {
 	values := usageRecordValues(f, seed)
 	f.Add(usageCSVFixture(f, names[:], values))
 	quoted := slices.Clone(values)
+	if len(quoted) != len(names) {
+		f.Fatalf("usage fixture fields = %d, want %d", len(quoted), len(names))
+	}
 	quoted[usageUserAgent] = "quoted,\nuser agent"
 	f.Add(usageCSVFixture(f, names[:], quoted))
 	f.Add([]byte("a,b\n1,2\n\"broken\n"))

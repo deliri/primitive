@@ -2,6 +2,7 @@ package jsonio
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"encoding/json/jsontext"
 	"io"
@@ -50,6 +51,9 @@ func (d *TokenDecoder) prepare(ctx context.Context) error {
 
 // Decode returns one token whose text is independent of later cursor calls.
 func (d *TokenDecoder) Decode(ctx context.Context) (Token, error) {
+	if d == nil {
+		return Token{}, cmp.Or[error](contextstate.Validate(ctx), core.ErrJSONContract)
+	}
 	if err := d.prepare(ctx); err != nil {
 		return Token{}, err
 	}
@@ -66,6 +70,9 @@ func (d *TokenDecoder) Decode(ctx context.Context) (Token, error) {
 // No value bytes or collection are published or retained by Primitive.
 // Source: https://pkg.go.dev/encoding/json/jsontext#Decoder.SkipValue
 func (d *TokenDecoder) SkipValue(ctx context.Context) error {
+	if d == nil {
+		return cmp.Or[error](contextstate.Validate(ctx), core.ErrJSONContract)
+	}
 	if err := d.prepare(ctx); err != nil {
 		return err
 	}
@@ -94,6 +101,9 @@ func (d *TokenDecoder) SkipValue(ctx context.Context) error {
 // requested value; use SkipValue or Decode when retention is unnecessary.
 // Source: https://pkg.go.dev/encoding/json/jsontext#Decoder.ReadValue
 func (d *TokenDecoder) ReadValue(ctx context.Context) ([]byte, error) {
+	if d == nil {
+		return nil, cmp.Or[error](contextstate.Validate(ctx), core.ErrJSONContract)
+	}
 	if err := d.prepare(ctx); err != nil {
 		return nil, err
 	}

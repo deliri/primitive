@@ -93,6 +93,9 @@ func TestAppendReadScopeBindsHeldIdentityBeforeFlushing(t *testing.T) {
 	if err != nil || scope.Validate() != nil || scope.OperationError() != nil || scope.CleanupError() != nil {
 		t.Fatalf("original native object refused: %+v/%v", scope, err)
 	}
+	if borrowed == nil {
+		t.Fatal("callback reader = nil, want a borrowed handle before testing expiry")
+	}
 	if _, err := borrowed.Read(make([]byte, 1)); !errors.Is(err, os.ErrClosed) {
 		t.Fatalf("borrowed read lifetime escaped: %v", err)
 	}
@@ -137,6 +140,9 @@ func TestAppendReadScopeRefusesNamespaceReplacementAndPreservesCauses(t *testing
 		if err != nil || !errors.Is(scope.OperationError(), context.Canceled) || !errors.Is(scope.OperationError(), core.ErrFilestoreDestination) || scope.CleanupError() != nil {
 			t.Fatalf("cancelled native scope lost cause/cleanup: %+v/%v", scope, err)
 		}
+		if borrowed == nil {
+			t.Fatal("callback reader = nil, want a borrowed handle before testing expiry")
+		}
 		if _, err := borrowed.Read(make([]byte, 1)); !errors.Is(err, os.ErrClosed) {
 			t.Fatalf("cancelled borrower survived close: %v", err)
 		}
@@ -170,6 +176,9 @@ func TestAppendReadScopeRefusesNamespaceReplacementAndPreservesCauses(t *testing
 			if err != nil || !errors.Is(scope.OperationError(), want) || scope.CleanupError() != nil {
 				t.Fatalf("borrower outcome=%+v/%v", scope, err)
 			}
+			if borrowed == nil {
+				t.Fatal("callback reader = nil, want a borrowed handle before testing expiry")
+			}
 			if _, err := borrowed.Read(make([]byte, 1)); !errors.Is(err, os.ErrClosed) {
 				t.Fatalf("failed borrower escaped close: %v", err)
 			}
@@ -185,7 +194,7 @@ func FuzzAppendReadScopeMatchesOriginalNativeObject(f *testing.F) {
 	f.Fuzz(func(t *testing.T, body []byte, replace bool) {
 		owner, location, path := appendReadOwner(t)
 		if n, err := owner.Write(body); err != nil || n != len(body) {
-			t.Fatalf("actual append=%d/%v", n, err)
+			t.Fatalf("append = %d/%v, want %d/nil", n, err, len(body))
 		}
 		if replace {
 			if err := os.Rename(path, path+"-held"); err != nil {

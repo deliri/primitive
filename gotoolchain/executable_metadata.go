@@ -65,7 +65,7 @@ func ObserveExecutableMetadata(ctx context.Context, request ExecutableMetadataRe
 	}
 	source := executableMetadataSource{ctx: ctx, file: request.File}
 	info, parseErr := buildinfo.Read(io.NewSectionReader(&source, 0, bound))
-	if err := errors.Join(parseErr, source.readError, contextstate.Validate(ctx)); err != nil {
+	if err := errors.Join(parseErr, source.readError, contextstate.Validate(ctx)); err != nil || info == nil {
 		return filestore.ContentIndexEntry{}, outputError("read executable Go metadata", err)
 	}
 	content, err := filestore.CopyContent(ctx, filestore.CopyContentRequest{
@@ -80,22 +80,29 @@ func ObserveExecutableMetadata(ctx context.Context, request ExecutableMetadataRe
 	if err := errors.Join(visitExecutableMetadata(ctx, request, info), contextstate.Validate(ctx)); err != nil {
 		return filestore.ContentIndexEntry{}, outputError("visit executable Go metadata", err)
 	}
-	finalExtent, err := executableMetadataExtent(ctx, request.File)
-	if err != nil {
+	if err := source.verifyExtent(extent, bound); err != nil {
 		return filestore.ContentIndexEntry{}, err
 	}
+	return content, nil
+}
+
+func (source *executableMetadataSource) verifyExtent(extent core.ByteLength, bound int64) error {
+	finalExtent, err := executableMetadataExtent(source.ctx, source.file)
+	if err != nil {
+		return err
+	}
 	if finalExtent != extent {
-		return filestore.ContentIndexEntry{}, outputError("executable metadata source extent changed", nil)
+		return outputError("executable metadata source extent changed", nil)
 	}
 	var extra [1]byte
 	count, readErr := source.ReadAt(extra[:], bound)
 	if count != 0 || readErr != io.EOF {
-		return filestore.ContentIndexEntry{}, outputError("executable metadata source exceeds captured extent", readErr)
+		return outputError("executable metadata source exceeds captured extent", readErr)
 	}
-	if err := contextstate.Validate(ctx); err != nil {
-		return filestore.ContentIndexEntry{}, outputError("executable metadata observation cancelled", err)
+	if err := contextstate.Validate(source.ctx); err != nil {
+		return outputError("executable metadata observation cancelled", err)
 	}
-	return content, nil
+	return nil
 }
 
 func executableMetadataExtent(ctx context.Context, file *os.File) (core.ByteLength, error) {

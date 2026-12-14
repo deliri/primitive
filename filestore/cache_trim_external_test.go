@@ -98,13 +98,17 @@ func assertCacheTrimSurvivors(t *testing.T, directory string, files []cacheTrimF
 	t.Helper()
 	for _, file := range files {
 		info, err := os.Lstat(filepath.Join(directory, "cache", file.path))
-		gone := slices.Contains(removed, file.path)
-		switch {
-		case gone && !errors.Is(err, fs.ErrNotExist):
-			t.Errorf("%q survived (%v), want evicted", file.path, err)
-		case !gone && err != nil:
+		if slices.Contains(removed, file.path) {
+			if !errors.Is(err, fs.ErrNotExist) {
+				t.Errorf("%q survived (%v), want evicted", file.path, err)
+			}
+			continue
+		}
+		if err != nil || info == nil {
 			t.Errorf("%q = %v, want kept", file.path, err)
-		case !gone && info.Size() != int64(file.size):
+			continue
+		}
+		if info.Size() != int64(file.size) {
 			t.Errorf("%q size = %d, want %d", file.path, info.Size(), file.size)
 		}
 	}

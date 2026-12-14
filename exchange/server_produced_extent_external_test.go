@@ -125,6 +125,9 @@ func TestWriteProducedExactExtentClientEOFPrecedesHandlerCleanup(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	if response == nil || response.Body == nil {
+		t.Fatalf("HTTP response = %v, want a non-nil response and body", response)
+	}
 	got, readErr := io.ReadAll(response.Body)
 	closeErr := response.Body.Close()
 	if serverErr := <-produced; serverErr != nil || readErr != nil || closeErr != nil || !bytes.Equal(got, payload) || response.ContentLength != int64(len(payload)) {
@@ -167,6 +170,9 @@ func TestWriteProducedExactExtentNativeLateFailureRefusesCompleteBody(t *testing
 	response, err := server.Client().Do(request)
 	if err != nil {
 		t.Fatal(err)
+	}
+	if response == nil || response.Body == nil {
+		t.Fatalf("HTTP response = %v, want a non-nil response and body", response)
 	}
 	got, readErr := io.ReadAll(response.Body)
 	closeErr := response.Body.Close()
@@ -216,6 +222,9 @@ func TestWriteProducedExactExtentStreamsBeyondDocumentCeiling(t *testing.T) {
 	response, err := server.Client().Do(request)
 	if err != nil {
 		t.Fatal(err)
+	}
+	if response == nil || response.Body == nil {
+		t.Fatalf("HTTP response = %v, want a non-nil response and body", response)
 	}
 	got := sha256.New()
 	n, readErr := io.Copy(got, response.Body)

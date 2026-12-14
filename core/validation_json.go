@@ -575,7 +575,7 @@ func (s *strictJSONScanState) scan(data []byte, limits StrictJSONLimits) error {
 		}
 		token, err := s.decoder.ReadToken()
 		if errors.Is(err, io.EOF) {
-			if len(s.stack) != 0 || !complete {
+			if !complete {
 				return jsonContractError("json document has no complete value", nil)
 			}
 			return nil
@@ -663,7 +663,7 @@ func topExpectsObjectKey(stack []strictJSONContainer) bool {
 // the folded comparison made when the object closes.
 func (s *strictJSONScanState) scanObjectKey(limits StrictJSONLimits) error {
 	raw, err := s.decoder.ReadValue()
-	if err != nil {
+	if err != nil || len(raw) < 2 {
 		return jsonContractError("json token scan failed", err)
 	}
 	top := &s.stack[len(s.stack)-1]

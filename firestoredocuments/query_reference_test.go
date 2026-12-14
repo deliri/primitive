@@ -105,7 +105,7 @@ func TestQueryDocumentReferenceIsTheActualNativeRow(t *testing.T) {
 				err := door.query(t.Context(), QueryRequest[referenceRecord]{Query: page, Visit: func(_ context.Context, d Document[referenceRecord]) (QueryVisitDecision, error) {
 					visits++
 					if d.Reference == nil {
-						t.Fatalf("visited record %+v has nil Reference, want actual native row reference", d.Record)
+						t.Fatalf("visited record %+v has nil Reference, want the native row reference", d.Record)
 					}
 					cursor = d.Reference
 					gotPaths = append(gotPaths, d.Reference.Path)
@@ -141,7 +141,14 @@ func TestQueryDocumentReferenceIsTheActualNativeRow(t *testing.T) {
 func TestGetDocumentReferenceIsTheSnapshotReference(t *testing.T) {
 	t.Parallel()
 	client, costs := nativeClient(t)
-	ref := client.Collection("get-reference").Doc(strings.ReplaceAll(t.Name(), "/", "-"))
+	collection := client.Collection("get-reference")
+	if collection == nil {
+		t.Fatal("fixture collection = nil, want a native Firestore reference")
+	}
+	ref := collection.Doc(strings.ReplaceAll(t.Name(), "/", "-"))
+	if ref == nil {
+		t.Fatal("fixture document = nil, want a native Firestore reference")
+	}
 	stored := referenceRecord{ID: "forged", Value: math.MaxInt64}
 	if _, err := ref.Set(t.Context(), stored); err != nil {
 		t.Fatal(err)

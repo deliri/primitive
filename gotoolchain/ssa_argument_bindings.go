@@ -59,32 +59,12 @@ func (v SSAUnitView) ArgumentBindings(ctx context.Context, r SSAArgumentBindings
 func (v SSAUnitView) argumentBindings(ctx context.Context, r SSAArgumentBindingsRequest, invocation *SSAArgumentInvocationFrame) iter.Seq2[SSAArgumentBindingObservation, error] {
 	return func(yield func(SSAArgumentBindingObservation, error) bool) {
 		refuse := func(err error) { yield(SSAArgumentBindingObservation{}, err) }
-		if err := errors.Join(temporal.Wait(temporal.WaitRequest{Context: ctx}), v.Validate(), r.Validate()); err != nil {
-			refuse(err)
-			return
-		}
-		if err := v.referrerInstructionMembership(r.Call); err != nil {
-			refuse(err)
-			return
-		}
-		if r.Argument.Parent() != r.Call.Parent() || !v.ownsStorageValue(r.Argument) {
-			refuse(core.ErrGoToolchainContract)
-			return
-		}
-		untaken, err := argumentCallUntakenBlock(r.Call.Block())
+		common, err := v.bindingCall(ctx, r)
 		if err != nil {
 			refuse(err)
 			return
 		}
-		if untaken {
-			return
-		}
-		common := r.Call.Common()
-		if !nativeReceiverValuePresent(common.Value) {
-			refuse(core.ErrGoToolchainOutput)
-			return
-		}
-		if _, builtin := common.Value.(*ssa.Builtin); builtin {
+		if common == nil {
 			return
 		}
 		source, closure, sourceErr := v.sourceFunctionValue(ctx, common.Value, r.Call, invocation)
@@ -100,18 +80,9 @@ func (v SSAUnitView) argumentBindings(ctx context.Context, r SSAArgumentBindings
 			refuse(core.ErrGoToolchainOutput)
 			return
 		}
-		var bindings []ssa.Value
-		if closure != nil {
-			bindings = closure.Bindings
-		}
 		selectedCapture, captureErr := argumentCaptureSource(ctx, r, invocation, closure)
 		if captureErr != nil {
 			refuse(captureErr)
-			return
-		}
-
-		if len(bindings) != len(target.FreeVars) {
-			refuse(core.ErrGoToolchainOutput)
 			return
 		}
 		// Validate the complete native layout before lending any match.
@@ -119,39 +90,68 @@ func (v SSAUnitView) argumentBindings(ctx context.Context, r SSAArgumentBindings
 			refuse(validationErr)
 			return
 		}
-		for lane := range 2 {
-			width := len(bindings)
-			if lane == 1 {
-				width = len(common.Args)
-			}
-			for index := 0; index < width; index++ {
-				if err := temporal.Wait(temporal.WaitRequest{Context: ctx}); err != nil {
-					refuse(err)
-					return
-				}
-				var operand, local ssa.Value
-				if lane == 0 {
-					operand, local = bindings[index], target.FreeVars[index]
-				} else {
-					operand, local = common.Args[index], target.Params[index]
-				}
-				selected := r.Argument
-				if lane == 0 {
-					selected = selectedCapture
-				}
-				matched, matchErr := argumentCallOperand(operand, selected)
-				if matchErr != nil {
-					refuse(matchErr)
-					return
-				}
-				if matched && !yield(SSAArgumentBindingObservation{Function: target, Local: local}, nil) {
-					return
-				}
-			}
-		}
+		yieldArgumentBindings(ctx, argumentBindingInputs{request: r, target: target, closure: closure, capture: selectedCapture}, yield)
+	}
+}
+
+func (v SSAUnitView) bindingCall(ctx context.Context, r SSAArgumentBindingsRequest) (*ssa.CallCommon, error) {
+	if err := errors.Join(temporal.Wait(temporal.WaitRequest{Context: ctx}), v.Validate(), r.Validate()); err != nil {
+		return nil, err
+	}
+	if err := v.referrerInstructionMembership(r.Call); err != nil {
+		return nil, err
+	}
+	if r.Argument.Parent() != r.Call.Parent() || !v.ownsStorageValue(r.Argument) {
+		return nil, core.ErrGoToolchainContract
+	}
+	untaken, err := argumentCallUntakenBlock(r.Call.Block())
+	if err != nil || untaken {
+		return nil, err
+	}
+	common := r.Call.Common()
+	if !nativeReceiverValuePresent(common.Value) {
+		return nil, core.ErrGoToolchainOutput
+	}
+	if _, builtin := common.Value.(*ssa.Builtin); builtin {
+		return nil, nil
+	}
+	return common, nil
+}
+
+type argumentBindingInputs struct {
+	request SSAArgumentBindingsRequest
+	target  *ssa.Function
+	closure *ssa.MakeClosure
+	capture ssa.Value
+}
+
+func yieldArgumentBindings(ctx context.Context, inputs argumentBindingInputs, yield func(SSAArgumentBindingObservation, error) bool) {
+	visit := func(operand, selected, local ssa.Value) bool {
 		if err := temporal.Wait(temporal.WaitRequest{Context: ctx}); err != nil {
-			refuse(err)
+			yield(SSAArgumentBindingObservation{}, err)
+			return false
 		}
+		matched, err := argumentCallOperand(operand, selected)
+		if err != nil {
+			yield(SSAArgumentBindingObservation{}, err)
+			return false
+		}
+		return !matched || yield(SSAArgumentBindingObservation{Function: inputs.target, Local: local}, nil)
+	}
+	if inputs.closure != nil {
+		for i, operand := range inputs.closure.Bindings {
+			if !visit(operand, inputs.capture, inputs.target.FreeVars[i]) {
+				return
+			}
+		}
+	}
+	for i, operand := range inputs.request.Call.Common().Args {
+		if !visit(operand, inputs.request.Argument, inputs.target.Params[i]) {
+			return
+		}
+	}
+	if err := temporal.Wait(temporal.WaitRequest{Context: ctx}); err != nil {
+		yield(SSAArgumentBindingObservation{}, err)
 	}
 }
 
@@ -184,15 +184,7 @@ func (v SSAUnitView) argumentBindingFunctionOwned(fn *ssa.Function) bool {
 			return true
 		}
 		if object, ok := fn.Object().(*types.Func); ok {
-			owned := v.Program.FuncValue(object.Origin())
-			if owned == fn {
-				return true
-			}
-			// Go gives generic method instances their own object. Its origin
-			// binds the declaration; the private block parent binds this exact
-			// native instance and refuses a copied function or block.
-			return owned != nil && fn.Origin() == owned && fn.Syntax() == owned.Syntax() &&
-				len(fn.Blocks) != 0 && fn.Blocks[0] != nil && fn.Blocks[0].Parent() == fn && fn.Blocks[0].Index == 0
+			return v.ownsBindingDeclaration(fn, object)
 		}
 		parent := fn.Parent()
 		if parent == nil {
@@ -207,11 +199,23 @@ func (v SSAUnitView) argumentBindingFunctionOwned(fn *ssa.Function) bool {
 	return false
 }
 
+func (v SSAUnitView) ownsBindingDeclaration(fn *ssa.Function, object *types.Func) bool {
+	owned := v.Program.FuncValue(object.Origin())
+	if owned == fn {
+		return true
+	}
+	// Go gives generic method instances their own object. Its origin
+	// binds the declaration; the private block parent binds this exact
+	// native instance and refuses a copied function or block.
+	return owned != nil && fn.Origin() == owned && fn.Syntax() == owned.Syntax() &&
+		len(fn.Blocks) != 0 && fn.Blocks[0] != nil && fn.Blocks[0].Parent() == fn && fn.Blocks[0].Index == 0
+}
+
 // Authenticate one native binding without creating an operand index. Entry and
 // capture values have no instruction position; instructions must precede the
 // actual loan boundary.
-func (v SSAUnitView) argumentBindingOperand(ctx context.Context, operand, local ssa.Value, target *ssa.Function, before ssa.Instruction) error {
-	if !nativeReceiverValuePresent(operand) || !nativeReceiverValuePresent(local) || local.Parent() != target || !types.AssignableTo(operand.Type(), local.Type()) {
+func (v SSAUnitView) argumentBindingOperand(ctx context.Context, operand ssa.Value, binding SSAArgumentBindingObservation, before ssa.Instruction) error {
+	if !nativeReceiverValuePresent(operand) || binding.Validate() != nil || !types.AssignableTo(operand.Type(), binding.Local.Type()) {
 		return core.ErrGoToolchainOutput
 	}
 	owned := false
@@ -239,29 +243,34 @@ var _ internalFlow = SSAArgumentBindingObservation{}
 // captures are authenticated at their actual creation, including when the
 // invocation later occurs in a helper's distinct native function.
 func (v SSAUnitView) validateArgumentBindingOperands(ctx context.Context, call *ssa.Call, target *ssa.Function, closure *ssa.MakeClosure) error {
+	if err := v.validateCaptures(ctx, closure, target); err != nil {
+		return err
+	}
+	for i, operand := range call.Common().Args {
+		if err := temporal.Wait(temporal.WaitRequest{Context: ctx}); err != nil {
+			return err
+		}
+		if err := v.argumentBindingOperand(ctx, operand, SSAArgumentBindingObservation{Function: target, Local: target.Params[i]}, call); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (v SSAUnitView) validateCaptures(ctx context.Context, closure *ssa.MakeClosure, target *ssa.Function) error {
 	var captures []ssa.Value
 	if closure != nil {
 		captures = closure.Bindings
 	}
-	for lane := range 2 {
-		width := len(captures)
-		if lane == 1 {
-			width = len(call.Common().Args)
+	if len(captures) != len(target.FreeVars) {
+		return core.ErrGoToolchainOutput
+	}
+	for i, operand := range captures {
+		if err := temporal.Wait(temporal.WaitRequest{Context: ctx}); err != nil {
+			return err
 		}
-		for index := 0; index < width; index++ {
-			if err := temporal.Wait(temporal.WaitRequest{Context: ctx}); err != nil {
-				return err
-			}
-			var operand, local ssa.Value
-			var before ssa.Instruction = call
-			if lane == 0 {
-				operand, local, before = captures[index], target.FreeVars[index], closure
-			} else {
-				operand, local = call.Common().Args[index], target.Params[index]
-			}
-			if err := v.argumentBindingOperand(ctx, operand, local, target, before); err != nil {
-				return err
-			}
+		if err := v.argumentBindingOperand(ctx, operand, SSAArgumentBindingObservation{Function: target, Local: target.FreeVars[i]}, closure); err != nil {
+			return err
 		}
 	}
 	return nil

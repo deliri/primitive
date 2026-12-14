@@ -37,7 +37,7 @@ func TestLockedGCSRetentionBindsObservedGenerationAndNeverShortens(t *testing.T)
 			var updates atomic.Int64
 			client := gcsPublicReadFuzzClient(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				if r.URL.Query().Get("generation") != strconv.FormatInt(gcsProviderGeneration, 10) {
-					t.Error("provider request omitted the observed object generation")
+					t.Errorf("generation = %q, want %d", r.URL.Query().Get("generation"), gcsProviderGeneration)
 				}
 				switch r.Method {
 				case http.MethodGet:
@@ -106,5 +106,17 @@ func verifyGCSRetentionPatch(t *testing.T, request *http.Request) {
 	if err := json.UnmarshalRead(request.Body, &object); err != nil || object.Retention == nil ||
 		object.Retention.Mode != lockedGCSObjectRetention || object.Retention.RetainUntilTime != "2027-01-01T00:00:00Z" {
 		t.Errorf("provider lock payload = %+v, %v", object.Retention, err)
+	}
+}
+
+func TestMissingObjectAttributesCannotProveRetentionOrPublicRead(t *testing.T) {
+	t.Parallel()
+	held, enough, err := observedGCSObjectRetention(GCSObjectRetentionRequest{}, nil)
+	if enough || held.Validate() == nil || !errors.Is(err, core.ErrObjectStoreContract) || !errors.Is(err, core.ErrObjectStoreConflict) {
+		t.Fatalf("missing retention metadata = (%v,%v,%v), want no grant, contract error and conflict", held, enough, err)
+	}
+	metadata, err := publicReadMetadata(GCSObjectPublicReadRequest{}, nil)
+	if metadata.Validate() == nil || !errors.Is(err, core.ErrObjectStoreContract) {
+		t.Fatalf("missing public metadata = (%v,%v), want no metadata and contract error", metadata, err)
 	}
 }

@@ -73,8 +73,8 @@ func TestSyntaxWalkConsumerControlsFutureNativeSyntax(t *testing.T) {
 	t.Parallel()
 	request := sourceFileRequestForTest(t, t.TempDir(), "package sample\nfunc Read(){read();read()}\n")
 	file, err := ParseFile(t.Context(), request)
-	if err != nil {
-		t.Fatal(err)
+	if err != nil || file == nil {
+		t.Fatalf("ParseFile returned (%v, %v), want a syntax tree and nil", file, err)
 	}
 	calls := 0
 	for observation, err := range WalkSyntax(t.Context(), SyntaxWalkRequest{Root: file}) {
@@ -167,8 +167,8 @@ func TestSyntaxWalkRefusesMissingOwnershipAndPreservesNativeCancellation(t *test
 			t.Fatalf("syntax admission refusals=%d,want one", seen)
 		}
 	}
-	if (SyntaxNodeObservation{}).Validate() != core.ErrGoToolchainContract {
-		t.Fatal("missing syntax node accepted")
+	if err := (SyntaxNodeObservation{}).Validate(); !errors.Is(err, core.ErrGoToolchainContract) {
+		t.Fatalf("missing syntax node = %v, want contract error", err)
 	}
 }
 
@@ -252,8 +252,9 @@ func TestSyntaxWalkKeepsNativeMalformedTreePanic(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
 			defer func() {
-				if _, ok := recover().(runtime.Error); !ok {
-					t.Fatal("malformed typed-nil AST did not retain native runtime panic")
+				got := recover()
+				if _, ok := got.(runtime.Error); !ok {
+					t.Fatalf("typed-nil AST panic = %T, want runtime.Error", got)
 				}
 			}()
 			var malformed *ast.FuncDecl

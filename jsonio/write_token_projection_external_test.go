@@ -33,6 +33,9 @@ func TestTokenProjectionBorrowsNativeCursorWithoutChangingSignedBytes(t *testing
 	if err != nil || output.String() != `[0,9007199254740993,18446744073709551615]` {
 		t.Fatalf("token projection = (%q, %v), want exact integer preimage without LF", output.String(), err)
 	}
+	if loan == nil {
+		t.Fatal("token projection loan = nil, want a cursor before testing expiry")
+	}
 	before := bytes.Clone(output.Bytes())
 	if err := loan.Encode(t.Context(), jsonio.Token{Kind: jsonio.TokenNull}); !errors.Is(err, core.ErrJSONContract) || !bytes.Equal(output.Bytes(), before) {
 		t.Fatalf("expired loan = (%q, %v), want unchanged output and refusal", output.String(), err)
@@ -111,11 +114,11 @@ func TestTokenProjectionPreservesCallbackAndAdmissionRefusals(t *testing.T) {
 	}
 	cancelled, cancel := context.WithCancel(t.Context())
 	cancel()
-	err = jsonio.WriteTokenProjection(cancelled, jsonio.TokenProjectionRequest{Destination: &output, Use: func(*jsonio.TokenEncoder) error { t.Fatal("cancelled request invoked projection"); return nil }})
+	err = jsonio.WriteTokenProjection(cancelled, jsonio.TokenProjectionRequest{Destination: &output, Use: func(*jsonio.TokenEncoder) error { t.Fatal("cancelled request calls = 1, want zero"); return nil }})
 	if !errors.Is(err, context.Canceled) || output.Len() != 0 {
 		t.Fatalf("cancelled projection = (%q, %v)", output.String(), err)
 	}
-	for _, request := range []jsonio.TokenProjectionRequest{{}, {Destination: &output}, {Use: func(*jsonio.TokenEncoder) error { t.Fatal("nil destination invoked projection"); return nil }}} {
+	for _, request := range []jsonio.TokenProjectionRequest{{}, {Destination: &output}, {Use: func(*jsonio.TokenEncoder) error { t.Fatal("nil destination calls = 1, want zero"); return nil }}} {
 		if err := jsonio.WriteTokenProjection(t.Context(), request); !errors.Is(err, core.ErrJSONContract) {
 			t.Fatalf("invalid request error = %v", err)
 		}

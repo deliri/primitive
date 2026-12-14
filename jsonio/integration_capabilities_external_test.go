@@ -366,3 +366,24 @@ func FuzzJSONOpenObjectsAndCursorSemanticClosure(f *testing.F) {
 		}
 	})
 }
+
+func TestAbsentCursorPreservesContextErrorPrecedence(t *testing.T) {
+	t.Parallel()
+	var absent *jsonio.TokenDecoder
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	for _, row := range []struct {
+		ctx  context.Context
+		want error
+	}{{t.Context(), core.ErrJSONContract}, {ctx, context.Canceled}} {
+		if got, err := absent.Decode(row.ctx); got != (jsonio.Token{}) || err != row.want {
+			t.Fatalf("nil cursor Decode = (%v, %v), want zero token and %v", got, err, row.want)
+		}
+		if err := absent.SkipValue(row.ctx); err != row.want {
+			t.Fatalf("nil cursor SkipValue = %v, want %v", err, row.want)
+		}
+		if got, err := absent.ReadValue(row.ctx); got != nil || err != row.want {
+			t.Fatalf("nil cursor ReadValue = (%q, %v), want nil and %v", got, err, row.want)
+		}
+	}
+}

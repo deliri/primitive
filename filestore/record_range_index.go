@@ -1,7 +1,6 @@
 package filestore
 
 import (
-	"bufio"
 	"encoding/binary"
 	"errors"
 	"io"
@@ -40,12 +39,12 @@ func ReadRecordRangeIndex(source io.Reader) (lineio.RecordRange, error) {
 	if core.ReaderIsNil(source) {
 		return lineio.RecordRange{}, core.ErrFilestoreContract
 	}
-	if data, buffered, err := bufferedIndexRecord(source, RecordRangeIndexBytes); buffered {
-		if err != nil {
-			return lineio.RecordRange{}, err
+	if data, reader, readErr := bufferedIndexRecord(source, RecordRangeIndexBytes); reader != nil {
+		if readErr != nil {
+			return lineio.RecordRange{}, readErr
 		}
 		record, err := decodeRecordRangeIndex(data)
-		if _, discardErr := source.(*bufio.Reader).Discard(len(data)); discardErr != nil {
+		if _, discardErr := reader.Discard(len(data)); discardErr != nil {
 			return lineio.RecordRange{}, sourceError(discardErr)
 		}
 		return record, err
@@ -58,6 +57,9 @@ func ReadRecordRangeIndex(source io.Reader) (lineio.RecordRange, error) {
 }
 
 func decodeRecordRangeIndex(data []byte) (lineio.RecordRange, error) {
+	if len(data) != RecordRangeIndexBytes {
+		return lineio.RecordRange{}, core.ErrFilestoreContract
+	}
 	offset := binary.BigEndian.Uint64(data[:8])
 	if offset > math.MaxInt64 {
 		return lineio.RecordRange{}, core.ErrFilestoreContract
