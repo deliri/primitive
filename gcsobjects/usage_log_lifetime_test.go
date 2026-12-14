@@ -169,7 +169,7 @@ type usageLifetimeTransport struct {
 
 func (t usageLifetimeTransport) RoundTrip(request *http.Request) (*http.Response, error) {
 	response, err := t.base.RoundTrip(request)
-	if err == nil && request.URL.Query().Get("alt") == "media" {
+	if err == nil && response != nil && request.URL.Query().Get("alt") == "media" {
 		response.Body = usageLifetimeBody{ReadCloser: response.Body, closeErr: t.closeErr, readErr: t.readErr, closes: t.closes}
 	}
 	return response, err
