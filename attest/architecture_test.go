@@ -190,7 +190,6 @@ func TestAttestProductionImportsStayOnApprovedStandardLibraryAndCoreSubstrate(t 
 		"encoding/base64",
 		"encoding/binary",
 		"encoding/hex",
-		"encoding/json/jsontext",
 		"errors",
 		"fmt",
 		"github.com/deliri/primitive/v2026/core",
