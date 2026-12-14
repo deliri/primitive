@@ -116,6 +116,11 @@ func FuzzInspectBuiltArtifactFileSemanticClosure(f *testing.F) {
 
 func seedArtifactInspectionFuzzCorpus(f *testing.F, canonical []byte) {
 	f.Helper()
+	// Start mutation with a complete Mach-O header cut off before its load
+	// commands. The full Darwin arm64 image can take longer than the mutation
+	// window to dispatch. Keep it in the baseline for every binding below.
+	const machHeader64Size = 32
+	f.Add(canonical[:machHeader64Size], inspectionModeExecutable, inspectionBindingExact)
 	f.Add(canonical, inspectionModeExecutable, inspectionBindingExact)
 	f.Add(canonical, inspectionModeReadable, inspectionBindingExact)
 	f.Add(canonical, inspectionModeInaccessible, inspectionBindingExact)
