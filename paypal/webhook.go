@@ -159,8 +159,7 @@ type payPalWebhookVerificationProjection struct {
 	Signature      PayPalTransmissionSignature `json:"transmission_sig"`
 	TransmissionAt PayPalTransmissionTime      `json:"transmission_time"`
 	WebhookID      PayPalWebhookID             `json:"webhook_id"`
-	// doctrine:local-allowed=external-wire
-	WebhookEvent jsontext.Value `json:"webhook_event,omitempty"`
+	WebhookEvent   jsontext.Value              `json:"webhook_event,omitempty"`
 }
 
 func (p payPalWebhookVerificationProjection) Validate() error {
@@ -336,7 +335,6 @@ func (r PayPalWebhookReceiver) verificationProjection(call exchange.SocketServer
 		AuthAlgorithm: authAlgorithm, CertificateURL: certificateURL,
 		TransmissionID: transmissionID, Signature: signature,
 		TransmissionAt: transmissionAt, WebhookID: r.state.webhookID,
-		// doctrine:local-allowed=external-wire
 		WebhookEvent: jsontext.Value(append([]byte(nil), body...)),
 	}
 	return projection, projection.Validate()

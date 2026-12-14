@@ -1,6 +1,10 @@
 package controlwire
 
 import (
+	"bytes"
+	"errors"
+	"io"
+
 	"encoding/json/jsontext"
 	json "encoding/json/v2"
 
@@ -122,9 +126,11 @@ func replayRequestDocument(request RoutedJSONRequest) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	// doctrine:local-allowed=external-wire
-	value := jsontext.Value(document)
-	if value.Kind() != jsontext.KindBeginObject || !value.IsValid() {
+	decoder := jsontext.NewDecoder(bytes.NewBuffer(document))
+	if decoder.PeekKind() != jsontext.KindBeginObject || decoder.SkipValue() != nil {
+		return nil, contractError()
+	}
+	if _, err := decoder.ReadToken(); !errors.Is(err, io.EOF) {
 		return nil, contractError()
 	}
 	return document, nil

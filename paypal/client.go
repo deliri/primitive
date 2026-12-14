@@ -156,11 +156,13 @@ func validateReplay(semantics exchange.RequestSemantics) error {
 	case exchange.ReplaySingleAttempt:
 		return nil
 	case exchange.ReplaySingleAttemptWithIdempotencyKey:
-		if semantics.IdempotencyKey.Validate() == nil && len(semantics.IdempotencyKey.String()) <= core.PayPalRequestIDMaximumBytes {
-			return nil
+		if semantics.IdempotencyKey.Validate() != nil || len(semantics.IdempotencyKey.String()) > core.PayPalRequestIDMaximumBytes {
+			return core.ErrPayPalBinding
 		}
+		return nil
+	default:
+		return core.ErrPayPalBinding
 	}
-	return core.ErrPayPalBinding
 }
 func validURL(value url.URL) bool {
 	endpoint, err := core.ParseHTTPEndpoint(value.String())

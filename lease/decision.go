@@ -235,8 +235,7 @@ type decisionWire struct {
 	Generation *Generation       `json:"generation"`
 	IssuedAt   *temporal.Instant `json:"issued_at"`
 	Outcome    *Outcome          `json:"outcome"`
-	// doctrine:local-allowed=external-wire
-	Body *jsontext.Value `json:"body"`
+	Body       *jsontext.Value   `json:"body"`
 }
 
 func (w decisionWire) Validate() error {
@@ -429,7 +428,6 @@ func (d Decision) MarshalJSON() ([]byte, error) {
 	generation := d.header.Generation
 	issuedAt := d.header.IssuedAt
 	outcome := d.outcome
-	// doctrine:local-allowed=external-wire
 	rawBody := jsontext.Value(body)
 	wire := decisionWire{
 		Revision: &revision, Subject: &subject,

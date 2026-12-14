@@ -19,6 +19,9 @@ func TestRetrievalManifestRouteKeepsTheSignedFamily(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	if path, pathErr := base.Path(); pathErr != nil || path != "/v2026/control/peachfuzz/retrievals" {
+		t.Fatalf("plain retrieval path = (%q, %v), want the unsuffixed retrieval route", path, pathErr)
+	}
 	for raw := range 256 {
 		door := RetrievalManifestDoor(raw)
 		route, err := NewRetrievalManifestRoute(offering, door)
@@ -28,8 +31,8 @@ func TestRetrievalManifestRouteKeepsTheSignedFamily(t *testing.T) {
 		case RetrievalManifestEntries:
 			checkManifestRoute(t, route, err, wantCapability, "/v2026/control/peachfuzz/retrievals/manifest/entries")
 		default:
-			if !errors.Is(err, core.ErrControlWireRoute) || route != (RouteContract{}) {
-				t.Fatalf("door %d = (%+v, %v), want a route refusal", raw, route, err)
+			if !errors.Is(err, core.ErrControlWireRoute) || route != (RouteContract{}) || door.String() != "" {
+				t.Fatalf("door %d = (%+v, %v, %q), want refusal and no suffix", raw, route, err, door.String())
 			}
 		}
 	}

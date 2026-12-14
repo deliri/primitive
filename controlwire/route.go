@@ -211,6 +211,35 @@ const (
 	RetrievalManifestEntries
 )
 
+// String returns the exact path suffix for this selector, or empty text when unset.
+func (d RetrievalManifestDoor) String() string {
+	if !d.IsValid() {
+		return ""
+	}
+	return [...]string{
+		RetrievalManifestReconcile: "/manifest",
+		RetrievalManifestEntries:   "/manifest/entries",
+	}[d]
+}
+
+// IsValid reports whether the selector names a supported manifest operation.
+func (d RetrievalManifestDoor) IsValid() bool {
+	return d == RetrievalManifestReconcile || d == RetrievalManifestEntries
+}
+
+// Validate refuses unknown selectors, including the ordinary route's zero value.
+func (d RetrievalManifestDoor) Validate() error {
+	if !d.IsValid() {
+		return routeError()
+	}
+	return nil
+}
+
+// OffWireEnum identifies this local path selector. Only the route is transmitted.
+func (RetrievalManifestDoor) OffWireEnum() {}
+
+var _ core.OffWireEnum = RetrievalManifestReconcile
+
 // RouteContract derives the path, method, and replay semantics for one
 // control-plane route. Manifest doors use the same signed retrieval family.
 type RouteContract struct {
@@ -231,8 +260,8 @@ func NewRouteContract(offering core.Offering, family RouteFamily) (RouteContract
 // NewRetrievalManifestRoute projects an existing signed retrieval onto one of
 // the two manifest paths. Protocol support and nonce binding remain retrieval.
 func NewRetrievalManifestRoute(offering core.Offering, door RetrievalManifestDoor) (RouteContract, error) {
-	if door != RetrievalManifestReconcile && door != RetrievalManifestEntries {
-		return RouteContract{}, routeError()
+	if err := door.Validate(); err != nil {
+		return RouteContract{}, err
 	}
 	route := RouteContract{offering: offering, family: RouteFamilyRetrievals, manifest: door}
 	if err := route.Validate(); err != nil {
@@ -249,7 +278,7 @@ func (c RouteContract) Validate() error {
 	if err := c.family.Validate(); err != nil {
 		return routeError(err)
 	}
-	if c.manifest != 0 && (c.family != RouteFamilyRetrievals || c.manifest > RetrievalManifestEntries) {
+	if c.manifest != 0 && (c.family != RouteFamilyRetrievals || !c.manifest.IsValid()) {
 		return routeError()
 	}
 	return nil
@@ -260,15 +289,7 @@ func (c RouteContract) Path() (string, error) {
 	if err := c.Validate(); err != nil {
 		return "", err
 	}
-	path := routeControlPrefix + c.offering.String() + c.family.String()
-	switch c.manifest {
-	case RetrievalManifestReconcile:
-		return path + "/manifest", nil
-	case RetrievalManifestEntries:
-		return path + "/manifest/entries", nil
-	default:
-		return path, nil
-	}
+	return routeControlPrefix + c.offering.String() + c.family.String() + c.manifest.String(), nil
 }
 
 // Method projects the exact HTTP method. Every control-plane route submits a

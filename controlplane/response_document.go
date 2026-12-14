@@ -68,7 +68,6 @@ type ResponseDocument[
 	},
 ] struct {
 	// bodyJSON is private, bounded wire data. Accessors decode into fresh typed values.
-	// doctrine:local-allowed=external-wire
 	bodyJSON    []byte
 	commitment  ResponseCommitment
 	attestation attest.Envelope[SigningDomain]
@@ -100,7 +99,6 @@ type VerifiedResponse[
 	},
 ] struct {
 	// Retain authenticated wire bytes, never a caller-mutable product graph.
-	// doctrine:local-allowed=external-wire
 	bodyJSON []byte
 	header   ResponseHeader
 	proof    attest.Verified[SigningDomain]
@@ -109,7 +107,6 @@ type VerifiedResponse[
 type responseCommitmentWire ResponseCommitment
 
 type responseDocumentWire struct {
-	// doctrine:local-allowed=external-wire
 	Body        jsontext.Value                 `json:"body,omitempty"`
 	Header      ResponseHeader                 `json:"header"`
 	Attestation attest.Envelope[SigningDomain] `json:"attestation"`
@@ -313,7 +310,6 @@ func (p ResponseProjection[Body]) MarshalJSON() ([]byte, error) {
 		return nil, jsonError(err)
 	}
 	encoded, err := core.MarshalCanonicalJSONDocument(responseDocumentWire{
-		// doctrine:local-allowed=external-wire
 		Body: jsontext.Value(body), Attestation: p.attestation, Header: p.header,
 	})
 	if err != nil || len(encoded) > core.JSONDocumentMaximumBytes {

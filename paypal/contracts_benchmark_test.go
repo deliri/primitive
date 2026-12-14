@@ -24,7 +24,7 @@ func BenchmarkParseAccessToken(b *testing.B) {
 		parsed++
 	}
 	if parsed == 0 {
-		b.Fatal("ParseAccessToken never ran")
+		b.Fatalf("parsed tokens = %d, want at least one", parsed)
 	}
 }
 

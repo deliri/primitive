@@ -76,8 +76,8 @@ func TestOwnedSignerCopiesLocalMaterialAndInvalidatesEveryHandle(t *testing.T) {
 			}
 			projection := signer.Public().(ed25519.PublicKey)
 			clear(projection)
-			if !bytes.Equal(copy.Public().(ed25519.PublicKey), public) {
-				t.Fatal("public projection altered native identity")
+			if got := copy.Public().(ed25519.PublicKey); !bytes.Equal(got, public) {
+				t.Fatalf("public key after clearing projection = %x, want %x", got, public)
 			}
 			if err := signer.Destroy(); err != nil {
 				t.Fatal(err)
@@ -137,8 +137,8 @@ func TestOwnedSignerRefusesProviderRotationBeforeAndDuringExecution(t *testing.T
 			if got != nil || !errors.Is(err, core.ErrAttestSignerChanged) || !errors.Is(err, core.ErrAttestVerification) {
 				t.Fatalf("provider rotation emitted signature: %t/%v", got != nil, err)
 			}
-			if !bytes.Equal(public, signer.Public().(ed25519.PublicKey)) {
-				t.Fatal("provider rotation rewrote the admitted public identity")
+			if got := signer.Public().(ed25519.PublicKey); !bytes.Equal(public, got) {
+				t.Fatalf("public key after provider rotation = %x, want %x", got, public)
 			}
 		})
 	}

@@ -515,8 +515,9 @@ func (p RegistrationPayload) validateOutcome() error {
 			return consistencyError()
 		}
 		return nil
+	default:
+		return consistencyError()
 	}
-	return consistencyError()
 }
 
 // AttestationDomain returns the response's exact signing namespace.

@@ -43,6 +43,8 @@ func TestReplayCommitmentEmissionLayerTriad(t *testing.T) {
 		{name: "canonical producer retains every request fact", wire: canonical},
 		{name: "neutral absent marshal output cannot create a replay identity", wantErr: core.ErrControlWireContract},
 		{name: "negative JSON null is not a request document", wire: []byte("null"), wantErr: core.ErrControlWireContract},
+		{name: "negative duplicate key cannot earn a commitment", wire: []byte(`{"n":1,"n":2}`), wantErr: core.ErrControlWireContract},
+		{name: "negative malformed suffix is not EOF", wire: append(bytes.Clone(canonical), '!'), wantErr: core.ErrControlWireContract},
 		{name: "negative scalar is not a struct document", wire: []byte("1"), wantErr: core.ErrControlWireContract},
 		{name: "negative truncated object cannot earn a commitment", wire: canonical[:len(canonical)-1], wantErr: core.ErrControlWireContract},
 		{name: "negative trailing second document is not one request", wire: append(bytes.Clone(canonical), canonical...), wantErr: core.ErrControlWireContract},
