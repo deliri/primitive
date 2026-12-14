@@ -83,15 +83,6 @@ func (out *ResourceUsage) observeCPUWindow(ctx context.Context, interval tempora
 	return err
 }
 
-// Linux reports aggregate ticks for the host even when the caller has a
-// narrower affinity mask. Count the online processors in that same read.
-// CPU IDs may have gaps, so the highest ID does not determine the count.
-type linuxCPUSample struct {
-	counters resourceCPUCounters
-	cpus     LogicalCPUCount
-	lastID   uint64
-}
-
 func readResourceCPU(ctx context.Context) (linuxCPUSample, error) {
 	var sample linuxCPUSample
 	if err := resourceFile(ctx, "/proc/stat", sample.observe); err != nil {
@@ -136,11 +127,6 @@ func (s linuxCPUSample) busyUntil(after linuxCPUSample) (uint64, error) {
 		return 0, core.ErrHostFactsObservation
 	}
 	return resourceBusy(s.counters, after.counters, s.cpus)
-}
-
-type linuxMemorySample struct {
-	values [3]uint64
-	seen   [3]bool
 }
 
 func (s *linuxMemorySample) observe(line []byte) error {

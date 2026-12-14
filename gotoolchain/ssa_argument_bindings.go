@@ -125,6 +125,8 @@ type argumentBindingInputs struct {
 	capture ssa.Value
 }
 
+func (argumentBindingInputs) goToolchainInternalFlow() {}
+
 func yieldArgumentBindings(ctx context.Context, inputs argumentBindingInputs, yield func(SSAArgumentBindingObservation, error) bool) {
 	visit := func(operand, selected, local ssa.Value) bool {
 		if err := temporal.Wait(temporal.WaitRequest{Context: ctx}); err != nil {

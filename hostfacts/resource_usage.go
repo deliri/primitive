@@ -276,6 +276,20 @@ func resourceCommand(ctx context.Context, name string, args ...string) ([]byte, 
 
 type resourceCPUCounters struct{ total, idle uint64 }
 
+// Linux reports aggregate ticks for the host even when the caller has a
+// narrower affinity mask. Count the online processors in that same read.
+// CPU IDs may have gaps, so the highest ID does not determine the count.
+type linuxCPUSample struct {
+	counters resourceCPUCounters
+	cpus     LogicalCPUCount
+	lastID   uint64
+}
+
+type linuxMemorySample struct {
+	values [3]uint64
+	seen   [3]bool
+}
+
 func parseResourceCPU(line []byte) (resourceCPUCounters, error) {
 	fields := strings.Fields(string(line))
 	if len(fields) < 9 || fields[0] != "cpu" {

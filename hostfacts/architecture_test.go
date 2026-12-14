@@ -102,6 +102,8 @@ type hostfactsStructInventory struct {
 	ScopeSample               hostfactsKernelFlow[scopeSample]
 	CPUStatFold               hostfactsKernelFlow[cpuStatFold]
 	ResourceCPUCounters       hostfactsKernelFlow[resourceCPUCounters]
+	LinuxCPUSample            hostfactsKernelFlow[linuxCPUSample]
+	LinuxMemorySample         hostfactsKernelFlow[linuxMemorySample]
 	GoBuildVCS                hostfactsObservation[GoBuildVCS]
 	GoBuildMetadata           hostfactsObservation[GoBuildMetadata]
 	GoMemoryLimitRequest      hostfactsIngress[GoMemoryLimitRequest]
