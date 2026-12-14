@@ -1,0 +1,3 @@
+go test fuzz v1
+byte('7')
+[]byte("{\"request\":{\"body_base64\":\"MEMCAQEwMTANBglghkgBZQMEAgEFAAQg47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFUCCDXqyarN/eTlAQH/\",\"digest_sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"nonce\":\"000000000000000035eac9aacdfde4e5\",\"authority\":\"freetsa\"},\"response_sha256\":\"37d253cf405441d35b4bdcce76679cf45de19d136216799c38584a44c7a1f30a\",\"response_bytes\":7}")

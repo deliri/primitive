@@ -3,7 +3,6 @@ package timeproof
 import (
 	"bytes"
 	json "encoding/json/v2"
-	"errors"
 
 	"github.com/deliri/primitive/v2026/core"
 )
@@ -32,17 +31,17 @@ func (s TimestampSource) MarshalJSON() ([]byte, error) {
 
 func (s *TimestampSource) UnmarshalJSON(data []byte) error {
 	if s == nil || len(data) == 0 {
-		return core.ErrTimeProofContract
+		return errorsJSON()
 	}
 	type wire TimestampSource
 	decoded, err := core.DecodeStrictJSONStructure[wire](data, core.ExtensibleJSONLimits())
 	if err != nil {
-		return errors.Join(core.ErrJSONContract, err)
+		return errorsJSON(err)
 	}
 	candidate := TimestampSource(decoded)
 	canonical, err := candidate.MarshalJSON()
 	if err != nil || !bytes.Equal(data, canonical) {
-		return errors.Join(core.ErrJSONContract, err)
+		return errorsJSON(err)
 	}
 	*s = candidate
 	return nil

@@ -45,22 +45,26 @@ func TestTimestampSourceRefusalsPreserveReceiver(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	var absent *TimestampSource
+	if err := absent.UnmarshalJSON(canonical); !errors.Is(err, core.ErrJSONContract) || !errors.Is(err, core.ErrTimeProofContract) {
+		t.Fatalf("nil receiver error = %v, want JSON and timeproof refusal", err)
+	}
 	for _, trial := range []struct {
 		name string
 		data []byte
-		want error
 	}{
-		{"empty", nil, core.ErrTimeProofContract},
-		{"null", []byte("null"), core.ErrJSONContract},
-		{"extra field", append(append([]byte{}, canonical[:len(canonical)-1]...), []byte(`,"verified":true}`)...), core.ErrJSONContract},
-		{"alternate formatting", append([]byte(" "), canonical...), core.ErrJSONContract},
+		{"empty", nil},
+		{"null", []byte("null")},
+		{"extra field", append(append([]byte{}, canonical[:len(canonical)-1]...), []byte(`,"verified":true}`)...)},
+		{"alternate formatting", append([]byte(" "), canonical...)},
 	} {
 		t.Run(trial.name, func(t *testing.T) {
+			t.Parallel()
 			candidate := original
 			err := candidate.UnmarshalJSON(trial.data)
 			observed, marshalErr := candidate.MarshalJSON()
-			if !errors.Is(err, trial.want) || marshalErr != nil || !bytes.Equal(observed, canonical) {
-				t.Fatalf("source refusal changed the existing document: %v, %v", err, marshalErr)
+			if !errors.Is(err, core.ErrTimeProofContract) || !errors.Is(err, core.ErrJSONContract) || marshalErr != nil || !bytes.Equal(observed, canonical) {
+				t.Fatalf("source errors = (%v, %v), receiver unchanged = %t, want JSON and timeproof refusal with original document", err, marshalErr, bytes.Equal(observed, canonical))
 			}
 		})
 	}
