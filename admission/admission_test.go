@@ -3,6 +3,7 @@ package admission
 import (
 	"context"
 	"errors"
+	"fmt"
 	"math"
 	"runtime"
 	"sync/atomic"
@@ -122,9 +123,26 @@ func TestAdmissionNativeTerminalAndCallbackCausesLayerTriad(t *testing.T) {
 	reason := errors.New("owned shutdown reason")
 	cancel(reason)
 	gate := admissionFixture(t, 1)
-	err := gate.WithSlot(ctx, func(context.Context, Observation) error { t.Fatal("cancelled scope executed callback"); return nil })
+	err := gate.WithSlot(ctx, func(context.Context, Observation) error {
+		t.Fatalf("cancelled callback ran with cause %v, want refusal before entry", context.Cause(ctx))
+		return nil
+	})
 	if !errors.Is(err, context.Canceled) || !errors.Is(err, reason) || errors.Is(err, core.ErrAdmissionContract) {
 		t.Fatalf("native context cause = %v, want cancellation+reason without admission identity", err)
+	}
+}
+
+func TestAdmissionRetainsWrappedCancellationCause(t *testing.T) {
+	t.Parallel()
+	ctx, cancel := context.WithCancelCause(t.Context())
+	reason := fmt.Errorf("caller stopped: %w", context.Canceled)
+	cancel(reason)
+	err := admissionFixture(t, 1).WithSlot(ctx, func(context.Context, Observation) error {
+		t.Fatalf("callback ran after %v, want refusal before entry", reason)
+		return nil
+	})
+	if !errors.Is(err, reason) || !errors.Is(err, context.Canceled) {
+		t.Fatalf("admission error = %v, want original wrapped cause %v and cancellation", err, reason)
 	}
 }
 
@@ -146,10 +164,13 @@ func TestAdmissionNativeConcurrentCapacityAndCancellationLayerTriad(t *testing.T
 		cancel()
 		for joined < 8 {
 			select {
-			case <-done:
+			case err := <-done:
 				joined++
+				if !errors.Is(err, context.Canceled) {
+					t.Errorf("cleanup callback error = %v, want cancellation", err)
+				}
 			case <-time.After(10 * time.Second):
-				t.Error("owned native scope did not join")
+				t.Errorf("cleanup joined %d callbacks, want 8", joined)
 				return
 			}
 		}
@@ -161,7 +182,7 @@ func TestAdmissionNativeConcurrentCapacityAndCancellationLayerTriad(t *testing.T
 				t.Fatalf("reservation = %+v, want admitted<=8", o)
 			}
 		case <-time.After(10 * time.Second):
-			t.Fatal("native callbacks failed to enter")
+			t.Fatalf("callbacks in use = %d, want all 8 entered", gate.used.Load())
 		}
 	}
 	if gate.used.Load() != 8 {
@@ -176,9 +197,12 @@ func TestAdmissionNativeConcurrentCapacityAndCancellationLayerTriad(t *testing.T
 		}
 		cancel()
 		select {
-		case <-refused:
+		case err := <-refused:
+			if !errors.Is(err, core.ErrAdmissionCapacity) && !errors.Is(err, context.Canceled) {
+				t.Errorf("cleanup refusal error = %v, want capacity or cancellation", err)
+			}
 		case <-time.After(10 * time.Second):
-			t.Error("refused native scope did not join")
+			t.Errorf("refusal still pending after cancellation, callbacks = %d, want immediate result", refusedCalls.Load())
 		}
 	}()
 	go func() {
@@ -191,7 +215,7 @@ func TestAdmissionNativeConcurrentCapacityAndCancellationLayerTriad(t *testing.T
 			t.Fatalf("full admission/error/calls = %v/%d, want capacity-only/0", err, refusedCalls.Load())
 		}
 	case <-time.After(10 * time.Second):
-		t.Fatal("full admission queued instead of refusing")
+		t.Fatalf("full gate still waiting with %d slots in use, want immediate refusal", gate.used.Load())
 	}
 	cancel()
 	for joined < 8 {
@@ -202,7 +226,7 @@ func TestAdmissionNativeConcurrentCapacityAndCancellationLayerTriad(t *testing.T
 				t.Errorf("cancelled callback error = %v, want native cancellation", err)
 			}
 		case <-time.After(10 * time.Second):
-			t.Fatal("cancelled scope did not join")
+			t.Fatalf("joined %d cancelled callbacks, want 8", joined)
 		}
 	}
 	if gate.used.Load() != 0 {
@@ -243,7 +267,7 @@ func TestAdmissionNativePanicAndGoexitRelease(t *testing.T) {
 	select {
 	case <-done:
 	case <-time.After(10 * time.Second):
-		t.Fatal("Goexit scope did not join")
+		t.Fatalf("Goexit scope still waiting with %d held slots, want completion", gate.used.Load())
 	}
 	if err := gate.WithSlot(t.Context(), func(context.Context, Observation) error { return nil }); err != nil || gate.used.Load() != 0 {
 		t.Fatalf("reuse after Goexit/error/count = %v/%d, want nil/0", err, gate.used.Load())

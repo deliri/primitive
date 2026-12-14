@@ -1,6 +1,7 @@
 package capabilities
 
 import (
+	"fmt"
 	"go/importer"
 	"go/token"
 	"go/types"
@@ -92,5 +93,9 @@ func installedPackage(t testing.TB, path string) (*types.Package, error) {
 		}
 		return os.Open(strings.TrimSpace(string(export)))
 	}
-	return importer.ForCompiler(token.NewFileSet(), "gc", lookup).Import(path)
+	reader := importer.ForCompiler(token.NewFileSet(), "gc", lookup)
+	if reader == nil {
+		return nil, fmt.Errorf("gc importer unavailable for %s", path)
+	}
+	return reader.Import(path)
 }

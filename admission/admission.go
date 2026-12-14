@@ -131,9 +131,11 @@ func (g *Gate) runReserved(ctx context.Context, operation func(context.Context, 
 // Source: https://pkg.go.dev/context#Cause
 func usableContext(ctx context.Context) error {
 	err := contextstate.Validate(ctx)
-	if err == context.Canceled || err == context.DeadlineExceeded {
+	if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
 		cause := context.Cause(ctx)
-		if cause != nil && cause != err {
+		// A caller may wrap cancellation with a more specific reason.
+		// Preserve that reason unless the native error already carries it.
+		if cause != nil && !errors.Is(err, cause) {
 			return errors.Join(err, cause)
 		}
 	}

@@ -260,7 +260,7 @@ func TestNativeHTTPStreamsConserveBytesAcrossWorkingWindows(t *testing.T) {
 				select {
 				case observation = <-facts:
 				case <-time.After(testBackstop):
-					t.Fatal("native HTTP handler did not finish, want joined observation")
+					t.Fatalf("no handler observation after %v for %d bytes, want completion", testBackstop, extent)
 				}
 				if err != nil || observation.cause != nil || source.read != extent || observation.received != extent || sink.written != extent || result.Stream.Metadata.Bytes.Uint64() != uint64(extent) || result.Stream.Metadata.Attempts != 1 {
 					t.Fatalf("native stream = error:%v server:%v source:%d received:%d sink:%d metadata:%v, want %d conserved bytes and one attempt", err, observation.cause, source.read, observation.received, sink.written, result.Stream.Metadata, extent)
@@ -271,10 +271,10 @@ func TestNativeHTTPStreamsConserveBytesAcrossWorkingWindows(t *testing.T) {
 				}
 				if route.Provider == ai.OpenAI {
 					if observation.authorization != "Bearer sk-native-test" || observation.key != "" || observation.version != "" {
-						t.Fatal("OpenAI headers differ, want only owned bearer authentication")
+						t.Fatalf("OpenAI bearer match=%t, key present=%t, version present=%t, want only matching bearer", observation.authorization == "Bearer sk-native-test", observation.key != "", observation.version != "")
 					}
 				} else if observation.authorization != "" || observation.key != "sk-native-test" || observation.version != core.AIAnthropicVersion {
-					t.Fatal("Claude headers differ, want owned key and documented version")
+					t.Fatalf("Claude authorization present=%t, key match=%t, version match=%t, want only matching key and version", observation.authorization != "", observation.key == "sk-native-test", observation.version == core.AIAnthropicVersion)
 				}
 				if sink.maximum > len(request.Stream.Buffer) || source.maximum > 32768 {
 					t.Fatalf("working windows = source:%d sink:%d, want fixed windows while extent grows", source.maximum, sink.maximum)
@@ -293,8 +293,12 @@ func nativeClient(t testing.TB, server *httptest.Server, provider ai.Provider) a
 	if addressErr != nil {
 		t.Fatalf("native TLS address error = %v, want nil", addressErr)
 	}
-	transport.TLSClientConfig = transport.TLSClientConfig.Clone()
-	transport.TLSClientConfig.ServerName = host
+	config := transport.TLSClientConfig.Clone()
+	if config == nil {
+		t.Fatalf("native TLS fixture configuration = %v, want trust for the test server", config)
+	}
+	config.ServerName = host
+	transport.TLSClientConfig = config
 	transport.DialContext = func(ctx context.Context, network, _ string) (net.Conn, error) {
 		return (&net.Dialer{}).DialContext(ctx, network, server.Listener.Addr().String())
 	}
