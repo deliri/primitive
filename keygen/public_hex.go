@@ -47,7 +47,7 @@ func ReadPublicKeyHex(ctx context.Context, request PublicKeyHexReadRequest) (cor
 			}
 			continue
 		}
-		if trailing || width != 1 || value > 127 || count == len(text) {
+		if trailing || width != 1 || value < 0 || value > 127 || count == len(text) {
 			return core.Ed25519PublicKey{}, core.ErrKeygenPublicKeyText
 		}
 		text[count] = byte(value)

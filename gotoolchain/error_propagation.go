@@ -7,6 +7,7 @@ import (
 	"go/constant"
 	"go/token"
 	"go/types"
+	"slices"
 	"sort"
 
 	pc "github.com/deliri/primitive/v2026/core"
@@ -62,10 +63,8 @@ func (v SSAUnitView) errorAnalysis(ctx context.Context, analysis PackageAnalysis
 	if analysis.Incomplete {
 		return pc.ErrGoToolchainOutput
 	}
-	for _, unit := range analysis.Units {
-		if unit == v.Source {
-			return nil
-		}
+	if slices.Contains(analysis.Units, v.Source) {
+		return nil
 	}
 	return pc.ErrGoToolchainContract
 }
@@ -412,10 +411,19 @@ func errorSameValue(value, origin ssa.Value) bool {
 		}
 		switch converted := value.(type) {
 		case *ssa.ChangeType:
+			if converted == nil {
+				return false
+			}
 			value = converted.X
 		case *ssa.ChangeInterface:
+			if converted == nil {
+				return false
+			}
 			value = converted.X
 		case *ssa.MakeInterface:
+			if converted == nil {
+				return false
+			}
 			value = converted.X
 		default:
 			return false

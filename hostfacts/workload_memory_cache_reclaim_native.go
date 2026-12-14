@@ -138,11 +138,14 @@ func cgroupCacheField(data []byte, name string) (uint64, error) {
 		if len(fields) == 0 || fields[0] != name {
 			continue
 		}
-		if found || len(fields) != 2 {
+		// Fields identifies the requested key even on malformed or duplicate
+		// rows. Parse the original value so it cannot hide extra whitespace.
+		valueText, separated := strings.CutPrefix(line, name+" ")
+		if found || !separated {
 			return 0, core.ErrHostFactsObservation
 		}
-		number, err := strconv.ParseUint(fields[1], 10, 64)
-		if err != nil || strconv.FormatUint(number, 10) != fields[1] {
+		number, err := strconv.ParseUint(valueText, 10, 64)
+		if err != nil || strconv.FormatUint(number, 10) != valueText {
 			return 0, core.ErrHostFactsObservation
 		}
 		value, found = number, true

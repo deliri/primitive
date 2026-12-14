@@ -113,7 +113,11 @@ func DecodeProjectionRecord[Document any](ctx context.Context, request Projectio
 		result.Value, result.DecodeError, result.Syntax = zero, nil, RecordSyntaxBlank
 		result.ContentBytes, err = core.NewByteLength(0)
 	} else {
-		result.ContentBytes, err = core.NewByteLength(uint64(capture.last - capture.first))
+		size, sizeErr := core.CheckedUint64FromInt64(capture.last - capture.first)
+		if sizeErr != nil {
+			return ProjectionRecord[Document]{}, errors.Join(core.ErrJSONContract, sizeErr)
+		}
+		result.ContentBytes, err = core.NewByteLength(size)
 		result.Syntax = RecordSyntaxComplete
 		if result.DecodeError != nil {
 			result.Syntax = RecordSyntaxUninspected
@@ -189,11 +193,11 @@ func projectionRecordSyntax(ctx context.Context, request ProjectionRecordRequest
 	if err != nil || expectedBytes != record.Bytes {
 		return nil, errors.Join(core.ErrJSONContract, err)
 	}
-	length, err := record.Bytes.Int64()
+	offset, length, err := record.Coordinates()
 	if err != nil {
 		return nil, err
 	}
-	source := projectionRecordReplay{ctx: ctx, source: io.NewSectionReader(request.SyntaxSource, int64(record.Offset), length)}
+	source := projectionRecordReplay{ctx: ctx, source: io.NewSectionReader(request.SyntaxSource, offset, length)}
 	digest := core.NewDigestWriter()
 	stream := io.TeeReader(&source, digest)
 	cursor, err := NewTokenDecoder(TokenRequest{Source: stream, NestingDepthMaximum: core.JSONNestingDepthMaximum})

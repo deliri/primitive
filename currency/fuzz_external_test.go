@@ -222,7 +222,7 @@ func FuzzCodeJSONAgainstIndependentStringTokenOracle(f *testing.F) {
 		[]byte(`"cad"`),
 		[]byte(`"ZZZ"`),
 		[]byte(`"CAD`),
-		[]byte{0xff},
+		{0xff},
 		append(append([]byte(nil), canonical...), canonical...),
 	} {
 		f.Add(hostile)

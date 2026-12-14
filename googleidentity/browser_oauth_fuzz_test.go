@@ -21,8 +21,8 @@ func FuzzBrowserOAuthSignedTokenSemanticClosure(f *testing.F) {
 		f.Fatal(err)
 	}
 	claims := browserClaimsSeed()
-	claims.Picture = browserString(picture.String())
-	claims.Name, claims.GivenName, claims.FamilyName = browserString(name.String()), browserString("Ada"), browserString("Lovelace")
+	claims.Picture = new(picture.String())
+	claims.Name, claims.GivenName, claims.FamilyName = new(name.String()), new("Ada"), new("Lovelace")
 	seed := signBrowserFixture(f, claims, false)
 	parts := strings.Split(seed, ".")
 	for index, part := range parts {

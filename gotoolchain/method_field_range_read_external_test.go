@@ -58,7 +58,7 @@ func TestMethodFieldReadReturnedIteratorBindings(t *testing.T) {
 	forms := [...]string{"value receiver", "free helper", "method expression", "pointer receiver", "converted receiver"}
 	origins := [...]string{"actual receiver", "foreign value", "shadowed receiver", "discarded iterator", "untaken range"}
 	fields := [...]string{"read field", "unread sibling"}
-	for mode := uint8(0); mode < 50; mode++ {
+	for mode := range uint8(50) {
 		t.Run(forms[mode/10]+"/"+origins[(mode/2)%5]+"/"+fields[mode%2], func(t *testing.T) {
 			t.Parallel()
 			nativeRangeFieldReadCase(t, mode)

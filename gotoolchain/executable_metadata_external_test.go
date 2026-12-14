@@ -17,18 +17,13 @@ import (
 	"github.com/deliri/primitive/v2026/gotoolchain"
 )
 
-func metadataArtifactPath(t testing.TB, name string) string {
-	t.Helper()
-	path, present := os.LookupEnv(name)
-	if !present || path == "" {
-		t.Fatalf("metadata fixture %s = %q/present %v, want an explicitly retained native Go artifact", name, path, present)
-	}
-	return path
-}
+// Metadata fixtures are retained compiler outputs. Witness deliberately
+// restricts the environment inherited by test binaries. See testdata/metadata.
+const metadataDirectory = "../.artifacts/metadata"
 
 func metadataArtifactBytes(t testing.TB) []byte {
 	t.Helper()
-	data, err := os.ReadFile(metadataArtifactPath(t, "PRIMITIVE_METADATA_LINUX"))
+	data, err := os.ReadFile(filepath.Join(metadataDirectory, "linux-amd64"))
 	if err != nil {
 		t.Fatalf("ReadFile(metadata fixture) error = %v, want nil", err)
 	}
@@ -56,13 +51,13 @@ func sameNativeModule(left, right debug.Module) bool {
 
 func TestExecutableMetadataNativeLayerTriad(t *testing.T) {
 	t.Parallel()
-	for _, fixture := range []struct{ name, variable, goos, goarch string }{
-		{name: "Linux AMD64 native metadata", variable: "PRIMITIVE_METADATA_LINUX", goos: "linux", goarch: "amd64"},
-		{name: "Darwin ARM64 native metadata", variable: "PRIMITIVE_METADATA_DARWIN", goos: "darwin", goarch: "arm64"},
+	for _, fixture := range []struct{ name, goos, goarch string }{
+		{name: "Linux AMD64 native metadata", goos: "linux", goarch: "amd64"},
+		{name: "Darwin ARM64 native metadata", goos: "darwin", goarch: "arm64"},
 	} {
 		t.Run(fixture.name, func(t *testing.T) {
 			t.Parallel()
-			file, err := os.Open(metadataArtifactPath(t, fixture.variable))
+			file, err := os.Open(filepath.Join(metadataDirectory, fixture.goos+"-"+fixture.goarch))
 			if err != nil {
 				t.Fatalf("Open(native artifact) error = %v, want nil", err)
 			}
@@ -77,7 +72,7 @@ func TestExecutableMetadataNativeLayerTriad(t *testing.T) {
 
 	t.Run("local replacement remains an observed fact", func(t *testing.T) {
 		t.Parallel()
-		file, err := os.Open(metadataArtifactPath(t, "PRIMITIVE_METADATA_REPLACED"))
+		file, err := os.Open(filepath.Join(metadataDirectory, "replaced"))
 		if err != nil {
 			t.Fatalf("Open(replaced artifact) error = %v, want nil", err)
 		}

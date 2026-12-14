@@ -124,10 +124,8 @@ func (w messageHeaderWire) inboxCandidate(header MessageHeader, mailbox core.OAu
 		!slices.Contains(w.Labels, labelInbox) || slices.Contains(w.Labels, labelSpam) || slices.Contains(w.Labels, labelTrash) {
 		return nil
 	}
-	for _, h := range w.Payload.Headers {
-		if bulkInboxHeader(h) {
-			return nil
-		}
+	if slices.ContainsFunc(w.Payload.Headers, bulkInboxHeader) {
+		return nil
 	}
 	return &InboxCandidateMetadata{SenderName: header.SenderName}
 }

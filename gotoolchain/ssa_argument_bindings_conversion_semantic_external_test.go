@@ -106,7 +106,7 @@ func nativeConvertedBindingMode(t testing.TB, directory string, mode uint8) {
 }
 func TestSSAArgumentBindingsConvertedFiniteSemanticDomain(t *testing.T) {
 	t.Parallel()
-	for mode := uint8(0); mode < 9; mode++ {
+	for mode := range uint8(9) {
 		t.Run(fmt.Sprintf("source%d_damage%d", mode%3, mode/3), func(t *testing.T) { t.Parallel(); nativeConvertedBindingMode(t, t.TempDir(), mode) })
 	}
 }

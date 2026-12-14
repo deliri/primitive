@@ -205,10 +205,7 @@ func FuzzImageBlobDestinationSemanticBound(f *testing.F) {
 		}
 		var destination bytes.Buffer
 		writer := imageBlobDestination{writer: &destination, remaining: uint64(ceiling)}
-		position := int(split)
-		if position > len(data) {
-			position = len(data)
-		}
+		position := min(int(split), len(data))
 		for _, part := range [][]byte{data[:position], data[position:]} {
 			before := destination.Len()
 			n, err := writer.Write(part)

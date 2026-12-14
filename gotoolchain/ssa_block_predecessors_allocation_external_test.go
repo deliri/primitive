@@ -17,7 +17,7 @@ import (
 func nativePredecessorFanInSource(population int) string {
 	var source strings.Builder
 	source.WriteString(`package sample;func work(){};func finish(){};func Entry(choice int){switch choice{`)
-	for index := 0; index < population; index++ {
+	for index := range population {
 		fmt.Fprintf(&source, `case %d:work();`, index)
 	}
 	source.WriteString(`};finish()}`)

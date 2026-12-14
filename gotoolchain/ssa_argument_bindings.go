@@ -5,6 +5,7 @@ import (
 	"errors"
 	"go/types"
 	"iter"
+	"slices"
 
 	"github.com/deliri/primitive/v2026/core"
 	"github.com/deliri/primitive/v2026/temporal"
@@ -118,7 +119,7 @@ func (v SSAUnitView) argumentBindings(ctx context.Context, r SSAArgumentBindings
 			refuse(validationErr)
 			return
 		}
-		for lane := 0; lane < 2; lane++ {
+		for lane := range 2 {
 			width := len(bindings)
 			if lane == 1 {
 				width = len(common.Args)
@@ -197,13 +198,7 @@ func (v SSAUnitView) argumentBindingFunctionOwned(fn *ssa.Function) bool {
 		if parent == nil {
 			return false
 		}
-		present := false
-		for _, child := range parent.AnonFuncs {
-			if child == fn {
-				present = true
-				break
-			}
-		}
+		present := slices.Contains(parent.AnonFuncs, fn)
 		if !present {
 			return false
 		}
@@ -248,7 +243,7 @@ func (v SSAUnitView) validateArgumentBindingOperands(ctx context.Context, call *
 	if closure != nil {
 		captures = closure.Bindings
 	}
-	for lane := 0; lane < 2; lane++ {
+	for lane := range 2 {
 		width := len(captures)
 		if lane == 1 {
 			width = len(call.Common().Args)

@@ -58,7 +58,13 @@ func handoffFunctionCoreSelectors(t *testing.T, function any) []string {
 	file, _ := compiled.FileLine(compiled.Entry())
 	name := compiled.Name()
 	name = name[strings.LastIndexByte(name, '.')+1:]
-	absolute, err := core.ParseAbsolutePath(filepath.Dir(file))
+	// A -trimpath binary reports an import path. All bound classifiers
+	// and the model belong to this package, whose tests run in its directory.
+	directory, err := filepath.Abs(".")
+	if err != nil {
+		t.Fatal(err)
+	}
+	absolute, err := core.ParseAbsolutePath(directory)
 	if err != nil {
 		t.Fatal(err)
 	}

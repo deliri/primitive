@@ -46,6 +46,9 @@ func TestEventAlertsExhaustiveLeadAndCardinality(t *testing.T) {
 		for index := 1; index < count && count <= 5; index++ {
 			for prior := 0; prior < index; prior++ {
 				duplicate := slices.Clone(alerts)
+				if len(duplicate) != count {
+					t.Fatalf("cloned alerts = %d, want %d", len(duplicate), count)
+				}
 				duplicate[index] = duplicate[prior]
 				if err := duplicate.Validate(); !errors.Is(err, core.ErrTimeMatchContract) {
 					t.Fatalf("duplicate positions %d/%d of%d error=%v, want contract refusal", prior, index, count, err)

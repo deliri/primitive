@@ -5,6 +5,7 @@ import (
 	"errors"
 	"iter"
 	"reflect"
+	"slices"
 
 	"github.com/deliri/primitive/v2026/core"
 	"github.com/deliri/primitive/v2026/temporal"
@@ -86,10 +87,8 @@ func (v SSAUnitView) referrerInstructionMembership(instruction ssa.Instruction) 
 	if block.Index < 0 || block.Index >= len(fn.Blocks) || fn.Blocks[block.Index] != block {
 		return core.ErrGoToolchainOutput
 	}
-	for _, candidate := range block.Instrs {
-		if candidate == instruction {
-			return nil
-		}
+	if slices.Contains(block.Instrs, instruction) {
+		return nil
 	}
 	return core.ErrGoToolchainContract
 }

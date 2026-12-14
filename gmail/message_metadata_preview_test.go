@@ -45,14 +45,12 @@ func TestGmailExactMetadataReturnsBoundedSnippet(t *testing.T) {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()
 			wire := messageMetadataWire{
-				messageHeaderWire: messageHeaderWire{
-					ID: fixtureMessage, Thread: fixtureThread, Date: "1795708800000", Labels: []labelWire{labelInbox},
-					Payload: metadataWire{Headers: []headerWire{
-						{Name: "From", Value: "=?utf-8?q?=C3=89lodie_Example?= <sender@example.invalid>"},
-						{Name: "To", Value: fixtureMailbox},
-						{Name: "Message-ID", Value: "<parent@example.invalid>"},
-					}},
-				},
+				ID: fixtureMessage, Thread: fixtureThread, Date: "1795708800000", Labels: []labelWire{labelInbox},
+				Payload: metadataWire{Headers: []headerWire{
+					{Name: "From", Value: "=?utf-8?q?=C3=89lodie_Example?= <sender@example.invalid>"},
+					{Name: "To", Value: fixtureMailbox},
+					{Name: "Message-ID", Value: "<parent@example.invalid>"},
+				}},
 				Snippet: row.raw,
 			}
 			raw := encodeFixture(t, wire)

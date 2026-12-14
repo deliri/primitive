@@ -70,7 +70,8 @@ func inspectContentFile(request ContentIndexInspectionRequest) (int64, error) {
 	if err != nil {
 		return 0, errors.Join(core.ErrFilestoreContract, err)
 	}
-	if !info.Mode().IsRegular() || info.Size() != expectedExtent {
+	// A partial record in the admitted extent is malformed even before reading.
+	if !info.Mode().IsRegular() || info.Size() != expectedExtent || expectedExtent%ContentIndexRecordBytes != 0 {
 		return 0, core.ErrFilestoreContract
 	}
 	return expectedExtent, nil

@@ -171,6 +171,9 @@ func TestArgon2idVerificationLayerTriad(t *testing.T) {
 	}
 	t.Cleanup(func() { clear(key) })
 	foreign := bytes.Clone(key)
+	if len(key) == 0 || len(foreign) != len(key) {
+		t.Fatalf("derived key and copy lengths = %d and %d, want equal nonzero lengths", len(key), len(foreign))
+	}
 	foreign[0] ^= 1
 	for _, tc := range []struct {
 		name    string

@@ -312,6 +312,7 @@ var (
 	_ core.Validatable              = UpgradeVerification{}
 	_ core.Validatable              = VerifiedUpgrade{}
 
+	_ core.ValidatedJSONMarshaler = CertificateUpgradeDeliveryProjection{}
 	_ core.ValidatedJSONMarshaler = UpdateRequestDocument{}
 	_ core.ValidatedJSONMarshaler = UpgradeRequestDocument{}
 	_ core.ValidatedJSONMarshaler = UpgradeDeliveryProjection{}

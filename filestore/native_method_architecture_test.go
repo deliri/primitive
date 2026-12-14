@@ -2,6 +2,7 @@ package filestore
 
 import (
 	"go/ast"
+	"slices"
 	"strconv"
 )
 
@@ -10,10 +11,8 @@ import (
 // name or an unused native field cannot grant custody. Runtime contracts prove
 // conservation, refusal and cleanup separately; this scan does not claim them.
 func delegatesOwnedGoFileMethod(files []productionFile, method *ast.FuncDecl, effect string, visited []*ast.FuncDecl) bool {
-	for _, seen := range visited {
-		if seen == method {
-			return false
-		}
+	if slices.Contains(visited, method) {
+		return false
 	}
 	visited = append(visited, method)
 	if method.Recv == nil || len(method.Recv.List) != 1 || len(method.Recv.List[0].Names) != 1 {

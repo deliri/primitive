@@ -48,7 +48,8 @@ func (o SSAExpressionCallObservation) Validate() error {
 	if err != nil {
 		return err
 	}
-	if o.ResultIndex >= uint64(signature.Results().Len()) {
+	index, err := core.CheckedIntFromUint64(o.ResultIndex)
+	if err != nil || index >= signature.Results().Len() {
 		return core.ErrGoToolchainOutput
 	}
 	return nil
@@ -144,6 +145,9 @@ func (v SSAUnitView) valueExpressionCall(ctx context.Context, value ssa.Value) (
 		call, ok = loan.Tuple.(*ssa.Call)
 		if !ok {
 			return SSAExpressionCallObservation{}, nil
+		}
+		if loan.Index < 0 {
+			return SSAExpressionCallObservation{}, core.ErrGoToolchainOutput
 		}
 		index = uint64(loan.Index)
 	}

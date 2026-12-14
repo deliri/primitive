@@ -377,7 +377,7 @@ var _ core.OffWireEnum = ZoneAnalyticsObserved
 
 func TestZoneAnalyticsOutcomeCompleteDomain(t *testing.T) {
 	t.Parallel()
-	for raw := 0; raw < 256; raw++ {
+	for raw := range 256 {
 		t.Run(strconv.Itoa(raw), func(t *testing.T) {
 			t.Parallel()
 			got := ZoneAnalyticsOutcome(raw)

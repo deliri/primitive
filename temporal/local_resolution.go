@@ -1,6 +1,7 @@
 package temporal
 
 import (
+	"math"
 	"time"
 
 	"github.com/deliri/primitive/v2026/core"
@@ -34,6 +35,9 @@ func (r LocalTimeRequest) ResolveUnique() (LocalTimeResolution, error) {
 	var exactOffset UTCOffsetSeconds
 	found := false
 	err := r.Location.walkNativeCivilZonePeriods(earliest, latest, func(start, end time.Time, offset int) error {
+		if offset < math.MinInt32 || offset > math.MaxInt32 {
+			return overflowError("local offset exceeds signed 32-bit seconds")
+		}
 		candidate := wall.Add(-time.Duration(offset) * time.Second)
 		if candidate.Before(start) || !candidate.Before(end) {
 			return nil

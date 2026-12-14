@@ -161,7 +161,7 @@ func TestQueryEmulatorAdmissionStopAndCauses(t *testing.T) {
 			client, costs := nativeClient(t, grpc.WithChainStreamInterceptor(observed.stream))
 			collection := client.Collection("query-exits").Doc(strings.ReplaceAll(t.Name(), "/", "-")).Collection("items")
 			if !row.empty {
-				for i := 0; i < 3; i++ {
+				for i := range 3 {
 					record := nativeRecord{Owner: "owner", Value: int64(i)}
 					if row.invalidRecord {
 						record.Owner = ""
@@ -282,7 +282,7 @@ func TestQueryRefusesBeforeNativeEffects(t *testing.T) {
 
 func TestQueryVisitDecisionExhaustive(t *testing.T) {
 	t.Parallel()
-	for i := 0; i < 256; i++ {
+	for i := range 256 {
 		d := QueryVisitDecision(i)
 		err := d.Validate()
 		want := d == QueryContinue || d == QueryStop
@@ -476,7 +476,7 @@ func TestQueryJoinedExhaustionCannotHideProviderCause(t *testing.T) {
 
 func TestOffWireFirestoreEnumMethodContracts(t *testing.T) {
 	t.Parallel()
-	for value := 0; value < 256; value++ {
+	for value := range 256 {
 		mode := TransactionMode(value)
 		decision := QueryVisitDecision(value)
 		wantMode := "unknown"
@@ -624,10 +624,8 @@ func queryHasLiteralContractCause(err error) bool {
 		return identity == core.ErrFirestoreDocumentsContract
 	}
 	if joined, ok := err.(interface{ Unwrap() []error }); ok {
-		for _, cause := range joined.Unwrap() {
-			if queryHasLiteralContractCause(cause) {
-				return true
-			}
+		if slices.ContainsFunc(joined.Unwrap(), queryHasLiteralContractCause) {
+			return true
 		}
 	}
 	return false

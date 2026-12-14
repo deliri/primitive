@@ -23,6 +23,12 @@ type nativeSystemdPathProperty struct {
 
 func TestCompiledSystemdPathsMatchNativeBusProperties(t *testing.T) {
 	t.Parallel()
+	// Witness starts tests with a clean environment. Give only the native
+	// systemd clients access to the invoking user's runtime directory.
+	run := func(cmd *exec.Cmd) ([]byte, error) {
+		cmd.Env = append(cmd.Environ(), fmt.Sprintf("XDG_RUNTIME_DIR=/run/user/%d", os.Getuid()))
+		return cmd.CombinedOutput()
+	}
 	spellings := [...]string{"root space", "two  spaces", `quote"path`, `single'path`, `back\slash`, `mixed "\ path`, "東京 space", "path\twith\ttabs"}
 	for index := range 64 {
 		t.Run(fmt.Sprint(index), func(t *testing.T) {
@@ -50,12 +56,12 @@ func TestCompiledSystemdPathsMatchNativeBusProperties(t *testing.T) {
 			// The native manager must parse the actual compiled argv. This proof
 			// observes its path properties; process namespace availability is a
 			// separate execution contract, not approximated by a Go unquote helper.
-			output, err := exec.CommandContext(t.Context(), "systemd-run", nativeArgs...).CombinedOutput()
+			output, err := run(exec.CommandContext(t.Context(), "systemd-run", nativeArgs...))
 			if err != nil {
 				t.Fatalf("native systemd admission: %v: %s", err, output)
 			}
 			defer func() {
-				output, err := exec.Command("systemctl", "--user", "stop", unit).CombinedOutput()
+				output, err := run(exec.Command("systemctl", "--user", "stop", unit))
 				if err != nil {
 					t.Errorf("native unit cleanup: %v: %s", err, output)
 				}
@@ -69,7 +75,7 @@ func TestCompiledSystemdPathsMatchNativeBusProperties(t *testing.T) {
 				{name: "ReadWritePaths", paths: []string{capability.Execution.Workspace.Root.String()}},
 				{name: "InaccessiblePaths", paths: []string{capability.Execution.Subject.ControlSocket.String(), capability.Execution.Subject.HostCredentials.String(), capability.Execution.Subject.SigningState.String(), capability.Execution.Subject.ExecutableState.String()}},
 			} {
-				output, err := exec.CommandContext(t.Context(), "busctl", "--user", "--json=short", "get-property", "org.freedesktop.systemd1", object, "org.freedesktop.systemd1.Service", property.name).CombinedOutput()
+				output, err := run(exec.CommandContext(t.Context(), "busctl", "--user", "--json=short", "get-property", "org.freedesktop.systemd1", object, "org.freedesktop.systemd1.Service", property.name))
 				if err != nil {
 					t.Fatalf("native bus observation: %v: %s", err, output)
 				}

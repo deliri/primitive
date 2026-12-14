@@ -13,18 +13,20 @@ import (
 	"github.com/deliri/primitive/v2026/core"
 )
 
-// attestExternalJSONDoorInventory is compiler-visible: changing either public
+// attestExternalJSONDoorInventory is compiler-visible: changing a public
 // JSON receiver breaks this test package before the AST ratchet can even run.
 // Envelope uses the package's self-referential test domain so the generic
 // method expression has the exact production signature.
 type attestExternalJSONDoorInventory struct {
-	Envelope  func(*Envelope[internalTestDomain], []byte) error
-	Signature func(*Signature, []byte) error
+	MLDSA87Signature func(*MLDSA87Signature, []byte) error
+	Envelope         func(*Envelope[internalTestDomain], []byte) error
+	Signature        func(*Signature, []byte) error
 }
 
 var attestExternalJSONDoors = attestExternalJSONDoorInventory{
-	Envelope:  (*Envelope[internalTestDomain]).UnmarshalJSON,
-	Signature: (*Signature).UnmarshalJSON,
+	MLDSA87Signature: (*MLDSA87Signature).UnmarshalJSON,
+	Envelope:         (*Envelope[internalTestDomain]).UnmarshalJSON,
+	Signature:        (*Signature).UnmarshalJSON,
 }
 
 func FuzzSignatureExternalJSONDoor(f *testing.F) {

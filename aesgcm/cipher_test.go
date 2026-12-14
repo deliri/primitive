@@ -156,9 +156,9 @@ func TestAESGCMRefusalReleasesNoPlaintext(t *testing.T) {
 		name                 string
 		ciphertext, aad, key []byte
 	}{
-		{"nonce substitution", flipByte(sealed.Ciphertext, 0), aad, nil},
-		{"body substitution", flipByte(sealed.Ciphertext, 12), aad, nil},
-		{"tag substitution", flipByte(sealed.Ciphertext, len(sealed.Ciphertext)-1), aad, nil},
+		{"nonce substitution", flipByte(t, sealed.Ciphertext, 0), aad, nil},
+		{"body substitution", flipByte(t, sealed.Ciphertext, 12), aad, nil},
+		{"tag substitution", flipByte(t, sealed.Ciphertext, len(sealed.Ciphertext)-1), aad, nil},
 		{"owner associated data substitution", sealed.Ciphertext, []byte("owner/second/token"), nil},
 		{"associated data removed", sealed.Ciphertext, nil, nil},
 		{"foreign key", sealed.Ciphertext, aad, bytes.Repeat([]byte{7}, 32)},
@@ -195,7 +195,15 @@ func TestAESGCMRefusalReleasesNoPlaintext(t *testing.T) {
 	}
 }
 
-func flipByte(in []byte, index int) []byte { out := slices.Clone(in); out[index] ^= 1; return out }
+func flipByte(t testing.TB, in []byte, index int) []byte {
+	t.Helper()
+	out := slices.Clone(in)
+	if index < 0 || index >= len(out) {
+		t.Fatalf("ciphertext mutation index %d outside %d bytes", index, len(out))
+	}
+	out[index] ^= 1
+	return out
+}
 
 func TestAESGCMWholeValueOwnership(t *testing.T) {
 	t.Parallel()

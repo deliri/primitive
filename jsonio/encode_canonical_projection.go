@@ -16,6 +16,9 @@ import (
 // delimiters and call this operation once per scalar or individual record;
 // passing the collection itself retains the complete collection.
 func EncodeCanonicalProjection[Document any](ctx context.Context, encoder *TokenEncoder, document Document, policy OwnedCodecPolicy) error {
+	if encoder == nil {
+		return errors.Join(contextstate.Validate(ctx), core.ErrJSONContract)
+	}
 	if err := errors.Join(contextstate.Validate(ctx), encoder.Validate()); err != nil {
 		return err
 	}

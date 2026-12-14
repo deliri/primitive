@@ -199,7 +199,7 @@ func FuzzUpgradeRequiredResponseSemanticClosure(f *testing.F) {
 		parts.object(foreignParts.header, parts.attestation),
 		parts.object(parts.header, foreignParts.attestation),
 		parts.object(parts.header, []byte(`"body":null`), parts.attestation),
-		nil, {}, []byte("null"), []byte("{}"), []byte{'{'},
+		nil, {}, []byte("null"), []byte("{}"), {'{'},
 		padResponseToSize(f, fixture.canonical, core.JSONDocumentMaximumBytes+1),
 	} {
 		f.Add(data)

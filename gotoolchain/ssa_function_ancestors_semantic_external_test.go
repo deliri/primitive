@@ -138,7 +138,7 @@ func BenchmarkSSAFunctionAncestors(b *testing.B) {
 	err := a.WithSSAUnit(b.Context(), gotoolchain.SSAUnitRequest{Unit: a.Units[0], Use: func(ctx context.Context, v gotoolchain.SSAUnitView) error {
 		root := v.Package.Func("Entry")
 		selected := root
-		for level := 0; level < depth; level++ {
+		for range depth {
 			if len(selected.AnonFuncs) != 1 {
 				b.Fatal("benchmark lost fixed native depth")
 			}

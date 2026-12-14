@@ -88,7 +88,7 @@ func nativeArgumentBindingMode(t testing.TB, directory string, mode uint8) {
 
 func TestSSAArgumentBindingsFiniteSourceMatrix(t *testing.T) {
 	t.Parallel()
-	for mode := uint8(0); mode < 48; mode++ {
+	for mode := range uint8(48) {
 		t.Run(fmt.Sprint(mode), func(t *testing.T) { t.Parallel(); nativeArgumentBindingMode(t, t.TempDir(), mode) })
 	}
 }
@@ -102,7 +102,7 @@ func FuzzSSAArgumentBindingsConservesSelectedSourceIdentity(f *testing.F) {
 
 func nativeWideArgumentBindingSource(width int) string {
 	var parameters, arguments strings.Builder
-	for index := 0; index < width; index++ {
+	for index := range width {
 		if index != 0 {
 			parameters.WriteByte(',')
 			arguments.WriteByte(',')

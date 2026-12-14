@@ -3,6 +3,7 @@ package runnercontrol
 import (
 	"encoding/xml"
 	"io"
+	"math"
 
 	"github.com/deliri/primitive/v2026/core"
 	"github.com/deliri/primitive/v2026/runprotocol"
@@ -47,7 +48,8 @@ func (c *JUnitObservationCompiler) Seal(executionErr error) (JUnitObservation, e
 		return unavailableJUnitObservation(c.policy), err
 	}
 	cases, err := summary.Cases()
-	if err != nil || cases > uint64(c.policy.ExpectedUnits) {
+	if err != nil || cases > uint64(c.policy.ExpectedUnits) || cases > math.MaxUint32 ||
+		summary.Passed > math.MaxUint32 || summary.Failed > math.MaxUint32 || summary.Skipped > math.MaxUint32 {
 		return unavailableJUnitObservation(c.policy), observationFailure("JUnit XML names more test cases than planned", core.ErrPrimitiveContract, err)
 	}
 	attempt := runprotocol.ExecutionAttempt{

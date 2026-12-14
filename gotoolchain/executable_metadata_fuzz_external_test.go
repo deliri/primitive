@@ -16,7 +16,7 @@ import (
 )
 
 func FuzzExecutableMetadataConservesNativeFacts(f *testing.F) {
-	seed, err := os.ReadFile(metadataArtifactPath(f, "PRIMITIVE_METADATA_REPLACED"))
+	seed, err := os.ReadFile(filepath.Join(metadataDirectory, "replaced"))
 	if err != nil {
 		f.Fatalf("ReadFile(native compiler seed) error = %v, want nil", err)
 	}

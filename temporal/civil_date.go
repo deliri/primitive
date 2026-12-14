@@ -73,7 +73,7 @@ func (d CivilDate) Validate() error {
 	}
 	value := d.native()
 	year, month, day := value.Date()
-	if year != int(d.year) || Month(month) != d.month || day != int(d.day) {
+	if year != int(d.year) || month != time.Month(d.month) || day != int(d.day) {
 		return contractError("civil date is not Gregorian")
 	}
 	return nil
@@ -109,7 +109,10 @@ func civilDateFromNative(value time.Time) (CivilDate, error) {
 	if year < 0 || year > 9999 {
 		return CivilDate{}, overflowError("civil date exceeds four-digit year profile")
 	}
-	return NewCivilDate(CivilDateRequest{Year: int32(year), Month: Month(month), Day: uint8(day)})
+	if month < time.January || month > time.December || day < 1 || day > 31 {
+		return CivilDate{}, contractError("civil date coordinates are invalid")
+	}
+	return CivilDate{year: int32(year), month: Month(month), day: uint8(day)}, nil
 }
 
 // Text returns canonical ISO date-only text.
@@ -179,7 +182,7 @@ func (d CivilDate) PeriodStart(boundary CalendarBoundary) (CivilDate, error) {
 	switch boundary {
 	case CalendarMonth:
 	case CalendarQuarter:
-		month = Month((int(month)-1)/3*3 + 1)
+		month -= (month - January) % 3
 	case CalendarYear:
 		month = January
 	default:

@@ -164,7 +164,7 @@ func TestModuleDeclarationIngressPreservesCancellationAndZeroMeaning(t *testing.
 }
 
 func FuzzModuleDeclarationProjectionHasExclusivePresenceAndRefusal(f *testing.F) {
-	for mode := uint8(0); mode < 6; mode++ {
+	for mode := range uint8(6) {
 		f.Add([]byte("ignored source"), mode)
 	}
 	f.Fuzz(func(t *testing.T, ignored []byte, mode uint8) {

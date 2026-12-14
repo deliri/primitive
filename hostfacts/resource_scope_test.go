@@ -188,6 +188,9 @@ func TestResourceUsageScopeContracts(t *testing.T) {
 	}
 	usage := ResourceUsage{scopes: []ScopeCPU{{Scope: a}}}
 	copied := usage.Scopes()
+	if len(copied) != 1 {
+		t.Fatalf("copied scopes = %d, want 1", len(copied))
+	}
 	copied[0].Present = true
 	if usage.scopes[0].Present {
 		t.Fatal("Scopes exposed internal storage")

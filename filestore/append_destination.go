@@ -77,7 +77,11 @@ func (d *AppendDestination) Write(data []byte) (int, error) {
 		return 0, err
 	}
 	n, writeErr := d.writer.Write(data)
-	accepted, countErr := core.NewByteLength(d.accepted.Uint64() + uint64(n))
+	written, countErr := nativeTransferExtent(n, data)
+	if countErr != nil {
+		return 0, errors.Join(writeErr, countErr)
+	}
+	accepted, countErr := core.NewByteLength(d.accepted.Uint64() + written.Uint64())
 	if countErr != nil {
 		return n, errors.Join(writeErr, countErr)
 	}

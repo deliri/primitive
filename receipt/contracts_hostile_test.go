@@ -275,7 +275,7 @@ func TestReceiptDomainCanonicalContract(t *testing.T) {
 		text[:len(text)-1],
 		append(append([]byte{}, text...), 0),
 		bytes.ToUpper(text),
-		[]byte{0xff},
+		{0xff},
 	} {
 		got, gotErr := DomainEvidenceV1.ParseCanonicalText(hostile)
 		if got != DomainUnknown || !errors.Is(gotErr, core.ErrReceiptContract) {

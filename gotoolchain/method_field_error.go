@@ -29,10 +29,11 @@ func (r MethodFieldErrorPropagationRequest) Validate() error {
 		return core.ErrGoToolchainContract
 	}
 	record := methodFieldRecord(r.Method.Signature().Recv().Type())
-	if record == nil || r.Field >= uint64(record.NumFields()) {
+	index, err := core.CheckedIntFromUint64(r.Field)
+	if err != nil || record == nil || index >= record.NumFields() {
 		return core.ErrGoToolchainContract
 	}
-	leaf := methodFieldErrorLeaf(record.Field(int(r.Field)).Type())
+	leaf := methodFieldErrorLeaf(record.Field(index).Type())
 	if leaf == nil {
 		return core.ErrGoToolchainContract
 	}
@@ -93,11 +94,16 @@ func (v SSAUnitView) MethodFieldErrorPropagation(ctx context.Context, request Me
 	if signature.Recv() == nil {
 		return observation, core.ErrGoToolchainOutput
 	}
+	record := methodFieldRecord(signature.Recv().Type())
+	index, err := core.CheckedIntFromUint64(request.Field)
+	if err != nil || record == nil || index >= record.NumFields() {
+		return observation, core.ErrGoToolchainOutput
+	}
 	frame := v.Program.FuncValue(native)
 	if loan.Declaration.Body != nil && frame == nil {
 		return observation, core.ErrGoToolchainOutput
 	}
-	propagated, err := methodFieldErrorCovers(ctx, methodFieldErrorQuery{View: v, Frame: frame, Analysis: request.Analysis, Types: loan.Types, Body: loan.Declaration.Body, Variable: signature.Recv(), Field: methodFieldRecord(signature.Recv().Type()).Field(int(request.Field)), Index: int(request.Field), Target: request.Target})
+	propagated, err := methodFieldErrorCovers(ctx, methodFieldErrorQuery{View: v, Frame: frame, Analysis: request.Analysis, Types: loan.Types, Body: loan.Declaration.Body, Variable: signature.Recv(), Field: record.Field(index), Index: index, Target: request.Target})
 	if err != nil {
 		return observation, err
 	}

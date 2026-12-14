@@ -49,7 +49,7 @@ func ReadPrefix(ctx context.Context, request PrefixReadRequest) (result PrefixRe
 		clear(request.Destination)
 		return PrefixReadObservation{}, err
 	}
-	size, err := core.NewByteLength(uint64(n))
+	size, err := nativeTransferExtent(n, request.Destination)
 	if err != nil {
 		clear(request.Destination)
 		return PrefixReadObservation{}, err

@@ -55,7 +55,7 @@ func FuzzAttachmentRequestSemanticClosure(f *testing.F) {
 			t.Fatalf("Attachment.Validate() error = %v, want validity %t and typed refusal", gotErr, valid)
 		}
 		request := SendRequest[struct{}]{To: "recipient@example.test", Subject: "Fixture", Body: "Fixture"}
-		for i := uint8(0); i < count; i++ {
+		for range count {
 			request.Attachments = append(request.Attachments, attachment)
 		}
 		wire, gotErr := EncodeSendRequest(request)

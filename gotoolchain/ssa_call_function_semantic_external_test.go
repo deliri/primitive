@@ -75,7 +75,7 @@ func nativeCallFunctionMode(t testing.TB, directory string, mode uint8) {
 }
 func TestSSACallFunctionFiniteSemanticDomain(t *testing.T) {
 	t.Parallel()
-	for mode := uint8(0); mode < 18; mode++ {
+	for mode := range uint8(18) {
 		t.Run(fmt.Sprintf("source%d_damage%d_deferred%d", mode%3, (mode/3)%3, mode/9), func(t *testing.T) { t.Parallel(); nativeCallFunctionMode(t, t.TempDir(), mode) })
 	}
 }

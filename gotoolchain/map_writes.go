@@ -151,7 +151,7 @@ func nativeFunctionMapWrites(ctx context.Context, positions *token.FileSet, func
 				}
 				position := positions.PositionFor(update.Pos(), false)
 				file, err := core.ParseAbsolutePath(position.Filename)
-				if err != nil || !position.IsValid() || position.Offset < 0 {
+				if err != nil || position.Offset < 0 || position.Line <= 0 || position.Column <= 0 {
 					yield(MapWriteObservation{}, errors.Join(core.ErrGoToolchainOutput, err))
 					return
 				}

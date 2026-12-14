@@ -27,6 +27,9 @@ func (s *AppendSpool) Write(data []byte) (int, error) {
 	if s.terminal != nil {
 		return 0, s.terminal
 	}
+	if s.extent < 0 {
+		return 0, core.ErrFilestoreContract
+	}
 	length, err := core.NewByteLength(uint64(s.extent) + uint64(len(data)))
 	if err != nil {
 		return 0, sizeError(err)

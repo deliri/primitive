@@ -61,8 +61,7 @@ func (f SentEvidenceFailure) String() string {
 
 // SentFailureOf extracts the closed diagnostic from a failed evidence read.
 func SentFailureOf(err error) SentEvidenceFailure {
-	var failure sentEvidenceError
-	if errors.As(err, &failure) {
+	if failure, ok := errors.AsType[sentEvidenceError](err); ok {
 		return failure.class
 	}
 	return sentEvidenceFailureNone

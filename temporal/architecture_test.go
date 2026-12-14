@@ -57,6 +57,7 @@ type temporalContractInventory struct {
 	Duration             temporalSealedValue[Duration]
 	CalendarObservation  temporalSealedValue[CalendarUTC]
 	CalendarDateTime     temporalIngressRequest[UTCDateTime]
+	ClockCoordinates     temporalSealedValue[clockCoordinates]
 	CalendarOffset       temporalCapabilityIntent[CalendarDelta]
 }
 

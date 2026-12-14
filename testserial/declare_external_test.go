@@ -1,7 +1,10 @@
 package testserial_test
 
 import (
+	"bytes"
 	"math"
+	"os"
+	"os/exec"
 	"testing"
 
 	"github.com/deliri/primitive/v2026/core"
@@ -73,10 +76,9 @@ func TestDeclareAcceptsEveryAdmittedDeclaration(t *testing.T) {
 	}
 }
 
-// TestDeclareRejectsInvalidDeclarationsBeforeFollowingBehavior drives nested
-// tests through testing.RunTests, which writes their results to the shared
-// process output stream. That, not allocation observation, is why this test
-// cannot run in parallel.
+// Invalid declarations must call Fatal before the following statement.
+// Run their negative controls in a child so the parent Go event stream
+// contains only the verdict of the test that verifies those failures.
 func TestDeclareRejectsInvalidDeclarationsBeforeFollowingBehavior(t *testing.T) {
 	testserial.Declare(t, core.TestIsolationDeclaration{
 		Hazard: core.TestIsolationHazardProcessOutput,
@@ -131,6 +133,29 @@ func TestDeclareRejectsInvalidDeclarationsBeforeFollowingBehavior(t *testing.T) 
 			},
 		},
 	}
+	const child = "PRIMITIVE_DECLARE_REFUSAL_TEST"
+	if os.Getenv(child) != "1" {
+		executable, err := os.Executable()
+		if err != nil {
+			t.Fatal(err)
+		}
+		cmd := exec.CommandContext(t.Context(), executable, "-test.run=^"+t.Name()+"$", "-test.count=1")
+		cmd.Env = append(cmd.Environ(), child+"=1")
+		output, err := cmd.CombinedOutput()
+		if err != nil {
+			t.Fatalf("checking rejected declarations: %v, output %q", err, output)
+		}
+		if got := bytes.Count(output, []byte(core.ErrTestIsolationContract.Error())); got != len(cases) {
+			t.Fatalf("got %d isolation refusals, want %d, output %q", got, len(cases), output)
+		}
+		for _, tc := range cases {
+			if bytes.Count(output, []byte("--- FAIL: "+tc.name+" (")) != 1 {
+				t.Fatalf("missing or repeated refusal of %q in %q", tc.name, output)
+			}
+		}
+		return
+	}
+
 	for _, tc := range cases {
 		reached := false
 		gotPassed := testing.RunTests(

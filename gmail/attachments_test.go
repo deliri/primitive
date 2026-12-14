@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/base64"
 	"errors"
+	"io"
 	"net/http"
 	"reflect"
 	"strings"
@@ -328,4 +329,19 @@ func FuzzGmailAttachmentStream(f *testing.F) {
 			t.Fatalf("admitted %q delivered %x, independent decode %x (%v)", body, out.Bytes(), decoded, decodeErr)
 		}
 	})
+}
+
+type invalidAttachmentWriter int
+
+func (w invalidAttachmentWriter) Write([]byte) (int, error) { return int(w), errDiskFull }
+
+func TestGmailAttachmentRejectsImpossibleDeliveryCounts(t *testing.T) {
+	t.Parallel()
+	for _, count := range []invalidAttachmentWriter{-1, 4} {
+		stream := attachmentStream{destination: count, window: []byte("YWJj"), limit: 5, delivered: 2}
+		err := stream.flush(true)
+		if !errors.Is(err, errDiskFull) || !errors.Is(err, io.ErrShortWrite) || !errors.Is(stream.destinationErr, errDiskFull) || stream.delivered != 2 {
+			t.Fatalf("writer returned %d, delivered=%d error=%v destination=%v", count, stream.delivered, err, stream.destinationErr)
+		}
+	}
 }

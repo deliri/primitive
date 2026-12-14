@@ -228,8 +228,7 @@ func TestSSAUnitMalformedNativeFactsDoNotBecomeLoan(t *testing.T) {
 	if !errors.Is(err, core.ErrGoToolchainOutput) || used {
 		t.Fatalf("malformed native facts%v loan%v", err, used)
 	}
-	var native runtime.Error
-	if !errors.As(err, &native) {
+	if _, ok := errors.AsType[runtime.Error](err); !ok {
 		t.Fatalf("native compiler assertion cause was erased: %v", err)
 	}
 }
@@ -260,7 +259,7 @@ func TestSSAUnitViewRequiresOneBuiltNativeGraph(t *testing.T) {
 }
 
 func FuzzSSAUnitNativeOperandClosure(f *testing.F) {
-	for mode := uint8(0); mode < 6; mode++ {
+	for mode := range uint8(6) {
 		f.Add(mode, uint8(0))
 	}
 	f.Fuzz(func(t *testing.T, mode, suffix uint8) {

@@ -105,7 +105,7 @@ func observeInvocationCalleeMode(ctx context.Context, t testing.TB, view gotoolc
 
 func TestSSAInvocationCalleeSourceFinitePartition(t *testing.T) {
 	t.Parallel()
-	for mode := uint8(0); mode < 48; mode++ {
+	for mode := range uint8(48) {
 		t.Run(fmt.Sprintf("source_%d", mode), func(t *testing.T) {
 			t.Parallel()
 			analysis := nativeSymbolSourceAnalysis(t, t.TempDir(), invocationCalleeSource(mode))

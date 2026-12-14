@@ -236,7 +236,7 @@ type goVetErrorFixtureDocument struct {
 }
 
 func FuzzGoVetStreamNativeProjectionConservation(f *testing.F) {
-	for mode := uint8(0); mode < 8; mode++ {
+	for mode := range uint8(8) {
 		f.Add(mode, uint8(1), []byte("native compiler diagnostic"))
 	}
 	f.Fuzz(func(t *testing.T, mode, extent uint8, text []byte) {

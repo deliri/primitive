@@ -83,6 +83,9 @@ func (b *TailBuffer) Write(data []byte) (int, error) {
 	if err := b.validateLocked(); err != nil {
 		return 0, err
 	}
+	if len(data) == 0 {
+		return 0, nil
+	}
 	if uint64(len(data)) > math.MaxInt64-b.received {
 		return 0, errors.Join(core.ErrProcessContract, core.ErrNumericOverflow)
 	}
@@ -110,7 +113,7 @@ func (b *TailBuffer) Snapshot() (TailBufferObservation, error) {
 		return TailBufferObservation{}, err
 	}
 	retained := min(b.received, uint64(len(b.storage)))
-	data := make([]byte, int(retained))
+	data := make([]byte, retained)
 	if retained < uint64(len(b.storage)) {
 		copy(data, b.storage)
 	} else {

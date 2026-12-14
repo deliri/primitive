@@ -115,6 +115,14 @@ func (r *streamReader) observeProgress(count int) error {
 	return nil
 }
 
+// A native transfer can only account for bytes in the borrowed buffer.
+func nativeTransferExtent(count int, buffer []byte) (core.ByteLength, error) {
+	if count < 0 || count > len(buffer) {
+		return core.ByteLength{}, core.ErrFilestoreContract
+	}
+	return core.NewByteLength(uint64(count))
+}
+
 // streamWriter preserves Go's single-write accounting and adds the destination
 // identity. It exposes no ReaderFrom shortcut around the validated reader.
 type streamWriter struct {

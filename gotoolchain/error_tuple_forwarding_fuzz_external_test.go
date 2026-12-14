@@ -8,7 +8,7 @@ import (
 )
 
 func FuzzErrorPropagationTupleForwarding(f *testing.F) {
-	for shape := uint8(0); shape < 8; shape++ {
+	for shape := range uint8(8) {
 		f.Add(shape)
 	}
 	f.Fuzz(func(t *testing.T, shape uint8) {

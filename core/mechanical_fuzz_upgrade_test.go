@@ -12,7 +12,7 @@ import (
 )
 
 func FuzzDigestWriterStreamAndReset(f *testing.F) {
-	for _, seed := range [][]byte{nil, {}, []byte{0, 0xff}, []byte("streamed bytes"), make([]byte, sha256.BlockSize+1)} {
+	for _, seed := range [][]byte{nil, {}, {0, 0xff}, []byte("streamed bytes"), make([]byte, sha256.BlockSize+1)} {
 		f.Add(seed, uint32(len(seed)/2), false)
 		f.Add(seed, uint32(len(seed)/2), true)
 	}

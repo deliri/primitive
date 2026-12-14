@@ -12,11 +12,10 @@ import (
 )
 
 const (
-	FuzzEffortEvidenceMaximumBytes                              = 1024
-	FuzzEffortEvidencePartitionDomain                           = "peachfuzz/custody-effort/v1"
-	FuzzEffortEvidenceEntrySuffix                               = ".work-statement.input"
-	FuzzEffortExecutionsUnknown                                 = -1
-	FuzzEffortMaximumOutcomeClass     controlplane.OutcomeClass = 8
+	FuzzEffortEvidenceMaximumBytes                           = 1024
+	FuzzEffortEvidenceEntrySuffix                            = ".work-statement.input"
+	FuzzEffortExecutionsUnknown                              = -1
+	FuzzEffortMaximumOutcomeClass  controlplane.OutcomeClass = 8
 )
 
 // FuzzEffortEvidence describes measured work and commits to the privately

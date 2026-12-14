@@ -34,7 +34,7 @@ func TestJSONObjectDecoderNativeResetRetainsConstantMemory(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		for i := 0; i < count; i++ {
+		for i := range count {
 			if err := decoder.Reset(t.Context(), jsonio.ObjectSourceRequest{Source: io.NewSectionReader(file, 0, int64(len(data)))}); err != nil {
 				t.Fatal(err)
 			}

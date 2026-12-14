@@ -2,7 +2,12 @@ package capabilities
 
 import (
 	"go/importer"
+	"go/token"
 	"go/types"
+	"io"
+	"os"
+	"os/exec"
+	"strings"
 	"testing"
 
 	"github.com/deliri/primitive/v2026/gomodule"
@@ -27,7 +32,7 @@ func TestCompilerExportedMethodSetsHaveCatalogCoverage(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.imported+" exported receiver coverage", func(t *testing.T) {
 			t.Parallel()
-			pkg, err := importer.Default().Import(tc.imported)
+			pkg, err := installedPackage(t, tc.imported)
 			if err != nil {
 				t.Fatalf("compiler import %s error = %v, want nil", tc.imported, err)
 			}
@@ -74,4 +79,18 @@ func TestCompilerExportedMethodSetsHaveCatalogCoverage(t *testing.T) {
 			}
 		})
 	}
+}
+
+// Ask the selected compiler for its export file. A trimmed test executable
+// need not carry a build-host GOROOT.
+func installedPackage(t testing.TB, path string) (*types.Package, error) {
+	t.Helper()
+	lookup := func(name string) (io.ReadCloser, error) {
+		export, err := exec.CommandContext(t.Context(), "go", "list", "-export", "-f", "{{.Export}}", name).Output()
+		if err != nil {
+			return nil, err
+		}
+		return os.Open(strings.TrimSpace(string(export)))
+	}
+	return importer.ForCompiler(token.NewFileSet(), "gc", lookup).Import(path)
 }

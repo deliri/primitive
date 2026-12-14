@@ -5,7 +5,6 @@ import (
 	"errors"
 	"io"
 	"iter"
-	"mime"
 	"mime/multipart"
 	"net/textproto"
 	"strings"
@@ -236,7 +235,13 @@ func createMultipartPart(form *multipart.Writer, part MultipartPart) (io.Writer,
 	if part.Kind == MultipartPartFile {
 		disposition = multipart.FileContentDisposition(name, part.FileName.String())
 	} else {
-		disposition = mime.FormatMediaType("form-data", map[string]string{"name": name})
+		// Match CreateFormField's quoted UTF-8 name. MIME name* is not a
+		// form-data field name. Let multipart own all escaping.
+		var ok bool
+		disposition, ok = strings.CutSuffix(multipart.FileContentDisposition(name, ""), `; filename=""`)
+		if !ok {
+			return nil, core.ErrExchangeContract
+		}
 	}
 	header := make(textproto.MIMEHeader, 2)
 	header.Set("Content-Disposition", disposition)

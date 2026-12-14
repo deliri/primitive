@@ -219,9 +219,9 @@ func decodeSite(data []byte, wanted Property) (Site, error) {
 	return Site{}, core.ErrSearchConsoleResponse
 }
 
-func decodeDocument[T any](data []byte, byteMaximum int, itemMaximum uint64) (T, error) {
+func decodeDocument[T any](data []byte, byteMaximum, itemMaximum uint64) (T, error) {
 	var zero T
-	if len(data) > byteMaximum {
+	if uint64(len(data)) > byteMaximum {
 		return zero, errors.Join(core.ErrSearchConsoleResponse, core.ErrExchangeBodyLimit)
 	}
 	limits := providerJSONLimits(byteMaximum, itemMaximum)
@@ -232,8 +232,8 @@ func decodeDocument[T any](data []byte, byteMaximum int, itemMaximum uint64) (T,
 	return *value, nil
 }
 
-func providerJSONLimits(byteMaximum int, itemMaximum uint64) core.StrictJSONLimits {
-	maximum, _ := core.NewByteCount(uint64(byteMaximum))
+func providerJSONLimits(byteMaximum, itemMaximum uint64) core.StrictJSONLimits {
+	maximum, _ := core.NewByteCount(byteMaximum)
 	return core.StrictJSONLimits{
 		DocumentMaximumBytes: maximum, NestingDepthMaximum: 6, ObjectFieldMaximum: 16, ArrayItemMaximum: itemMaximum,
 	}

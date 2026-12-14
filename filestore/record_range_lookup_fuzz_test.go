@@ -3,7 +3,7 @@ package filestore_test
 import (
 	"context"
 	"encoding/binary"
-	"sort"
+	"slices"
 	"testing"
 
 	"github.com/deliri/primitive/v2026/core"
@@ -23,7 +23,7 @@ func FuzzRecordRangeLookupMatchesIndependentForwardOracle(f *testing.F) {
 		for i := 0; i+1 < len(data); i += 2 {
 			keys = append(keys, int64(binary.BigEndian.Uint16(data[i:i+2])))
 		}
-		sort.Slice(keys, func(i, j int) bool { return keys[i] < keys[j] })
+		slices.Sort(keys)
 		want := -1
 		for i, key := range keys {
 			if key >= target {

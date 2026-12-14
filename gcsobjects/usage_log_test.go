@@ -244,8 +244,7 @@ func TestGCSUsageCSVFramingLayerTriad(t *testing.T) {
 				t.Fatalf("framing = %v/%d/%d, want %v/%d", err, count, visits, tc.wantErr, tc.wantRows)
 			}
 			if tc.kind == 6 || tc.kind == 7 {
-				var parse *csv.ParseError
-				if !errors.As(err, &parse) {
+				if _, ok := errors.AsType[*csv.ParseError](err); !ok {
 					t.Fatalf("CSV error=%v, want retained *csv.ParseError", err)
 				}
 			}

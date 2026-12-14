@@ -170,7 +170,7 @@ func TestTARNativeRefusalWithdrawsContentAndSurvivesIgnoredEntryError(t *testing
 
 func TestTARClosedCompressionAndStoppedIngress(t *testing.T) {
 	t.Parallel()
-	for value := 0; value < 256; value++ {
+	for value := range 256 {
 		kind := filestore.TARCompression(value)
 		valid := kind == filestore.TARPlain || kind == filestore.TARGzip
 		if kind.IsValid() != valid || (kind.Validate() == nil) != valid {

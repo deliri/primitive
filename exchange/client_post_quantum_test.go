@@ -16,7 +16,6 @@ import (
 	"net"
 	"net/http"
 	"net/http/cookiejar"
-	"path/filepath"
 	"slices"
 	"testing"
 	"time"
@@ -66,16 +65,15 @@ func TestMLKEMNativeHandshake(t *testing.T) {
 			transport := client.http.Transport.(*http.Transport)
 			ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 			defer cancel()
-			directory := t.TempDir()
-			socket := filepath.Join(directory, "s")
-			listener, err := net.Listen("unix", socket)
+			// Long test roots can exceed the Unix socket path limit.
+			listener, err := net.Listen("tcp4", "127.0.0.1:0")
 			if err != nil {
 				t.Fatal(err)
 			}
 			defer listener.Close()
 			transport.Proxy = nil
 			transport.DialContext = func(ctx context.Context, _, _ string) (net.Conn, error) {
-				return (&net.Dialer{}).DialContext(ctx, "unix", socket)
+				return (&net.Dialer{}).DialContext(ctx, "tcp4", listener.Addr().String())
 			}
 			now := time.Date(2030, 1, 2, 3, 4, 5, 0, time.UTC)
 			var private crypto.Signer = ed25519.NewKeyFromSeed(bytes.Repeat([]byte{17}, ed25519.SeedSize))
@@ -159,14 +157,12 @@ func TestMLKEMNativeHandshake(t *testing.T) {
 					t.Fatalf("HTTP result = (%v,%v), want refusal with no response", response, gotErr)
 				}
 				if tc.untrusted {
-					var cause x509.UnknownAuthorityError
-					if !errors.As(gotErr, &cause) {
+					if _, ok := errors.AsType[x509.UnknownAuthorityError](gotErr); !ok {
 						t.Fatalf("trust refusal = %v, want UnknownAuthorityError", gotErr)
 					}
 				}
 				if tc.wrongName {
-					var cause x509.HostnameError
-					if !errors.As(gotErr, &cause) {
+					if _, ok := errors.AsType[x509.HostnameError](gotErr); !ok {
 						t.Fatalf("name refusal = %v, want HostnameError", gotErr)
 					}
 				}

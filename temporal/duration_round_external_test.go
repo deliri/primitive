@@ -60,7 +60,7 @@ func TestDurationRoundAdmitsOnlyCompiledPrecisionDomain(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for raw := 0; raw < 256; raw++ {
+	for raw := range 256 {
 		got, err := input.Round(temporal.Precision(raw))
 		admitted := raw >= 1 && raw <= 4
 		if admitted && err != nil {

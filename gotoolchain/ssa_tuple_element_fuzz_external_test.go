@@ -25,12 +25,12 @@ func TestSSATupleElementFiniteSemanticDomain(t *testing.T) {
 	t.Parallel()
 	var source strings.Builder
 	source.WriteString(`package sample;func pair(flag bool)(int,bool){return 7,flag};func consume(int,bool){};`)
-	for mode := 0; mode < 256; mode++ {
+	for mode := range 256 {
 		fmt.Fprintf(&source, `func F%d(flag bool,m map[int]int,key int,value interface{},ch <-chan int){%s};`, mode, nativeTupleSemanticBody(uint8(mode)))
 	}
 	a := nativeSymbolSourceAnalysis(t, t.TempDir(), source.String())
 	err := a.WithSSAUnit(t.Context(), gotoolchain.SSAUnitRequest{Unit: a.Units[0], Use: func(ctx context.Context, v gotoolchain.SSAUnitView) error {
-		for mode := 0; mode < 256; mode++ {
+		for mode := range 256 {
 			nativeTupleSemanticObservation(t, ctx, v, v.Package.Func("F"+strconv.Itoa(mode)), uint8(mode))
 		}
 		return nil

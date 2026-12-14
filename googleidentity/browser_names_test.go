@@ -18,12 +18,12 @@ func TestBrowserOAuthOptionalNamesPreserveVerifiedPrincipal(t *testing.T) {
 		wrongType bool
 		want      core.OAuthProfileOutcome
 	}{
-		{name: "signed structured names preserved", full: browserString("Ada Lovelace"), given: browserString("Ada"), family: browserString("Lovelace"), want: core.OAuthProfileAvailable},
-		{name: "signed full name requires no fabricated split", full: browserString("Ada Middle Lovelace"), want: core.OAuthProfileAvailable},
+		{name: "signed structured names preserved", full: new("Ada Lovelace"), given: new("Ada"), family: new("Lovelace"), want: core.OAuthProfileAvailable},
+		{name: "signed full name requires no fabricated split", full: new("Ada Middle Lovelace"), want: core.OAuthProfileAvailable},
 		{name: "missing names preserve subject", want: core.OAuthProfileMissing},
-		{name: "given name alone is partial", given: browserString("Ada"), want: core.OAuthProfilePartial},
-		{name: "valid full name survives invalid given name", full: browserString("Ada Lovelace"), given: browserString("Ada\x00"), want: core.OAuthProfileInvalid},
-		{name: "empty optional name is invalid observation", full: browserString(""), want: core.OAuthProfileInvalid},
+		{name: "given name alone is partial", given: new("Ada"), want: core.OAuthProfilePartial},
+		{name: "valid full name survives invalid given name", full: new("Ada Lovelace"), given: new("Ada\x00"), want: core.OAuthProfileInvalid},
+		{name: "empty optional name is invalid observation", full: new(""), want: core.OAuthProfileInvalid},
 		{name: "wrong-type optional name preserves principal", wrongType: true, want: core.OAuthProfileInvalid},
 	} {
 		t.Run(row.name, func(t *testing.T) {

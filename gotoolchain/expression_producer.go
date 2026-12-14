@@ -23,7 +23,8 @@ func (o ExpressionProducerObservation) Validate() error {
 		}
 		return nil
 	}
-	if o.Function.Pkg() == nil || o.ResultIndex >= uint64(o.Function.Signature().Results().Len()) {
+	index, err := pc.CheckedIntFromUint64(o.ResultIndex)
+	if o.Function.Pkg() == nil || err != nil || index >= o.Function.Signature().Results().Len() {
 		return pc.ErrGoToolchainContract
 	}
 	return nil

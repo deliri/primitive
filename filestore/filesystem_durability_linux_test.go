@@ -147,7 +147,7 @@ type filesystemAcknowledgementContext struct {
 
 func (ctx filesystemAcknowledgementContext) Err() error {
 	data, _ := os.ReadFile(ctx.trace)
-	for _, line := range bytes.Split(data, []byte{'\n'}) {
+	for line := range bytes.SplitSeq(data, []byte{'\n'}) {
 		if bytes.Contains(line, []byte("syncfs(")) && bytes.Contains(line, []byte("= 0")) {
 			ctx.cancel(core.ErrFilestoreConflict)
 		}

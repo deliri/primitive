@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 
 	"github.com/deliri/primitive/v2026/core"
 	"github.com/deliri/primitive/v2026/temporal"
@@ -68,13 +69,7 @@ func (a PackageAnalysis) WithSSAUnit(ctx context.Context, request SSAUnitRequest
 	if a.Incomplete {
 		return core.ErrGoToolchainOutput
 	}
-	owns := false
-	for _, unit := range a.Units {
-		if unit == request.Unit {
-			owns = true
-			break
-		}
-	}
+	owns := slices.Contains(a.Units, request.Unit)
 	if !owns {
 		return core.ErrGoToolchainContract
 	}

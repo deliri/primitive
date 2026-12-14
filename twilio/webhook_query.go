@@ -99,7 +99,11 @@ func sameWebhookQueries(ctx context.Context, configured, observed string) (bool,
 			return false, err
 		}
 		leftCount++
-		ordinal, err := webhookQueryOrdinal(ctx, left, field, int64(record.Offset))
+		offset, _, err := record.Coordinates()
+		if err != nil {
+			return false, err
+		}
+		ordinal, err := webhookQueryOrdinal(ctx, left, field, offset)
 		if err != nil {
 			return false, err
 		}

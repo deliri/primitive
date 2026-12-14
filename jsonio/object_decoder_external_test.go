@@ -34,11 +34,11 @@ func (r decoderNativeRefusal) Read(data []byte) (int, error) {
 func TestJSONObjectDecoderNativeResetAdmissionMatrix(t *testing.T) {
 	t.Parallel()
 	for _, count := range []int{0, 1, 2, 3, 8, 64, 128, 129} {
-		for mode := 0; mode < 8; mode++ {
+		for mode := range 8 {
 			t.Run(fmt.Sprintf("objects-%d/mode-%d", count, mode), func(t *testing.T) {
 				t.Parallel()
 				var raw bytes.Buffer
-				for i := 0; i < count; i++ {
+				for i := range count {
 					data, err := jsonv2.Marshal(scalarObject{Name: fmt.Sprintf("row-%d", i), Count: uint64(i)})
 					if err != nil {
 						t.Fatal(err)
@@ -194,7 +194,7 @@ func TestJSONObjectDecoderPreservesNativeRefusalAlongsideCompleteBytes(t *testin
 				t.Fatal(err)
 			}
 			var refused error
-			for i := 0; i < 2; i++ {
+			for range 2 {
 				_, err := decoder.Decode(t.Context())
 				if err != nil {
 					refused = err

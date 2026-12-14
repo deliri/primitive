@@ -153,6 +153,9 @@ func nativeLifetimeAdapter(t *testing.T, fixture *httptest.Server, provider Prov
 		t.Fatalf("TLS fixture authority = %v, want native host", err)
 	}
 	transport.TLSClientConfig = transport.TLSClientConfig.Clone()
+	if transport.TLSClientConfig == nil {
+		t.Fatalf("loopback TLS configuration after Clone = %v, want the fixture trust configuration", transport.TLSClientConfig)
+	}
 	transport.TLSClientConfig.ServerName = host
 	transport.DialContext = func(ctx context.Context, network, _ string) (net.Conn, error) {
 		return (&net.Dialer{}).DialContext(ctx, network, fixture.Listener.Addr().String())

@@ -45,7 +45,11 @@ func nativeTwilioSignature(t testing.TB, endpoint string, body []byte, represent
 		slices.Sort(names)
 		for _, name := range names {
 			_, _ = io.WriteString(mac, name)
-			_, _ = io.WriteString(mac, values[name][0])
+			entries := values[name]
+			if len(entries) == 0 {
+				t.Fatalf("parsed form field %q missing value", name)
+			}
+			_, _ = io.WriteString(mac, entries[0])
 		}
 	}
 	return base64.StdEncoding.EncodeToString(mac.Sum(nil))

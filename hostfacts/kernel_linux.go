@@ -12,11 +12,12 @@ func observeKernel() (KernelObservation, error) {
 	if err := syscall.Uname(&native); err != nil {
 		return KernelObservation{}, err
 	}
+	// Utsname uses signed chars on some architectures. Preserve the eight bits of each byte, including UTF-8 continuation bytes.
 	var fields [3][65]byte
 	for i := range native.Sysname {
-		fields[0][i] = byte(native.Sysname[i])
-		fields[1][i] = byte(native.Release[i])
-		fields[2][i] = byte(native.Machine[i])
+		fields[0][i] = byte(int16(native.Sysname[i]) & 0xff)
+		fields[1][i] = byte(int16(native.Release[i]) & 0xff)
+		fields[2][i] = byte(int16(native.Machine[i]) & 0xff)
 	}
 	system, systemErr := admitKernelField(fields[0][:])
 	release, releaseErr := admitKernelField(fields[1][:])

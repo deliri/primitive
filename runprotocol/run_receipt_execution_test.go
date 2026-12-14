@@ -8,7 +8,7 @@ import (
 
 func TestCompactReceiptClosedDomains(t *testing.T) {
 	t.Parallel()
-	for n := 0; n < 256; n++ {
+	for n := range 256 {
 		for _, tc := range []struct {
 			name     string
 			limit    int

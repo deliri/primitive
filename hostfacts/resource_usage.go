@@ -77,7 +77,11 @@ func (u ResourceUsage) Validate() error {
 	if err := errors.Join(u.window.Validate(), u.cpus.Validate(), u.total.Validate(), u.available.Validate()); err != nil {
 		return errors.Join(core.ErrHostFactsContract, err)
 	}
-	limit := uint64(u.cpus.Int()) * resourceCPUMilli
+	count, err := core.CheckedUint64FromInt64(int64(u.cpus.Int()))
+	if err != nil || count > math.MaxUint64/resourceCPUMilli {
+		return core.ErrHostFactsContract
+	}
+	limit := count * resourceCPUMilli
 	if u.window.IsZero() || u.total.Uint64() == 0 || u.available.Uint64() > u.total.Uint64() || u.process.Uint64() > u.total.Uint64() || u.busy > limit || u.ioPressure > resourcePercentMilli || u.memoryPressure > resourcePercentMilli {
 		return core.ErrHostFactsContract
 	}
@@ -313,7 +317,7 @@ func parseResourcePressure(ctx context.Context, source io.Reader) (uint32, error
 		if found {
 			return core.ErrHostFactsObservation
 		}
-		for _, field := range strings.Fields(string(line)) {
+		for field := range strings.FieldsSeq(string(line)) {
 			text, ok := strings.CutPrefix(field, "avg10=")
 			if !ok {
 				continue

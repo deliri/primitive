@@ -48,8 +48,7 @@ func TestSSASourceCallFallbackRefusesMalformedNativeInstructions(t *testing.T) {
 					t.Fatalf("malformed native source=(%+v,%v), want zero observation and %v", got, queryErr, core.ErrGoToolchainOutput)
 				}
 				if row.runtimeCause {
-					var cause runtime.Error
-					if !errors.As(queryErr, &cause) {
+					if _, ok := errors.AsType[runtime.Error](queryErr); !ok {
 						t.Fatalf("native runtime cause=%v, want preserved runtime.Error", queryErr)
 					}
 				}

@@ -21,12 +21,12 @@ func TestSSABlockDominanceFiniteLoanDomain(t *testing.T) {
 	t.Parallel()
 	var source strings.Builder
 	source.WriteString(`package sample;func left(){};func right(){};func join(){};`)
-	for mode := 0; mode < 64; mode++ {
+	for mode := range 64 {
 		fmt.Fprintf(&source, `func Entry%d(flag bool){if flag{left()}else{right()};join()};`, mode)
 	}
 	a := nativeSymbolSourceAnalysis(t, t.TempDir(), source.String())
 	err := a.WithSSAUnit(t.Context(), gotoolchain.SSAUnitRequest{Unit: a.Units[0], Use: func(ctx context.Context, v gotoolchain.SSAUnitView) error {
-		for mode := 0; mode < 64; mode++ {
+		for mode := range 64 {
 			nativeBlockDominanceSemanticObservation(t, ctx, v, v.Package.Func("Entry"+strconv.Itoa(mode)), uint8(mode))
 		}
 		return nil

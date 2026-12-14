@@ -107,7 +107,7 @@ func TestSSAArgumentOperandRefusesCopiedNativeFunction(t *testing.T) {
 // Compiler declarations and conditional callback replacement are the external
 // input. Aliases cannot turn a distinct declaration into parameter identity.
 func FuzzSSAArgumentOperandNativeFunctionNonmatches(f *testing.F) {
-	for mode := uint8(0); mode < 4; mode++ {
+	for mode := range uint8(4) {
 		f.Add(mode, uint16(0))
 	}
 	f.Fuzz(func(t *testing.T, mode uint8, suffix uint16) {

@@ -27,6 +27,7 @@ func TestMultipartPartMediaNativeLayerTriad(t *testing.T) {
 			{"manifest", "manifest.json", "application/json", `{"version":1}`},
 			{"bundle", "demo-\"fixture.zip", "application/zip", "PK\x03\x04\x00\xff"},
 			{"révision", "", "text/plain; charset=utf-8", "révision-1"},
+			{`révision "a"\b; filename=""`, "", "text/plain", "quoted"},
 		}
 		var parts []exchange.MultipartPart
 		for _, fixture := range want {

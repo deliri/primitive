@@ -64,10 +64,7 @@ type ownedStreamPrefixFailure struct {
 }
 
 func (w *ownedStreamPrefixFailure) Write(data []byte) (int, error) {
-	remaining := w.maximum - w.retained.Len()
-	if remaining < 0 {
-		remaining = 0
-	}
+	remaining := max(w.maximum-w.retained.Len(), 0)
 	if len(data) > remaining {
 		n, err := w.retained.Write(data[:remaining])
 		return n, errors.Join(io.ErrClosedPipe, err)

@@ -248,7 +248,12 @@ func (w *tarStreamDestination) Write(data []byte) (int, error) {
 	}
 	writer := streamWriter{destination: w.destination, kind: streamDestinationCaller}
 	n, err := writer.Write(data)
-	w.count += uint64(n)
+	extent, countErr := nativeTransferExtent(n, data)
+	if countErr != nil {
+		w.err = errors.Join(err, countErr)
+		return 0, w.err
+	}
+	w.count += extent.Uint64()
 	w.err = err
 	return n, err
 }

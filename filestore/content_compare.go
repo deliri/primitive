@@ -107,7 +107,12 @@ func (w *contentComparisonWriter) Write(content []byte) (int, error) {
 	for consumed < len(content) && !w.ended {
 		chunk := content[consumed : consumed+min(len(content)-consumed, len(w.buffer))]
 		count, err := io.ReadFull(&w.source, w.buffer[:len(chunk)])
-		w.observed += uint64(count)
+		extent, countErr := nativeTransferExtent(count, chunk)
+		if countErr != nil {
+			w.failure = errors.Join(err, countErr)
+			return consumed, w.failure
+		}
+		w.observed += extent.Uint64()
 		if w.source.cause != nil {
 			w.failure = w.source.cause
 			return consumed + count, w.failure

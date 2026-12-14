@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"io"
+	"os"
 	"strconv"
 	"strings"
 	"testing"
@@ -12,13 +13,16 @@ import (
 	"github.com/deliri/primitive/v2026/core"
 	"github.com/deliri/primitive/v2026/process"
 	"github.com/deliri/primitive/v2026/temporal"
+	"github.com/deliri/primitive/v2026/testserial"
 )
 
 // A real user-manager scope running a CPU-bound native command must show a
 // cgroup CPU sample inside the host window, bounded by its 100% CPU quota and
 // by host busy CPU. A never-started scope is absent with zero usage.
 func TestResourceUsageScopeCPUNativeLifetime(t *testing.T) {
-	t.Parallel()
+	testserial.Declare(t, core.TestIsolationDeclaration{Hazard: core.TestIsolationHazardProcessEnvironment, Scope: core.TestIsolationScopePackageProcess})
+	// The user manager lives in the invoking user's runtime directory.
+	t.Setenv("XDG_RUNTIME_DIR", "/run/user/"+strconv.Itoa(os.Getuid()))
 	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
 	defer cancel()
 	self, err := process.Self()

@@ -421,6 +421,9 @@ func fuzzMetricOraclePrefix(line []byte, prefix string) (int, bool) {
 func fuzzMetricOracleRecord(line []byte) ([5]fuzzMetricOracleField, bool, bool) {
 	line = bytes.TrimSpace(line)
 	var fields [5]fuzzMetricOracleField
+	if len(line) == 0 {
+		return fields, false, false
+	}
 	for index, prefix := range [...]string{"executions:", "execs:", "crashers:", "new interesting:"} {
 		start, found := fuzzMetricOraclePrefix(line, prefix)
 		if !found {

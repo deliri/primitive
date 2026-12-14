@@ -164,7 +164,11 @@ func nativeClient(t testing.TB, extra ...grpc.DialOption) (*firestore.Client, *n
 }
 func nativeRef(client *firestore.Client, t *testing.T) *firestore.DocumentRef {
 	t.Helper()
-	return client.Collection("documents").NewDoc()
+	ref := client.Collection("documents").NewDoc()
+	if ref == nil || ref.ID == "" {
+		t.Fatalf("emulator document reference present = %t, want a reference with a generated ID", ref != nil)
+	}
+	return ref
 }
 func reportNativeCosts(t *testing.T, c *nativeCosts) {
 	t.Helper()

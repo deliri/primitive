@@ -129,8 +129,7 @@ func TestHeldAppendReadPreservesNativeAccessAndLifecycleRefusals(t *testing.T) {
 			_, err := read.Source.Read(make([]byte, 1))
 			return err
 		}})
-		var native *fs.PathError
-		if !errors.As(err, &native) {
+		if _, ok := errors.AsType[*fs.PathError](err); !ok {
 			t.Fatalf("write-only descriptor invented readable bytes: %v", err)
 		}
 	})
@@ -203,7 +202,7 @@ func FuzzHeldAppendReadMatchesIndependentBytesAfterNameRemoval(f *testing.F) {
 
 func TestAppendAccessHasOnlyNativeDescriptorModes(t *testing.T) {
 	t.Parallel()
-	for raw := 0; raw < 256; raw++ {
+	for raw := range 256 {
 		access := filestore.AppendAccess(raw)
 		want := raw == 0 || raw == 1
 		if access.IsValid() != want || (access.Validate() == nil) != want {

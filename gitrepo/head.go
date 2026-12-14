@@ -60,7 +60,7 @@ func (c Capability) ObserveHead(ctx context.Context, request HeadRequest) (HeadO
 	if err != nil {
 		return HeadObservation{}, executionError(err)
 	}
-	if receipt.StderrBytes.Uint64() != 0 || receipt.StdoutBytes.Uint64() != uint64(output.used) || output.used == 0 || output.bytes[output.used-1] != '\n' {
+	if output.used <= 0 || output.used > len(output.bytes) || receipt.StderrBytes.Uint64() != 0 || receipt.StdoutBytes.Uint64() != uint64(output.used) || output.bytes[output.used-1] != '\n' {
 		return HeadObservation{}, core.ErrGitRepositoryOutput
 	}
 	commit, err := core.ParseBuildCommit(string(output.bytes[:output.used-1]))

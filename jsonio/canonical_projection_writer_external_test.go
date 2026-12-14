@@ -66,7 +66,7 @@ type canonicalDeclaredDocument struct {
 
 func TestCanonicalDeclaredProjectionMatchesGoForEmbeddedFieldsAndUnicodeOrder(t *testing.T) {
 	t.Parallel()
-	document := canonicalDeclaredDocument{CanonicalDeclaredCounts: CanonicalDeclaredCounts{Z: 9007199254740993, A: -9223372036854775808}, Rows: []canonicalProjection{{Z: 8, A: "雪"}, {Z: 9, A: "\n\""}}, Nested: canonicalProjection{Z: 7, A: "<>&"}, Astral: "astral", PrivateUse: "private"}
+	document := canonicalDeclaredDocument{Z: 9007199254740993, A: -9223372036854775808, Rows: []canonicalProjection{{Z: 8, A: "雪"}, {Z: 9, A: "\n\""}}, Nested: canonicalProjection{Z: 7, A: "<>&"}, Astral: "astral", PrivateUse: "private"}
 	for _, tail := range []string{"", "tail"} {
 		document.Tail = tail
 		want, err := jsonv2.Marshal(document)
@@ -207,7 +207,7 @@ func FuzzCanonicalDeclaredProjectionMatchesNativeWire(f *testing.F) {
 	f.Add("", uint64(0))
 	f.Add("\xff", uint64(18446744073709551615))
 	f.Fuzz(func(t *testing.T, text string, number uint64) {
-		document := canonicalDeclaredDocument{CanonicalDeclaredCounts: CanonicalDeclaredCounts{Z: number, A: -1}, Rows: []canonicalProjection{{A: text, Z: number}}, Nested: canonicalProjection{A: text, Z: number}, Owned: &canonicalPointerPolicy{Kept: int(number), Zero: 97}, Astral: text, PrivateUse: text}
+		document := canonicalDeclaredDocument{Z: number, A: -1, Rows: []canonicalProjection{{A: text, Z: number}}, Nested: canonicalProjection{A: text, Z: number}, Owned: &canonicalPointerPolicy{Kept: int(number), Zero: 97}, Astral: text, PrivateUse: text}
 		var output bytes.Buffer
 		err := jsonio.WriteCanonicalProjectionContext(t.Context(), &output, document, jsonio.OwnedCodecPolicy{Root: jsonio.RootOwnedMethods})
 		want, nativeErr := jsonv2.Marshal(document)

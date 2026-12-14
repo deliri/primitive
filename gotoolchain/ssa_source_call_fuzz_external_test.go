@@ -17,7 +17,7 @@ func FuzzSSASourceCallConservesExpressionSelection(f *testing.F) {
 		selected %= 3
 		mode %= 3
 		body := ""
-		for index := uint8(0); index < 3; index++ {
+		for index := range uint8(3) {
 			prefix := ""
 			if index == selected {
 				switch mode {

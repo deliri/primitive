@@ -136,7 +136,7 @@ func (s Server) ListSKUs(ctx context.Context, request ListSKUsRequest, policy ex
 	} else if n != 1 {
 		return PageReceipt{}, errors.Join(core.ErrCloudBillingResponse, io.ErrShortWrite)
 	}
-	extent, err := core.NewByteLength(uint64(body.Len()))
+	extent, err := core.NewByteLength(uint64(len(body.Bytes())))
 	if err != nil {
 		return PageReceipt{}, errors.Join(core.ErrCloudBillingResponse, err)
 	}

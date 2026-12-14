@@ -89,7 +89,8 @@ func (r SSAArgumentInvocationsRequest) Validate() error {
 		return core.ErrGoToolchainContract
 	}
 	callback, ok := signature.Params().At(signature.Params().Len() - 1).Type().Underlying().(*types.Signature)
-	if !ok || r.CallbackParameter >= uint64(callback.Params().Len()) {
+	index, err := core.CheckedIntFromUint64(r.CallbackParameter)
+	if !ok || err != nil || index >= callback.Params().Len() {
 		return core.ErrGoToolchainContract
 	}
 	return nil

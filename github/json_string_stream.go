@@ -60,7 +60,14 @@ func (s *jsonStringStream) Read(p []byte) (int, error) {
 // exact rune readJSONStringRune would return, observing every rune in order.
 // It never reads from the source, so I/O and refusals keep the rune path.
 func (s *jsonStringStream) readPlainRun(p []byte) int {
-	buffered, _ := s.source.Peek(min(len(p), s.source.Buffered()))
+	buffered, err := s.source.Peek(min(len(p), s.source.Buffered()))
+	if err != nil {
+		s.terminal = jsonStreamError(err)
+		return 0
+	}
+	if len(buffered) == 0 {
+		return 0
+	}
 	n := 0
 	for ; n < len(buffered); n++ {
 		value := buffered[n]

@@ -91,7 +91,7 @@ func nativeFunctionArgumentMode(t testing.TB, directory string, mode uint8) {
 
 func TestSSALastFunctionArgumentFiniteSemanticDomain(t *testing.T) {
 	t.Parallel()
-	for mode := uint8(0); mode < 36; mode++ {
+	for mode := range uint8(36) {
 		t.Run(fmt.Sprint(mode), func(t *testing.T) { t.Parallel(); nativeFunctionArgumentMode(t, t.TempDir(), mode) })
 	}
 }

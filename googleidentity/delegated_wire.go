@@ -172,7 +172,7 @@ type delegatedTokenReply struct {
 	Token            delegationBearerText   `json:"access_token"`
 	Type             delegationTokenType    `json:"token_type"`
 	ExpiresInSeconds uint64                 `json:"expires_in"`
-	Scope            optionalDelegationText `json:"scope,omitempty"`
+	Scope            optionalDelegationText `json:"scope"`
 }
 
 type delegatedFaultReply struct {

@@ -16,7 +16,7 @@ import (
 
 func TestSSASourceFunctionKindsAndCatalogOwner(t *testing.T) {
 	t.Parallel()
-	for value := 0; value < 256; value++ {
+	for value := range 256 {
 		kind := gotoolchain.SSASourceFunctionKind(value)
 		valid := kind == gotoolchain.SSASourceFunctionDeclaration || kind == gotoolchain.SSASourceFunctionInitializer
 		if (kind.Validate() == nil) != valid || kind.IsValid() != valid {

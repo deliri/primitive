@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"math"
+	"slices"
 	"strings"
 
 	"github.com/deliri/primitive/v2026/core"
@@ -65,13 +66,7 @@ func (a PackageAnalysis) DependencyDepth(ctx context.Context, request PackageDep
 	if a.Incomplete {
 		return PackageDependencyDepthObservation{}, core.ErrGoToolchainOutput
 	}
-	owned := false
-	for _, metadata := range a.Metadata {
-		if metadata == request.Unit {
-			owned = true
-			break
-		}
-	}
+	owned := slices.Contains(a.Metadata, request.Unit)
 	if !owned {
 		return PackageDependencyDepthObservation{}, core.ErrGoToolchainContract
 	}

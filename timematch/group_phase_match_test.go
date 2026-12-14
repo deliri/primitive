@@ -201,7 +201,7 @@ func phaseClone(r GroupMatchRequest) GroupMatchRequest {
 
 func TestGroupPhaseFiniteOccupancyOracle(t *testing.T) {
 	t.Parallel()
-	for mask := 0; mask < 4096; mask++ {
+	for mask := range 4096 {
 		r := phaseFixture(t)
 		for i := range r.PhaseConstraints {
 			r.PhaseConstraints[i].Availability = groupPerson(t, r.Window, 0, true, AvailabilityKnown, phaseMask(uint8(mask&63))...).Availability
@@ -221,7 +221,7 @@ func TestGroupPhaseFiniteOccupancyOracle(t *testing.T) {
 }
 func phaseMask(mask uint8) [][2]int64 {
 	var spans [][2]int64
-	for i := int64(0); i < 6; i++ {
+	for i := range int64(6) {
 		if mask&(1<<i) != 0 {
 			if len(spans) > 0 && spans[len(spans)-1][1] == i {
 				spans[len(spans)-1][1] = i + 1
@@ -282,7 +282,7 @@ func TestGroupPhaseHostileContracts(t *testing.T) {
 
 func TestGroupPhaseBoundaryTriads(t *testing.T) {
 	t.Parallel()
-	for index := 0; index < 24; index++ {
+	for index := range 24 {
 		t.Run(fmt.Sprint(index), func(t *testing.T) {
 			t.Parallel()
 			r := phaseFixture(t)
@@ -529,9 +529,9 @@ func TestGroupPhaseSignedOffsetsFiniteOracle(t *testing.T) {
 	t.Parallel()
 	for offset := int64(-5); offset <= 5; offset++ {
 		for duration := int64(1); duration <= 3; duration++ {
-			for before := int64(0); before < 2; before++ {
-				for after := int64(0); after < 2; after++ {
-					for mask := uint8(0); mask < 64; mask++ {
+			for before := range int64(2) {
+				for after := range int64(2) {
+					for mask := range uint8(64) {
 						r := phaseFixture(t)
 						r.Duration = groupDuration(t, 2)
 						r.PhaseConstraints = r.PhaseConstraints[:1]

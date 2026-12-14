@@ -53,7 +53,15 @@ func ApplyGoMemoryLimit(ctx context.Context, request GoMemoryLimitRequest) (GoMe
 	if err := request.Validate(); err != nil {
 		return GoMemoryLimitResult{}, err
 	}
-	previous, err := core.NewByteLength(uint64(debug.SetMemoryLimit(int64(request.Limit.Uint64()))))
+	limit, err := request.Limit.Int64()
+	if err != nil {
+		return GoMemoryLimitResult{}, errors.Join(core.ErrHostFactsContract, err)
+	}
+	prior := debug.SetMemoryLimit(limit)
+	if prior < 0 {
+		return GoMemoryLimitResult{}, core.ErrHostFactsObservation
+	}
+	previous, err := core.NewByteLength(uint64(prior))
 	if err != nil {
 		return GoMemoryLimitResult{}, errors.Join(core.ErrHostFactsObservation, err)
 	}

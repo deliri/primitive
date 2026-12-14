@@ -5,6 +5,7 @@ import (
 	"errors"
 	"go/types"
 	"iter"
+	"slices"
 
 	"github.com/deliri/primitive/v2026/core"
 	"github.com/deliri/primitive/v2026/temporal"
@@ -62,11 +63,8 @@ func (v SSAUnitView) FunctionAncestors(ctx context.Context, r SSAFunctionAncesto
 			parent := fn.Parent()
 			owned := false
 			if parent != nil {
-				for _, child := range parent.AnonFuncs {
-					if child == fn {
-						owned = true
-						break
-					}
+				if slices.Contains(parent.AnonFuncs, fn) {
+					owned = true
 				}
 			} else if object, ok := fn.Object().(*types.Func); ok {
 				declaration := v.Program.FuncValue(object.Origin())

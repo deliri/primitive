@@ -493,7 +493,7 @@ func declaredRealWorldCalls() (realWorldCallInventory, error) {
 		{owner: PackageHostFacts, substrate: realWorldSubstrateOperatingSystem, selector: "Setenv", count: 1},
 		{owner: PackageHostFacts, substrate: realWorldSubstrateOperatingSystem, selector: "Unsetenv", count: 1},
 		{owner: PackageTemporal, substrate: realWorldSubstrateClock, selector: "LoadLocationFromTZData", count: 1},
-		{owner: PackageTemporal, substrate: realWorldSubstrateClock, selector: "Month", count: 6},
+		{owner: PackageTemporal, substrate: realWorldSubstrateClock, selector: "Month", count: 9},
 		{owner: PackageTemporal, substrate: realWorldSubstrateClock, selector: "Weekday", count: 1},
 		{owner: PackageHostFacts, substrate: realWorldSubstrateUnix, selector: "IoctlGetWinsize", count: 1},
 		{owner: PackageCore, substrate: realWorldSubstrateOperatingSystem, selector: "IsPathSeparator", count: 2},
@@ -517,10 +517,12 @@ func declaredRealWorldCalls() (realWorldCallInventory, error) {
 		{owner: PackageProcess, substrate: realWorldSubstrateSyscall, selector: "CloseOnExec", count: 1},
 		{owner: PackageProcess, substrate: realWorldSubstrateSyscall, selector: "Close", count: 1},
 		{owner: PackageProcess, substrate: realWorldSubstrateSyscall, selector: "Dup", count: 1},
+		{owner: PackageProcess, substrate: realWorldSubstrateSyscall, selector: "Exec", count: 1},
 		{owner: PackageProcess, substrate: realWorldSubstrateSyscall, selector: "Getpgid", count: 1},
 		// Exchange owns HTTP: response control, cookie parsing and status text.
 		{owner: PackageExchange, substrate: realWorldSubstrateHTTP, selector: "NewResponseController", count: 3},
 		{owner: PackageExchange, substrate: realWorldSubstrateHTTP, selector: "ParseCookie", count: 1},
+		{owner: PackageExchange, substrate: realWorldSubstrateHTTP, selector: "ProxyFromEnvironment", count: 1},
 		{owner: PackageExchange, substrate: realWorldSubstrateHTTP, selector: "StatusText", count: 1},
 		// Googleidentity names provider status text; it already owns its HTTP door.
 		{owner: PackageGoogleIdentity, substrate: realWorldSubstrateHTTP, selector: "StatusText", count: 1},

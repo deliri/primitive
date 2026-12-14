@@ -25,7 +25,8 @@ func (r MethodFieldReadRequest) Validate() error {
 		return core.ErrGoToolchainContract
 	}
 	record := methodFieldRecord(r.Method.Signature().Recv().Type())
-	if record == nil || r.Field >= uint64(record.NumFields()) {
+	index, err := core.CheckedIntFromUint64(r.Field)
+	if err != nil || record == nil || index >= record.NumFields() {
 		return core.ErrGoToolchainContract
 	}
 	return r.Analysis.Validate()
@@ -80,11 +81,16 @@ func (v SSAUnitView) MethodFieldRead(ctx context.Context, request MethodFieldRea
 	if signature.Recv() == nil {
 		return observation, core.ErrGoToolchainOutput
 	}
+	record := methodFieldRecord(signature.Recv().Type())
+	index, err := core.CheckedIntFromUint64(request.Field)
+	if err != nil || record == nil || index >= record.NumFields() {
+		return observation, core.ErrGoToolchainOutput
+	}
 	frame := v.Program.FuncValue(native)
 	if loan.Declaration.Body != nil && frame == nil {
 		return observation, core.ErrGoToolchainOutput
 	}
-	read, err := methodFieldReads(ctx, methodFieldReadQuery{View: v, Frame: frame, Analysis: request.Analysis, Types: loan.Types, Body: loan.Declaration.Body, Variable: signature.Recv(), Field: int(request.Field)})
+	read, err := methodFieldReads(ctx, methodFieldReadQuery{View: v, Frame: frame, Analysis: request.Analysis, Types: loan.Types, Body: loan.Declaration.Body, Variable: signature.Recv(), Field: index})
 	if err != nil {
 		return observation, err
 	}

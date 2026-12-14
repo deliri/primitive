@@ -187,7 +187,7 @@ func TestOuterVariableNativeRefusalsAndUnparentedNeutral(t *testing.T) {
 }
 
 func FuzzOuterVariableMatchesNativeDeclarationIdentity(f *testing.F) {
-	for mode := uint8(0); mode < 4; mode++ {
+	for mode := range uint8(4) {
 		f.Add(mode, uint8(1))
 	}
 	f.Fuzz(func(t *testing.T, mode, depth uint8) {

@@ -195,7 +195,7 @@ func TestLifecycleIdentityNominalAndJSONBoundaries(t *testing.T) {
 				[]byte("null"),
 				canonical[:len(canonical)-1],
 				[]byte(`"` + strings.ToUpper(original.String()) + `"`),
-				[]byte{'"', 0xff, '"'},
+				{'"', 0xff, '"'},
 			} {
 				receiver, gotErr := tc.unmarshal(original, data)
 				if !errors.Is(gotErr, core.ErrJSONContract) ||

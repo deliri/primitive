@@ -2,6 +2,7 @@ package gmail
 
 import (
 	"errors"
+	"slices"
 	"unicode/utf8"
 
 	"github.com/deliri/primitive/v2026/core"
@@ -205,12 +206,7 @@ func (t Thread) Validate() error {
 }
 
 func duplicate[T comparable](seen []T, id T) bool {
-	for _, item := range seen {
-		if item == id {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(seen, id)
 }
 
 type Message struct {

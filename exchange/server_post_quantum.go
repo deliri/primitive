@@ -2,7 +2,6 @@ package exchange
 
 import (
 	"crypto/mldsa"
-	"crypto/rand"
 	"crypto/tls"
 	"crypto/x509"
 	"crypto/x509/pkix"
@@ -11,6 +10,7 @@ import (
 	"time"
 
 	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2026/keygen"
 	"github.com/deliri/primitive/v2026/temporal"
 )
 
@@ -47,7 +47,8 @@ func ListenPostQuantumLoopback(address ListenAddress, lifetime temporal.Duration
 		IsCA:    true, BasicConstraintsValid: true, MaxPathLenZero: true,
 		NotBefore: now, NotAfter: now.Add(duration), KeyUsage: x509.KeyUsageCertSign,
 	}
-	anchor, err := x509.CreateCertificate(rand.Reader, root, root, issuer.Public(), issuer)
+	entropy := keygen.NewEntropyReader()
+	anchor, err := x509.CreateCertificate(entropy, root, root, issuer.Public(), issuer)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -58,7 +59,7 @@ func ListenPostQuantumLoopback(address ListenAddress, lifetime temporal.Duration
 		KeyUsage:    x509.KeyUsageDigitalSignature,
 		ExtKeyUsage: []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth},
 	}
-	der, err := x509.CreateCertificate(rand.Reader, cert, root, key.Public(), issuer)
+	der, err := x509.CreateCertificate(entropy, cert, root, key.Public(), issuer)
 	if err != nil {
 		return nil, nil, err
 	}

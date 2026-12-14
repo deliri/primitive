@@ -49,17 +49,24 @@ func NewLocation(name LocationName) (Location, error) {
 		if member.Name != string(name) {
 			continue
 		}
+		// The embedded Go zoneinfo archive stores TZif entries uncompressed.
+		// Bound the declared extent by the archive before opening a member.
+		if member.Method != zip.Store || member.UncompressedSize64 > uint64(len(zoneInformation)) {
+			return Location{}, contractError("embedded time zone has an invalid extent")
+		}
 		source, openErr := member.Open()
 		if openErr != nil {
 			return Location{}, contractError("embedded time zone cannot be opened", openErr)
 		}
-		// A single native TZif document is a caller-owned whole value. This is
-		// immutable authored data, never an input stream or growing zone cache.
-		data, readErr := io.ReadAll(source)
+		// A TZif document needs one exact buffer. Ask for one extra byte
+		// so ReadFull reaches the ZIP reader's checksum and EOF checks.
+		data := make([]byte, member.UncompressedSize64+1)
+		n, readErr := io.ReadFull(source, data)
 		closeErr := source.Close()
-		if readErr != nil || closeErr != nil {
+		if n != len(data)-1 || !errors.Is(readErr, io.ErrUnexpectedEOF) || closeErr != nil {
 			return Location{}, contractError("embedded time zone cannot be read", errors.Join(readErr, closeErr))
 		}
+		data = data[:n]
 		value, loadErr := time.LoadLocationFromTZData(string(name), data)
 		if loadErr != nil {
 			return Location{}, contractError("embedded time zone is invalid", loadErr)

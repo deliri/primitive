@@ -144,8 +144,7 @@ func (c Client) ListHistory(ctx context.Context, r HistoryListRequest) (HistoryP
 	}
 	wire, err := readWithAccess[historyPageWire](ctx, r.Access, mailboxRead{client: c, policy: r.Policy, path: path})
 	if err != nil {
-		var status exchange.StatusError
-		if errors.As(err, &status) {
+		if status, ok := errors.AsType[exchange.StatusError](err); ok {
 			code, _ := status.Status().Int()
 			if code == http.StatusNotFound {
 				return HistoryPage{}, core.ErrGmailHistoryResetRequired

@@ -425,7 +425,11 @@ func writeOpenSSHBinary(destination io.Writer, comment string, private, public [
 	if err := writeKeyPublic(destination, public); err != nil {
 		return err
 	}
-	unpadded := uint32(openSSHPrivateFixed) + uint32(len(comment))
+	commentBytes, err := core.CheckedUint32FromInt(len(comment))
+	if err != nil || commentBytes > math.MaxUint32-uint32(openSSHPrivateFixed)-7 {
+		return errors.Join(core.ErrKeygenContract, err)
+	}
+	unpadded := uint32(openSSHPrivateFixed) + commentBytes
 	padding := (8 - unpadded%8) % 8
 	if err := writeKeyUint32(destination, unpadded+padding); err != nil {
 		return err
@@ -441,7 +445,7 @@ func writeOpenSSHBinary(destination io.Writer, comment string, private, public [
 	if err := writeKeySSHField(destination, private); err != nil {
 		return err
 	}
-	if err := writeKeyUint32(destination, uint32(len(comment))); err != nil {
+	if err := writeKeyUint32(destination, commentBytes); err != nil {
 		return err
 	}
 	if _, err := io.WriteString(destination, comment); err != nil {
@@ -463,10 +467,14 @@ func writeKeyPublic(destination io.Writer, public []byte) error {
 }
 
 func writeKeySSHField(destination io.Writer, value []byte) error {
-	if err := writeKeyUint32(destination, uint32(len(value))); err != nil {
+	size, err := core.CheckedUint32FromInt(len(value))
+	if err != nil {
+		return errors.Join(core.ErrKeygenContract, err)
+	}
+	if err := writeKeyUint32(destination, size); err != nil {
 		return err
 	}
-	_, err := destination.Write(value)
+	_, err = destination.Write(value)
 	return err
 }
 

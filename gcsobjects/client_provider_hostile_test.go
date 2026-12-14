@@ -97,6 +97,14 @@ func TestAuthenticatedGCSUploadsExecuteTheOfficialSDKAndRefuseBoundaryCorruption
 			t.Parallel()
 			integrity := gcsProviderIntegrity(t, tc.wantBytes, tc.crcSource)
 			provider := &gcsUploadProvider{t: t, wantIntegrity: integrity, disposition: tc.disposition}
+			if tc.disposition == gcsProviderSourceAbort {
+				// Registered first so server shutdown joins any outstanding handler.
+				t.Cleanup(func() {
+					if got := provider.received.Load(); got != 0 {
+						t.Errorf("provider committed %d invalid uploads, want none", got)
+					}
+				})
+			}
 			client := bucketTestClient(t, provider)
 			got, gotErr := executeGCSUpload(gcsUploadExecution{t: t, client: client, testCase: tc, integrity: integrity})
 			if !errors.Is(tc.wantErr, core.ErrUnknown) {
@@ -221,8 +229,14 @@ func receiveGCSMultipart(incoming *http.Request) (storageapi.Object, objectstore
 	if err != nil {
 		return storageapi.Object{}, objectstore.Integrity{}, err
 	}
-	if _, err := reader.NextPart(); !errors.Is(err, io.EOF) {
+	// A wrapped EOF means the multipart body ended without its closing
+	// boundary. Require the final part and the HTTP request to be complete
+	// before making an acknowledgement or closing the connection.
+	if _, err := reader.NextPart(); err != io.EOF {
 		return storageapi.Object{}, objectstore.Integrity{}, core.ErrObjectStoreContract
+	}
+	if _, err := io.Copy(io.Discard, incoming.Body); err != nil {
+		return storageapi.Object{}, objectstore.Integrity{}, err
 	}
 	return metadata, integrity, nil
 }

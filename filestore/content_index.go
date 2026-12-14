@@ -84,6 +84,9 @@ func ReadContentIndexEntry(source io.Reader) (ContentIndexEntry, error) {
 }
 
 func decodeContentIndexEntry(data []byte) (ContentIndexEntry, error) {
+	if len(data) != ContentIndexRecordBytes {
+		return ContentIndexEntry{}, core.ErrFilestoreContract
+	}
 	var digest [core.SHA256DigestBytes]byte
 	copy(digest[:], data[:core.SHA256DigestBytes])
 	extent, err := core.NewByteLength(binary.BigEndian.Uint64(data[core.SHA256DigestBytes:]))

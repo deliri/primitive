@@ -232,14 +232,14 @@ func decodeS3InspectedCredentials(ctx context.Context, held filestore.InspectedR
 	if err != nil {
 		return s3FileCredentials{}, s3FileRefusal(err)
 	}
-	limit, err := s3CredentialReadLimit(maximum)
+	limit, err := maximum.Uint64()
 	if err != nil {
 		return s3FileCredentials{}, s3FileRefusal(err)
 	}
 	if mode.Perm()&0o077 != 0 {
 		return s3FileCredentials{}, core.ErrObjectStoreContract
 	}
-	if size.Uint64() > uint64(limit-1) {
+	if size.Uint64() > limit {
 		return s3FileCredentials{}, errors.Join(core.ErrObjectStoreContract, core.ErrObjectStoreSize)
 	}
 	return decodeS3BoundedCredentials(ctx, held.Source, maximum)

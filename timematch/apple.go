@@ -627,8 +627,8 @@ func appleUpdatedResource(original, replacement []byte) ([]byte, error) {
 	eventDepth := 0
 	for _, line := range lines {
 		upper := strings.ToUpper(line)
-		if strings.HasPrefix(upper, icsBeginGeneric) {
-			component := strings.TrimPrefix(upper, icsBeginGeneric)
+		if after, ok := strings.CutPrefix(upper, icsBeginGeneric); ok {
+			component := after
 			if component == "VEVENT" {
 				if eventDepth != 0 || len(components) != 1 {
 					return nil, core.ErrTimeMatchResponse
@@ -636,8 +636,8 @@ func appleUpdatedResource(original, replacement []byte) ([]byte, error) {
 				eventDepth = len(components) + 1
 			}
 			components = append(components, component)
-		} else if strings.HasPrefix(upper, icsEndGeneric) {
-			component := strings.TrimPrefix(upper, icsEndGeneric)
+		} else if after, ok := strings.CutPrefix(upper, icsEndGeneric); ok {
+			component := after
 			if len(components) == 0 || components[len(components)-1] != component {
 				return nil, core.ErrTimeMatchResponse
 			}

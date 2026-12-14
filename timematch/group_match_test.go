@@ -352,9 +352,9 @@ func groupBusyMask(mask uint8) [][2]int64 {
 }
 func TestGroupMatchExhaustiveSmallHorizonOracle(t *testing.T) {
 	t.Parallel()
-	for first := uint8(0); first < 16; first++ {
-		for second := uint8(0); second < 16; second++ {
-			for optional := uint8(0); optional < 16; optional++ {
+	for first := range uint8(16) {
+		for second := range uint8(16) {
+			for optional := range uint8(16) {
 				for duration := int64(1); duration <= 4; duration++ {
 					r := groupFixture(t)
 					r.Window.End = temporal.InstantFromNanoseconds(4)
@@ -507,7 +507,7 @@ func TestGroupMatchTwentyAndOneHundredTwentyAcrossEighteenMonths(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-				for person := 0; person < count; person++ {
+				for person := range count {
 					p := groupPerson(t, r.Window, uint64(person), person%2 == 0, AvailabilityKnown)
 					p.Availability.Calendars[0].Busy = []temporal.IntervalBounds{{Start: start, End: busyEnd}}
 					r.Participants = append(r.Participants, p)

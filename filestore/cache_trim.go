@@ -243,6 +243,10 @@ func cacheTrimTimeField(instant temporal.Instant) ([]byte, error) {
 }
 
 func readCacheTrimRecord(source lineio.RecordSource, record lineio.RecordRange, buffer []byte) ([]byte, error) {
+	offset, err := core.CheckedInt64FromUint64(uint64(record.Offset))
+	if err != nil {
+		return nil, contractError(err)
+	}
 	size, err := record.Bytes.Int64()
 	if err != nil {
 		return nil, contractError(err)
@@ -251,7 +255,7 @@ func readCacheTrimRecord(source lineio.RecordSource, record lineio.RecordRange, 
 		buffer = make([]byte, size)
 	}
 	buffer = buffer[:size]
-	if count, err := source.ReadAt(buffer, int64(record.Offset)); count != len(buffer) {
+	if count, err := source.ReadAt(buffer, offset); count != len(buffer) {
 		return nil, sourceError(errors.Join(io.ErrUnexpectedEOF, err))
 	}
 	return buffer, nil

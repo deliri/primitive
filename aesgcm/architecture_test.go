@@ -68,8 +68,7 @@ func TestAESGCMDataFlowInventory(t *testing.T) {
 	}
 	var want []string
 	inventory := reflect.TypeFor[aesgcmDataFlowInventory]()
-	for index := range inventory.NumField() {
-		field := inventory.Field(index)
+	for field := range inventory.Fields() {
 		name := field.Tag.Get("production")
 		if name == "" {
 			name = field.Name

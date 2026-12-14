@@ -71,7 +71,7 @@ func nativeCalleeMode(t testing.TB, directory string, mode uint8) {
 }
 func TestSSACalleeSourceFiniteSemanticDomain(t *testing.T) {
 	t.Parallel()
-	for mode := uint8(0); mode < 18; mode++ {
+	for mode := range uint8(18) {
 		t.Run(fmt.Sprintf("source%d_timing%d_damage%d", mode%3, (mode/3)%2, mode/6), func(t *testing.T) { t.Parallel(); nativeCalleeMode(t, t.TempDir(), mode) })
 	}
 }

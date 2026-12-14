@@ -132,7 +132,7 @@ func TestSSACaptureFramesStopAndCancellationPrecedeMalformedCaptureTail(t *testi
 		closure := nativeSelectedClosure(t, fn)
 		closure.Bindings[1] = nativeSelectedClosure(t, v.Package.Func("Other")).Bindings[1]
 		request := gotoolchain.SSACaptureFramesRequest{Function: fn, Argument: fn.Params[0]}
-		for mode := 0; mode < 3; mode++ {
+		for mode := range 3 {
 			query, cancel := context.WithCancelCause(ctx)
 			if mode == 2 {
 				cancel(io.ErrClosedPipe)

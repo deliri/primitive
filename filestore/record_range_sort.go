@@ -68,6 +68,9 @@ func SortRecordRanges(ctx context.Context, r RecordRangeSortRequest) (RecordRang
 	if err != nil {
 		return RecordRangeSortObservation{}, err
 	}
+	if count < 0 {
+		return RecordRangeSortObservation{}, core.ErrFilestoreContract
+	}
 	source, destination := r.Files[1], r.Files[0]
 	for width := int64(contentSortRunEntries); width < count; width *= 2 {
 		if err := mergeRecordRangeRuns(ctx, r, source, destination, count, width); err != nil {
@@ -110,11 +113,15 @@ func compareRecordRanges(ctx context.Context, r RecordRangeSortRequest, a, b lin
 // buffer. Go owns section reads and LF framing; the index contract owns the
 // final framing and extent agreement. https://pkg.go.dev/bufio#Reader.ReadSlice
 func admitRecordRangeSource(ctx context.Context, source lineio.RecordSource, record lineio.RecordRange, reader *bufio.Reader, guard *streamReader, section *io.SectionReader) error {
+	offset, err := core.CheckedInt64FromUint64(uint64(record.Offset))
+	if err != nil {
+		return contractError(err)
+	}
 	size, err := record.Bytes.Int64()
 	if err != nil {
 		return contractError(err)
 	}
-	*section = *io.NewSectionReader(source, int64(record.Offset), size)
+	*section = *io.NewSectionReader(source, offset, size)
 	guard.ctx, guard.source, guard.cause, guard.emptyReads = ctx, section, nil, 0
 	reader.Reset(guard)
 	var observed int64

@@ -104,7 +104,7 @@ func (c Capability) ObserveTestTables(ctx context.Context, request TestTableRequ
 		return TestTables{}, outputError("generated test main path is invalid", err)
 	}
 	limit, err := c.configuration.Limits.OutputBytes.Int64()
-	if err != nil || limit >= int64(math.MaxInt) {
+	if err != nil || limit < 0 || limit >= int64(math.MaxInt) {
 		return TestTables{}, errors.Join(core.ErrGoToolchainContract, err)
 	}
 	// One owned regular handle, read no further than the output bound before

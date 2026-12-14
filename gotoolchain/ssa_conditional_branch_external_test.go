@@ -37,9 +37,9 @@ func TestSSAConditionalBranchExhaustiveBooleanProjection(t *testing.T) {
 	t.Parallel()
 	var source strings.Builder
 	source.WriteString(`package sample;type Flag=bool;func consume(Flag){};func yes(){};func no(){};`)
-	for code := 0; code < 128; code++ {
+	for code := range 128 {
 		source.WriteString("func F" + strconv.Itoa(code) + "(flag Flag){a:=flag;")
-		for step := 0; step < 7; step++ {
+		for step := range 7 {
 			expression := "!a"
 			if code&(1<<step) != 0 {
 				expression = "a==false"
@@ -62,11 +62,11 @@ func TestSSAConditionalBranchExhaustiveBooleanProjection(t *testing.T) {
 	}
 	a := nativeSymbolSourceAnalysis(t, t.TempDir(), source.String())
 	err := a.WithSSAUnit(t.Context(), gotoolchain.SSAUnitRequest{Unit: a.Units[0], Use: func(ctx context.Context, v gotoolchain.SSAUnitView) error {
-		for code := 0; code < 128; code++ {
+		for code := range 128 {
 			fn := v.Package.Func("F" + strconv.Itoa(code))
 			block := fn.Blocks[0]
 			want := true
-			for step := 0; step < 7; step++ {
+			for step := range 7 {
 				switch step % 3 {
 				case 0:
 					want = !want

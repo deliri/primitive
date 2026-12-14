@@ -63,7 +63,7 @@ func nativeClosureBindingMode(t testing.TB, directory string, mode uint8) {
 
 func TestSSAClosureBindingsFiniteSourceMatrix(t *testing.T) {
 	t.Parallel()
-	for mode := uint8(0); mode < 24; mode++ {
+	for mode := range uint8(24) {
 		t.Run(fmt.Sprint(mode), func(t *testing.T) { t.Parallel(); nativeClosureBindingMode(t, t.TempDir(), mode) })
 	}
 }
@@ -122,7 +122,7 @@ func TestSSAClosureBindingsPreservesConsumerStopAndCause(t *testing.T) {
 
 func nativeWideClosureBindingSource(width int) string {
 	var declarations, reads strings.Builder
-	for index := 0; index < width; index++ {
+	for index := range width {
 		fmt.Fprintf(&declarations, "x%d:=a;", index)
 		fmt.Fprintf(&reads, "_=x%d;", index)
 	}

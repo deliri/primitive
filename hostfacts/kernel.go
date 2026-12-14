@@ -60,11 +60,11 @@ func ObserveKernel(ctx context.Context) (KernelObservation, error) {
 }
 
 func admitKernelField(field []byte) (KernelText, error) {
-	terminator := bytes.IndexByte(field, 0)
-	if terminator < 0 {
+	before, _, ok := bytes.Cut(field, []byte{0})
+	if !ok {
 		return KernelText{}, core.ErrHostFactsObservation
 	}
-	text := KernelText{value: string(field[:terminator])}
+	text := KernelText{value: string(before)}
 	if err := text.Validate(); err != nil {
 		return KernelText{}, errors.Join(core.ErrHostFactsObservation, err)
 	}

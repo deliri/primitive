@@ -155,10 +155,13 @@ func (a Amount) Negate() (Amount, error) {
 }
 
 func amountMagnitude(value int64) uint64 {
-	if value < 0 {
-		return uint64(-(value + 1)) + 1
+	if value >= 0 {
+		return uint64(value)
 	}
-	return uint64(value)
+	if value == math.MinInt64 {
+		return uint64(math.MaxInt64) + 1
+	}
+	return uint64(-value)
 }
 
 // MultiplyQuantity multiplies the exact amount by a nonnegative count.
@@ -246,16 +249,19 @@ func (a Amount) Allocate(shares Quantity) (iter.Seq[Amount], error) {
 	}
 	magnitude := amountMagnitude(a.minorUnits)
 	quotient, remainder := magnitude/shares.value, magnitude%shares.value
+	base, err := signedValue(a.minorUnits < 0, quotient)
+	if err != nil {
+		return nil, err
+	}
+	extra := int64(1)
+	if a.minorUnits < 0 {
+		extra = -1
+	}
 	return func(yield func(Amount) bool) {
 		for ordinal := uint64(0); ordinal < shares.value; ordinal++ {
-			part := quotient
+			value := base
 			if ordinal < remainder {
-				part++
-			}
-			// Each magnitude is at most the admitted original magnitude.
-			value := int64(part)
-			if a.minorUnits < 0 {
-				value = -value
+				value += extra
 			}
 			if !yield(Amount{minorUnits: value, code: a.code}) {
 				return

@@ -98,8 +98,7 @@ func TestSSAInvocationCalleeRejectsBrokenContextAndPreservesCauses(t *testing.T)
 					t.Fatalf("damaged context source=%+v error=%v, want zero and %v", observed, err, row.want)
 				}
 				if row.name == "native nonfunction signature cause" {
-					var native *runtime.TypeAssertionError
-					if !errors.As(err, &native) {
+					if _, ok := errors.AsType[*runtime.TypeAssertionError](err); !ok {
 						t.Fatalf("signature error=%v, want preserved native type assertion cause", err)
 					}
 				}

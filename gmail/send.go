@@ -134,7 +134,7 @@ func sendMedia(message PreparedMessage) (io.Reader, core.ByteLength, core.HTTPMe
 	if err := writer.Close(); err != nil {
 		return nil, core.ByteLength{}, core.HTTPMediaType{}, err
 	}
-	length, err := core.NewByteLength(uint64(envelope.Len() + len(message.raw)))
+	length, err := core.NewByteLength(uint64(len(envelope.Bytes())) + uint64(len(message.raw)))
 	if err != nil {
 		return nil, core.ByteLength{}, core.HTTPMediaType{}, err
 	}

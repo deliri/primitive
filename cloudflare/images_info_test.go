@@ -25,7 +25,7 @@ func imageInfoFixture(t testing.TB) ImageInfo {
 	if err != nil {
 		t.Fatal(err)
 	}
-	return ImageInfo{ImageDimensions: core.ImageDimensions{Width: 320, Height: 400}, Original: ImageOriginalInfo{ImageDimensions: core.ImageDimensions{Width: 1122, Height: 1402}, FileSize: length, Format: format}}
+	return ImageInfo{Width: 320, Height: 400, Original: ImageOriginalInfo{ImageDimensions: core.ImageDimensions{Width: 1122, Height: 1402}, FileSize: length, Format: format}}
 }
 
 func imageInfoBytes(t testing.TB, value ImageInfo) []byte {

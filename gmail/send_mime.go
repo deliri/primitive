@@ -41,7 +41,11 @@ func encodeMessage(r MessagePrepareRequest) ([]byte, error) {
 	pdfs := r.PDFs
 	extent := len(r.Text) + len(r.HTML)
 	for _, pdf := range pdfs {
-		extent += int(pdf.Size.Uint64())
+		size := pdf.Size.Uint64()
+		if size > SendMediaMaximumBytes {
+			return nil, core.ErrExchangeBodyLimit
+		}
+		extent += int(size)
 	}
 	body.Grow(base64.StdEncoding.EncodedLen(extent) + extent/28 + 2048)
 	if err := writeMessageHeaders(&body, r); err != nil {
@@ -213,7 +217,11 @@ func mimeHeaders(contentType, encoding, disposition string) textproto.MIMEHeader
 
 func writePDF(writer *multipart.Writer, pdf SendPDF) error {
 	hash := sha256.New()
-	source := &io.LimitedReader{R: io.TeeReader(pdf.Source, hash), N: int64(pdf.Size.Uint64())}
+	size, err := pdf.Size.Int64()
+	if err != nil {
+		return core.ErrGmailContract
+	}
+	source := &io.LimitedReader{R: io.TeeReader(pdf.Source, hash), N: size}
 	prefix := [5]byte{}
 	if _, err := io.ReadFull(source, prefix[:]); err != nil || string(prefix[:]) != "%PDF-" {
 		return core.ErrGmailContract

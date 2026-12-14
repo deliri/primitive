@@ -152,7 +152,7 @@ func TestSSABlockLinksRefuseDamagedCustody(t *testing.T) {
 
 func TestSSABlockLinkKindIsClosed(t *testing.T) {
 	t.Parallel()
-	for value := 0; value < 256; value++ {
+	for value := range 256 {
 		kind := gotoolchain.SSABlockLinkKind(value)
 		want := kind == gotoolchain.SSABlockLinkSuccessors || kind == gotoolchain.SSABlockLinkDominatorAncestry || kind == gotoolchain.SSABlockLinkPredecessors || kind == gotoolchain.SSABlockLinkPossibleSuccessors
 		if kind.IsValid() != want || (kind.Validate() == nil) != want || !want && (!errors.Is(kind.Validate(), core.ErrGoToolchainContract) || kind.String() != core.UnknownEnumDiagnostic) {

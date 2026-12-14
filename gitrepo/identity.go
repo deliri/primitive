@@ -243,7 +243,7 @@ func (c Capability) withIdentityOutput(ctx context.Context, directory core.Absol
 			if err != nil {
 				return err
 			}
-			if uint64(length) != receipt.StdoutBytes.Uint64() {
+			if size != receipt.StdoutBytes {
 				return core.ErrGitRepositoryOutput
 			}
 			if err := consume(owner, io.NewSectionReader(stdout, 0, length), length, receipt); err != nil {
@@ -268,7 +268,7 @@ func identityText(ctx context.Context, source lineio.RecordSource, length int64)
 	if err != nil {
 		return "", outputError(err)
 	}
-	if record.Offset != 0 || record.Framing != lineio.RecordFramingLF || record.Bytes.Uint64() != uint64(length) || length < 2 {
+	if length < 2 || record.Offset != 0 || record.Framing != lineio.RecordFramingLF || record.Bytes.Uint64() != uint64(length) {
 		return "", core.ErrGitRepositoryOutput
 	}
 	var text strings.Builder

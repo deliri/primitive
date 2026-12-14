@@ -44,7 +44,7 @@ func WriteStage(ctx context.Context, request StageWriteRequest) (StageWriteObser
 		return StageWriteObservation{}, err
 	}
 	written, writeErr := request.Destination.file.Write(request.Data)
-	length, err := core.NewByteLength(uint64(written))
+	length, err := nativeTransferExtent(written, request.Data)
 	if err != nil {
 		return StageWriteObservation{}, sizeError(err)
 	}

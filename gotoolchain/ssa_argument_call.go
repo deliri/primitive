@@ -65,7 +65,8 @@ func (r SSAArgumentCallRequest) Validate() error {
 	if r.Target.Signature().Recv() != nil {
 		count++
 	}
-	if r.Index >= uint64(count) {
+	index, err := core.CheckedIntFromUint64(r.Index)
+	if err != nil || index >= count {
 		return core.ErrGoToolchainContract
 	}
 	return nil

@@ -494,7 +494,7 @@ func FuzzGoogleOwnedMetadataMutationClosure(f *testing.F) {
 	if err != nil {
 		f.Fatal(err)
 	}
-	for op := uint8(0); op < 3; op++ {
+	for op := range uint8(3) {
 		f.Add(seed, op)
 	}
 	f.Add([]byte(`{"items":[{"id":"`+owned.ID.String()+`","etag":"\"revision1\"","unusedProviderDetail":{"summary":7}}],"providerExtension":{"future":true}}`), uint8(0))

@@ -157,7 +157,7 @@ func TestInvitationNativeWireConservation(t *testing.T) {
 			if err := WriteInvitation(&wire, value); err != nil {
 				t.Fatalf("WriteInvitation() error=%v,want nil", err)
 			}
-			for _, line := range strings.Split(wire.String(), "\r\n") {
+			for line := range strings.SplitSeq(wire.String(), "\r\n") {
 				if len(line) > 75 || !utf8.ValidString(line) {
 					t.Fatalf("physical line=(%d bytes,utf8 %t),want <=75,true", len(line), utf8.ValidString(line))
 				}
@@ -328,13 +328,13 @@ func FuzzInvitationSummaryWireConservation(f *testing.F) {
 		if err := WriteInvitation(&again, value); err != nil || !slices.Equal(output.Bytes(), again.Bytes()) {
 			t.Fatalf("repeat WriteInvitation error=%v,want nil and canonical bytes", err)
 		}
-		for _, line := range strings.Split(output.String(), "\r\n") {
+		for line := range strings.SplitSeq(output.String(), "\r\n") {
 			if len(line) > 75 || !utf8.ValidString(line) {
 				t.Fatalf("folded line bytes=%d,validUTF8=%t,want <=75,true", len(line), utf8.ValidString(line))
 			}
 		}
 		unfolded := strings.ReplaceAll(output.String(), "\r\n ", "")
-		wireText := strings.SplitN(strings.SplitN(unfolded, "SUMMARY:", 2)[1], "\r\n", 2)[0]
+		wireText, _, _ := strings.Cut(strings.SplitN(unfolded, "SUMMARY:", 2)[1], "\r\n")
 		wantedWire := strings.NewReplacer(`\`, `\\`, ",", `\,`, ";", `\;`).Replace(text)
 		if wireText != wantedWire {
 			t.Fatalf("encoded summary=%q,want exact escaped %q", wireText, wantedWire)

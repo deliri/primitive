@@ -46,7 +46,7 @@ func TestExpressionNilPackageInitializer(t *testing.T) {
 }
 
 func FuzzExpressionNilNativeInterfaceDistinction(f *testing.F) {
-	for shape := uint8(0); shape < 18; shape++ {
+	for shape := range uint8(18) {
 		f.Add(shape)
 	}
 	f.Fuzz(func(t *testing.T, shape uint8) {

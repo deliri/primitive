@@ -17,12 +17,12 @@ func TestBrowserOAuthOptionalPicturePreservesPrincipal(t *testing.T) {
 		wrongType bool
 		want      core.OAuthProfileOutcome
 	}{
-		{name: "signed HTTPS picture observed", text: browserString("https://lh3.googleusercontent.com/profile/photo=s96-c"), want: core.OAuthProfileAvailable},
+		{name: "signed HTTPS picture observed", text: new("https://lh3.googleusercontent.com/profile/photo=s96-c"), want: core.OAuthProfileAvailable},
 		{name: "missing picture stays missing", want: core.OAuthProfileMissing},
 		{name: "wrong type cannot become picture", wrongType: true, want: core.OAuthProfileInvalid},
-		{name: "HTTP picture is not admitted", text: browserString("http://images.example/profile.jpg"), want: core.OAuthProfileInvalid},
-		{name: "embedded credentials are refused", text: browserString("https://user:secret@images.example/profile.jpg"), want: core.OAuthProfileInvalid},
-		{name: "empty picture is invalid observation", text: browserString(""), want: core.OAuthProfileInvalid},
+		{name: "HTTP picture is not admitted", text: new("http://images.example/profile.jpg"), want: core.OAuthProfileInvalid},
+		{name: "embedded credentials are refused", text: new("https://user:secret@images.example/profile.jpg"), want: core.OAuthProfileInvalid},
+		{name: "empty picture is invalid observation", text: new(""), want: core.OAuthProfileInvalid},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()

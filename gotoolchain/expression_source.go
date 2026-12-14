@@ -6,6 +6,7 @@ import (
 	"go/ast"
 	"go/types"
 	"reflect"
+	"slices"
 
 	pc "github.com/deliri/primitive/v2026/core"
 	"github.com/deliri/primitive/v2026/temporal"
@@ -36,13 +37,7 @@ func (v SSAUnitView) expressionValue(ctx context.Context, request ExpressionRequ
 	if request.Analysis.Incomplete {
 		return nil, types.TypeAndValue{}, false, pc.ErrGoToolchainOutput
 	}
-	owns := false
-	for _, unit := range request.Analysis.Units {
-		if unit == v.Source {
-			owns = true
-			break
-		}
-	}
+	owns := slices.Contains(request.Analysis.Units, v.Source)
 	if !owns {
 		return nil, types.TypeAndValue{}, false, pc.ErrGoToolchainContract
 	}

@@ -132,6 +132,10 @@ func (a PackageAnalysis) SymbolOccurrences(ctx context.Context) iter.Seq2[Symbol
 					symbol, kind, err := observedFunctionSymbol(function)
 					position := unit.Fset.PositionFor(identifier.Pos(), false)
 					file, pathErr := core.ParseAbsolutePath(position.Filename)
+					if position.Offset < 0 || position.Line <= 0 || position.Column <= 0 {
+						yield(SymbolOccurrence{}, errors.Join(core.ErrGoToolchainOutput, err, pathErr, contextstate.Validate(ctx)))
+						return
+					}
 					observation := SymbolOccurrence{Reference: SymbolReference{Symbol: symbol, Kind: kind, File: file, Offset: uint64(position.Offset), Line: uint64(position.Line), Column: uint64(position.Column)}, Syntax: syntax}
 					if err := errors.Join(err, pathErr, contextstate.Validate(ctx), observation.Validate()); err != nil {
 						yield(SymbolOccurrence{}, err)

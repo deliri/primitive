@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"slices"
 	"sync"
 
 	"github.com/deliri/primitive/v2026/contextstate"
@@ -166,13 +167,7 @@ func responseHeaders(request Request) (exchange.HeaderSelection, error) {
 		return exchange.HeaderSelection{}, contractError(err)
 	}
 	for _, name := range []core.HTTPHeaderName{retry, requestID} {
-		found := false
-		for _, prior := range names {
-			if name == prior {
-				found = true
-				break
-			}
-		}
+		found := slices.Contains(names, name)
 		if !found {
 			names = append(names, name)
 		}

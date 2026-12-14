@@ -123,7 +123,7 @@ func (d UTCDateTime) Instant() (Instant, error) {
 		return Instant{}, contractError("UTC calendar clock is invalid")
 	}
 	value := time.Date(int(d.Year), time.Month(d.Month), int(d.Day), int(d.Hour), int(d.Minute), int(d.Second), int(d.Nanosecond), time.UTC)
-	if utcDateTime(value) != d {
+	if value.Year() != int(d.Year) || value.Month() != time.Month(d.Month) || value.Day() != int(d.Day) {
 		return Instant{}, contractError("UTC calendar date is invalid")
 	}
 	return NewInstant(value)
@@ -138,10 +138,18 @@ func (d UTCDateTime) validClock() bool {
 	return d.Hour < 24 && d.Minute < 60 && d.Second < 60 && d.Nanosecond >= 0 && d.Nanosecond < 1_000_000_000
 }
 
-func utcDateTime(value time.Time) UTCDateTime {
-	year, month, day := value.Date()
-	hour, minute, second := value.Clock()
-	return UTCDateTime{Year: int32(year), Month: Month(month), Day: uint8(day), Hour: uint8(hour), Minute: uint8(minute), Second: uint8(second), Nanosecond: int32(value.Nanosecond())}
+type clockCoordinates struct {
+	nanosecond           int32
+	hour, minute, second uint8
+}
+
+func clockFromNative(value time.Time) (clockCoordinates, error) {
+	h, m, s := value.Clock()
+	ns := value.Nanosecond()
+	if h < 0 || h >= 24 || m < 0 || m >= 60 || s < 0 || s >= 60 || ns < 0 || ns >= 1_000_000_000 {
+		return clockCoordinates{}, contractError("native clock coordinates are invalid")
+	}
+	return clockCoordinates{hour: uint8(h), minute: uint8(m), second: uint8(s), nanosecond: int32(ns)}, nil
 }
 
 func (i Instant) CalendarUTC() (CalendarUTC, error) {
@@ -149,9 +157,20 @@ func (i Instant) CalendarUTC() (CalendarUTC, error) {
 	if err != nil {
 		return CalendarUTC{}, err
 	}
+	date, err := civilDateFromNative(value)
+	if err != nil {
+		return CalendarUTC{}, err
+	}
+	clock, err := clockFromNative(value)
+	if err != nil {
+		return CalendarUTC{}, err
+	}
 	year, week := value.ISOWeek()
 	weekday := (int(value.Weekday())+6)%7 + 1
-	return CalendarUTC{DateTime: utcDateTime(value), ISOYear: int32(year), ISOWeek: uint8(week), Weekday: Weekday(weekday)}, nil
+	if year < 0 || year > 9999 || week < 1 || week > 53 || weekday < 1 || weekday > 7 {
+		return CalendarUTC{}, contractError("ISO week coordinates are invalid")
+	}
+	return CalendarUTC{DateTime: UTCDateTime{Year: date.year, Month: date.month, Day: date.day, Hour: clock.hour, Minute: clock.minute, Second: clock.second, Nanosecond: clock.nanosecond}, ISOYear: int32(year), ISOWeek: uint8(week), Weekday: Weekday(weekday)}, nil
 }
 
 func (i Instant) AddCalendar(delta CalendarDelta) (Instant, error) {

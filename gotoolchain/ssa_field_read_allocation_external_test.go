@@ -17,7 +17,7 @@ import (
 func nativeWideFieldReadSource(population int) string {
 	var source strings.Builder
 	source.WriteString("package sample;type S struct{")
-	for index := 0; index < population; index++ {
+	for index := range population {
 		fmt.Fprintf(&source, "F%d int;", index)
 	}
 	fmt.Fprintf(&source, "};func Entry(s *S)int{return s.F%d}", population-1)

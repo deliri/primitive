@@ -244,7 +244,7 @@ func validSendRecipient(value Recipient) bool {
 		}
 	}
 	parsed, err := mail.ParseAddress(addr)
-	return err == nil && parsed.Address == addr && parsed.Name == ""
+	return err == nil && parsed != nil && parsed.Address == addr && parsed.Name == ""
 }
 
 // PreparedMessage can only be made by the typed MIME preparation operation.

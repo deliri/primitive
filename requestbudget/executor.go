@@ -33,7 +33,10 @@ func New(capacity Capacity, reserve Reserve) (*Executor, error) {
 }
 
 func (e *Executor) Admit(ctx context.Context, request Request) (Decision, error) {
-	if err := e.validateCall(ctx, request); err != nil {
+	if ctx == nil || e == nil || e.reserve == nil || len(e.slots) == 0 {
+		return decisionUnknown, core.ErrRequestBudgetContract
+	}
+	if err := request.Validate(); err != nil {
 		return decisionUnknown, err
 	}
 	for {
@@ -170,13 +173,6 @@ func (e *Executor) callReserve(ctx context.Context, index int, reservation Reser
 	grant, err := e.reserve(ctx, reservation)
 	returned = true
 	return grant, err
-}
-
-func (e *Executor) validateCall(ctx context.Context, request Request) error {
-	if ctx == nil || e == nil || e.reserve == nil || len(e.slots) == 0 {
-		return core.ErrRequestBudgetContract
-	}
-	return request.Validate()
 }
 
 func consumeSlot(ctx context.Context, s *slot) (Decision, error) {

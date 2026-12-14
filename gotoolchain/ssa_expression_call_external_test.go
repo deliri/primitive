@@ -152,7 +152,7 @@ func nativeExpressionCallMode(t *testing.T, directory string, mode, damage uint8
 
 func TestSSAExpressionCallNativeOriginsAndFrames(t *testing.T) {
 	t.Parallel()
-	for mode := uint8(0); mode < 54; mode++ {
+	for mode := range uint8(54) {
 		t.Run(fmt.Sprint(mode), func(t *testing.T) { t.Parallel(); nativeExpressionCallMode(t, t.TempDir(), mode, 0) })
 	}
 }

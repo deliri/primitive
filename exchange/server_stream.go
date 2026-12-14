@@ -422,8 +422,8 @@ func (w *producedExtentWriter) Write(data []byte) (int, error) {
 
 func writeProducedExtent(ctx context.Context, call ProducedWriteCall) error {
 	length, err := streamContentLength(call.Response.ContentLength)
-	if err != nil {
-		return responseError(err)
+	if err != nil || length < 0 {
+		return responseError(errors.Join(core.ErrExchangeResponse, err))
 	}
 	writer := call.Call.writer
 	commit := func() {

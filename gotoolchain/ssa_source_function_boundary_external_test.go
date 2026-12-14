@@ -117,8 +117,7 @@ func TestSSASourceFunctionRefusesUnownedInputAndBrokenNativeOutput(t *testing.T)
 					t.Fatalf("source custody %s loan=%+v,%v, want zero and %v", row.name, got, queryErr, row.want)
 				}
 				if row.nativePanic {
-					var cause runtime.Error
-					if !errors.As(queryErr, &cause) {
+					if _, ok := errors.AsType[runtime.Error](queryErr); !ok {
 						t.Fatalf("native declaration panic lost its runtime cause: %v", queryErr)
 					}
 				}

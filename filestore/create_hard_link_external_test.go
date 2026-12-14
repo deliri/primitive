@@ -109,8 +109,7 @@ func TestCreateHardLinkNativeNamespaceLayerTriad(t *testing.T) {
 				t.Fatalf("CreateHardLink() = %v, want %v with %v", gotErr, row.wantErr, row.wantCause)
 			}
 			if errors.Is(row.wantErr, core.ErrFilestoreActivation) || errors.Is(row.wantErr, core.ErrFilestoreConflict) {
-				var native *os.LinkError
-				if !errors.As(gotErr, &native) {
+				if _, ok := errors.AsType[*os.LinkError](gotErr); !ok {
 					t.Fatalf("native cause = %v, want Go LinkError", gotErr)
 				}
 			}

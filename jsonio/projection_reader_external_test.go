@@ -89,7 +89,7 @@ func TestProjectionReaderExplicitRootHookAdmissionAndNativeLexicalGate(t *testin
 
 func TestProjectionReaderPolicyClosedEnums(t *testing.T) {
 	t.Parallel()
-	for value := 0; value < 256; value++ {
+	for value := range 256 {
 		policy := jsonio.RootNullPolicy(value)
 		if policy.IsValid() != (value < 2) {
 			t.Fatalf("null arm %d admitted=%t", value, policy.IsValid())

@@ -18,7 +18,7 @@ var _ core.OffWireEnum = GCSUsageIPv4
 // distinct hostile classes. This is a closed domain, not an invented JSON API.
 func TestGCSUsageIPTypeCompleteDomain(t *testing.T) {
 	t.Parallel()
-	for raw := 0; raw < 256; raw++ {
+	for raw := range 256 {
 		t.Run(strconv.Itoa(raw), func(t *testing.T) {
 			t.Parallel()
 			got := GCSUsageIPType(raw)

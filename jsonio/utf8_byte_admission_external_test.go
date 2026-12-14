@@ -108,8 +108,7 @@ func FuzzValidateBytesUTF8ClassificationMatchesCanonicalOwner(f *testing.F) {
 			t.Fatalf("input=%q validation=%v canonical=%v UTF8=%t/%t conserved=%t, want matching acceptance and classification with source unchanged", input, err, canonicalErr, jsonio.IsInvalidUTF8(err), jsonio.IsInvalidUTF8(canonicalErr), bytes.Equal(input, before))
 		}
 		if err != nil && !errors.Is(err, core.ErrJSONContract) {
-			var depth *jsonio.DepthError
-			if !errors.As(err, &depth) {
+			if _, ok := errors.AsType[*jsonio.DepthError](err); !ok {
 				t.Fatalf("refusal=%v, want JSON contract or depth identity", err)
 			}
 		}

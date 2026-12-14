@@ -220,6 +220,8 @@ func TestReadWOFF2RefusesHostileFonts(t *testing.T) {
 		{"format 4 segments past the end", woff2(t, table{tag: 0, data: cmap(record(3, 1, shortFormat4))}), core.ErrFontContract},
 		{"format 4 glyph index past the end", woff2(t, table{tag: 0, data: cmap(record(3, 1, rangeOffset))}), core.ErrFontContract},
 		{"format 12 groups past the end", woff2(t, table{tag: 0, data: cmap(record(3, 10, manyGroups))}), core.ErrFontContract},
+		{"format 12 group count exceeds native signed width", woff2(t, table{tag: 0, data: cmap(record(3, 10, append(format12()[:12:12], 0xff, 0xff, 0xff, 0xff)))}), core.ErrFontContract},
+		{"format 12 high endpoint past Unicode", woff2(t, table{tag: 0, data: cmap(record(3, 10, format12([3]uint32{0x41, 0x110000, 2})))}), core.ErrFontContract},
 		{"format 12 inverted group", woff2(t, table{tag: 0, data: cmap(record(3, 10, inverted))}), core.ErrFontContract},
 		{"only a Macintosh subtable", woff2(t, table{tag: 0, data: cmap(record(1, 0, format4('a', 'c', 7)))}), core.ErrFontCmapUnsupported},
 	} {

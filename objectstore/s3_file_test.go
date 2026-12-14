@@ -98,6 +98,9 @@ func s3LocalProvider(t testing.TB, handler http.Handler) Client {
 	t.Cleanup(server.Close)
 	transport := server.Client().Transport.(*http.Transport).Clone()
 	transport.TLSClientConfig = transport.TLSClientConfig.Clone()
+	if transport.TLSClientConfig == nil {
+		t.Fatalf("loopback TLS configuration after Clone = %v, want the fixture trust configuration", transport.TLSClientConfig)
+	}
 	transport.TLSClientConfig.ServerName = "example.com"
 	address := strings.TrimPrefix(server.URL, "https://")
 	transport.DialContext = func(ctx context.Context, network, _ string) (net.Conn, error) {

@@ -251,9 +251,9 @@ func FuzzAppleOwnedUpdatePropertyConservation(f *testing.F) {
 		prefix := "X-USER-NOTE;ENCODING=BASE64:"
 		var observed string
 		count := 0
-		for _, line := range strings.Split(unfolded, icsCRLF) {
-			if strings.HasPrefix(line, prefix) {
-				observed = strings.TrimPrefix(line, prefix)
+		for line := range strings.SplitSeq(unfolded, icsCRLF) {
+			if after, ok := strings.CutPrefix(line, prefix); ok {
+				observed = after
 				count++
 			}
 		}

@@ -1,6 +1,7 @@
 package timematch
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"slices"
@@ -132,9 +133,9 @@ func groupInputShape(r GroupMatchRequest) (groupInput, error) {
 		return groupInput{}, errors.Join(core.ErrTimeMatchContract, err)
 	}
 	people := slices.Clone(r.Participants)
-	slices.SortFunc(people, func(a, b GroupParticipant) int { return groupCompareOrdinal(a.Ordinal, b.Ordinal) })
+	slices.SortFunc(people, func(a, b GroupParticipant) int { return cmp.Compare(a.Ordinal, b.Ordinal) })
 	phases := slices.Clone(r.PhaseConstraints)
-	slices.SortFunc(phases, func(a, b GroupPhaseConstraint) int { return groupCompareOrdinal(a.Ordinal, b.Ordinal) })
+	slices.SortFunc(phases, func(a, b GroupPhaseConstraint) int { return cmp.Compare(a.Ordinal, b.Ordinal) })
 	return groupInput{people: people, phases: phases, span: span.Nanoseconds(), horizon: horizon.Nanoseconds()}, nil
 }
 
@@ -242,7 +243,7 @@ func groupPrepare(ctx context.Context, r GroupMatchRequest, input groupInput) (g
 		if a.at > b.at {
 			return 1
 		}
-		return groupCompareOrdinal(uint64(a.person), uint64(b.person))
+		return cmp.Compare(a.person, b.person)
 	})
 	return prepared, nil
 }
@@ -333,7 +334,7 @@ func groupSweep(ctx context.Context, p *groupPreparation) ([]groupCandidate, uin
 		pendingSet = false
 	}
 	requiredBlocked, optionalBlocked, hardBlocked := 0, 0, 0
-	var requiredXOR uint64
+	var requiredXOR int
 	cursor, event := int64(0), 0
 	for step := 0; cursor < limit; step++ {
 		// One cancellation observation per groupPollStride positions keeps the
@@ -353,7 +354,7 @@ func groupSweep(ctx context.Context, p *groupPreparation) ([]groupCandidate, uin
 				hardBlocked += change
 			} else if people[b.person].Required {
 				requiredBlocked += change
-				requiredXOR ^= uint64(b.person) + 1
+				requiredXOR ^= b.person + 1
 			} else {
 				optionalBlocked += change
 			}
@@ -364,7 +365,11 @@ func groupSweep(ctx context.Context, p *groupPreparation) ([]groupCandidate, uin
 			next = boundaries[event].at
 		}
 		if requiredBlocked == 0 && hardBlocked == 0 {
-			result.FeasibleStartNanoseconds += uint64(next - cursor)
+			width, err := core.CheckedUint64FromInt64(next - cursor)
+			if err != nil {
+				return nil, 0, errors.Join(core.ErrTimeMatchContract, err)
+			}
+			result.FeasibleStartNanoseconds += width
 			available := result.KnownOptionalCount - uint64(optionalBlocked)
 			if pendingSet && pending.end == cursor && pending.optional == available {
 				pending.end = next
@@ -388,7 +393,11 @@ func groupSweep(ctx context.Context, p *groupPreparation) ([]groupCandidate, uin
 	return selected, windowCount, nil
 }
 
-func groupRemovalGain(p *groupPreparation, owner uint64, span groupCandidate) error {
+func groupRemovalGain(p *groupPreparation, owner int, span groupCandidate) error {
+	width, widthErr := core.CheckedUint64FromInt64(span.end - span.start)
+	if widthErr != nil || owner <= 0 || owner > len(p.result.RemovalImpacts) {
+		return errors.Join(core.ErrTimeMatchContract, widthErr)
+	}
 	impact := &p.result.RemovalImpacts[owner-1]
 	if impact.AdditionalStartNanoseconds == 0 {
 		first, err := groupStart(p.request, span.start)
@@ -397,7 +406,7 @@ func groupRemovalGain(p *groupPreparation, owner uint64, span groupCandidate) er
 		}
 		impact.EarliestUnlocked = first
 	}
-	impact.AdditionalStartNanoseconds += uint64(span.end - span.start)
+	impact.AdditionalStartNanoseconds += width
 	return nil
 }
 
@@ -424,7 +433,7 @@ func groupMaterialize(ctx context.Context, p *groupPreparation, selected []group
 		if a.AdditionalStartNanoseconds < b.AdditionalStartNanoseconds {
 			return 1
 		}
-		return groupCompareOrdinal(a.Ordinal, b.Ordinal)
+		return cmp.Compare(a.Ordinal, b.Ordinal)
 	})
 	if err := groupContext(ctx); err != nil {
 		return GroupMatchResult{}, errors.Join(core.ErrTimeMatchContract, err)
@@ -503,15 +512,6 @@ func groupStart(r GroupMatchRequest, offset int64) (temporal.Instant, error) {
 	return instant, nil
 }
 
-func groupCompareOrdinal(a, b uint64) int {
-	if a < b {
-		return -1
-	}
-	if a > b {
-		return 1
-	}
-	return 0
-}
 func groupCandidateOrder(a, b groupCandidate) int {
 	if a.optional > b.optional {
 		return -1

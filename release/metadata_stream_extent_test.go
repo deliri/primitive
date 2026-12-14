@@ -14,7 +14,7 @@ import (
 )
 
 func FuzzMetadataDigestNativeExtentAndIntegrity(f *testing.F) {
-	for _, data := range [][]byte{nil, []byte{0}, []byte("metadata"), bytes.Repeat([]byte{251}, 65537)} {
+	for _, data := range [][]byte{nil, {0}, []byte("metadata"), bytes.Repeat([]byte{251}, 65537)} {
 		f.Add(data, int8(0), uint8(MetadataKindDocumentation))
 	}
 	f.Add([]byte("metadata"), int8(-1), uint8(MetadataKindDocumentation))

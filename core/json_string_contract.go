@@ -81,7 +81,7 @@ func DecodeJSONStringToken(data []byte) (string, error) {
 	if len(data) == 0 || bytes.Equal(bytes.TrimSpace(data), []byte(jsonNullLiteralText)) {
 		return "", errors.Join(ErrJSONContract, errors.New("json string is absent"))
 	}
-	if token := bytes.Trim(data, JSONWhitespace); len(token) >= len(`""`) && token[0] == '"' {
+	if token := bytes.Trim(data, JSONWhitespace); len(token) >= len(`""`) && bytes.HasPrefix(token, []byte{'"'}) {
 		var buffer [jsonStringTokenStackBytes]byte
 		if unquoted, err := jsontext.AppendUnquote(buffer[:0], token); err == nil {
 			return string(unquoted), nil

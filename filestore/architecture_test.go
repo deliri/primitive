@@ -8,6 +8,7 @@ import (
 	"go/parser"
 	"go/token"
 	"io"
+	"os/exec"
 	"path/filepath"
 	"reflect"
 	"slices"
@@ -213,6 +214,15 @@ var (
 // whether every remaining import belongs to its standard library.
 func TestFilestoreImportsOnlyGoAndOwnedPrimitiveContracts(t *testing.T) {
 	t.Parallel()
+	root, err := exec.CommandContext(t.Context(), "go", "env", "GOROOT").Output()
+	if err != nil {
+		t.Fatal(err)
+	}
+	installed := build.Default
+	installed.GOROOT = strings.TrimSpace(string(root))
+	if !filepath.IsAbs(installed.GOROOT) {
+		t.Fatalf("installed GOROOT = %q, want absolute path", installed.GOROOT)
+	}
 	approved := []string{
 		reflect.TypeFor[core.Validatable]().PkgPath(),
 		reflect.TypeFor[contextstate.State]().PkgPath(),
@@ -232,7 +242,7 @@ func TestFilestoreImportsOnlyGoAndOwnedPrimitiveContracts(t *testing.T) {
 				if slices.Contains(approved, path) {
 					return
 				}
-				got, err := build.Default.Import(path, "", build.FindOnly)
+				got, err := installed.Import(path, "", build.FindOnly)
 				if err != nil {
 					t.Fatalf("production import %s lookup = %v, want Go standard library", path, err)
 				}
@@ -272,7 +282,7 @@ func classifiedFilestoreStructNames(t *testing.T) []string {
 	t.Helper()
 	// Go supplies the compiled inventory; reflection makes every classified
 	// field a real consumer rather than parsing a second textual inventory.
-	inventory := reflect.TypeOf(filestoreContractInventory{})
+	inventory := reflect.TypeFor[filestoreContractInventory]()
 	names := make([]string, inventory.NumField())
 	for index := range inventory.NumField() {
 		names[index] = inventory.Field(index).Name
@@ -322,7 +332,8 @@ import (
 	json "encoding/json/v2"
 	"io"
 	"os"
-	"path/filepath"
+	"os/exec"
+ "path/filepath"
 	"sync"
 )
 type replacement struct {

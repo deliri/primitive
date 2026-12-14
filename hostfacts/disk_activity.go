@@ -76,7 +76,8 @@ func (before diskActivityCounters) delta(device core.AbsolutePath, after diskAct
 	if err := errors.Join(device.Validate(), window.Validate()); err != nil {
 		return DiskActivity{}, err
 	}
-	if window.IsZero() || after.readSectors < before.readSectors || after.writtenSectors < before.writtenSectors || after.busyMillis < before.busyMillis {
+	nanos := window.Nanoseconds()
+	if nanos <= 0 || after.readSectors < before.readSectors || after.writtenSectors < before.writtenSectors || after.busyMillis < before.busyMillis {
 		return DiskActivity{}, core.ErrHostFactsObservation
 	}
 	read, err := blocksToBytes(after.readSectors-before.readSectors, 512)
@@ -98,7 +99,7 @@ func (before diskActivityCounters) delta(device core.AbsolutePath, after diskAct
 	// Clamp only the physically bounded busy fraction: sampling/jiffies can
 	// straddle the clock window. Counter regressions and byte overflow refuse.
 	numeratorHigh, numeratorLow := bits.Mul64(after.busyMillis-before.busyMillis, 100000000000)
-	denominator := uint64(window.Nanoseconds())
+	denominator := uint64(nanos)
 	busy := uint64(resourcePercentMilli)
 	if numeratorHigh < denominator {
 		busy, _ = bits.Div64(numeratorHigh, numeratorLow, denominator)

@@ -161,13 +161,17 @@ func LowerBoundRecordRangeIndex(ctx context.Context, request RecordRangeIndexSea
 	if err != nil {
 		return observation, err
 	}
-	nativeCount := int(count)
-	if nativeCount < 0 || uint64(nativeCount) != count {
+	nativeCount, err := core.CheckedIntFromUint64(count)
+	if err != nil {
 		return observation, core.ErrFilestoreContract
 	}
 	var refusal error
 	position := sort.Search(nativeCount, func(index int) bool {
 		if refusal != nil {
+			return true
+		}
+		if index < 0 || index >= nativeCount {
+			refusal = core.ErrFilestoreContract
 			return true
 		}
 		record, err := readRecordRangeIndexPosition(ctx, request.Source, RecordRangeIndexPosition(index))
@@ -190,6 +194,9 @@ func LowerBoundRecordRangeIndex(ctx context.Context, request RecordRangeIndexSea
 	if err := errors.Join(refusal, contextstate.Validate(ctx)); err != nil {
 		return observation, err
 	}
+	if position < 0 || position > nativeCount {
+		return observation, core.ErrFilestoreContract
+	}
 	if position == nativeCount {
 		return observation, nil
 	}
@@ -205,15 +212,22 @@ func recordRangeIndexCount(source RecordRangeIndexSource) (uint64, error) {
 	if err != nil {
 		return 0, sourceError(err)
 	}
-	if info == nil || !info.Mode().IsRegular() || info.Size() < 0 || info.Size()%RecordRangeIndexBytes != 0 {
+	if info == nil || !info.Mode().IsRegular() {
 		return 0, core.ErrFilestoreContract
 	}
-	return uint64(info.Size() / RecordRangeIndexBytes), nil
+	size := info.Size()
+	if size < 0 || size%RecordRangeIndexBytes != 0 {
+		return 0, core.ErrFilestoreContract
+	}
+	return uint64(size) / RecordRangeIndexBytes, nil
 }
 
 func readRecordRangeIndexPosition(ctx context.Context, source RecordRangeIndexSource, position RecordRangeIndexPosition) (lineio.RecordRange, error) {
 	if err := contextstate.Validate(ctx); err != nil {
 		return lineio.RecordRange{}, err
+	}
+	if position > math.MaxInt64/RecordRangeIndexBytes {
+		return lineio.RecordRange{}, core.ErrFilestoreContract
 	}
 	var body [RecordRangeIndexBytes]byte
 	n, err := source.ReadAt(body[:], int64(position)*RecordRangeIndexBytes)

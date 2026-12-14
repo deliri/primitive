@@ -62,7 +62,7 @@ func nativeConversionSemanticMode(t testing.TB, directory string, mode uint8) {
 
 func TestSSAConversionOperandFiniteNativeDomain(t *testing.T) {
 	t.Parallel()
-	for mode := uint8(0); mode < 88; mode++ {
+	for mode := range uint8(88) {
 		t.Run(fmt.Sprint(mode), func(t *testing.T) { t.Parallel(); nativeConversionSemanticMode(t, t.TempDir(), mode) })
 	}
 }

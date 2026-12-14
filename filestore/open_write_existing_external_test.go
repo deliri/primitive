@@ -64,8 +64,7 @@ func TestOpenWriteExistingPreservesNativeFileAndNamespace(t *testing.T) {
 					t.Fatalf("open=%v/%v, want refusal %v", file, err, row.want)
 				}
 				if row.missing {
-					var native *fs.PathError
-					if !errors.As(err, &native) {
+					if _, ok := errors.AsType[*fs.PathError](err); !ok {
 						t.Fatalf("cause=%v, want native PathError", err)
 					}
 					if _, err := os.Stat(name); !errors.Is(err, fs.ErrNotExist) {

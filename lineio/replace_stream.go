@@ -125,10 +125,7 @@ func ReplaceStream(ctx context.Context, request ReplaceStreamRequest) (ReplaceSt
 			return ReplaceStreamObservation{}, errors.Join(err, readErr)
 		}
 		available := window[:pending+count]
-		safe := len(available) - (len(request.Literal.Pattern) - 1)
-		if safe < 0 {
-			safe = 0
-		}
+		safe := max(len(available)-(len(request.Literal.Pattern)-1), 0)
 		if readErr == io.EOF {
 			safe = len(available)
 		}
@@ -152,10 +149,7 @@ func ReplaceStream(ctx context.Context, request ReplaceStreamRequest) (ReplaceSt
 			}
 			matches++
 			available = available[match+len(request.Literal.Pattern):]
-			safe = len(available) - (len(request.Literal.Pattern) - 1)
-			if safe < 0 {
-				safe = 0
-			}
+			safe = max(len(available)-(len(request.Literal.Pattern)-1), 0)
 			if readErr == io.EOF {
 				safe = len(available)
 			}

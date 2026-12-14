@@ -81,7 +81,8 @@ func (b *webhookJSONBuffer) Write(raw []byte) (int, error) {
 	if err != nil {
 		return 0, contractError(err)
 	}
-	if uint64(b.buffer.Len()) > maximum || uint64(len(raw)) > maximum-uint64(b.buffer.Len()) {
+	used := uint64(len(b.buffer.Bytes()))
+	if used > maximum || uint64(len(raw)) > maximum-used {
 		return 0, core.ErrExchangeBodyLimit
 	}
 	return b.buffer.Write(raw)

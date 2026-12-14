@@ -104,7 +104,7 @@ func TestScopePanicPolicyExhaustiveDomainAndForeignReadAdmission(t *testing.T) {
 	t.Parallel()
 	parent, path := scopePanicFixture(t, []byte("data"))
 	result, err := filestore.WithRootScope(t.Context(), filestore.RootScopeRequest{Directory: parent, Use: func(ctx context.Context, root *os.Root) error {
-		for raw := 0; raw < 256; raw++ {
+		for raw := range 256 {
 			policy := filestore.ScopePanicPolicy(raw)
 			valid := raw == 0 || raw == 1
 			if policy.IsValid() != valid || (policy.Validate() == nil) != valid {
@@ -142,7 +142,7 @@ func TestScopePanicPolicyExhaustiveDomainAndForeignReadAdmission(t *testing.T) {
 
 func FuzzScopePanicPolicyConservesNativeBytesAndCloseOwnership(f *testing.F) {
 	for _, policy := range []uint8{0, 1, 2, 255} {
-		for mode := uint8(0); mode < 4; mode++ {
+		for mode := range uint8(4) {
 			f.Add([]byte{0, 255, 'a'}, policy, mode)
 		}
 	}

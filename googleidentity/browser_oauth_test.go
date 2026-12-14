@@ -44,10 +44,8 @@ type browserTokenFixture struct {
 	Expires     int64  `json:"expires_in"`
 }
 
-func browserString(value string) *string { return &value }
-func browserBool(value bool) *bool       { return &value }
 func browserClaimsSeed() browserClaimsFixture {
-	return browserClaimsFixture{Issuer: googleCloudIdentityIssuer, Audience: "browser-client", Subject: "stable-google-subject", IssuedAt: 946684799, Expires: 946685100, Email: browserString("athlete@gmail.com"), Verified: browserBool(true), Nonce: browserString("owned-nonce")}
+	return browserClaimsFixture{Issuer: googleCloudIdentityIssuer, Audience: "browser-client", Subject: "stable-google-subject", IssuedAt: 946684799, Expires: 946685100, Email: new("athlete@gmail.com"), Verified: new(true), Nonce: new("owned-nonce")}
 }
 func signBrowserFixture[Document any](t testing.TB, claims Document, foreign bool) string {
 	t.Helper()
@@ -167,17 +165,17 @@ func TestBrowserOAuthLocalProviderLayerTriad(t *testing.T) {
 		{name: "positive/Gmail provider authority", authority: true},
 		{name: "positive/canonical principal from issuer alias", mutate: func(c *browserClaimsFixture) { c.Issuer = "accounts.google.com" }, authority: true},
 		{name: "positive/Workspace authority derives signed hosted domain", mutate: func(c *browserClaimsFixture) {
-			c.Email = browserString("athlete@team.example")
-			c.Domain = browserString("team.example")
+			c.Email = new("athlete@team.example")
+			c.Domain = new("team.example")
 		}, authority: true},
-		{name: "neutral/third party verified email is not Google authority", mutate: func(c *browserClaimsFixture) { c.Email = browserString("athlete@elsewhere.example") }},
-		{name: "neutral/unverified email still authenticates bound subject", mutate: func(c *browserClaimsFixture) { c.Verified = browserBool(false) }},
+		{name: "neutral/third party verified email is not Google authority", mutate: func(c *browserClaimsFixture) { c.Email = new("athlete@elsewhere.example") }},
+		{name: "neutral/unverified email still authenticates bound subject", mutate: func(c *browserClaimsFixture) { c.Verified = new(false) }},
 		{name: "neutral/absent email still authenticates bound subject", mutate: func(c *browserClaimsFixture) { c.Email = nil; c.Verified = nil }},
-		{name: "positive/matching authorized party", mutate: func(c *browserClaimsFixture) { c.Party = browserString("browser-client") }, authority: true},
+		{name: "positive/matching authorized party", mutate: func(c *browserClaimsFixture) { c.Party = new("browser-client") }, authority: true},
 		{name: "negative/foreign audience cannot become principal", mutate: func(c *browserClaimsFixture) { c.Audience = "another-client" }, wantErr: core.ErrGoogleIdentityContract},
 		{name: "negative/foreign issuer despite valid Google key", mutate: func(c *browserClaimsFixture) { c.Issuer = "https://issuer.example" }, wantErr: core.ErrGoogleIdentityContract},
-		{name: "negative/foreign authorized party", mutate: func(c *browserClaimsFixture) { c.Party = browserString("another-client") }, wantErr: core.ErrGoogleIdentityContract},
-		{name: "negative/foreign nonce", mutate: func(c *browserClaimsFixture) { c.Nonce = browserString("another-nonce") }, wantErr: core.ErrGoogleIdentityContract},
+		{name: "negative/foreign authorized party", mutate: func(c *browserClaimsFixture) { c.Party = new("another-client") }, wantErr: core.ErrGoogleIdentityContract},
+		{name: "negative/foreign nonce", mutate: func(c *browserClaimsFixture) { c.Nonce = new("another-nonce") }, wantErr: core.ErrGoogleIdentityContract},
 		{name: "negative/absent nonce", mutate: func(c *browserClaimsFixture) { c.Nonce = nil }, wantErr: core.ErrGoogleIdentityContract},
 		{name: "negative/foreign signer", foreign: true, wantErr: core.ErrGoogleIdentityContract},
 		{name: "negative/no ID token", noToken: true, wantErr: core.ErrGoogleIdentityContract},
@@ -187,8 +185,8 @@ func TestBrowserOAuthLocalProviderLayerTriad(t *testing.T) {
 		{name: "boundary/issued one second in future", mutate: func(c *browserClaimsFixture) { c.IssuedAt = 946684801 }, wantErr: core.ErrGoogleIdentityContract},
 		{name: "negative/reversed signed interval", mutate: func(c *browserClaimsFixture) { c.IssuedAt = c.Expires + 1 }, wantErr: core.ErrGoogleIdentityContract},
 		{name: "negative/verified claim without email", mutate: func(c *browserClaimsFixture) { c.Email = nil }, wantErr: core.ErrGoogleIdentityContract},
-		{name: "negative/malformed email cannot escape", mutate: func(c *browserClaimsFixture) { c.Email = browserString("not-an-address") }, wantErr: core.ErrGoogleIdentityContract},
-		{name: "negative/malformed hosted domain", mutate: func(c *browserClaimsFixture) { c.Domain = browserString("https://team.example") }, wantErr: core.ErrGoogleIdentityContract},
+		{name: "negative/malformed email cannot escape", mutate: func(c *browserClaimsFixture) { c.Email = new("not-an-address") }, wantErr: core.ErrGoogleIdentityContract},
+		{name: "negative/malformed hosted domain", mutate: func(c *browserClaimsFixture) { c.Domain = new("https://team.example") }, wantErr: core.ErrGoogleIdentityContract},
 		{name: "negative/provider refuses code", status: 401, wantErr: core.ErrGoogleIdentityContract},
 		{name: "neutral/canceled caller starts no exchange", cancel: true, wantErr: context.Canceled},
 	}

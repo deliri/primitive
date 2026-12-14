@@ -148,7 +148,7 @@ func TestSymbolOccurrencesRetainNoReferencePopulation(t *testing.T) {
 }
 
 func FuzzSymbolOccurrencesConserveNativeLaunchAncestry(f *testing.F) {
-	for mode := uint8(0); mode < 4; mode++ {
+	for mode := range uint8(4) {
 		f.Add(mode, uint8(0))
 	}
 	f.Fuzz(func(t *testing.T, mode, suffix uint8) {

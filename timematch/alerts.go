@@ -1,6 +1,8 @@
 package timematch
 
 import (
+	"slices"
+
 	"github.com/deliri/primitive/v2026/core"
 	"github.com/deliri/primitive/v2026/temporal"
 )
@@ -33,10 +35,8 @@ func (a EventAlerts) Validate() error {
 		if lead.Validate() != nil || lead.Nanoseconds()%int64(temporal.NanosecondsPerMinute) != 0 || lead.Nanoseconds() > maximumAlertMinutes*int64(temporal.NanosecondsPerMinute) {
 			return core.ErrTimeMatchContract
 		}
-		for _, prior := range a[:index] {
-			if prior == lead {
-				return core.ErrTimeMatchContract
-			}
+		if slices.Contains(a[:index], lead) {
+			return core.ErrTimeMatchContract
 		}
 	}
 	return nil

@@ -66,7 +66,7 @@ func nativeBinaryOperandsMode(t testing.TB, directory string, mode uint8) {
 
 func TestSSABinaryOperandsFiniteSourceMatrix(t *testing.T) {
 	t.Parallel()
-	for mode := uint8(0); mode < 68; mode++ {
+	for mode := range uint8(68) {
 		t.Run(fmt.Sprint(mode), func(t *testing.T) { t.Parallel(); nativeBinaryOperandsMode(t, t.TempDir(), mode) })
 	}
 }

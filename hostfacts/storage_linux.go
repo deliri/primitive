@@ -70,11 +70,11 @@ func rotationForDevice(ctx context.Context, device uint64) (DiskRotation, error)
 // 0..7 occupy bits 0..7 and minor bits 8..31 occupy bits 20..43.
 // These are projections of the OS ABI, without a device inventory.
 func linuxDeviceMajor(device uint64) uint32 {
-	return uint32(device>>8)&0xfff | uint32(device>>32)&0xfffff000
+	return uint32((device>>8)&0xfff) | uint32((device>>32)&0xfffff000)
 }
 
 func linuxDeviceMinor(device uint64) uint32 {
-	return uint32(device)&0xff | uint32(device>>12)&0xffffff00
+	return uint32(device&0xff) | uint32((device>>12)&0xffffff00)
 }
 
 // rotationAtDeviceDirectory reads the flag beside the resolved device, then

@@ -73,7 +73,7 @@ func nativeMethodLayoutMode(t testing.TB, directory string, mode uint8) {
 
 func TestSSAMethodReceiverFiniteCallLayoutDomain(t *testing.T) {
 	t.Parallel()
-	for mode := uint8(0); mode < 12; mode++ {
+	for mode := range uint8(12) {
 		t.Run(fmt.Sprintf("form%d_damage%d", mode%3, mode/3), func(t *testing.T) { t.Parallel(); nativeMethodLayoutMode(t, t.TempDir(), mode) })
 	}
 }

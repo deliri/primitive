@@ -49,7 +49,7 @@ func (r LocalTimeRequest) native() (time.Time, error) {
 	value := time.Date(int(r.Date.year), time.Month(r.Date.month), int(r.Date.day), int(r.Hour), int(r.Minute), int(r.Second), int(r.Nanosecond), r.Location.value)
 	year, month, day := value.Date()
 	hour, minute, second := value.Clock()
-	if year != int(r.Date.year) || Month(month) != r.Date.month || day != int(r.Date.day) || hour != int(r.Hour) || minute != int(r.Minute) || second != int(r.Second) || value.Nanosecond() != int(r.Nanosecond) {
+	if year != int(r.Date.year) || month != time.Month(r.Date.month) || day != int(r.Date.day) || hour != int(r.Hour) || minute != int(r.Minute) || second != int(r.Second) || value.Nanosecond() != int(r.Nanosecond) {
 		return time.Time{}, contractError("local wall clock falls in a timezone gap")
 	}
 	return value, nil
@@ -112,5 +112,9 @@ func (l Location) AddCalendar(instant Instant, delta CalendarDelta) (Instant, er
 	if err != nil {
 		return Instant{}, err
 	}
-	return (LocalTimeRequest{Location: l, Date: date, Hour: uint8(value.Hour()), Minute: uint8(value.Minute()), Second: uint8(value.Second()), Nanosecond: int32(value.Nanosecond())}).Instant()
+	clock, err := clockFromNative(value)
+	if err != nil {
+		return Instant{}, err
+	}
+	return (LocalTimeRequest{Location: l, Date: date, Hour: clock.hour, Minute: clock.minute, Second: clock.second, Nanosecond: clock.nanosecond}).Instant()
 }

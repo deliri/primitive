@@ -20,7 +20,7 @@ func nativeSourceFunctionMode(t testing.TB, directory string, mode uint8, copied
 	t.Helper()
 	mode %= 12
 	var declarations strings.Builder
-	for index := 0; index < 12; index++ {
+	for index := range 12 {
 		fmt.Fprintf(&declarations, "func Entry%d()int{return %d};", index, index)
 	}
 	a := nativeSymbolSourceAnalysis(t, directory, "package sample;"+declarations.String())
@@ -74,7 +74,7 @@ func nativeSourceFunctionMode(t testing.TB, directory string, mode uint8, copied
 
 func TestSSASourceFunctionFiniteNativeSelectionDomain(t *testing.T) {
 	t.Parallel()
-	for mode := uint8(0); mode < 12; mode++ {
+	for mode := range uint8(12) {
 		for _, copied := range []bool{false, true} {
 			t.Run(fmt.Sprintf("%d/copied=%t", mode, copied), func(t *testing.T) { t.Parallel(); nativeSourceFunctionMode(t, t.TempDir(), mode, copied) })
 		}
@@ -91,7 +91,7 @@ func TestSSASourceFunctionLookupRetainsNoDeclarationPopulation(t *testing.T) {
 	for _, width := range []int{32, 8193} {
 		t.Run(strconv.Itoa(width), func(t *testing.T) {
 			var declarations strings.Builder
-			for index := 0; index < width; index++ {
+			for index := range width {
 				fmt.Fprintf(&declarations, "func Entry%d(){};", index)
 			}
 			a := nativeSymbolSourceAnalysis(t, t.TempDir(), "package sample;"+declarations.String())
@@ -128,7 +128,7 @@ func BenchmarkSSASourceFunction(b *testing.B) {
 	b.ReportAllocs()
 	const width = 257
 	var declarations strings.Builder
-	for index := 0; index < width; index++ {
+	for index := range width {
 		fmt.Fprintf(&declarations, "func Entry%d(){};", index)
 	}
 	a := nativeSymbolSourceAnalysis(b, b.TempDir(), "package sample;"+declarations.String())

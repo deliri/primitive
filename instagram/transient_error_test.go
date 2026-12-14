@@ -19,7 +19,7 @@ import (
 func FuzzListMediaTransientErrorIdentity(f *testing.F) {
 	for _, code := range []int{core.InstagramAccessTokenErrorCode - 1, core.InstagramAccessTokenErrorCode, core.InstagramAccessTokenErrorCode + 1} {
 		for _, transient := range []bool{false, true} {
-			for mutation := uint8(0); mutation < 7; mutation++ {
+			for mutation := range uint8(7) {
 				f.Add(code, transient, mutation)
 			}
 		}

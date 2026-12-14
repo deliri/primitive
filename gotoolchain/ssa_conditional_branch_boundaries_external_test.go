@@ -129,7 +129,7 @@ func TestSSAConditionalBranchSchemaLayerTriad(t *testing.T) {
 		}
 		// Exhaust the complete three-field presence domain: zero is neutral,
 		// all present is positive, every partial projection is a typed refusal.
-		for fields := 0; fields < 8; fields++ {
+		for fields := range 8 {
 			var observation gotoolchain.SSAConditionalBranchObservation
 			if fields&1 != 0 {
 				observation.Condition = fn.Params[0]

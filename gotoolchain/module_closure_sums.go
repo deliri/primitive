@@ -110,7 +110,9 @@ func readModuleSums(ctx context.Context, source io.Reader) (moduleSumIndex, erro
 		if used > len(fields) {
 			return moduleSumIndex{}, core.ErrGoToolchainOutput
 		}
-		fields[used-1].WriteRune(value)
+		if _, err := fields[used-1].WriteRune(value); err != nil {
+			return moduleSumIndex{}, errors.Join(core.ErrGoToolchainOutput, err)
+		}
 	}
 }
 
@@ -228,7 +230,7 @@ func readCacheChecksum(ctx context.Context, path core.AbsolutePath) (ModuleCheck
 				ended = used != 0
 				continue
 			}
-			if ended || width != 1 || used == len(hash) {
+			if ended || width != 1 || r < 0 || r > unicode.MaxASCII || used == len(hash) {
 				return core.ErrGoToolchainOutput
 			}
 			hash[used] = byte(r)

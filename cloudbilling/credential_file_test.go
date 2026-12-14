@@ -65,6 +65,9 @@ func authorizedUserFixtureRun(t *testing.T, tokenBody []byte) (tokens, catalog i
 	// The fixture verifies its own real TLS certificate. Only the official
 	// token host and this explicit provider endpoint can reach the loopback.
 	base.TLSClientConfig = base.TLSClientConfig.Clone()
+	if base.TLSClientConfig == nil {
+		t.Fatalf("loopback TLS configuration after Clone = %v, want the fixture trust configuration", base.TLSClientConfig)
+	}
 	base.TLSClientConfig.ServerName = "example.com"
 	localAddress := provider.Listener.Addr().String()
 	base.DialContext = func(ctx context.Context, network, address string) (net.Conn, error) {

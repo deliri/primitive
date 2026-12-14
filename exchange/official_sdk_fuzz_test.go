@@ -421,7 +421,7 @@ func FuzzOfficialSDKResponseRepresentationJSONSemanticClosure(f *testing.F) {
 		[]byte(`"JSON"`),
 		[]byte(`{"representation":"json"}`),
 		[]byte(`"json" trailing`),
-		[]byte{0xff},
+		{0xff},
 	} {
 		f.Add(hostile)
 	}

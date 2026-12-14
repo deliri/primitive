@@ -54,7 +54,7 @@ func nativeInterfaceMode(t testing.TB, directory string, mode uint8) {
 
 func TestSSAInterfaceOperandFiniteNativeDomain(t *testing.T) {
 	t.Parallel()
-	for mode := uint8(0); mode < 16; mode++ {
+	for mode := range uint8(16) {
 		t.Run(fmt.Sprint(mode), func(t *testing.T) { t.Parallel(); nativeInterfaceMode(t, t.TempDir(), mode) })
 	}
 }

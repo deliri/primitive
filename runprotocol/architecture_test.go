@@ -290,7 +290,7 @@ func aboutRoleMarker(name string) bool {
 
 func TestOffWireObservationEnumsHaveClosedMethodContracts(t *testing.T) {
 	t.Parallel()
-	for value := 0; value < 256; value++ {
+	for value := range 256 {
 		for _, row := range []struct {
 			domain string
 			valid  bool

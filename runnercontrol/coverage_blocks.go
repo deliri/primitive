@@ -171,7 +171,7 @@ func (r *coverageInput) header() (CoverageMode, error) {
 	if err != nil {
 		return CoverageModeUnknown, errors.Join(core.ErrPrimitiveContract, err)
 	}
-	var header [len(coverageModePrefix) + len("atomic")]byte
+	var header [len(coverageModePrefix) + len("atomic")]rune
 	used, last := 0, 0
 	value := first
 	for {
@@ -182,7 +182,7 @@ func (r *coverageInput) header() (CoverageMode, error) {
 			return CoverageModeUnknown, core.ErrPrimitiveContract
 		}
 		if used < len(header) {
-			header[used] = byte(value)
+			header[used] = value
 			used++
 		}
 		if !unicode.IsSpace(value) {

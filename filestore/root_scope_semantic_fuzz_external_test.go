@@ -13,7 +13,7 @@ import (
 )
 
 func FuzzRootScopeNativeLifetime(f *testing.F) {
-	for mode := byte(0); mode < 4; mode++ {
+	for mode := range byte(4) {
 		f.Add(mode)
 	}
 	f.Fuzz(func(t *testing.T, mode byte) {

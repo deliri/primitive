@@ -130,8 +130,7 @@ func walkWebhookFields(ctx context.Context, source io.Reader) iter.Seq2[lineio.R
 				end--
 			}
 			if end > start {
-				extent, extentErr := core.NewByteLength(uint64(end - start))
-				record := lineio.RecordRange{Offset: lineio.SourceByteOffset(start), Bytes: extent, Framing: lineio.RecordFramingOpaque}
+				record, extentErr := lineio.NewRecordRange(start, end-start, lineio.RecordFramingOpaque)
 				if extentErr != nil || !yield(record, nil) {
 					if extentErr != nil {
 						yield(lineio.RecordRange{}, extentErr)
@@ -148,14 +147,10 @@ func walkWebhookFields(ctx context.Context, source io.Reader) iter.Seq2[lineio.R
 }
 
 func splitWebhookField(source io.ReaderAt, record lineio.RecordRange) (webhookFormField, error) {
-	if err := record.Validate(); err != nil {
-		return webhookFormField{}, err
-	}
-	extent, err := record.Bytes.Int64()
+	offset, extent, err := record.Coordinates()
 	if err != nil {
 		return webhookFormField{}, err
 	}
-	offset := int64(record.Offset)
 	reader := bufio.NewReaderSize(io.NewSectionReader(source, offset, extent), 64)
 	var nameBytes int64
 	for {

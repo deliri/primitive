@@ -89,10 +89,7 @@ type partialFailureSink struct {
 }
 
 func (w *partialFailureSink) Write(p []byte) (int, error) {
-	count := len(p)
-	if count > w.limit-w.written {
-		count = w.limit - w.written
-	}
+	count := min(len(p), w.limit-w.written)
 	w.written += count
 	if w.written == w.limit {
 		return count, io.ErrClosedPipe

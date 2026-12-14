@@ -134,7 +134,6 @@ func TestGCSObjectPublicReadGrantLayerTriad(t *testing.T) {
 				}
 				metadata := storageapi.Object{Metageneration: 17}
 				for _, entry := range tc.before {
-					entry := entry
 					metadata.Acl = append(metadata.Acl, &entry)
 				}
 				if tc.nullACLEntry {

@@ -157,7 +157,7 @@ func TestSSAInstructionsPreserveRefusalAndConsumerAuthority(t *testing.T) {
 
 func TestSSAInstructionExtentExhaustsClosedDomain(t *testing.T) {
 	t.Parallel()
-	for i := 0; i < 256; i++ {
+	for i := range 256 {
 		value := gotoolchain.SSAInstructionExtent(i)
 		want := value == gotoolchain.SSAInstructionExtentFunction || value == gotoolchain.SSAInstructionExtentLexical || value == gotoolchain.SSAInstructionExtentBlock || value == gotoolchain.SSAInstructionExtentBlockTerminator
 		if value.IsValid() != want || (value.Validate() == nil) != want || (!want && !errors.Is(value.Validate(), core.ErrGoToolchainContract)) {

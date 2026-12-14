@@ -104,9 +104,9 @@ func TestBrowserPeopleProfileNativeLayerTriad(t *testing.T) {
 			p.PhoneNumbers[0].Metadata.Source.Type = "FUTURE"
 			p.Birthdays[0].Metadata.Source.Type = "FUTURE"
 		}, wantMask: "names,phoneNumbers,birthdays", wantName: invalid, wantPhone: invalid, wantBirthday: invalid},
-		{name: "refusal denied scopes perform no HTTP", request: BrowserProfileRequest{PhoneNumber: true, Birthday: true}, scope: browserString("openid email profile"), wantPhone: denied, wantBirthday: denied},
-		{name: "positive only granted phone enters mask", request: BrowserProfileRequest{PhoneNumber: true, Birthday: true}, scope: browserString(BrowserPhoneScope), wantMask: "phoneNumbers", wantPhone: available, phone: "+14165550123", verified: true, wantBirthday: denied},
-		{name: "positive only granted birthday enters mask", request: BrowserProfileRequest{PhoneNumber: true, Birthday: true}, scope: browserString(BrowserBirthdayScope), wantMask: "birthdays", wantPhone: denied, wantBirthday: available, year: 2000, month: 2, day: 29},
+		{name: "refusal denied scopes perform no HTTP", request: BrowserProfileRequest{PhoneNumber: true, Birthday: true}, scope: new("openid email profile"), wantPhone: denied, wantBirthday: denied},
+		{name: "positive only granted phone enters mask", request: BrowserProfileRequest{PhoneNumber: true, Birthday: true}, scope: new(BrowserPhoneScope), wantMask: "phoneNumbers", wantPhone: available, phone: "+14165550123", verified: true, wantBirthday: denied},
+		{name: "positive only granted birthday enters mask", request: BrowserProfileRequest{PhoneNumber: true, Birthday: true}, scope: new(BrowserBirthdayScope), wantMask: "birthdays", wantPhone: denied, wantBirthday: available, year: 2000, month: 2, day: 29},
 		{name: "neutral birthday without year never invents one", request: BrowserProfileRequest{Birthday: true}, mutate: func(p *people.Person) { p.Birthdays[0].Date.Year = 0 }, wantMask: "birthdays", wantBirthday: partial},
 		{name: "neutral birthday without month remains partial", request: BrowserProfileRequest{Birthday: true}, mutate: func(p *people.Person) { p.Birthdays[0].Date.Month = 0 }, wantMask: "birthdays", wantBirthday: partial},
 		{name: "neutral birthday without day remains partial", request: BrowserProfileRequest{Birthday: true}, mutate: func(p *people.Person) { p.Birthdays[0].Date.Day = 0 }, wantMask: "birthdays", wantBirthday: partial},
@@ -271,7 +271,7 @@ func TestBrowserPeopleProfileNameOutcomePresenceExhaustive(t *testing.T) {
 		t.Fatal(err)
 	}
 	for outcome := core.OAuthProfileNotRequested; outcome <= core.OAuthProfileUnavailable; outcome++ {
-		for presence := uint8(0); presence < 8; presence++ {
+		for presence := range uint8(8) {
 			t.Run(fmt.Sprintf("%s/names_%03b", outcome.String(), presence), func(t *testing.T) {
 				t.Parallel()
 				profile := BrowserProfile{NameOutcome: outcome}

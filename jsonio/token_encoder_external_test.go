@@ -43,7 +43,7 @@ func TestJSONTokenEncoderExactScalarAndContainerMatrix(t *testing.T) {
 			}
 			scalar.wire = string(value)
 		}
-		for layout := 0; layout < 8; layout++ {
+		for layout := range 8 {
 			t.Run(fmt.Sprintf("%s/layout-%d", scalar.name, layout), func(t *testing.T) {
 				t.Parallel()
 				var out bytes.Buffer
@@ -99,7 +99,7 @@ func TestJSONTokenEncoderExactScalarAndContainerMatrix(t *testing.T) {
 
 func TestJSONTokenEncoderRejectsInvalidTokenBeforeWriting(t *testing.T) {
 	t.Parallel()
-	for value := 0; value < 256; value++ {
+	for value := range 256 {
 		kind := jsonio.TokenKind(value)
 		if kind.IsValid() {
 			continue

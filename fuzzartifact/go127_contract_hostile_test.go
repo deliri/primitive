@@ -2,18 +2,27 @@ package fuzzartifact
 
 import (
 	"go/ast"
-	"go/build"
 	"go/parser"
 	"go/token"
+	"os/exec"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"testing"
 )
 
 func TestCacheFormatGo127MatchesInstalledWriteToCorpusStructuralInvariant(t *testing.T) {
 	t.Parallel()
 
-	sourcePath := filepath.Join(build.Default.GOROOT, "src", "internal", "fuzz", "fuzz.go")
+	output, err := exec.CommandContext(t.Context(), "go", "env", "GOROOT").Output()
+	if err != nil {
+		t.Fatal(err)
+	}
+	root := strings.TrimSpace(string(output))
+	if !filepath.IsAbs(root) {
+		t.Fatalf("installed GOROOT = %q, want absolute path", root)
+	}
+	sourcePath := filepath.Join(root, "src", "internal", "fuzz", "fuzz.go")
 	source := readSourceForTest(t, sourcePath)
 	parsed, err := parser.ParseFile(token.NewFileSet(), sourcePath, source, 0)
 	if err != nil {

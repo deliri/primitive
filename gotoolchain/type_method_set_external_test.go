@@ -70,8 +70,7 @@ func TestTypeMethodSetUsesNativePromotionAndReceiverRules(t *testing.T) {
 				t.Fatalf("method set=%v error=%v, want native set", methods, err)
 			}
 			var got []string
-			for index := range methods.Len() {
-				selection := methods.At(index)
+			for selection := range methods.Methods() {
 				if selection.Obj() == nil || selection.Recv() != tc.kind {
 					t.Fatalf("selection=%v, want original borrowed receiver %v", selection, tc.kind)
 				}

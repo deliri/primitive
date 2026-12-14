@@ -18,12 +18,12 @@ func TestSSABlockPredecessorsFiniteSemanticDomain(t *testing.T) {
 	t.Parallel()
 	var source strings.Builder
 	source.WriteString(`package sample;func work(){};func left(){};func right(){};func join(){};`)
-	for mode := 0; mode < 256; mode++ {
+	for mode := range 256 {
 		fmt.Fprintf(&source, `func F%d(flag bool){%sif flag{left()}else{right()};join()};`, mode, strings.Repeat(`work();`, mode>>4))
 	}
 	a := nativeSymbolSourceAnalysis(t, t.TempDir(), source.String())
 	err := a.WithSSAUnit(t.Context(), gotoolchain.SSAUnitRequest{Unit: a.Units[0], Use: func(ctx context.Context, v gotoolchain.SSAUnitView) error {
-		for mode := 0; mode < 256; mode++ {
+		for mode := range 256 {
 			nativePredecessorSemanticObservation(t, ctx, v, v.Package.Func("F"+strconv.Itoa(mode)), uint8(mode))
 		}
 		return nil

@@ -43,7 +43,7 @@ func TestSSAFunctionAncestorsRequestAndCatalog(t *testing.T) {
 func TestSSAFunctionAncestorsFiniteSourceFrameDomain(t *testing.T) {
 	t.Parallel()
 	for _, kind := range []string{"Entry", "Method", "Generic", "initializer"} {
-		for depth := 0; depth < 3; depth++ {
+		for depth := range 3 {
 			for _, copied := range []bool{false, true} {
 				t.Run(fmt.Sprintf("%s/depth%d/copied%t", kind, depth, copied), func(t *testing.T) {
 					t.Parallel()

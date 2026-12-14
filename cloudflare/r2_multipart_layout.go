@@ -46,7 +46,11 @@ func PlanR2Multipart(length, preferred core.ByteLength) (R2MultipartLayout, erro
 	if err != nil {
 		return R2MultipartLayout{}, contractError(err)
 	}
-	layout := R2MultipartLayout{Bytes: length, PartBytes: width, Parts: uint16((total-1)/part + 1)}
+	parts := (total-1)/part + 1
+	if parts > core.CloudflareR2MultipartMaximumParts {
+		return R2MultipartLayout{}, core.ErrCloudflareBinding
+	}
+	layout := R2MultipartLayout{Bytes: length, PartBytes: width, Parts: uint16(parts)}
 	if err := layout.Validate(); err != nil {
 		return R2MultipartLayout{}, err
 	}

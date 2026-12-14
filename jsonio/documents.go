@@ -76,7 +76,7 @@ func Documents[Document core.Validatable](ctx context.Context, request Request) 
 }
 
 func readJSONStreamValue(ctx context.Context, decoder *jsontext.Decoder, bounded *io.LimitedReader, maximum core.ByteCount) ([]byte, error) {
-	maximumBytes, err := maximum.Uint64()
+	maximumBytes, err := maximum.Int64()
 	if err != nil {
 		return nil, err
 	}
@@ -84,7 +84,7 @@ func readJSONStreamValue(ctx context.Context, decoder *jsontext.Decoder, bounded
 		return nil, err
 	}
 	start := decoder.InputOffset()
-	bounded.N = int64(maximumBytes) + 1 - int64(len(decoder.UnreadBuffer()))
+	bounded.N = maximumBytes + 1 - int64(len(decoder.UnreadBuffer()))
 	data, err := decoder.ReadValue()
 	if bounded.N <= 0 && err != nil {
 		return nil, errors.Join(&ExtentError{Maximum: maximum}, err)
@@ -95,7 +95,7 @@ func readJSONStreamValue(ctx context.Context, decoder *jsontext.Decoder, bounded
 	if err != nil {
 		return nil, jsonOperationError(err)
 	}
-	if decoder.InputOffset()-start > int64(maximumBytes) {
+	if decoder.InputOffset()-start > maximumBytes {
 		return nil, &ExtentError{Maximum: maximum}
 	}
 	return data, nil

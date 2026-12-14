@@ -70,14 +70,7 @@ func (s *ExecutionScope) Wait(request ExecutionWaitRequest) (Result, error) {
 	}
 	execution := request.Execution
 	s.mu.Lock()
-	held := false
-	for _, active := range s.active {
-		if active == execution {
-			held = true
-			break
-		}
-	}
-	if !held {
+	if s.activeIndex(execution) < 0 {
 		s.mu.Unlock()
 		return Result{}, contractError("execution is not owned by this scope")
 	}
@@ -97,12 +90,20 @@ func (s *ExecutionScope) Wait(request ExecutionWaitRequest) (Result, error) {
 	return result, err
 }
 
+// activeIndex is called with the scope lock held. Completion can move another
+// execution into the vacated slot, so lookup is repeated after waiting.
+func (s *ExecutionScope) activeIndex(execution *Execution) int {
+	for index, active := range s.active {
+		if active == execution {
+			return index
+		}
+	}
+	return -1
+}
+
 func (s *ExecutionScope) release(execution *Execution) {
 	s.mu.Lock()
-	for index, active := range s.active {
-		if active != execution {
-			continue
-		}
+	if index := s.activeIndex(execution); index >= 0 {
 		last := len(s.active) - 1
 		s.active[index], s.active[last] = s.active[last], nil
 		s.active = s.active[:last]
@@ -110,7 +111,6 @@ func (s *ExecutionScope) release(execution *Execution) {
 		if last == 0 {
 			s.active = nil
 		}
-		break
 	}
 	s.mu.Unlock()
 }

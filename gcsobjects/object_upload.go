@@ -50,6 +50,11 @@ func (r *objectUploadSource) Read(destination []byte) (int, error) {
 	if r.failure != nil {
 		return 0, r.failure
 	}
+	if n < 0 || n > len(destination) {
+		r.failure = errors.Join(core.ErrObjectStoreSource, core.ErrObjectStoreContract, readErr)
+		r.cancel()
+		return 0, r.failure
+	}
 	if _, err := r.digest.Write(destination[:n]); err != nil {
 		r.failure = errors.Join(core.ErrObjectStoreSource, err)
 		r.cancel()

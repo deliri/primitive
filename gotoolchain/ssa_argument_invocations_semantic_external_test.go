@@ -135,7 +135,7 @@ func nativeArgumentInvocationsMode(t testing.TB, directory string, form uint8, s
 
 func TestSSAArgumentInvocationsFiniteSourceDomain(t *testing.T) {
 	t.Parallel()
-	for form := uint8(0); form < 10; form++ {
+	for form := range uint8(10) {
 		for _, selected := range []bool{false, true} {
 			for _, foreign := range []bool{false, true} {
 				t.Run(fmt.Sprintf("form%d/selected%t/foreign%t", form, selected, foreign), func(t *testing.T) {

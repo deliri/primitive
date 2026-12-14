@@ -4,6 +4,7 @@ import (
 	"context"
 	"go/token"
 	"go/types"
+	"slices"
 
 	pc "github.com/deliri/primitive/v2026/core"
 	"github.com/deliri/primitive/v2026/temporal"
@@ -26,23 +27,17 @@ func (v SSAUnitView) ownsStorageValue(value ssa.Value) bool {
 	}
 	switch native := value.(type) {
 	case *ssa.Parameter:
-		for _, parameter := range owner.Params {
-			if parameter == native {
-				return true
-			}
+		if slices.Contains(owner.Params, native) {
+			return true
 		}
 	case *ssa.FreeVar:
-		for _, capture := range owner.FreeVars {
-			if capture == native {
-				return true
-			}
+		if slices.Contains(owner.FreeVars, native) {
+			return true
 		}
 	case ssa.Instruction:
 		for _, block := range owner.Blocks {
-			for _, instruction := range block.Instrs {
-				if instruction == native {
-					return true
-				}
+			if slices.Contains(block.Instrs, native) {
+				return true
 			}
 		}
 	}

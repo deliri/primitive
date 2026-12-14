@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"io"
+	"os"
 	"strconv"
 	"strings"
 	"testing"
@@ -12,12 +13,15 @@ import (
 	"github.com/deliri/primitive/v2026/core"
 	"github.com/deliri/primitive/v2026/process"
 	"github.com/deliri/primitive/v2026/temporal"
+	"github.com/deliri/primitive/v2026/testserial"
 )
 
 // Real user-manager scope: present while sleep runs, absent after native stop
 // and collection. This is Linux interoperability proof, not a parser fixture.
 func TestSystemdScopeNativeLifetime(t *testing.T) {
-	t.Parallel()
+	testserial.Declare(t, core.TestIsolationDeclaration{Hazard: core.TestIsolationHazardProcessEnvironment, Scope: core.TestIsolationScopePackageProcess})
+	// The user manager lives in the invoking user's runtime directory.
+	t.Setenv("XDG_RUNTIME_DIR", "/run/user/"+strconv.Itoa(os.Getuid()))
 	ctx, cancel := context.WithTimeout(t.Context(), 20*time.Second)
 	defer cancel()
 	self, err := process.Self()

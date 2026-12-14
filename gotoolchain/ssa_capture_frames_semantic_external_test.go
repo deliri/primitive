@@ -107,7 +107,7 @@ func nativeCaptureFramesMode(t testing.TB, directory string, mode uint8, foreign
 
 func TestSSACaptureFramesFiniteNativeSourceDomain(t *testing.T) {
 	t.Parallel()
-	for mode := uint8(0); mode < 12; mode++ {
+	for mode := range uint8(12) {
 		for _, foreign := range []bool{false, true} {
 			t.Run(fmt.Sprintf("%d/foreign=%t", mode, foreign), func(t *testing.T) {
 				t.Parallel()

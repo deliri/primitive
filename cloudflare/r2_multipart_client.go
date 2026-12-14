@@ -356,13 +356,6 @@ func (c R2Client) multipartCompletionControl(ctx context.Context, g R2MultipartG
 	stopInterrupt := context.AfterFunc(ctx, func() {
 		interrupted <- reader.CloseWithError(ctx.Err())
 	})
-	defer func() {
-		if !stopInterrupt() {
-			// io.PipeReader.CloseWithError always returns nil. Receiving still
-			// joins the callback before this scope releases the pipe.
-			<-interrupted
-		}
-	}()
 	finished := make(chan error, 1)
 	go func() {
 		err := writeMultipartCompletion(ctx, writer, parts)
@@ -373,6 +366,10 @@ func (c R2Client) multipartCompletionControl(ctx context.Context, g R2MultipartG
 	// a caller-owned source. Join before returning custody to the caller.
 	cancel()
 	err = errors.Join(err, reader.CloseWithError(err), <-finished)
+	if !stopInterrupt() {
+		// Join the cancellation callback before returning custody of the pipe.
+		err = errors.Join(err, <-interrupted)
+	}
 	if err != nil {
 		return r2MultipartFields{}, err
 	}

@@ -123,10 +123,10 @@ func woff2Cmap(font []byte) ([]byte, error) {
 			}
 			start, length, found = total, int(original), true
 		}
-		total += int(stored)
-		if total > StreamMaximumBytes {
+		if uint64(stored) > uint64(StreamMaximumBytes-total) {
 			return nil, core.ErrFontContract
 		}
+		total += int(stored)
 	}
 	if !found || compressed <= 0 || compressed > len(font)-at {
 		return nil, core.ErrFontContract
@@ -203,23 +203,24 @@ func parseFormat12(table []byte) (Coverage, error) {
 	if len(table) < 16 {
 		return Coverage{}, core.ErrFontContract
 	}
-	groups := int(binary.BigEndian.Uint32(table[12:]))
-	if groups > (len(table)-16)/12 || groups > RangeMaximum {
+	groups := binary.BigEndian.Uint32(table[12:])
+	if groups > RangeMaximum || int(groups) > (len(table)-16)/12 {
 		return Coverage{}, core.ErrFontContract
 	}
 	var c Coverage
 	for i := range groups {
 		group := table[16+12*i:]
-		first, last := rune(binary.BigEndian.Uint32(group)), rune(binary.BigEndian.Uint32(group[4:]))
-		if first < 0 || first > last || last > utf8.MaxRune {
+		first, last := binary.BigEndian.Uint32(group), binary.BigEndian.Uint32(group[4:])
+		if first > utf8.MaxRune || last > utf8.MaxRune || first > last {
 			return Coverage{}, core.ErrFontContract
 		}
 		if binary.BigEndian.Uint32(group[8:]) == 0 {
+			if first == last {
+				continue
+			}
 			first++ // the first character maps to the missing glyph
 		}
-		if first <= last {
-			c.ranges = append(c.ranges, Range{first, last})
-		}
+		c.ranges = append(c.ranges, Range{rune(first), rune(last)})
 	}
 	return c, nil
 }
@@ -237,12 +238,12 @@ func parseFormat4(table []byte) (Coverage, error) {
 	word := func(at int) uint16 { return binary.BigEndian.Uint16(table[at:]) }
 	var c Coverage
 	for s := range segments {
-		first, last := rune(word(starts+2*s)), rune(word(ends+2*s))
+		first, last := word(starts+2*s), word(ends+2*s)
 		delta, rangeOffset := word(deltas+2*s), int(word(offsets+2*s))
-		for r := first; r <= last; r++ {
-			glyph := uint16(r) + delta
+		for code := first; code <= last; code++ {
+			glyph := code + delta
 			if rangeOffset != 0 {
-				at := offsets + 2*s + rangeOffset + 2*int(r-first)
+				at := offsets + 2*s + rangeOffset + 2*int(code-first)
 				if at+2 > len(table) {
 					return Coverage{}, core.ErrFontContract
 				}
@@ -250,9 +251,13 @@ func parseFormat4(table []byte) (Coverage, error) {
 					glyph += delta
 				}
 			}
-			if glyph == 0 || r == 0xFFFF {
+			if code == 0xFFFF {
+				break // Format 4 sentinel. Do not wrap the 16-bit code.
+			}
+			if glyph == 0 {
 				continue
 			}
+			r := rune(code)
 			if n := len(c.ranges); n > 0 && c.ranges[n-1].Last == r-1 {
 				c.ranges[n-1].Last = r
 			} else if len(c.ranges) == RangeMaximum {

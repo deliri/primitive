@@ -199,8 +199,7 @@ func TestGoBuildConstraintWithholdsFactsOnTerminalCancellation(t *testing.T) {
 			}
 			if constraint.IsGoBuild(text) {
 				if _, nativeErr := constraint.Parse(text); nativeErr != nil {
-					var native *constraint.SyntaxError
-					if !errors.As(err, &native) {
+					if _, ok := errors.AsType[*constraint.SyntaxError](err); !ok {
 						t.Fatalf("terminal constraint lost native syntax error%v", err)
 					}
 				}

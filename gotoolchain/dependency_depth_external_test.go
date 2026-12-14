@@ -189,7 +189,7 @@ func TestDependencyDepthObservationRequiresOwnedShape(t *testing.T) {
 }
 
 func FuzzDependencyDepthNativeGraphConservation(f *testing.F) {
-	for bits := uint8(0); bits < 8; bits++ {
+	for bits := range uint8(8) {
 		f.Add(bits)
 	}
 	f.Fuzz(func(t *testing.T, bits uint8) {

@@ -81,7 +81,7 @@ func nativePhiSemanticMode(t testing.TB, directory string, mode uint8) {
 
 func TestSSAPhiInputsFiniteNativeSourceDomain(t *testing.T) {
 	t.Parallel()
-	for mode := uint8(0); mode < 28; mode++ {
+	for mode := range uint8(28) {
 		t.Run(fmt.Sprint(mode), func(t *testing.T) { t.Parallel(); nativePhiSemanticMode(t, t.TempDir(), mode) })
 	}
 }
@@ -94,7 +94,7 @@ func FuzzSSAPhiInputsConservesSourceOrRefusal(f *testing.F) {
 func nativeWidePhiSource(width int) string {
 	var source strings.Builder
 	source.WriteString(`package sample;func Entry(a,selector int)int{value:=a-1;switch selector{`)
-	for index := 0; index < width; index++ {
+	for index := range width {
 		fmt.Fprintf(&source, "case %d:value=a+%d;", index, index)
 	}
 	source.WriteString(`};return value}`)

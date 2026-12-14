@@ -88,10 +88,11 @@ type currentRelayOutput struct {
 
 func (output currentRelayOutput) Write(payload []byte) (int, error) {
 	written, err := output.streams.WriteOutput(process.StreamStdout, payload)
-	if written.Uint64() > uint64(len(payload)) {
-		return 0, errors.Join(core.ErrFilestoreContract, err)
+	count, countErr := core.CheckedIntFromUint64(written.Uint64())
+	if countErr != nil || count > len(payload) {
+		return 0, errors.Join(core.ErrFilestoreContract, err, countErr)
 	}
-	return int(written.Uint64()), err
+	return count, err
 }
 
 var _ io.Writer = currentRelayOutput{}

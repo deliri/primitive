@@ -253,7 +253,7 @@ func (c Capability) withCompletedCommandOutput(ctx context.Context, directory co
 			if err != nil {
 				return err
 			}
-			if receipt.StdoutBytes.Uint64() != uint64(length) {
+			if receipt.StdoutBytes.Uint64() != lengthValue.Uint64() {
 				return core.ErrGoToolchainOutput
 			}
 			return consume(io.NewSectionReader(stdout, 0, length), receipt)

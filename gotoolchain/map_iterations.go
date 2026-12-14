@@ -142,7 +142,7 @@ func nativeFunctionMapIterations(ctx context.Context, positions *token.FileSet, 
 				}
 				physical := positions.PositionFor(iterator.Pos(), false)
 				file, err := core.ParseAbsolutePath(physical.Filename)
-				if err != nil || !physical.IsValid() || physical.Offset < 0 {
+				if err != nil || physical.Offset < 0 || physical.Line <= 0 || physical.Column <= 0 {
 					yield(MapIterationObservation{}, errors.Join(core.ErrGoToolchainOutput, err))
 					return
 				}

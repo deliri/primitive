@@ -580,7 +580,7 @@ func TestEvidenceDocumentJSONLayerTriad(t *testing.T) {
 		[]byte("null"),
 		canonical[:len(canonical)-1],
 		append(append([]byte{}, canonical...), []byte(`{}`)...),
-		[]byte{'"', 0xff, '"'},
+		{'"', 0xff, '"'},
 		bytes.Repeat([]byte{' '}, receiptWhitespaceFixtureBytes),
 	} {
 		receiver := document

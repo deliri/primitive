@@ -16,7 +16,7 @@ func TestTransactionModeExhaustsNativeSelection(t *testing.T) {
 	if TransactionReadWrite != 0 || TransactionReadOnly != 1 {
 		t.Fatalf("native modes = %d/%d, want default0/read-only1", TransactionReadWrite, TransactionReadOnly)
 	}
-	for value := uint16(0); value < 256; value++ {
+	for value := range uint16(256) {
 		mode := TransactionMode(value)
 		request := TransactionRequest{Client: new(firestore.Client), Mode: mode, Use: func(context.Context, *firestore.Transaction) error { return nil }}
 		gotErr := request.Validate()

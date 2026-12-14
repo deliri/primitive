@@ -40,7 +40,7 @@ func WriteChunk(ctx context.Context, request ChunkWriteRequest) (accepted core.B
 	if count != len(request.Bytes) {
 		writeErr = errors.Join(writeErr, io.ErrShortWrite)
 	}
-	extent, countErr := core.NewByteLength(uint64(count))
+	extent, countErr := nativeTransferExtent(count, request.Bytes)
 	return extent, errors.Join(writeErr, countErr, contextstate.Validate(ctx))
 }
 

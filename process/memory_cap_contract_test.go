@@ -3,8 +3,8 @@ package process_test
 import (
 	"errors"
 	"io"
-	"strings"
 	"runtime"
+	"strings"
 	"testing"
 
 	"github.com/deliri/primitive/v2026/core"

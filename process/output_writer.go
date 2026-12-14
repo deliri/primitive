@@ -1,6 +1,7 @@
 package process
 
 import (
+	"errors"
 	"io"
 
 	"github.com/deliri/primitive/v2026/core"
@@ -39,7 +40,11 @@ func (w OutputWriter) Validate() error {
 // including partial writes and EPIPE. Empty writes never contact the sink.
 func (w OutputWriter) Write(payload []byte) (int, error) {
 	written, err := w.streams.WriteOutput(w.stream, payload)
-	return int(written.Uint64()), err
+	n, countErr := core.CheckedIntFromUint64(written.Uint64())
+	if countErr != nil {
+		return 0, errors.Join(core.ErrProcessContract, countErr, err)
+	}
+	return n, err
 }
 
 var _ io.Writer = OutputWriter{}

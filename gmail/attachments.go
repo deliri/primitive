@@ -321,10 +321,14 @@ func (s *attachmentStream) flush(final bool) error {
 	if err != nil {
 		return core.ErrGmailResponse
 	}
-	if uint64(n) > s.limit-s.delivered {
+	if n < 0 || s.delivered > s.limit || uint64(n) > s.limit-s.delivered {
 		return errors.Join(core.ErrGmailResponse, core.ErrExchangeBodyLimit)
 	}
 	written, err := s.destination.Write(s.decoded[:n])
+	if written < 0 || written > n {
+		s.destinationErr = errors.Join(io.ErrShortWrite, err)
+		return s.destinationErr
+	}
 	s.delivered += uint64(written)
 	if err == nil && written != n {
 		err = io.ErrShortWrite

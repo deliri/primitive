@@ -7,6 +7,7 @@ import (
 	"io"
 	"strings"
 	"testing"
+	"unicode"
 
 	"github.com/deliri/primitive/v2026/core"
 	"github.com/deliri/primitive/v2026/lineio"
@@ -39,7 +40,13 @@ func FuzzRecordFieldsMatchIndependentStringFields(f *testing.F) {
 			if ordinal >= len(want) {
 				t.Fatal("native source invented field")
 			}
-			offset := bytes.Index(sourceBytes[cursor:], []byte(want[ordinal])) + cursor
+			// An invalid byte can also occur inside the UTF-8 encoding of
+			// preceding whitespace. Only start a field at a rune boundary.
+			remaining := bytes.TrimLeftFunc(sourceBytes[cursor:], unicode.IsSpace)
+			offset := len(sourceBytes) - len(remaining)
+			if !bytes.HasPrefix(remaining, []byte(want[ordinal])) {
+				t.Fatalf("field %d at byte %d = %q, want prefix %q", ordinal, offset, remaining, want[ordinal])
+			}
 			if int(field.Offset) != offset || field.Bytes.Uint64() != uint64(len(want[ordinal])) || field.Framing != lineio.RecordFramingOpaque {
 				t.Fatalf("field=%+v,want exact offset%d/length%d", field, offset, len(want[ordinal]))
 			}

@@ -87,7 +87,7 @@ func GrantGCSObjectPublicRead(ctx context.Context, client *GCSClient, request GC
 		return GCSObjectPublicReadGrant{}, projectGCSError(err, core.ErrObjectStoreDestination)
 	}
 	metadata, err = publicReadMetadata(request, after)
-	if err != nil || after.Metageneration <= before.Metageneration || !sameGCSPublicationACL(acl, after.ACL) {
+	if err != nil || after == nil || after.Metageneration <= before.Metageneration || !sameGCSPublicationACL(acl, after.ACL) {
 		return GCSObjectPublicReadGrant{}, errors.Join(core.ErrObjectStoreContract, core.ErrObjectStoreDestination, core.ErrObjectStoreConflict, err)
 	}
 	return GCSObjectPublicReadGrant{metadata: metadata, changed: true, set: true}, nil

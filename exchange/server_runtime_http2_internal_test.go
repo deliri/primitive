@@ -109,6 +109,9 @@ func TestServerRuntimeNativeHTTP2OwnsConnectionExit(t *testing.T) {
 	if err != nil {
 		t.Fatalf("native cleartext HTTP2 request error = %v, want nil", err)
 	}
+	if response == nil || response.Body == nil {
+		t.Fatalf("cleartext HTTP2 response present = %t, want a response with a body", response != nil)
+	}
 	var body bytes.Buffer
 	_, readErr := io.Copy(&body, response.Body)
 	closeErr := response.Body.Close()

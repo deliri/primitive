@@ -570,7 +570,7 @@ func FuzzRoutedSocketAuthoritySemanticClosure(f *testing.F) {
 		f.Add(tc.body, validVector)
 	}
 	for _, document := range [][]byte{
-		nil, {}, []byte("null"), []byte("{}"), []byte("[]"), []byte{'{'},
+		nil, {}, []byte("null"), []byte("{}"), []byte("[]"), {'{'},
 		padSocketRequest(canonical, controlplane.RegistrationRequestJSONMaximumBytes+1),
 		bytes.Repeat([]byte{' '}, core.JSONDocumentMaximumBytes-1),
 		bytes.Repeat([]byte{' '}, core.JSONDocumentMaximumBytes),

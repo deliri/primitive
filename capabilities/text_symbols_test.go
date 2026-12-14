@@ -2,7 +2,6 @@ package capabilities
 
 import (
 	"errors"
-	"go/importer"
 	"go/types"
 	"testing"
 
@@ -103,7 +102,7 @@ func TestCompilerTextFunctionCatalogCoverage(t *testing.T) {
 	for _, importPath := range []string{"strings", "bytes", "strconv"} {
 		t.Run(importPath, func(t *testing.T) {
 			t.Parallel()
-			pkg, err := importer.Default().Import(importPath)
+			pkg, err := installedPackage(t, importPath)
 			if err != nil {
 				t.Fatal(err)
 			}
