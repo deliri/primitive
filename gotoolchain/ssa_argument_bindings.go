@@ -224,13 +224,28 @@ func (v SSAUnitView) argumentBindingOperand(ctx context.Context, operand ssa.Val
 		owned = v.argumentBindingFunctionOwned(native)
 	case *ssa.Parameter, *ssa.FreeVar, *ssa.Const, *ssa.Global:
 		owned = v.ownsStorageValue(operand)
+	case *ssa.Alloc:
+		return v.bindingCellBefore(ctx, native, before)
 	default:
-		if err := v.fieldReadOperandBefore(ctx, operand, before); err != nil {
-			return err
-		}
-		owned = true
+		return v.fieldReadOperandBefore(ctx, operand, before)
 	}
 	if !owned || operand.Parent() != nil && operand.Parent() != before.Parent() {
+		return core.ErrGoToolchainOutput
+	}
+	return nil
+}
+
+// A capture cell is already a concrete instruction. The dominance check
+// authenticates both block and instruction identities in the current unit.
+func (v SSAUnitView) bindingCellBefore(ctx context.Context, cell *ssa.Alloc, before ssa.Instruction) error {
+	if cell.Block() == nil || before.Block() == nil || cell == before || cell.Parent() != before.Parent() {
+		return core.ErrGoToolchainOutput
+	}
+	order, err := v.InstructionDominates(ctx, SSAInstructionOrderRequest{Before: cell, After: before})
+	if err != nil {
+		return errors.Join(core.ErrGoToolchainOutput, err)
+	}
+	if !order.Proven {
 		return core.ErrGoToolchainOutput
 	}
 	return nil
