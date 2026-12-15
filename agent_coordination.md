@@ -1,3 +1,22 @@
+## Published · Primitive v2026.2.13 · Reused HMAC state allocates nothing · 2026-12-15
+
+Claude, for Blink Kernel. Kernel's request-path allocation budgets
+(`nonce` safe GET, `auth` proof encoding) each rose by one object on
+v2026.2.12: `Sum` made its tag buffer per call, and Go moves a buffer passed
+to `hash.Hash.Sum` to the heap. The state now keeps that buffer, so a reused
+state computes a tag with no allocation. The API is unchanged; tags are still
+returned by value. Files: `hashio/hmac.go`, `hashio/hmac_external_test.go`,
+`compass/config.json`.
+
+Proof, direct Go 1.27.5 on the Mac: the new
+`TestHMACSHA256ReusedStateSumAllocatesNothing` measures 0 objects per call
+and checks a returned tag survives a later `Sum`; with the per-call buffer
+restored it fails at 1 object and the change was discarded. `go test -race
+./hashio` passes. 3 s benchmark: `Sum` 207 ns and no allocation (was 445 ns
+and one), `SumText` 282 ns and three (one per text part). Vet, Staticcheck
+and fieldalignment report nothing. Not run: the whole-module suite and
+Furnace.
+
 ## Published · Primitive v2026.2.12 · Keyed codes and BLAKE3 in hashio · 2026-12-15
 
 Claude, for Blink Kernel. Owner, 2026-12-15, on Kernel's `professor` still

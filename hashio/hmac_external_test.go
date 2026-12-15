@@ -13,6 +13,7 @@ import (
 
 	"github.com/deliri/primitive/v2026/core"
 	"github.com/deliri/primitive/v2026/hashio"
+	"github.com/deliri/primitive/v2026/testserial"
 )
 
 // nativeHMACSHA256 is the independent oracle: Go's engine over one joined
@@ -137,6 +138,41 @@ func TestHMACSHA256ReusedStateLeavesNoTrace(t *testing.T) {
 		if err != nil || got != want {
 			t.Fatalf("%s: tag = (%x, %v), want (%x, nil)", step.name, got, err, want)
 		}
+	}
+}
+
+// A signer on a request path computes one tag per request from a pooled
+// state. The tag buffer lives in the state, so that work allocates nothing;
+// a buffer made per call would cost every request one allocation.
+func TestHMACSHA256ReusedStateSumAllocatesNothing(t *testing.T) {
+	// AllocsPerRun observes process-wide allocation and sets GOMAXPROCS to 1,
+	// so this test runs serially under the declared isolation hazard.
+	testserial.Declare(t, core.TestIsolationDeclaration{
+		Hazard: core.TestIsolationHazardRuntimeAllocation,
+		Scope:  core.TestIsolationScopePackageProcess,
+	})
+	key := bytes.Repeat([]byte{0x5c}, 32)
+	head, tail := []byte("session-bound nonce "), bytes.Repeat([]byte{0x11}, 96)
+	want := nativeHMACSHA256(key, slices.Concat(head, tail))
+	state := hashio.NewHMACSHA256(key)
+	var got [sha256.Size]byte
+	var err error
+	allocations := testing.AllocsPerRun(200, func() { got, err = state.Sum(head, tail) })
+	if err != nil || got != want {
+		t.Fatalf("Sum on a reused state = (%x, %v), want (%x, nil)", got, err, want)
+	}
+	if allocations != 0 {
+		t.Fatalf("Sum on a reused state allocated %v objects per call, want 0", allocations)
+	}
+	first, err := state.Sum(head)
+	if err != nil {
+		t.Fatalf("Sum(head) error = %v, want nil", err)
+	}
+	if _, err := state.Sum(tail); err != nil {
+		t.Fatalf("Sum(tail) error = %v, want nil", err)
+	}
+	if wantFirst := nativeHMACSHA256(key, head); first != wantFirst {
+		t.Fatalf("a returned tag changed after a later Sum: %x, want %x", first, wantFirst)
 	}
 }
 

@@ -6,10 +6,10 @@
     "release": {
       "major": 2026,
       "minor": 2,
-      "patch": 12
+      "patch": 13
     },
     "release_notes": [
-      "Hashio adds a reusable HMAC-SHA-256 state, the RFC 4226 one-time-code value and a BLAKE3 digest, so callers no longer run these themselves."
+      "A reused hashio HMAC-SHA-256 state now computes a tag without allocating."
     ]
   }
 }
