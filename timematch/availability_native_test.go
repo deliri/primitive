@@ -21,12 +21,12 @@ import (
 func TestGoogleCalendarListNativePaging(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
+		wantErr   error
 		name      string
 		pages     []string
-		status    int
-		wantErr   error
 		wantIDs   []string
 		wantWrite []bool
+		status    int
 	}{
 		{name: "two pages concatenate with owner-only write", pages: []string{
 			`{"items":[{"id":"primary@example.com","accessRole":"owner","primary":true,"summary":"` + privateMarker + `"}],"nextPageToken":"page-2"}`,
@@ -212,12 +212,12 @@ func graphItem(showAs, start, end string, extra string) string {
 func TestMicrosoftAvailabilityNative(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
+		wantErr   error
 		name      string
 		pages     []string
+		wantBusy  []string
 		status    int
 		wantState AvailabilityState
-		wantBusy  []string
-		wantErr   error
 	}{
 		{name: "busy tentative and oof block while free and working elsewhere do not", pages: []string{graphView(
 			graphItem("busy", "2026-11-02T10:00:00.0000000", "2026-11-02T11:00:00.0000000", ""),
@@ -399,13 +399,13 @@ func TestAppleAvailabilityNative(t *testing.T) {
 	t.Parallel()
 	home := "https://p42-caldav.icloud.com/123456/calendars/home/"
 	cases := []struct {
+		wantErr   error
 		name      string
 		body      string
 		media     string
+		wantBusy  []string
 		status    int
 		wantState AvailabilityState
-		wantBusy  []string
-		wantErr   error
 	}{
 		{name: "busy tentative and unavailable periods block while free does not", status: 200, media: "text/calendar", body: vfreebusy(
 			"FREEBUSY:20261102T100000Z/20261102T110000Z",

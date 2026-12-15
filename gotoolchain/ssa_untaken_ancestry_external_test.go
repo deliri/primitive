@@ -16,38 +16,38 @@ import (
 func TestSSAMethodReceiverRefusesDamagedUntakenAncestry(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
-		name   string
 		mutate func(gotoolchain.SSAUnitView, *ssa.Function)
+		name   string
 	}{
-		{"missing ancestor instruction", func(_ gotoolchain.SSAUnitView, fn *ssa.Function) { b := fn.Blocks[0]; b.Instrs[len(b.Instrs)-1] = nil }},
-		{"typed nil ancestor", func(_ gotoolchain.SSAUnitView, fn *ssa.Function) {
+		{name: "missing ancestor instruction", mutate: func(_ gotoolchain.SSAUnitView, fn *ssa.Function) { b := fn.Blocks[0]; b.Instrs[len(b.Instrs)-1] = nil }},
+		{name: "typed nil ancestor", mutate: func(_ gotoolchain.SSAUnitView, fn *ssa.Function) {
 			b := fn.Blocks[0]
 			b.Instrs[len(b.Instrs)-1] = (*ssa.If)(nil)
 		}},
-		{"foreign ancestor instruction", func(v gotoolchain.SSAUnitView, fn *ssa.Function) {
+		{name: "foreign ancestor instruction", mutate: func(v gotoolchain.SSAUnitView, fn *ssa.Function) {
 			b := fn.Blocks[0]
 			other := v.Package.Func("Other").Blocks[0]
 			b.Instrs[len(b.Instrs)-1] = other.Instrs[len(other.Instrs)-1]
 		}},
-		{"missing branch condition", func(_ gotoolchain.SSAUnitView, fn *ssa.Function) {
+		{name: "missing branch condition", mutate: func(_ gotoolchain.SSAUnitView, fn *ssa.Function) {
 			b := fn.Blocks[0]
 			b.Instrs[len(b.Instrs)-1].(*ssa.If).Cond = nil
 		}},
-		{"typed nil branch condition", func(_ gotoolchain.SSAUnitView, fn *ssa.Function) {
+		{name: "typed nil branch condition", mutate: func(_ gotoolchain.SSAUnitView, fn *ssa.Function) {
 			b := fn.Blocks[0]
 			b.Instrs[len(b.Instrs)-1].(*ssa.If).Cond = (*ssa.Parameter)(nil)
 		}},
-		{"missing branch successor", func(_ gotoolchain.SSAUnitView, fn *ssa.Function) { fn.Blocks[0].Succs[0] = nil }},
-		{"missing successor slot", func(_ gotoolchain.SSAUnitView, fn *ssa.Function) { b := fn.Blocks[0]; b.Succs = b.Succs[:1] }},
-		{"foreign successor", func(v gotoolchain.SSAUnitView, fn *ssa.Function) {
+		{name: "missing branch successor", mutate: func(_ gotoolchain.SSAUnitView, fn *ssa.Function) { fn.Blocks[0].Succs[0] = nil }},
+		{name: "missing successor slot", mutate: func(_ gotoolchain.SSAUnitView, fn *ssa.Function) { b := fn.Blocks[0]; b.Succs = b.Succs[:1] }},
+		{name: "foreign successor", mutate: func(v gotoolchain.SSAUnitView, fn *ssa.Function) {
 			fn.Blocks[0].Succs[0] = v.Package.Func("Other").Blocks[0]
 		}},
-		{"detached successor", func(_ gotoolchain.SSAUnitView, fn *ssa.Function) {
+		{name: "detached successor", mutate: func(_ gotoolchain.SSAUnitView, fn *ssa.Function) {
 			b := fn.Blocks[0]
 			copied := *b.Succs[0]
 			b.Succs[0] = &copied
 		}},
-		{"damaged ancestor ordinal", func(_ gotoolchain.SSAUnitView, fn *ssa.Function) { fn.Blocks[0].Index = -1 }},
+		{name: "damaged ancestor ordinal", mutate: func(_ gotoolchain.SSAUnitView, fn *ssa.Function) { fn.Blocks[0].Index = -1 }},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()

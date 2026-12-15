@@ -92,48 +92,48 @@ func TestSSATupleElementConservesNativeProducerLayouts(t *testing.T) {
 func TestSSATupleElementRefusesBrokenNativeBoundaries(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
-		name    string
-		mutate  func(*gotoolchain.SSAUnitView, *gotoolchain.SSATupleElementRequest)
 		wantErr error
+		mutate  func(*gotoolchain.SSAUnitView, *gotoolchain.SSATupleElementRequest)
+		name    string
 	}{
-		{"absent view", func(v *gotoolchain.SSAUnitView, _ *gotoolchain.SSATupleElementRequest) {
+		{name: "absent view", mutate: func(v *gotoolchain.SSAUnitView, _ *gotoolchain.SSATupleElementRequest) {
 			*v = gotoolchain.SSAUnitView{}
-		}, core.ErrGoToolchainContract},
-		{"absent element", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSATupleElementRequest) { r.Element = nil }, core.ErrGoToolchainContract},
-		{"parentless element", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSATupleElementRequest) { r.Element = &ssa.Extract{} }, core.ErrGoToolchainContract},
-		{"detached element", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSATupleElementRequest) {
+		}, wantErr: core.ErrGoToolchainContract},
+		{name: "absent element", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSATupleElementRequest) { r.Element = nil }, wantErr: core.ErrGoToolchainContract},
+		{name: "parentless element", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSATupleElementRequest) { r.Element = &ssa.Extract{} }, wantErr: core.ErrGoToolchainContract},
+		{name: "detached element", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSATupleElementRequest) {
 			copy := *r.Element
 			r.Element = &copy
-		}, core.ErrGoToolchainContract},
-		{"missing producer", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSATupleElementRequest) { r.Element.Tuple = nil }, core.ErrGoToolchainOutput},
-		{"typed nil producer", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSATupleElementRequest) {
+		}, wantErr: core.ErrGoToolchainContract},
+		{name: "missing producer", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSATupleElementRequest) { r.Element.Tuple = nil }, wantErr: core.ErrGoToolchainOutput},
+		{name: "typed nil producer", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSATupleElementRequest) {
 			r.Element.Tuple = (*ssa.Call)(nil)
-		}, core.ErrGoToolchainOutput},
-		{"empty producer", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSATupleElementRequest) { r.Element.Tuple = &ssa.Call{} }, core.ErrGoToolchainOutput},
-		{"scalar interface producer", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSATupleElementRequest) {
+		}, wantErr: core.ErrGoToolchainOutput},
+		{name: "empty producer", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSATupleElementRequest) { r.Element.Tuple = &ssa.Call{} }, wantErr: core.ErrGoToolchainOutput},
+		{name: "scalar interface producer", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSATupleElementRequest) {
 			r.Element.Tuple = foreignConditionalScalar{}
-		}, core.ErrGoToolchainOutput},
-		{"wrong tuple type", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSATupleElementRequest) {
+		}, wantErr: core.ErrGoToolchainOutput},
+		{name: "wrong tuple type", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSATupleElementRequest) {
 			r.Element.Tuple = r.Element.Parent().Params[0]
-		}, core.ErrGoToolchainOutput},
-		{"foreign frame producer", func(v *gotoolchain.SSAUnitView, r *gotoolchain.SSATupleElementRequest) {
+		}, wantErr: core.ErrGoToolchainOutput},
+		{name: "foreign frame producer", mutate: func(v *gotoolchain.SSAUnitView, r *gotoolchain.SSATupleElementRequest) {
 			for _, instruction := range v.Package.Func("Other").Blocks[0].Instrs {
 				if call, ok := instruction.(*ssa.Call); ok {
 					r.Element.Tuple = call
 					break
 				}
 			}
-		}, core.ErrGoToolchainOutput},
-		{"detached producer", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSATupleElementRequest) {
+		}, wantErr: core.ErrGoToolchainOutput},
+		{name: "detached producer", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSATupleElementRequest) {
 			copy := *r.Element.Tuple.(*ssa.Call)
 			r.Element.Tuple = &copy
-		}, core.ErrGoToolchainOutput},
-		{"negative ordinal", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSATupleElementRequest) { r.Element.Index = -1 }, core.ErrGoToolchainOutput},
-		{"ordinal at width", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSATupleElementRequest) { r.Element.Index = 2 }, core.ErrGoToolchainOutput},
-		{"ordinal above width", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSATupleElementRequest) { r.Element.Index = 3 }, core.ErrGoToolchainOutput},
-		{"result type mismatch", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSATupleElementRequest) { r.Element.Index = 0 }, core.ErrGoToolchainOutput},
-		{"self producer", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSATupleElementRequest) { r.Element.Tuple = r.Element }, core.ErrGoToolchainOutput},
-		{"producer after use", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSATupleElementRequest) {
+		}, wantErr: core.ErrGoToolchainOutput},
+		{name: "negative ordinal", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSATupleElementRequest) { r.Element.Index = -1 }, wantErr: core.ErrGoToolchainOutput},
+		{name: "ordinal at width", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSATupleElementRequest) { r.Element.Index = 2 }, wantErr: core.ErrGoToolchainOutput},
+		{name: "ordinal above width", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSATupleElementRequest) { r.Element.Index = 3 }, wantErr: core.ErrGoToolchainOutput},
+		{name: "result type mismatch", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSATupleElementRequest) { r.Element.Index = 0 }, wantErr: core.ErrGoToolchainOutput},
+		{name: "self producer", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSATupleElementRequest) { r.Element.Tuple = r.Element }, wantErr: core.ErrGoToolchainOutput},
+		{name: "producer after use", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSATupleElementRequest) {
 			block := r.Element.Block()
 			source := r.Element.Tuple.(ssa.Instruction)
 			before, after := -1, -1
@@ -146,7 +146,7 @@ func TestSSATupleElementRefusesBrokenNativeBoundaries(t *testing.T) {
 				}
 			}
 			block.Instrs[before], block.Instrs[after] = block.Instrs[after], block.Instrs[before]
-		}, core.ErrGoToolchainOutput},
+		}, wantErr: core.ErrGoToolchainOutput},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()

@@ -20,8 +20,8 @@ func TestRuntimeDebugOwnershipUsesPrimitiveHostAndCompositeFileOwners(t *testing
 		native      any
 		name        string
 		imported    string
-		disposition capabilities.StandardSymbolDisposition
 		secondary   []capabilities.Effect
+		disposition capabilities.StandardSymbolDisposition
 	}{
 		{native: runtime.Version, name: "Version", imported: "runtime"},
 		{native: debug.FreeOSMemory, name: "FreeOSMemory"},

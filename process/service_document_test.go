@@ -229,10 +229,10 @@ func TestServiceEncodingRefusesUnrepresentableTextBeforeOutput(t *testing.T) {
 func TestSystemdEnvironmentNameBoundary(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name    string
 		wantErr error
+		name    string
 	}{
-		{"PATH", nil}, {"_private2", nil}, {"2FIRST", core.ErrProcessContract}, {"has space", core.ErrProcessContract}, {"has-percent%", core.ErrProcessContract}, {"雪", core.ErrProcessContract},
+		{name: "PATH", wantErr: nil}, {name: "_private2", wantErr: nil}, {name: "2FIRST", wantErr: core.ErrProcessContract}, {name: "has space", wantErr: core.ErrProcessContract}, {name: "has-percent%", wantErr: core.ErrProcessContract}, {name: "雪", wantErr: core.ErrProcessContract},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()

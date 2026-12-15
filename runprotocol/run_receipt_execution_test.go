@@ -10,15 +10,15 @@ func TestCompactReceiptClosedDomains(t *testing.T) {
 	t.Parallel()
 	for n := range 256 {
 		for _, tc := range []struct {
+			validate func() error
 			name     string
 			limit    int
-			validate func() error
 		}{
-			{"workload kind", 3, func() error { return RunKind(n).Validate() }},
-			{"source kind", 2, func() error { return RunSourceKind(n).Validate() }},
-			{"scope kind", 4, func() error { return RunScopeKind(n).Validate() }},
-			{"fact kind", 3, func() error { return RunFactKind(n).Validate() }},
-			{"result kind", 4, func() error { return RunResultKind(n).Validate() }},
+			{name: "workload kind", limit: 3, validate: func() error { return RunKind(n).Validate() }},
+			{name: "source kind", limit: 2, validate: func() error { return RunSourceKind(n).Validate() }},
+			{name: "scope kind", limit: 4, validate: func() error { return RunScopeKind(n).Validate() }},
+			{name: "fact kind", limit: 3, validate: func() error { return RunFactKind(n).Validate() }},
+			{name: "result kind", limit: 4, validate: func() error { return RunResultKind(n).Validate() }},
 		} {
 			err := tc.validate()
 			want := n > 0 && n <= tc.limit

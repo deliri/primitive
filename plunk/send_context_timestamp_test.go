@@ -17,13 +17,13 @@ func TestSendContextNativeTerminalAndTypedNil(t *testing.T) {
 	cancelled, cancel := context.WithCancel(t.Context())
 	cancel()
 	for _, tc := range []struct {
-		name  string
 		ctx   context.Context
 		cause error
+		name  string
 	}{
-		{"untyped nil", nil, core.ErrNilContext},
-		{"native typed nil panic contained", typedNil, core.ErrContextObservation},
-		{"cancelled context preserves native cause", cancelled, context.Canceled},
+		{name: "untyped nil", ctx: nil, cause: core.ErrNilContext},
+		{name: "native typed nil panic contained", ctx: typedNil, cause: core.ErrContextObservation},
+		{name: "cancelled context preserves native cause", ctx: cancelled, cause: context.Canceled},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()

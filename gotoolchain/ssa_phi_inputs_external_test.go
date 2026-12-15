@@ -100,23 +100,23 @@ func TestSSAPhiInputsLayerTriad(t *testing.T) {
 func TestSSAPhiInputsRefusesBrokenNativeCustody(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
+		want   error
 		name   string
 		damage uint8
-		want   error
 	}{
-		{"missing function", 0, core.ErrGoToolchainContract}, {"missing merge", 1, core.ErrGoToolchainContract},
-		{"foreign function", 2, core.ErrGoToolchainContract}, {"cloned merge", 3, core.ErrGoToolchainContract},
-		{"missing incoming values", 4, core.ErrGoToolchainOutput}, {"nil trailing input", 5, core.ErrGoToolchainOutput},
-		{"typed nil trailing input", 6, core.ErrGoToolchainOutput}, {"foreign trailing input", 7, core.ErrGoToolchainOutput},
-		{"missing predecessor", 8, core.ErrGoToolchainOutput}, {"nil predecessor", 9, core.ErrGoToolchainOutput},
-		{"cloned predecessor", 10, core.ErrGoToolchainOutput}, {"nonincoming native block", 11, core.ErrGoToolchainOutput},
-		{"later native definition", 12, core.ErrGoToolchainOutput}, {"foreign ancestor", 13, core.ErrGoToolchainContract},
-		{"cloned ancestor", 14, core.ErrGoToolchainOutput}, {"missing view", 15, core.ErrGoToolchainContract},
-		{"native cancellation cause", 16, io.ErrClosedPipe},
-		{"predecessor without terminator", 17, core.ErrGoToolchainOutput},
-		{"detached input identity", 18, core.ErrGoToolchainOutput},
-		{"zero incoming layout", 19, core.ErrGoToolchainOutput},
-		{"foreign predecessor", 20, core.ErrGoToolchainOutput},
+		{name: "missing function", damage: 0, want: core.ErrGoToolchainContract}, {name: "missing merge", damage: 1, want: core.ErrGoToolchainContract},
+		{name: "foreign function", damage: 2, want: core.ErrGoToolchainContract}, {name: "cloned merge", damage: 3, want: core.ErrGoToolchainContract},
+		{name: "missing incoming values", damage: 4, want: core.ErrGoToolchainOutput}, {name: "nil trailing input", damage: 5, want: core.ErrGoToolchainOutput},
+		{name: "typed nil trailing input", damage: 6, want: core.ErrGoToolchainOutput}, {name: "foreign trailing input", damage: 7, want: core.ErrGoToolchainOutput},
+		{name: "missing predecessor", damage: 8, want: core.ErrGoToolchainOutput}, {name: "nil predecessor", damage: 9, want: core.ErrGoToolchainOutput},
+		{name: "cloned predecessor", damage: 10, want: core.ErrGoToolchainOutput}, {name: "nonincoming native block", damage: 11, want: core.ErrGoToolchainOutput},
+		{name: "later native definition", damage: 12, want: core.ErrGoToolchainOutput}, {name: "foreign ancestor", damage: 13, want: core.ErrGoToolchainContract},
+		{name: "cloned ancestor", damage: 14, want: core.ErrGoToolchainOutput}, {name: "missing view", damage: 15, want: core.ErrGoToolchainContract},
+		{name: "native cancellation cause", damage: 16, want: io.ErrClosedPipe},
+		{name: "predecessor without terminator", damage: 17, want: core.ErrGoToolchainOutput},
+		{name: "detached input identity", damage: 18, want: core.ErrGoToolchainOutput},
+		{name: "zero incoming layout", damage: 19, want: core.ErrGoToolchainOutput},
+		{name: "foreign predecessor", damage: 20, want: core.ErrGoToolchainOutput},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()

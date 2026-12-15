@@ -57,10 +57,10 @@ func TestInspectOpenFileRefusesInvalidContextAndHandle(t *testing.T) {
 	canceled, cancel := context.WithCancel(t.Context())
 	cancel()
 	cases := []struct {
-		name string
 		ctx  context.Context
-		file *os.File
 		want error
+		file *os.File
+		name string
 	}{
 		{name: "nil context", want: core.ErrNilContext},
 		{name: "canceled context", ctx: canceled, want: context.Canceled},

@@ -34,34 +34,36 @@ func TestSSAArgumentOperandUsesPrimitiveCatalogOwner(t *testing.T) {
 func TestSSAArgumentOperandPreservesNativeRepresentations(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
-		name, parameters, body string
-		capture                bool
-		path                   []int
-		want                   bool
+		name       string
+		parameters string
+		body       string
+		path       []int
+		capture    bool
+		want       bool
 	}{
-		{"direct parameter", "r,other *Runner", `sink(r)`, false, nil, true},
-		{"copied parameter", "r,other *Runner", `copy:=r;sink(copy)`, false, nil, true},
-		{"named representation", "r,other *Runner", `sink(Named(r))`, false, nil, true},
-		{"interface representation", "r,other *Runner", `var i Invoker=r;sink(i)`, false, nil, true},
-		{"read only cell", "r,other *Runner", `_=func(){_=r};sink(r)`, false, nil, true},
-		{"closure read", "r,other *Runner", `func(){sink(r)}()`, true, nil, true},
-		{"read before replacement", "r,other *Runner", `func(){sink(r);r=other}()`, true, nil, true},
-		{"read before conditional replacement", "r,other *Runner", `func(){sink(r);if flag{r=other}}()`, true, nil, true},
-		{"untaken prior replacement", "r,other *Runner", `func(){if false{r=other};sink(r)}()`, true, nil, true},
-		{"promoted pointer field", "r,other *Owner", `sink(r.Runner)`, false, []int{0}, true},
-		{"foreign parameter", "r,other *Runner", `sink(other)`, false, nil, false},
-		{"replaced parameter", "r,other *Runner", `r=other;sink(r)`, false, nil, false},
-		{"new allocation", "r,other *Runner", `sink(new(Runner))`, false, nil, false},
-		{"nil pointer", "r,other *Runner", `sink((*Runner)(nil))`, false, nil, false},
-		{"numeric constant", "r,other *Runner", `sink(17)`, false, nil, false},
-		{"stored cell escape", "r,other *Runner", `saved=&r;sink(r)`, false, nil, false},
-		{"opaque cell escape", "r,other *Runner", `opaque(&r);sink(r)`, false, nil, false},
-		{"stored captured cell escape", "r,other *Runner", `func(){saved=&r;sink(r)}()`, true, nil, false},
-		{"opaque captured cell escape", "r,other *Runner", `func(){opaque(&r);sink(r)}()`, true, nil, false},
-		{"replacement before read", "r,other *Runner", `func(){r=other;sink(r)}()`, true, nil, false},
-		{"conditional replacement before read", "r,other *Runner", `func(){if flag{r=other};sink(r)}()`, true, nil, false},
-		{"neighboring field", "r,other *Owner", `sink(r.Other)`, false, []int{0}, false},
-		{"foreign promoted field", "r,other *Owner", `sink(other.Runner)`, false, []int{0}, false},
+		{name: "direct parameter", parameters: "r,other *Runner", body: `sink(r)`, capture: false, path: nil, want: true},
+		{name: "copied parameter", parameters: "r,other *Runner", body: `copy:=r;sink(copy)`, capture: false, path: nil, want: true},
+		{name: "named representation", parameters: "r,other *Runner", body: `sink(Named(r))`, capture: false, path: nil, want: true},
+		{name: "interface representation", parameters: "r,other *Runner", body: `var i Invoker=r;sink(i)`, capture: false, path: nil, want: true},
+		{name: "read only cell", parameters: "r,other *Runner", body: `_=func(){_=r};sink(r)`, capture: false, path: nil, want: true},
+		{name: "closure read", parameters: "r,other *Runner", body: `func(){sink(r)}()`, capture: true, path: nil, want: true},
+		{name: "read before replacement", parameters: "r,other *Runner", body: `func(){sink(r);r=other}()`, capture: true, path: nil, want: true},
+		{name: "read before conditional replacement", parameters: "r,other *Runner", body: `func(){sink(r);if flag{r=other}}()`, capture: true, path: nil, want: true},
+		{name: "untaken prior replacement", parameters: "r,other *Runner", body: `func(){if false{r=other};sink(r)}()`, capture: true, path: nil, want: true},
+		{name: "promoted pointer field", parameters: "r,other *Owner", body: `sink(r.Runner)`, capture: false, path: []int{0}, want: true},
+		{name: "foreign parameter", parameters: "r,other *Runner", body: `sink(other)`, capture: false, path: nil, want: false},
+		{name: "replaced parameter", parameters: "r,other *Runner", body: `r=other;sink(r)`, capture: false, path: nil, want: false},
+		{name: "new allocation", parameters: "r,other *Runner", body: `sink(new(Runner))`, capture: false, path: nil, want: false},
+		{name: "nil pointer", parameters: "r,other *Runner", body: `sink((*Runner)(nil))`, capture: false, path: nil, want: false},
+		{name: "numeric constant", parameters: "r,other *Runner", body: `sink(17)`, capture: false, path: nil, want: false},
+		{name: "stored cell escape", parameters: "r,other *Runner", body: `saved=&r;sink(r)`, capture: false, path: nil, want: false},
+		{name: "opaque cell escape", parameters: "r,other *Runner", body: `opaque(&r);sink(r)`, capture: false, path: nil, want: false},
+		{name: "stored captured cell escape", parameters: "r,other *Runner", body: `func(){saved=&r;sink(r)}()`, capture: true, path: nil, want: false},
+		{name: "opaque captured cell escape", parameters: "r,other *Runner", body: `func(){opaque(&r);sink(r)}()`, capture: true, path: nil, want: false},
+		{name: "replacement before read", parameters: "r,other *Runner", body: `func(){r=other;sink(r)}()`, capture: true, path: nil, want: false},
+		{name: "conditional replacement before read", parameters: "r,other *Runner", body: `func(){if flag{r=other};sink(r)}()`, capture: true, path: nil, want: false},
+		{name: "neighboring field", parameters: "r,other *Owner", body: `sink(r.Other)`, capture: false, path: []int{0}, want: false},
+		{name: "foreign promoted field", parameters: "r,other *Owner", body: `sink(other.Runner)`, capture: false, path: []int{0}, want: false},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()
@@ -153,18 +155,18 @@ func TestSSAArgumentOperandLayerTriad(t *testing.T) {
 func TestSSAArgumentOperandRefusesBrokenCustody(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
+		want error
 		name string
 		mode uint8
-		want error
 	}{
-		{"missing function", 0, core.ErrGoToolchainContract}, {"missing value", 1, core.ErrGoToolchainContract}, {"missing argument", 2, core.ErrGoToolchainContract},
-		{"typed nil value", 3, core.ErrGoToolchainContract}, {"typed nil argument", 4, core.ErrGoToolchainContract}, {"foreign function", 5, core.ErrGoToolchainContract},
-		{"cloned value", 6, core.ErrGoToolchainContract}, {"cloned argument", 7, core.ErrGoToolchainContract}, {"missing loan", 8, core.ErrGoToolchainContract},
-		{"negative path", 9, core.ErrGoToolchainContract}, {"native cancellation cause", 10, io.ErrClosedPipe},
-		{"missing boxed operand", 11, core.ErrGoToolchainOutput}, {"typed nil boxed operand", 12, core.ErrGoToolchainOutput}, {"foreign boxed operand", 13, core.ErrGoToolchainOutput},
-		{"cloned boxed operand", 14, core.ErrGoToolchainOutput}, {"self boxed cycle", 15, core.ErrGoToolchainOutput},
-		{"foreign selected argument", 16, core.ErrGoToolchainContract}, {"foreign selected value", 17, core.ErrGoToolchainContract},
-		{"detached boxed instruction", 18, core.ErrGoToolchainContract}, {"cloned function", 19, core.ErrGoToolchainContract},
+		{name: "missing function", mode: 0, want: core.ErrGoToolchainContract}, {name: "missing value", mode: 1, want: core.ErrGoToolchainContract}, {name: "missing argument", mode: 2, want: core.ErrGoToolchainContract},
+		{name: "typed nil value", mode: 3, want: core.ErrGoToolchainContract}, {name: "typed nil argument", mode: 4, want: core.ErrGoToolchainContract}, {name: "foreign function", mode: 5, want: core.ErrGoToolchainContract},
+		{name: "cloned value", mode: 6, want: core.ErrGoToolchainContract}, {name: "cloned argument", mode: 7, want: core.ErrGoToolchainContract}, {name: "missing loan", mode: 8, want: core.ErrGoToolchainContract},
+		{name: "negative path", mode: 9, want: core.ErrGoToolchainContract}, {name: "native cancellation cause", mode: 10, want: io.ErrClosedPipe},
+		{name: "missing boxed operand", mode: 11, want: core.ErrGoToolchainOutput}, {name: "typed nil boxed operand", mode: 12, want: core.ErrGoToolchainOutput}, {name: "foreign boxed operand", mode: 13, want: core.ErrGoToolchainOutput},
+		{name: "cloned boxed operand", mode: 14, want: core.ErrGoToolchainOutput}, {name: "self boxed cycle", mode: 15, want: core.ErrGoToolchainOutput},
+		{name: "foreign selected argument", mode: 16, want: core.ErrGoToolchainContract}, {name: "foreign selected value", mode: 17, want: core.ErrGoToolchainContract},
+		{name: "detached boxed instruction", mode: 18, want: core.ErrGoToolchainContract}, {name: "cloned function", mode: 19, want: core.ErrGoToolchainContract},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()

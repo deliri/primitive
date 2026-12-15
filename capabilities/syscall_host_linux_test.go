@@ -13,9 +13,9 @@ import (
 func TestGoStandardKernelCapacityFunctionsUsePrimitiveHostOwner(t *testing.T) {
 	t.Parallel()
 	functions := []struct {
-		name   string
 		native any
-	}{{"Sysinfo", syscall.Sysinfo}, {"Fstatfs", syscall.Fstatfs}, {"Statfs", syscall.Statfs}}
+		name   string
+	}{{name: "Sysinfo", native: syscall.Sysinfo}, {name: "Fstatfs", native: syscall.Fstatfs}, {name: "Statfs", native: syscall.Statfs}}
 	catalog, err := capabilities.All()
 	if err != nil {
 		t.Fatal(err)

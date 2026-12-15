@@ -60,17 +60,17 @@ func TestCivilDayBoundsExactCompletePreimage(t *testing.T) {
 func TestCivilDayBoundsRefusesIncompleteAuthority(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
+		want error
 		name string
 		zone LocationName
 		date string
-		want error
 	}{
-		{"skipped entire date", "Pacific/Apia", "2011-12-30", core.ErrTemporalContract},
-		{"separated date preimages", "America/Goose_Bay", "1987-10-25", core.ErrTemporalContract},
-		{"lower partial Instant day", LocationUTC, "1677-09-21", core.ErrTemporalOverflow},
-		{"upper partial Instant day", LocationUTC, "2262-04-11", core.ErrTemporalOverflow},
-		{"minimum civil profile outside Instant", LocationUTC, "0000-01-01", core.ErrTemporalOverflow},
-		{"maximum civil profile outside Instant", LocationUTC, "9999-12-31", core.ErrTemporalOverflow},
+		{name: "skipped entire date", zone: "Pacific/Apia", date: "2011-12-30", want: core.ErrTemporalContract},
+		{name: "separated date preimages", zone: "America/Goose_Bay", date: "1987-10-25", want: core.ErrTemporalContract},
+		{name: "lower partial Instant day", zone: LocationUTC, date: "1677-09-21", want: core.ErrTemporalOverflow},
+		{name: "upper partial Instant day", zone: LocationUTC, date: "2262-04-11", want: core.ErrTemporalOverflow},
+		{name: "minimum civil profile outside Instant", zone: LocationUTC, date: "0000-01-01", want: core.ErrTemporalOverflow},
+		{name: "maximum civil profile outside Instant", zone: LocationUTC, date: "9999-12-31", want: core.ErrTemporalOverflow},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()

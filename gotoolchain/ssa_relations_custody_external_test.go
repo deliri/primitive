@@ -41,11 +41,12 @@ func TestSSARelationsRefuseClonedDetachedAndForeignInstructions(t *testing.T) {
 		}
 		copied := *first
 		for _, row := range []struct {
-			name          string
-			before, after ssa.Instruction
+			before ssa.Instruction
+			after  ssa.Instruction
+			name   string
 		}{
-			{"cloned instruction", &copied, second},
-			{"foreign native function", first, other},
+			{name: "cloned instruction", before: &copied, after: second},
+			{name: "foreign native function", before: first, after: other},
 		} {
 			t.Run(row.name, func(t *testing.T) {
 				got, err := view.InstructionDominates(ctx, gotoolchain.SSAInstructionOrderRequest{Before: row.before, After: row.after})

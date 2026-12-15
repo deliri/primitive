@@ -104,32 +104,32 @@ func TestListMediaLayerTriad(t *testing.T) {
 func TestListMediaFailureIdentity(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name   string
-		status int
-		body   string
 		want   error
+		name   string
+		body   string
+		status int
 	}{
-		{"expired session, code 190 subcode 463", http.StatusBadRequest, `{"error":{"message":"Error validating access token: Session has expired","type":"OAuthException","code":190,"error_subcode":463,"fbtrace_id":"A1"}}`, core.ErrInstagramAuthentication},
-		{"invalid token, code 190 without subcode", http.StatusBadRequest, `{"error":{"message":"Invalid OAuth access token","type":"OAuthException","code":190}}`, core.ErrInstagramAuthentication},
-		{"code 190 under a 403 is still authentication", http.StatusForbidden, `{"error":{"code":190,"error_subcode":467}}`, core.ErrInstagramAuthentication},
-		{"every documented member present", http.StatusBadRequest, `{"error":{"message":"m","type":"OAuthException","code":190,"error_subcode":460,"error_user_title":"t","error_user_msg":"u","fbtrace_id":"f"}}`, core.ErrInstagramAuthentication},
-		{"401 alone is not authentication", http.StatusUnauthorized, ``, core.ErrInstagramResponse},
-		{"bad parameter, code 100", http.StatusBadRequest, `{"error":{"message":"Unsupported get request","type":"GraphMethodException","code":100}}`, core.ErrInstagramResponse},
-		{"throttled, code 4", http.StatusBadRequest, `{"error":{"message":"Application request limit reached","code":4}}`, core.ErrInstagramResponse},
-		{"code 190 as a string", http.StatusBadRequest, `{"error":{"code":"190"}}`, core.ErrInstagramResponse},
-		{"code 190 with documented nontransient flag", http.StatusBadRequest, `{"error":{"code":190,"is_transient":false}}`, core.ErrInstagramAuthentication},
-		{"code 190 with documented transient flag", http.StatusBadRequest, `{"error":{"code":190,"is_transient":true}}`, core.ErrInstagramAuthentication},
-		{"transient flag cannot authenticate a rate limit", http.StatusBadRequest, `{"error":{"code":4,"is_transient":true}}`, core.ErrInstagramResponse},
-		{"transient flag cannot replace a missing token code", http.StatusBadRequest, `{"error":{"is_transient":false}}`, core.ErrInstagramResponse},
-		{"transient flag as text refuses classification", http.StatusBadRequest, `{"error":{"code":190,"is_transient":"false"}}`, core.ErrInstagramResponse},
-		{"transient flag as number refuses classification", http.StatusBadRequest, `{"error":{"code":190,"is_transient":0}}`, core.ErrInstagramResponse},
-		{"duplicated transient flag refuses classification", http.StatusBadRequest, `{"error":{"code":190,"is_transient":false,"is_transient":true}}`, core.ErrInstagramResponse},
-		{"unknown member still refuses classification", http.StatusBadRequest, `{"error":{"code":190,"unexpected":false}}`, core.ErrInstagramResponse},
-		{"code 191, one past the token code", http.StatusBadRequest, `{"error":{"code":191}}`, core.ErrInstagramResponse},
-		{"code 189, one before the token code", http.StatusBadRequest, `{"error":{"code":189}}`, core.ErrInstagramResponse},
-		{"an HTML gateway page", http.StatusBadGateway, `<html>bad gateway</html>`, core.ErrInstagramResponse},
-		{"an outage with no body", http.StatusInternalServerError, ``, core.ErrInstagramResponse},
-		{"a 200 with an unreadable body", http.StatusOK, `{"data":`, core.ErrInstagramResponse},
+		{name: "expired session, code 190 subcode 463", status: http.StatusBadRequest, body: `{"error":{"message":"Error validating access token: Session has expired","type":"OAuthException","code":190,"error_subcode":463,"fbtrace_id":"A1"}}`, want: core.ErrInstagramAuthentication},
+		{name: "invalid token, code 190 without subcode", status: http.StatusBadRequest, body: `{"error":{"message":"Invalid OAuth access token","type":"OAuthException","code":190}}`, want: core.ErrInstagramAuthentication},
+		{name: "code 190 under a 403 is still authentication", status: http.StatusForbidden, body: `{"error":{"code":190,"error_subcode":467}}`, want: core.ErrInstagramAuthentication},
+		{name: "every documented member present", status: http.StatusBadRequest, body: `{"error":{"message":"m","type":"OAuthException","code":190,"error_subcode":460,"error_user_title":"t","error_user_msg":"u","fbtrace_id":"f"}}`, want: core.ErrInstagramAuthentication},
+		{name: "401 alone is not authentication", status: http.StatusUnauthorized, body: ``, want: core.ErrInstagramResponse},
+		{name: "bad parameter, code 100", status: http.StatusBadRequest, body: `{"error":{"message":"Unsupported get request","type":"GraphMethodException","code":100}}`, want: core.ErrInstagramResponse},
+		{name: "throttled, code 4", status: http.StatusBadRequest, body: `{"error":{"message":"Application request limit reached","code":4}}`, want: core.ErrInstagramResponse},
+		{name: "code 190 as a string", status: http.StatusBadRequest, body: `{"error":{"code":"190"}}`, want: core.ErrInstagramResponse},
+		{name: "code 190 with documented nontransient flag", status: http.StatusBadRequest, body: `{"error":{"code":190,"is_transient":false}}`, want: core.ErrInstagramAuthentication},
+		{name: "code 190 with documented transient flag", status: http.StatusBadRequest, body: `{"error":{"code":190,"is_transient":true}}`, want: core.ErrInstagramAuthentication},
+		{name: "transient flag cannot authenticate a rate limit", status: http.StatusBadRequest, body: `{"error":{"code":4,"is_transient":true}}`, want: core.ErrInstagramResponse},
+		{name: "transient flag cannot replace a missing token code", status: http.StatusBadRequest, body: `{"error":{"is_transient":false}}`, want: core.ErrInstagramResponse},
+		{name: "transient flag as text refuses classification", status: http.StatusBadRequest, body: `{"error":{"code":190,"is_transient":"false"}}`, want: core.ErrInstagramResponse},
+		{name: "transient flag as number refuses classification", status: http.StatusBadRequest, body: `{"error":{"code":190,"is_transient":0}}`, want: core.ErrInstagramResponse},
+		{name: "duplicated transient flag refuses classification", status: http.StatusBadRequest, body: `{"error":{"code":190,"is_transient":false,"is_transient":true}}`, want: core.ErrInstagramResponse},
+		{name: "unknown member still refuses classification", status: http.StatusBadRequest, body: `{"error":{"code":190,"unexpected":false}}`, want: core.ErrInstagramResponse},
+		{name: "code 191, one past the token code", status: http.StatusBadRequest, body: `{"error":{"code":191}}`, want: core.ErrInstagramResponse},
+		{name: "code 189, one before the token code", status: http.StatusBadRequest, body: `{"error":{"code":189}}`, want: core.ErrInstagramResponse},
+		{name: "an HTML gateway page", status: http.StatusBadGateway, body: `<html>bad gateway</html>`, want: core.ErrInstagramResponse},
+		{name: "an outage with no body", status: http.StatusInternalServerError, body: ``, want: core.ErrInstagramResponse},
+		{name: "a 200 with an unreadable body", status: http.StatusOK, body: `{"data":`, want: core.ErrInstagramResponse},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()

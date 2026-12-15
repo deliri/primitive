@@ -18,15 +18,15 @@ import (
 func TestGCSStoredFileObjectScopeLayerTriad(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
+		wantErr       error
 		name          string
+		status        int
 		empty         bool
 		nullACL       bool
 		ownerACL      bool
 		defaultPublic bool
 		omitTime      bool
-		status        int
 		cancel        bool
-		wantErr       error
 	}{
 		{name: "positive private file sends no access grant"},
 		{name: "neutral empty file still preserves private access", empty: true},

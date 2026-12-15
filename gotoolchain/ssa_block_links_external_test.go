@@ -17,18 +17,18 @@ func TestSSABlockLinksLendNativeRelations(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
 		name     string
-		kind     gotoolchain.SSABlockLinkKind
-		selected int
 		want     []int
+		selected int
+		kind     gotoolchain.SSABlockLinkKind
 	}{
-		{"branch successors preserve Go edge order", gotoolchain.SSABlockLinkSuccessors, 0, []int{1, 2}},
-		{"left edge reaches shared join", gotoolchain.SSABlockLinkSuccessors, 1, []int{3}},
-		{"right edge reaches shared join", gotoolchain.SSABlockLinkSuccessors, 2, []int{3}},
-		{"return has no successors", gotoolchain.SSABlockLinkSuccessors, 3, nil},
-		{"entry ancestry includes self", gotoolchain.SSABlockLinkDominatorAncestry, 0, []int{0}},
-		{"left ancestry reaches entry", gotoolchain.SSABlockLinkDominatorAncestry, 1, []int{1, 0}},
-		{"right ancestry reaches entry", gotoolchain.SSABlockLinkDominatorAncestry, 2, []int{2, 0}},
-		{"join ancestry excludes conditional arms", gotoolchain.SSABlockLinkDominatorAncestry, 3, []int{3, 0}},
+		{name: "branch successors preserve Go edge order", kind: gotoolchain.SSABlockLinkSuccessors, selected: 0, want: []int{1, 2}},
+		{name: "left edge reaches shared join", kind: gotoolchain.SSABlockLinkSuccessors, selected: 1, want: []int{3}},
+		{name: "right edge reaches shared join", kind: gotoolchain.SSABlockLinkSuccessors, selected: 2, want: []int{3}},
+		{name: "return has no successors", kind: gotoolchain.SSABlockLinkSuccessors, selected: 3, want: nil},
+		{name: "entry ancestry includes self", kind: gotoolchain.SSABlockLinkDominatorAncestry, selected: 0, want: []int{0}},
+		{name: "left ancestry reaches entry", kind: gotoolchain.SSABlockLinkDominatorAncestry, selected: 1, want: []int{1, 0}},
+		{name: "right ancestry reaches entry", kind: gotoolchain.SSABlockLinkDominatorAncestry, selected: 2, want: []int{2, 0}},
+		{name: "join ancestry excludes conditional arms", kind: gotoolchain.SSABlockLinkDominatorAncestry, selected: 3, want: []int{3, 0}},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()
@@ -66,57 +66,57 @@ func TestSSABlockLinksLendNativeRelations(t *testing.T) {
 func TestSSABlockLinksRefuseDamagedCustody(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
-		name   string
-		mutate func(*gotoolchain.SSAUnitView, *gotoolchain.SSABlockLinkRequest)
 		want   error
+		mutate func(*gotoolchain.SSAUnitView, *gotoolchain.SSABlockLinkRequest)
+		name   string
 		prefix int
 	}{
-		{"absent loan", func(v *gotoolchain.SSAUnitView, _ *gotoolchain.SSABlockLinkRequest) { *v = gotoolchain.SSAUnitView{} }, core.ErrGoToolchainContract, 0},
-		{"absent selected block", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockLinkRequest) { r.Block = nil }, core.ErrGoToolchainContract, 0},
-		{"parentless selected block", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockLinkRequest) { r.Block = &ssa.BasicBlock{} }, core.ErrGoToolchainContract, 0},
-		{"unknown relation", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockLinkRequest) {
+		{name: "absent loan", mutate: func(v *gotoolchain.SSAUnitView, _ *gotoolchain.SSABlockLinkRequest) { *v = gotoolchain.SSAUnitView{} }, want: core.ErrGoToolchainContract, prefix: 0},
+		{name: "absent selected block", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockLinkRequest) { r.Block = nil }, want: core.ErrGoToolchainContract, prefix: 0},
+		{name: "parentless selected block", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockLinkRequest) { r.Block = &ssa.BasicBlock{} }, want: core.ErrGoToolchainContract, prefix: 0},
+		{name: "unknown relation", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockLinkRequest) {
 			r.Kind = gotoolchain.SSABlockLinkUnknown
-		}, core.ErrGoToolchainContract, 0},
-		{"foreign program", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockLinkRequest) { r.Block.Parent().Prog = nil }, core.ErrGoToolchainContract, 0},
-		{"foreign package custody", func(v *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockLinkRequest) {
+		}, want: core.ErrGoToolchainContract, prefix: 0},
+		{name: "foreign program", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockLinkRequest) { r.Block.Parent().Prog = nil }, want: core.ErrGoToolchainContract, prefix: 0},
+		{name: "foreign package custody", mutate: func(v *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockLinkRequest) {
 			r.Block.Parent().Pkg = &ssa.Package{Prog: v.Program, Pkg: v.Source.Types}
-		}, core.ErrGoToolchainContract, 0},
-		{"detached selector", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockLinkRequest) {
+		}, want: core.ErrGoToolchainContract, prefix: 0},
+		{name: "detached selector", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockLinkRequest) {
 			copied := *r.Block
 			r.Block = &copied
-		}, core.ErrGoToolchainOutput, 0},
-		{"negative selected ordinal", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockLinkRequest) { r.Block.Index = -1 }, core.ErrGoToolchainOutput, 0},
-		{"selected ordinal at extent", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockLinkRequest) {
+		}, want: core.ErrGoToolchainOutput, prefix: 0},
+		{name: "negative selected ordinal", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockLinkRequest) { r.Block.Index = -1 }, want: core.ErrGoToolchainOutput, prefix: 0},
+		{name: "selected ordinal at extent", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockLinkRequest) {
 			r.Block.Index = len(r.Block.Parent().Blocks)
-		}, core.ErrGoToolchainOutput, 0},
-		{"selected ordinal names sibling", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockLinkRequest) {
+		}, want: core.ErrGoToolchainOutput, prefix: 0},
+		{name: "selected ordinal names sibling", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockLinkRequest) {
 			r.Block.Index = r.Block.Succs[0].Index
-		}, core.ErrGoToolchainOutput, 0},
-		{"nil successor", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockLinkRequest) { r.Block.Succs[0] = nil }, core.ErrGoToolchainOutput, 0},
-		{"foreign successor", func(v *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockLinkRequest) {
+		}, want: core.ErrGoToolchainOutput, prefix: 0},
+		{name: "nil successor", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockLinkRequest) { r.Block.Succs[0] = nil }, want: core.ErrGoToolchainOutput, prefix: 0},
+		{name: "foreign successor", mutate: func(v *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockLinkRequest) {
 			r.Block.Succs[0] = v.Package.Func("Other").Blocks[0]
-		}, core.ErrGoToolchainOutput, 0},
-		{"detached successor", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockLinkRequest) {
+		}, want: core.ErrGoToolchainOutput, prefix: 0},
+		{name: "detached successor", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockLinkRequest) {
 			copied := *r.Block.Succs[0]
 			r.Block.Succs[0] = &copied
-		}, core.ErrGoToolchainOutput, 0},
-		{"negative successor ordinal", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockLinkRequest) { r.Block.Succs[0].Index = -1 }, core.ErrGoToolchainOutput, 0},
-		{"successor ordinal at extent", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockLinkRequest) {
+		}, want: core.ErrGoToolchainOutput, prefix: 0},
+		{name: "negative successor ordinal", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockLinkRequest) { r.Block.Succs[0].Index = -1 }, want: core.ErrGoToolchainOutput, prefix: 0},
+		{name: "successor ordinal at extent", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockLinkRequest) {
 			r.Block.Succs[0].Index = len(r.Block.Parent().Blocks)
-		}, core.ErrGoToolchainOutput, 0},
-		{"successor missing from owning slots", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockLinkRequest) {
+		}, want: core.ErrGoToolchainOutput, prefix: 0},
+		{name: "successor missing from owning slots", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockLinkRequest) {
 			r.Block.Parent().Blocks[r.Block.Succs[0].Index] = nil
-		}, core.ErrGoToolchainOutput, 0},
+		}, want: core.ErrGoToolchainOutput, prefix: 0},
 		// Since 3c2d9fe8 damaged branch ancestry is a typed refusal, not neutral:
 		// whether a successor is an untaken branch cannot be decided when its
 		// dominator's successors are damaged, so nothing is yielded first.
-		{"damaged sibling successor refuses before any successor", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockLinkRequest) { r.Block.Succs[1] = nil }, core.ErrGoToolchainOutput, 0},
-		{"damaged ancestor refuses before the selected block", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockLinkRequest) {
+		{name: "damaged sibling successor refuses before any successor", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockLinkRequest) { r.Block.Succs[1] = nil }, want: core.ErrGoToolchainOutput, prefix: 0},
+		{name: "damaged ancestor refuses before the selected block", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockLinkRequest) {
 			entry := r.Block
 			r.Block = entry.Succs[0]
 			r.Kind = gotoolchain.SSABlockLinkDominatorAncestry
 			entry.Index = -1
-		}, core.ErrGoToolchainOutput, 0},
+		}, want: core.ErrGoToolchainOutput, prefix: 0},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()

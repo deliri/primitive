@@ -64,14 +64,14 @@ func TestCalendarEnumsExhaustTheirWireRepresentations(t *testing.T) {
 			t.Parallel()
 			month, weekday, boundary := temporal.Month(raw), temporal.Weekday(raw), temporal.CalendarBoundary(raw)
 			for _, row := range []struct {
-				name  string
-				valid bool
 				got   core.OffWireEnum
+				name  string
 				text  string
+				valid bool
 			}{
-				{"month", raw >= 1 && raw <= 12, month, month.String()},
-				{"weekday", raw >= 1 && raw <= 7, weekday, weekday.String()},
-				{"boundary", raw >= 1 && raw <= 3, boundary, boundary.String()},
+				{name: "month", valid: raw >= 1 && raw <= 12, got: month, text: month.String()},
+				{name: "weekday", valid: raw >= 1 && raw <= 7, got: weekday, text: weekday.String()},
+				{name: "boundary", valid: raw >= 1 && raw <= 3, got: boundary, text: boundary.String()},
 			} {
 				err := row.got.Validate()
 				if row.valid && (err != nil || row.text == core.UnknownEnumDiagnostic) || !row.valid && (!errors.Is(err, core.ErrTemporalContract) || row.text != core.UnknownEnumDiagnostic) {
@@ -85,19 +85,21 @@ func TestCalendarEnumsExhaustTheirWireRepresentations(t *testing.T) {
 func TestCivilDateArithmeticPeriodsAndAgePreserveNativeCalendar(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name, start, want string
-		days              int32
-		wantErr           error
+		wantErr error
+		name    string
+		start   string
+		want    string
+		days    int32
 	}{
-		{"zero days is neutral", "2024-02-29", "2024-02-29", 0, nil},
-		{"leap day crossing", "2024-02-28", "2024-02-29", 1, nil},
-		{"leap February crossing", "2024-02-29", "2024-03-01", 1, nil},
-		{"common February crossing", "2023-02-28", "2023-03-01", 1, nil},
-		{"backward year crossing", "2026-01-01", "2025-12-31", -1, nil},
-		{"below year profile", "0000-01-01", "", -1, core.ErrTemporalOverflow},
-		{"above year profile", "9999-12-31", "", 1, core.ErrTemporalOverflow},
-		{"native huge positive increment", "2026-01-01", "", math.MaxInt32, core.ErrTemporalOverflow},
-		{"native huge negative increment", "2026-01-01", "", math.MinInt32, core.ErrTemporalOverflow},
+		{name: "zero days is neutral", start: "2024-02-29", want: "2024-02-29", days: 0, wantErr: nil},
+		{name: "leap day crossing", start: "2024-02-28", want: "2024-02-29", days: 1, wantErr: nil},
+		{name: "leap February crossing", start: "2024-02-29", want: "2024-03-01", days: 1, wantErr: nil},
+		{name: "common February crossing", start: "2023-02-28", want: "2023-03-01", days: 1, wantErr: nil},
+		{name: "backward year crossing", start: "2026-01-01", want: "2025-12-31", days: -1, wantErr: nil},
+		{name: "below year profile", start: "0000-01-01", want: "", days: -1, wantErr: core.ErrTemporalOverflow},
+		{name: "above year profile", start: "9999-12-31", want: "", days: 1, wantErr: core.ErrTemporalOverflow},
+		{name: "native huge positive increment", start: "2026-01-01", want: "", days: math.MaxInt32, wantErr: core.ErrTemporalOverflow},
+		{name: "native huge negative increment", start: "2026-01-01", want: "", days: math.MinInt32, wantErr: core.ErrTemporalOverflow},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
@@ -183,10 +185,10 @@ func TestCivilDateArithmeticPeriodsAndAgePreserveNativeCalendar(t *testing.T) {
 		t.Fatalf("birth = %v", err)
 	}
 	for _, row := range []struct {
+		wantErr error
 		text    string
 		want    int32
-		wantErr error
-	}{{"2000-02-29", 0, nil}, {"2001-02-28", 0, nil}, {"2001-03-01", 1, nil}, {"2024-02-28", 23, nil}, {"2024-02-29", 24, nil}, {"1999-12-31", 0, core.ErrTemporalContract}} {
+	}{{text: "2000-02-29", want: 0, wantErr: nil}, {text: "2001-02-28", want: 0, wantErr: nil}, {text: "2001-03-01", want: 1, wantErr: nil}, {text: "2024-02-28", want: 23, wantErr: nil}, {text: "2024-02-29", want: 24, wantErr: nil}, {text: "1999-12-31", want: 0, wantErr: core.ErrTemporalContract}} {
 		end, err := temporal.ParseCivilDate(row.text)
 		if err != nil {
 			t.Fatalf("end = %v", err)

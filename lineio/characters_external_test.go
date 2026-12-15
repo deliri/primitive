@@ -52,23 +52,23 @@ func TestCharactersIngressAndReaderFailures(t *testing.T) {
 	cancel()
 	var absent *strings.Reader
 	cases := []struct {
-		name   string
 		ctx    context.Context
 		source io.Reader
 		want   error
+		name   string
 	}{
-		{"nil_context", nil, strings.NewReader("a"), core.ErrNilContext},
-		{"canceled", canceled, strings.NewReader("a"), context.Canceled},
-		{"nil_reader", t.Context(), nil, core.ErrLineIOContract},
-		{"typed_nil_reader", t.Context(), absent, core.ErrLineIOContract},
-		{"malformed_utf8", t.Context(), strings.NewReader("a\xff"), core.ErrLineIOScan},
-		{"nul", t.Context(), strings.NewReader("a\x00"), core.ErrLineIOScan},
-		{"provider_error", t.Context(), &terminalReader{Reader: strings.NewReader("a"), cause: hostileReaderError{}}, hostileReaderError{}},
-		{"provider_canceled", t.Context(), &terminalReader{Reader: strings.NewReader("a"), cause: context.Canceled}, context.Canceled},
-		{"wrapped_eof_is_failure", t.Context(), &terminalReader{Reader: strings.NewReader("a"), cause: errors.Join(io.EOF)}, io.EOF},
-		{"negative_count", t.Context(), invalidCountReader(-1), bufio.ErrBadReadCount},
-		{"excess_count", t.Context(), invalidCountReader(1), bufio.ErrBadReadCount},
-		{"stalled_source", t.Context(), &stalledReader{source: strings.NewReader("a"), remaining: 200}, io.ErrNoProgress},
+		{name: "nil_context", ctx: nil, source: strings.NewReader("a"), want: core.ErrNilContext},
+		{name: "canceled", ctx: canceled, source: strings.NewReader("a"), want: context.Canceled},
+		{name: "nil_reader", ctx: t.Context(), source: nil, want: core.ErrLineIOContract},
+		{name: "typed_nil_reader", ctx: t.Context(), source: absent, want: core.ErrLineIOContract},
+		{name: "malformed_utf8", ctx: t.Context(), source: strings.NewReader("a\xff"), want: core.ErrLineIOScan},
+		{name: "nul", ctx: t.Context(), source: strings.NewReader("a\x00"), want: core.ErrLineIOScan},
+		{name: "provider_error", ctx: t.Context(), source: &terminalReader{Reader: strings.NewReader("a"), cause: hostileReaderError{}}, want: hostileReaderError{}},
+		{name: "provider_canceled", ctx: t.Context(), source: &terminalReader{Reader: strings.NewReader("a"), cause: context.Canceled}, want: context.Canceled},
+		{name: "wrapped_eof_is_failure", ctx: t.Context(), source: &terminalReader{Reader: strings.NewReader("a"), cause: errors.Join(io.EOF)}, want: io.EOF},
+		{name: "negative_count", ctx: t.Context(), source: invalidCountReader(-1), want: bufio.ErrBadReadCount},
+		{name: "excess_count", ctx: t.Context(), source: invalidCountReader(1), want: bufio.ErrBadReadCount},
+		{name: "stalled_source", ctx: t.Context(), source: &stalledReader{source: strings.NewReader("a"), remaining: 200}, want: io.ErrNoProgress},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -107,22 +107,22 @@ func TestCharactersConsumerOwnsStopAndReaderLifetime(t *testing.T) {
 func TestCharacterContractsOwnZeroAndNativeExtent(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
-		name  string
 		value core.Validatable
 		want  error
+		name  string
 	}{
-		{"origin_is_valid", lineio.SourceByteOffset(0), nil},
-		{"native_last_offset", lineio.SourceByteOffset(math.MaxInt64), nil},
-		{"offset_overflow", lineio.SourceByteOffset(math.MaxUint64), core.ErrNumericOverflow},
-		{"zero_line", lineio.SourceLine(0), core.ErrLineIOContract},
-		{"zero_column", lineio.RuneColumn(0), core.ErrLineIOContract},
-		{"nul", lineio.CharacterValue(0), core.ErrLineIOContract},
-		{"surrogate", lineio.CharacterValue(0xd800), core.ErrLineIOContract},
-		{"negative_rune", lineio.CharacterValue(-1), core.ErrLineIOContract},
-		{"replacement_rune_is_valid", lineio.CharacterValue(utf8.RuneError), nil},
-		{"zero_character", lineio.Character{}, core.ErrLineIOContract},
-		{"zero_position", lineio.CharacterPosition{}, core.ErrLineIOContract},
-		{"first_character", lineio.Character{Position: lineio.CharacterPosition{Line: 1, Column: 1}, Value: 'a'}, nil},
+		{name: "origin_is_valid", value: lineio.SourceByteOffset(0), want: nil},
+		{name: "native_last_offset", value: lineio.SourceByteOffset(math.MaxInt64), want: nil},
+		{name: "offset_overflow", value: lineio.SourceByteOffset(math.MaxUint64), want: core.ErrNumericOverflow},
+		{name: "zero_line", value: lineio.SourceLine(0), want: core.ErrLineIOContract},
+		{name: "zero_column", value: lineio.RuneColumn(0), want: core.ErrLineIOContract},
+		{name: "nul", value: lineio.CharacterValue(0), want: core.ErrLineIOContract},
+		{name: "surrogate", value: lineio.CharacterValue(0xd800), want: core.ErrLineIOContract},
+		{name: "negative_rune", value: lineio.CharacterValue(-1), want: core.ErrLineIOContract},
+		{name: "replacement_rune_is_valid", value: lineio.CharacterValue(utf8.RuneError), want: nil},
+		{name: "zero_character", value: lineio.Character{}, want: core.ErrLineIOContract},
+		{name: "zero_position", value: lineio.CharacterPosition{}, want: core.ErrLineIOContract},
+		{name: "first_character", value: lineio.Character{Position: lineio.CharacterPosition{Line: 1, Column: 1}, Value: 'a'}, want: nil},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {

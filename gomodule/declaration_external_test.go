@@ -77,38 +77,38 @@ func TestModuleDeclarationNativeReadPreservesClosureRefusal(t *testing.T) {
 func TestModuleDeclarationStreamsIgnoredExtentAndRefusesInvalidIdentity(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
+		refusal  error
 		name     string
 		source   string
 		path     string
 		presence gomodule.DeclarationPresence
-		refusal  error
 	}{
-		{"canonical directive", "module example.com/app\n", "example.com/app", gomodule.DeclarationPresent, nil},
-		{"identity at EOF", "module example.com/app", "example.com/app", gomodule.DeclarationPresent, nil},
-		{"quoted identity", "module \"example.com/app\"\n", "example.com/app", gomodule.DeclarationPresent, nil},
-		{"quoted escape", "module \"example.com/\\x61pp\"\n", "example.com/app", gomodule.DeclarationPresent, nil},
-		{"initial BOM", "\uFEFFmodule example.com/app\n", "example.com/app", gomodule.DeclarationPresent, nil},
-		{"CRLF and tab separator", "module\texample.com/app\r\n", "example.com/app", gomodule.DeclarationPresent, nil},
-		{"comment after identity", "module example.com/app // note\n", "example.com/app", gomodule.DeclarationPresent, nil},
-		{"comment ending at EOF", "module example.com/app // note", "example.com/app", gomodule.DeclarationPresent, nil},
-		{"first declaration owns projection", "module example.com/first\nmodule example.com/second\n", "example.com/first", gomodule.DeclarationPresent, nil},
-		{"huge ignored token before declaration", strings.Repeat("x", 2<<20) + "\nmodule example.com/app\n", "example.com/app", gomodule.DeclarationPresent, nil},
-		{"huge comment before declaration", "// " + strings.Repeat("x", 2<<20) + "\nmodule example.com/app\n", "example.com/app", gomodule.DeclarationPresent, nil},
-		{"huge comment after identity", "module example.com/app // " + strings.Repeat("x", 2<<20), "example.com/app", gomodule.DeclarationPresent, nil},
-		{"empty source reaches EOF", "", "", gomodule.DeclarationAbsent, nil},
-		{"other directive has no identity", "go 1.27\n", "", gomodule.DeclarationAbsent, nil},
-		{"comment is not a directive", "// module example.com/app\n", "", gomodule.DeclarationAbsent, nil},
-		{"foreign keyword is not a directive", "modules example.com/app\n", "", gomodule.DeclarationAbsent, nil},
-		{"missing identity at newline", "module\n", "", 0, core.ErrGoModuleContract},
-		{"missing identity at EOF", "module", "", 0, core.ErrGoModuleContract},
-		{"additional identity is refused", "module example.com/app extra\n", "", 0, core.ErrGoModuleContract},
-		{"unterminated quote is refused", "module \"example.com/app\n", "", 0, core.ErrGoModuleContract},
-		{"invalid quoted escape is refused", "module \"example.com/app\\q\"\n", "", 0, core.ErrGoModuleContract},
-		{"absent quoted identity is refused", "module \"\"\n", "", 0, core.ErrGoModuleContract},
-		{"local module identity is preserved", "module app\n", "app", gomodule.DeclarationPresent, nil},
-		{"path traversal is refused", "module example.com/app/../other\n", "", 0, core.ErrGoModuleContract},
-		{"NUL is refused", "module example.com/\x00app\n", "", 0, core.ErrGoModuleContract},
-		{"malformed UTF8 is refused", "module example.com/\xffapp\n", "", 0, core.ErrGoModuleContract},
+		{name: "canonical directive", source: "module example.com/app\n", path: "example.com/app", presence: gomodule.DeclarationPresent, refusal: nil},
+		{name: "identity at EOF", source: "module example.com/app", path: "example.com/app", presence: gomodule.DeclarationPresent, refusal: nil},
+		{name: "quoted identity", source: "module \"example.com/app\"\n", path: "example.com/app", presence: gomodule.DeclarationPresent, refusal: nil},
+		{name: "quoted escape", source: "module \"example.com/\\x61pp\"\n", path: "example.com/app", presence: gomodule.DeclarationPresent, refusal: nil},
+		{name: "initial BOM", source: "\uFEFFmodule example.com/app\n", path: "example.com/app", presence: gomodule.DeclarationPresent, refusal: nil},
+		{name: "CRLF and tab separator", source: "module\texample.com/app\r\n", path: "example.com/app", presence: gomodule.DeclarationPresent, refusal: nil},
+		{name: "comment after identity", source: "module example.com/app // note\n", path: "example.com/app", presence: gomodule.DeclarationPresent, refusal: nil},
+		{name: "comment ending at EOF", source: "module example.com/app // note", path: "example.com/app", presence: gomodule.DeclarationPresent, refusal: nil},
+		{name: "first declaration owns projection", source: "module example.com/first\nmodule example.com/second\n", path: "example.com/first", presence: gomodule.DeclarationPresent, refusal: nil},
+		{name: "huge ignored token before declaration", source: strings.Repeat("x", 2<<20) + "\nmodule example.com/app\n", path: "example.com/app", presence: gomodule.DeclarationPresent, refusal: nil},
+		{name: "huge comment before declaration", source: "// " + strings.Repeat("x", 2<<20) + "\nmodule example.com/app\n", path: "example.com/app", presence: gomodule.DeclarationPresent, refusal: nil},
+		{name: "huge comment after identity", source: "module example.com/app // " + strings.Repeat("x", 2<<20), path: "example.com/app", presence: gomodule.DeclarationPresent, refusal: nil},
+		{name: "empty source reaches EOF", source: "", path: "", presence: gomodule.DeclarationAbsent, refusal: nil},
+		{name: "other directive has no identity", source: "go 1.27\n", path: "", presence: gomodule.DeclarationAbsent, refusal: nil},
+		{name: "comment is not a directive", source: "// module example.com/app\n", path: "", presence: gomodule.DeclarationAbsent, refusal: nil},
+		{name: "foreign keyword is not a directive", source: "modules example.com/app\n", path: "", presence: gomodule.DeclarationAbsent, refusal: nil},
+		{name: "missing identity at newline", source: "module\n", path: "", presence: 0, refusal: core.ErrGoModuleContract},
+		{name: "missing identity at EOF", source: "module", path: "", presence: 0, refusal: core.ErrGoModuleContract},
+		{name: "additional identity is refused", source: "module example.com/app extra\n", path: "", presence: 0, refusal: core.ErrGoModuleContract},
+		{name: "unterminated quote is refused", source: "module \"example.com/app\n", path: "", presence: 0, refusal: core.ErrGoModuleContract},
+		{name: "invalid quoted escape is refused", source: "module \"example.com/app\\q\"\n", path: "", presence: 0, refusal: core.ErrGoModuleContract},
+		{name: "absent quoted identity is refused", source: "module \"\"\n", path: "", presence: 0, refusal: core.ErrGoModuleContract},
+		{name: "local module identity is preserved", source: "module app\n", path: "app", presence: gomodule.DeclarationPresent, refusal: nil},
+		{name: "path traversal is refused", source: "module example.com/app/../other\n", path: "", presence: 0, refusal: core.ErrGoModuleContract},
+		{name: "NUL is refused", source: "module example.com/\x00app\n", path: "", presence: 0, refusal: core.ErrGoModuleContract},
+		{name: "malformed UTF8 is refused", source: "module example.com/\xffapp\n", path: "", presence: 0, refusal: core.ErrGoModuleContract},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
@@ -131,15 +131,15 @@ func TestModuleDeclarationIngressPreservesCancellationAndZeroMeaning(t *testing.
 	ctx, cancel := context.WithCancel(t.Context())
 	cancel()
 	for _, tc := range []struct {
-		name   string
 		ctx    context.Context
 		source io.Reader
 		cause  error
+		name   string
 	}{
-		{"nil reader", t.Context(), nil, core.ErrGoModuleContract},
-		{"typed nil reader", t.Context(), (*strings.Reader)(nil), core.ErrGoModuleContract},
-		{"nil context", nil, strings.NewReader(""), core.ErrNilContext},
-		{"cancelled context", ctx, strings.NewReader("module example.com/app\n"), context.Canceled},
+		{name: "nil reader", ctx: t.Context(), source: nil, cause: core.ErrGoModuleContract},
+		{name: "typed nil reader", ctx: t.Context(), source: (*strings.Reader)(nil), cause: core.ErrGoModuleContract},
+		{name: "nil context", ctx: nil, source: strings.NewReader(""), cause: core.ErrNilContext},
+		{name: "cancelled context", ctx: ctx, source: strings.NewReader("module example.com/app\n"), cause: context.Canceled},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()

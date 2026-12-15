@@ -14,8 +14,9 @@ import (
 func TestPhoneE164SyntacticBoundaries(t *testing.T) {
 	t.Parallel()
 	rows := []struct {
-		name, text string
-		wantErr    error
+		wantErr error
+		name    string
+		text    string
 	}{
 		{name: "minimum one international digit", text: "+1"},
 		{name: "two decimal digits", text: "+12"},

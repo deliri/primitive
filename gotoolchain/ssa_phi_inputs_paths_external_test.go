@@ -14,17 +14,18 @@ import (
 func TestSSAPhiInputsNativeAncestryAndLoopBoundaries(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
-		name, source string
-		limit        uint8
-		want         []int
+		name   string
+		source string
+		want   []int
+		limit  uint8
 	}{
-		{"diamond source order", `func Entry(flag bool,a,b int)int{value:=a;if flag{value=b};return value}`, 0, []int{1, 2}},
-		{"strict ancestor of later block", `func Entry(flag,again bool,a,b int)int{value:=a;if flag{value=b};if again{_=touch(value)};return value}`, 1, []int{2, 3}},
-		{"equal block stays neutral", `func Entry(flag bool,a,b int)int{value:=a;if flag{value=b};return value}`, 2, nil},
-		{"nondominated limit stays neutral", `func Entry(flag bool,a,b int)int{value:=a;if flag{value=b};return value}`, 3, nil},
-		{"loop backedge is not source input", `func Entry(a,n int)int{value:=a;for n>0{value++;n--};return value}`, 0, []int{0}},
-		{"nested loop backedge stays excluded", `func Entry(a,n int)int{value:=a;for n>0{for j:=0;j<n;j++{value++};n--};return value}`, 0, []int{0}},
-		{"untaken merge stays neutral", `func Entry(flag bool,a,b int)int{if false{value:=a;if flag{value=b};return value};return a}`, 0, nil},
+		{name: "diamond source order", source: `func Entry(flag bool,a,b int)int{value:=a;if flag{value=b};return value}`, limit: 0, want: []int{1, 2}},
+		{name: "strict ancestor of later block", source: `func Entry(flag,again bool,a,b int)int{value:=a;if flag{value=b};if again{_=touch(value)};return value}`, limit: 1, want: []int{2, 3}},
+		{name: "equal block stays neutral", source: `func Entry(flag bool,a,b int)int{value:=a;if flag{value=b};return value}`, limit: 2, want: nil},
+		{name: "nondominated limit stays neutral", source: `func Entry(flag bool,a,b int)int{value:=a;if flag{value=b};return value}`, limit: 3, want: nil},
+		{name: "loop backedge is not source input", source: `func Entry(a,n int)int{value:=a;for n>0{value++;n--};return value}`, limit: 0, want: []int{0}},
+		{name: "nested loop backedge stays excluded", source: `func Entry(a,n int)int{value:=a;for n>0{for j:=0;j<n;j++{value++};n--};return value}`, limit: 0, want: []int{0}},
+		{name: "untaken merge stays neutral", source: `func Entry(flag bool,a,b int)int{if false{value:=a;if flag{value=b};return value};return a}`, limit: 0, want: nil},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()
@@ -126,14 +127,14 @@ func TestSSAPhiInputObservationRequiresCompleteNativeShape(t *testing.T) {
 		fn := v.Package.Func("Entry")
 		block := nativeReturnedPhi(t, fn).Block()
 		for _, row := range []struct {
-			name  string
 			value ssa.Value
-			block *ssa.BasicBlock
 			want  error
+			block *ssa.BasicBlock
+			name  string
 		}{
-			{"native pair", fn.Params[1], block, nil}, {"zero is not an input fact", nil, nil, core.ErrGoToolchainOutput},
-			{"missing input", nil, block, core.ErrGoToolchainOutput}, {"missing block", fn.Params[1], nil, core.ErrGoToolchainOutput},
-			{"typed nil input", (*ssa.Parameter)(nil), block, core.ErrGoToolchainOutput}, {"foreign input parent", v.Package.Func("Other").Params[1], block, core.ErrGoToolchainOutput},
+			{name: "native pair", value: fn.Params[1], block: block, want: nil}, {name: "zero is not an input fact", value: nil, block: nil, want: core.ErrGoToolchainOutput},
+			{name: "missing input", value: nil, block: block, want: core.ErrGoToolchainOutput}, {name: "missing block", value: fn.Params[1], block: nil, want: core.ErrGoToolchainOutput},
+			{name: "typed nil input", value: (*ssa.Parameter)(nil), block: block, want: core.ErrGoToolchainOutput}, {name: "foreign input parent", value: v.Package.Func("Other").Params[1], block: block, want: core.ErrGoToolchainOutput},
 		} {
 			got := (gotoolchain.SSAPhiInputObservation{Value: row.value, Block: row.block}).Validate()
 			if !errors.Is(got, row.want) {

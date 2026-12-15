@@ -127,29 +127,29 @@ func TestR2MultipartClientRealTLSLifecycle(t *testing.T) {
 func TestR2MultipartCreateRejectsHostileProviderDocuments(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name   string
 		mutate func([]byte) []byte
+		name   string
 	}{
-		{"empty response", func([]byte) []byte { return nil }},
-		{"truncated XML", func(b []byte) []byte { return b[:len(b)-1] }},
-		{"HTTP success carrying Error", func([]byte) []byte { return []byte(`<Error><Code>NoSuchUpload</Code></Error>`) }},
-		{"crossed bucket", func(b []byte) []byte { return bytes.ReplaceAll(b, []byte("media-bucket"), []byte("other-bucket")) }},
-		{"crossed key", func(b []byte) []byte { return bytes.ReplaceAll(b, []byte("large file.mp4"), []byte("other.mp4")) }},
-		{"missing upload ID", func(b []byte) []byte { return bytes.ReplaceAll(b, []byte("opaque+/upload=="), nil) }},
-		{"duplicate identity", func(b []byte) []byte {
+		{name: "empty response", mutate: func([]byte) []byte { return nil }},
+		{name: "truncated XML", mutate: func(b []byte) []byte { return b[:len(b)-1] }},
+		{name: "HTTP success carrying Error", mutate: func([]byte) []byte { return []byte(`<Error><Code>NoSuchUpload</Code></Error>`) }},
+		{name: "crossed bucket", mutate: func(b []byte) []byte { return bytes.ReplaceAll(b, []byte("media-bucket"), []byte("other-bucket")) }},
+		{name: "crossed key", mutate: func(b []byte) []byte { return bytes.ReplaceAll(b, []byte("large file.mp4"), []byte("other.mp4")) }},
+		{name: "missing upload ID", mutate: func(b []byte) []byte { return bytes.ReplaceAll(b, []byte("opaque+/upload=="), nil) }},
+		{name: "duplicate identity", mutate: func(b []byte) []byte {
 			return bytes.ReplaceAll(b, []byte("</UploadId>"), []byte("</UploadId><UploadId>other</UploadId>"))
 		}},
-		{"unknown field", func(b []byte) []byte {
+		{name: "unknown field", mutate: func(b []byte) []byte {
 			return bytes.ReplaceAll(b, []byte("</UploadId>"), []byte("</UploadId><Future>1</Future>"))
 		}},
-		{"nested scalar", func(b []byte) []byte { return bytes.ReplaceAll(b, []byte("opaque+/upload=="), []byte("<nested/>")) }},
-		{"trailing second root", func(b []byte) []byte { return append(b, b...) }},
-		{"directives refused", func(b []byte) []byte { return append([]byte(`<!DOCTYPE x>`), b...) }},
-		{"unexpected namespace", func(b []byte) []byte {
+		{name: "nested scalar", mutate: func(b []byte) []byte { return bytes.ReplaceAll(b, []byte("opaque+/upload=="), []byte("<nested/>")) }},
+		{name: "trailing second root", mutate: func(b []byte) []byte { return append(b, b...) }},
+		{name: "directives refused", mutate: func(b []byte) []byte { return append([]byte(`<!DOCTYPE x>`), b...) }},
+		{name: "unexpected namespace", mutate: func(b []byte) []byte {
 			return bytes.Replace(b, []byte("<InitiateMultipartUploadResult>"), []byte(`<InitiateMultipartUploadResult xmlns="https://other">`), 1)
 		}},
-		{"attribute on scalar", func(b []byte) []byte { return bytes.Replace(b, []byte("<Key>"), []byte(`<Key hidden="yes">`), 1) }},
-		{"unstructured multiwindow response", func([]byte) []byte {
+		{name: "attribute on scalar", mutate: func(b []byte) []byte { return bytes.Replace(b, []byte("<Key>"), []byte(`<Key hidden="yes">`), 1) }},
+		{name: "unstructured multiwindow response", mutate: func([]byte) []byte {
 			return bytes.Repeat([]byte("x"), (2<<20)+1)
 		}},
 	} {

@@ -107,12 +107,12 @@ func TestSSAConditionalBranchRefusesForwardAndSiblingDefinitions(t *testing.T) {
 func TestSSAConditionalBranchSchemaLayerTriad(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
-		name    string
-		request gotoolchain.SSAConditionalBranchRequest
 		wantErr error
+		request gotoolchain.SSAConditionalBranchRequest
+		name    string
 	}{
-		{"missing block", gotoolchain.SSAConditionalBranchRequest{}, core.ErrGoToolchainContract},
-		{"parentless block", gotoolchain.SSAConditionalBranchRequest{Block: &ssa.BasicBlock{}}, core.ErrGoToolchainContract},
+		{name: "missing block", request: gotoolchain.SSAConditionalBranchRequest{}, wantErr: core.ErrGoToolchainContract},
+		{name: "parentless block", request: gotoolchain.SSAConditionalBranchRequest{Block: &ssa.BasicBlock{}}, wantErr: core.ErrGoToolchainContract},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			if err := row.request.Validate(); !errors.Is(err, row.wantErr) {
@@ -150,14 +150,14 @@ func TestSSAConditionalBranchSchemaLayerTriad(t *testing.T) {
 			}
 		}
 		for _, row := range []struct {
-			name    string
 			in      gotoolchain.SSAConditionalBranchObservation
 			wantErr error
+			name    string
 		}{
-			{"typed nil condition", gotoolchain.SSAConditionalBranchObservation{Condition: (*ssa.Call)(nil), WhenTrue: block.Succs[0], WhenFalse: block.Succs[1]}, core.ErrGoToolchainOutput},
-			{"nonboolean condition", gotoolchain.SSAConditionalBranchObservation{Condition: ssa.NewConst(nil, types.Typ[types.Int]), WhenTrue: block.Succs[0], WhenFalse: block.Succs[1]}, core.ErrGoToolchainOutput},
-			{"parentless true edge", gotoolchain.SSAConditionalBranchObservation{Condition: fn.Params[0], WhenTrue: &ssa.BasicBlock{}, WhenFalse: block.Succs[1]}, core.ErrGoToolchainOutput},
-			{"foreign false edge", gotoolchain.SSAConditionalBranchObservation{Condition: fn.Params[0], WhenTrue: block.Succs[0], WhenFalse: v.Package.Func("Other").Blocks[0]}, core.ErrGoToolchainOutput},
+			{name: "typed nil condition", in: gotoolchain.SSAConditionalBranchObservation{Condition: (*ssa.Call)(nil), WhenTrue: block.Succs[0], WhenFalse: block.Succs[1]}, wantErr: core.ErrGoToolchainOutput},
+			{name: "nonboolean condition", in: gotoolchain.SSAConditionalBranchObservation{Condition: ssa.NewConst(nil, types.Typ[types.Int]), WhenTrue: block.Succs[0], WhenFalse: block.Succs[1]}, wantErr: core.ErrGoToolchainOutput},
+			{name: "parentless true edge", in: gotoolchain.SSAConditionalBranchObservation{Condition: fn.Params[0], WhenTrue: &ssa.BasicBlock{}, WhenFalse: block.Succs[1]}, wantErr: core.ErrGoToolchainOutput},
+			{name: "foreign false edge", in: gotoolchain.SSAConditionalBranchObservation{Condition: fn.Params[0], WhenTrue: block.Succs[0], WhenFalse: v.Package.Func("Other").Blocks[0]}, wantErr: core.ErrGoToolchainOutput},
 		} {
 			if err := row.in.Validate(); !errors.Is(err, row.wantErr) {
 				t.Fatalf("%s observation got=%+v,%v, want %v", row.name, row.in, err, row.wantErr)

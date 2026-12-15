@@ -100,10 +100,10 @@ func workspaceOAuthFixture(t testing.TB, r *http.Request, w http.ResponseWriter,
 func TestGmailWorkspaceSendThroughServer(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
-		name    string
-		status  int
-		body    string
 		want    error
+		name    string
+		body    string
+		status  int
 		pdf     bool
 		ordered bool
 	}{

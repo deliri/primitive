@@ -37,12 +37,12 @@ func bindCompactBytes(t testing.TB, r RunReceipt, b []byte, count uint64) RunRec
 func TestRunFactStreamLayerTriad(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
-		name    string
-		edit    func(testing.TB, *RunReceipt, []RunFact, []byte) []byte
 		wantErr error
+		edit    func(testing.TB, *RunReceipt, []RunFact, []byte) []byte
+		name    string
 	}{
-		{"exact typed compact stream", func(_ testing.TB, _ *RunReceipt, _ []RunFact, b []byte) []byte { return b }, nil},
-		{"source refusal retains empty compact stream", func(t testing.TB, r *RunReceipt, _ []RunFact, _ []byte) []byte {
+		{name: "exact typed compact stream", edit: func(_ testing.TB, _ *RunReceipt, _ []RunFact, b []byte) []byte { return b }, wantErr: nil},
+		{name: "source refusal retains empty compact stream", edit: func(t testing.TB, r *RunReceipt, _ []RunFact, _ []byte) []byte {
 			r.Summary = RunSummary{}
 			r.Source.Captured = nil
 			r.Worker = nil
@@ -50,67 +50,67 @@ func TestRunFactStreamLayerTriad(t *testing.T) {
 			r.Outcome = OutcomeNonAccepting
 			*r = bindCompactBytes(t, *r, nil, 0)
 			return nil
-		}, nil},
-		{"same size content change cannot borrow digest", func(_ testing.TB, _ *RunReceipt, _ []RunFact, b []byte) []byte {
+		}, wantErr: nil},
+		{name: "same size content change cannot borrow digest", edit: func(_ testing.TB, _ *RunReceipt, _ []RunFact, b []byte) []byte {
 			v := bytes.Clone(b)
 			i := bytes.Index(v, []byte("TestNative"))
 			v[i] = 'X'
 			return v
-		}, core.ErrRunProtocolConflict},
-		{"wrong observed source cannot borrow command", func(_ testing.TB, r *RunReceipt, _ []RunFact, b []byte) []byte {
+		}, wantErr: core.ErrRunProtocolConflict},
+		{name: "wrong observed source cannot borrow command", edit: func(_ testing.TB, r *RunReceipt, _ []RunFact, b []byte) []byte {
 			r.Source.Captured.Digest = core.SHA256Of([]byte("foreign source"))
 			return b
-		}, core.ErrRunProtocolConflict},
-		{"ordinal gap with honest bytes still refuses", func(t testing.TB, r *RunReceipt, f []RunFact, _ []byte) []byte {
+		}, wantErr: core.ErrRunProtocolConflict},
+		{name: "ordinal gap with honest bytes still refuses", edit: func(t testing.TB, r *RunReceipt, f []RunFact, _ []byte) []byte {
 			f[2].Ordinal++
 			b := encodeFactFixture(t, f)
 			*r = bindCompactBytes(t, *r, b, uint64(len(f)))
 			return b
-		}, core.ErrRunProtocolConflict},
-		{"duplicate ordinal with honest bytes still refuses", func(t testing.TB, r *RunReceipt, f []RunFact, _ []byte) []byte {
+		}, wantErr: core.ErrRunProtocolConflict},
+		{name: "duplicate ordinal with honest bytes still refuses", edit: func(t testing.TB, r *RunReceipt, f []RunFact, _ []byte) []byte {
 			f[2].Ordinal = f[1].Ordinal
 			b := encodeFactFixture(t, f)
 			*r = bindCompactBytes(t, *r, b, uint64(len(f)))
 			return b
-		}, core.ErrRunProtocolConflict},
-		{"sequence cannot start after one", func(t testing.TB, r *RunReceipt, f []RunFact, _ []byte) []byte {
+		}, wantErr: core.ErrRunProtocolConflict},
+		{name: "sequence cannot start after one", edit: func(t testing.TB, r *RunReceipt, f []RunFact, _ []byte) []byte {
 			f[0].Ordinal = 2
 			b := encodeFactFixture(t, f)
 			*r = bindCompactBytes(t, *r, b, uint64(len(f)))
 			return b
-		}, core.ErrRunProtocolConflict},
-		{"declared count cannot omit actual tail", func(_ testing.TB, r *RunReceipt, _ []RunFact, b []byte) []byte { r.Facts.Count--; return b }, core.ErrRunProtocolConflict},
-		{"declared count cannot invent missing tail", func(_ testing.TB, r *RunReceipt, _ []RunFact, b []byte) []byte { r.Facts.Count++; return b }, core.ErrRunProtocolConflict},
-		{"declared extent larger cannot borrow unchanged content", func(t testing.TB, r *RunReceipt, _ []RunFact, b []byte) []byte {
+		}, wantErr: core.ErrRunProtocolConflict},
+		{name: "declared count cannot omit actual tail", edit: func(_ testing.TB, r *RunReceipt, _ []RunFact, b []byte) []byte { r.Facts.Count--; return b }, wantErr: core.ErrRunProtocolConflict},
+		{name: "declared count cannot invent missing tail", edit: func(_ testing.TB, r *RunReceipt, _ []RunFact, b []byte) []byte { r.Facts.Count++; return b }, wantErr: core.ErrRunProtocolConflict},
+		{name: "declared extent larger cannot borrow unchanged content", edit: func(t testing.TB, r *RunReceipt, _ []RunFact, b []byte) []byte {
 			r.Facts.Bytes = receiptLength(t, uint64(len(b)+1))
 			return b
-		}, core.ErrRunProtocolConflict},
-		{"declared complete prefix cannot hide extra source", func(t testing.TB, r *RunReceipt, _ []RunFact, b []byte) []byte {
+		}, wantErr: core.ErrRunProtocolConflict},
+		{name: "declared complete prefix cannot hide extra source", edit: func(t testing.TB, r *RunReceipt, _ []RunFact, b []byte) []byte {
 			prefix := b[:len(b)-1]
 			*r = bindCompactBytes(t, *r, prefix, r.Facts.Count)
 			return b
-		}, core.ErrRunProtocolConflict},
-		{"canonical frame cannot omit terminal LF", func(t testing.TB, r *RunReceipt, _ []RunFact, b []byte) []byte {
+		}, wantErr: core.ErrRunProtocolConflict},
+		{name: "canonical frame cannot omit terminal LF", edit: func(t testing.TB, r *RunReceipt, _ []RunFact, b []byte) []byte {
 			b = b[:len(b)-1]
 			*r = bindCompactBytes(t, *r, b, r.Facts.Count)
 			return b
-		}, core.ErrRunProtocolConflict},
-		{"canonical frame cannot borrow alternate whitespace", func(t testing.TB, r *RunReceipt, _ []RunFact, b []byte) []byte {
+		}, wantErr: core.ErrRunProtocolConflict},
+		{name: "canonical frame cannot borrow alternate whitespace", edit: func(t testing.TB, r *RunReceipt, _ []RunFact, b []byte) []byte {
 			b = append([]byte(" "), b...)
 			*r = bindCompactBytes(t, *r, b, r.Facts.Count)
 			return b
-		}, core.ErrRunProtocolConflict},
-		{"honest digest cannot authorize false test summary", func(_ testing.TB, r *RunReceipt, _ []RunFact, b []byte) []byte {
+		}, wantErr: core.ErrRunProtocolConflict},
+		{name: "honest digest cannot authorize false test summary", edit: func(_ testing.TB, r *RunReceipt, _ []RunFact, b []byte) []byte {
 			r.Summary.Tests.StartedCount = 2
 			r.Summary.Tests.Passed = 2
 			return b
-		}, core.ErrRunProtocolConflict},
-		{"honest digest cannot authorize false package summary", func(_ testing.TB, r *RunReceipt, _ []RunFact, b []byte) []byte {
+		}, wantErr: core.ErrRunProtocolConflict},
+		{name: "honest digest cannot authorize false package summary", edit: func(_ testing.TB, r *RunReceipt, _ []RunFact, b []byte) []byte {
 			r.Summary.Packages.StartedCount = 2
 			r.Summary.Packages.Passed = 2
 			return b
-		}, core.ErrRunProtocolConflict},
-		{"synthetic result list cannot manufacture native execution", func(t testing.TB, r *RunReceipt, f []RunFact, _ []byte) []byte {
+		}, wantErr: core.ErrRunProtocolConflict},
+		{name: "synthetic result list cannot manufacture native execution", edit: func(t testing.TB, r *RunReceipt, f []RunFact, _ []byte) []byte {
 			f = append(f[:1], f[2:]...)
 			for i := range f {
 				f[i].Ordinal = uint64(i + 1)
@@ -118,22 +118,22 @@ func TestRunFactStreamLayerTriad(t *testing.T) {
 			b := encodeFactFixture(t, f)
 			*r = bindCompactBytes(t, *r, b, uint64(len(f)))
 			return b
-		}, core.ErrRunProtocolConflict},
-		{"test run cannot borrow explicit mutation fuzz result", func(t testing.TB, r *RunReceipt, f []RunFact, _ []byte) []byte {
+		}, wantErr: core.ErrRunProtocolConflict},
+		{name: "test run cannot borrow explicit mutation fuzz result", edit: func(t testing.TB, r *RunReceipt, f []RunFact, _ []byte) []byte {
 			f[2].Result.Kind = RunResultFuzz
 			name := receiptLabel(t, "FuzzNative")
 			f[2].Result.Name = &name
 			b := encodeFactFixture(t, f)
 			*r = bindCompactBytes(t, *r, b, uint64(len(f)))
 			return b
-		}, core.ErrRunProtocolConflict},
-		{"seed name prefix stays an ordinary test fact", func(t testing.TB, r *RunReceipt, f []RunFact, _ []byte) []byte {
+		}, wantErr: core.ErrRunProtocolConflict},
+		{name: "seed name prefix stays an ordinary test fact", edit: func(t testing.TB, r *RunReceipt, f []RunFact, _ []byte) []byte {
 			n := receiptLabel(t, "FuzzNative/seed")
 			f[2].Result.Name = &n
 			b := encodeFactFixture(t, f)
 			*r = bindCompactBytes(t, *r, b, uint64(len(f)))
 			return b
-		}, nil},
+		}, wantErr: nil},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -175,19 +175,19 @@ func TestRunFactStreamNativeFailures(t *testing.T) {
 	t.Parallel()
 	r, _, body := compactReceiptFixture(t)
 	for _, tc := range []struct {
-		name   string
-		source func() io.Reader
 		want   error
+		source func() io.Reader
+		name   string
 	}{
-		{"late failure after complete records", func() io.Reader { return io.MultiReader(bytes.NewReader(body), iotest.ErrReader(io.ErrClosedPipe)) }, io.ErrClosedPipe},
-		{"complete bytes and error in same native read", func() io.Reader { return &compactFailureReader{data: bytes.Clone(body), cause: io.ErrClosedPipe} }, io.ErrClosedPipe},
-		{"partial bytes and source refusal", func() io.Reader {
+		{name: "late failure after complete records", source: func() io.Reader { return io.MultiReader(bytes.NewReader(body), iotest.ErrReader(io.ErrClosedPipe)) }, want: io.ErrClosedPipe},
+		{name: "complete bytes and error in same native read", source: func() io.Reader { return &compactFailureReader{data: bytes.Clone(body), cause: io.ErrClosedPipe} }, want: io.ErrClosedPipe},
+		{name: "partial bytes and source refusal", source: func() io.Reader {
 			return &compactFailureReader{data: bytes.Clone(body[:len(body)/2]), cause: io.ErrClosedPipe}
-		}, io.ErrClosedPipe},
-		{"joined EOF cannot hide competing failure", func() io.Reader {
+		}, want: io.ErrClosedPipe},
+		{name: "joined EOF cannot hide competing failure", source: func() io.Reader {
 			return io.MultiReader(bytes.NewReader(body), iotest.ErrReader(errors.Join(io.EOF, io.ErrClosedPipe)))
-		}, io.ErrClosedPipe},
-		{"recovered native source panic remains refusal", func() io.Reader { return io.MultiReader(bytes.NewReader(body), compactPanicReader{}) }, core.ErrFilestoreCallbackPanic},
+		}, want: io.ErrClosedPipe},
+		{name: "recovered native source panic remains refusal", source: func() io.Reader { return io.MultiReader(bytes.NewReader(body), compactPanicReader{}) }, want: core.ErrFilestoreCallbackPanic},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
@@ -252,14 +252,14 @@ func TestRunFactWriterFailureLayerTriad(t *testing.T) {
 	t.Parallel()
 	_, facts, _ := compactReceiptFixture(t)
 	cases := []struct {
-		name        string
 		destination io.Writer
-		values      []RunFact
 		want        error
+		name        string
+		values      []RunFact
 	}{
-		{"native short write returns no proof", compactShortWriter{}, facts, io.ErrShortWrite},
-		{"nil destination cannot receive facts", nil, facts, core.ErrRunProtocolContract},
-		{"ordinal gap refuses before publishing that record", io.Discard, func() []RunFact { v := append([]RunFact{}, facts...); v[1].Ordinal = 3; return v }(), core.ErrRunProtocolConflict},
+		{name: "native short write returns no proof", destination: compactShortWriter{}, values: facts, want: io.ErrShortWrite},
+		{name: "nil destination cannot receive facts", destination: nil, values: facts, want: core.ErrRunProtocolContract},
+		{name: "ordinal gap refuses before publishing that record", destination: io.Discard, values: func() []RunFact { v := append([]RunFact{}, facts...); v[1].Ordinal = 3; return v }(), want: core.ErrRunProtocolConflict},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {

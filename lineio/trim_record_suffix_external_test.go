@@ -196,10 +196,10 @@ func TestTrimRecordSuffixAdmitsOnlyCompleteNativeRanges(t *testing.T) {
 	deadline, stopDeadline := context.WithDeadlineCause(t.Context(), time.Time{}, io.ErrClosedPipe)
 	defer stopDeadline()
 	for _, row := range []struct {
-		name string
 		ctx  context.Context
 		want error
-	}{{"nil", nil, core.ErrNilContext}, {"expired deadline", deadline, context.DeadlineExceeded}} {
+		name string
+	}{{name: "nil", ctx: nil, want: core.ErrNilContext}, {name: "expired deadline", ctx: deadline, want: context.DeadlineExceeded}} {
 		t.Run("context admission/"+row.name, func(t *testing.T) {
 			got, err := lineio.TrimRecordSuffix(row.ctx, lineio.RecordSuffixTrimRequest{})
 			if got != (lineio.RecordRange{}) || !errors.Is(err, row.want) {

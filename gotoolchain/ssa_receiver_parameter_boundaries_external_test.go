@@ -13,25 +13,25 @@ import (
 func TestSSAReceiverParameterRejectsMalformedCallFacts(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
-		name string
-		mode uint8
-		body string
 		want error
+		name string
+		body string
+		mode uint8
 	}{
-		{"detached call pointer", 0, `r.Invoke(1)`, core.ErrGoToolchainContract},
-		{"missing call block", 1, `r.Invoke(1)`, core.ErrGoToolchainContract},
-		{"missing receiver operand", 2, `r.Invoke(1)`, core.ErrGoToolchainOutput},
-		{"missing call value", 3, `r.Invoke(1)`, core.ErrGoToolchainOutput},
-		{"malformed bound receiver", 4, `f:=r.Invoke;f(1)`, core.ErrGoToolchainOutput},
-		{"foreign native program", 5, `r.Invoke(1)`, core.ErrGoToolchainContract},
-		{"nil bound receiver", 6, `f:=r.Invoke;f(1)`, core.ErrGoToolchainOutput},
-		{"nil direct receiver", 7, `r.Invoke(1)`, core.ErrGoToolchainOutput},
-		{"missing static signature", 8, `r.Invoke(1)`, core.ErrGoToolchainOutput},
-		{"typed nil receiver", 9, `r.Invoke(1)`, core.ErrGoToolchainOutput},
-		{"foreign native receiver", 10, `r.Invoke(1)`, core.ErrGoToolchainOutput},
-		{"detached receiver instruction", 11, `unused:=func(){_=r};_=unused;r.Invoke(1)`, core.ErrGoToolchainOutput},
-		{"missing bound target", 12, `f:=r.Invoke;f(1)`, core.ErrGoToolchainOutput},
-		{"typed nil bound target", 13, `f:=r.Invoke;f(1)`, core.ErrGoToolchainOutput},
+		{name: "detached call pointer", mode: 0, body: `r.Invoke(1)`, want: core.ErrGoToolchainContract},
+		{name: "missing call block", mode: 1, body: `r.Invoke(1)`, want: core.ErrGoToolchainContract},
+		{name: "missing receiver operand", mode: 2, body: `r.Invoke(1)`, want: core.ErrGoToolchainOutput},
+		{name: "missing call value", mode: 3, body: `r.Invoke(1)`, want: core.ErrGoToolchainOutput},
+		{name: "malformed bound receiver", mode: 4, body: `f:=r.Invoke;f(1)`, want: core.ErrGoToolchainOutput},
+		{name: "foreign native program", mode: 5, body: `r.Invoke(1)`, want: core.ErrGoToolchainContract},
+		{name: "nil bound receiver", mode: 6, body: `f:=r.Invoke;f(1)`, want: core.ErrGoToolchainOutput},
+		{name: "nil direct receiver", mode: 7, body: `r.Invoke(1)`, want: core.ErrGoToolchainOutput},
+		{name: "missing static signature", mode: 8, body: `r.Invoke(1)`, want: core.ErrGoToolchainOutput},
+		{name: "typed nil receiver", mode: 9, body: `r.Invoke(1)`, want: core.ErrGoToolchainOutput},
+		{name: "foreign native receiver", mode: 10, body: `r.Invoke(1)`, want: core.ErrGoToolchainOutput},
+		{name: "detached receiver instruction", mode: 11, body: `unused:=func(){_=r};_=unused;r.Invoke(1)`, want: core.ErrGoToolchainOutput},
+		{name: "missing bound target", mode: 12, body: `f:=r.Invoke;f(1)`, want: core.ErrGoToolchainOutput},
+		{name: "typed nil bound target", mode: 13, body: `f:=r.Invoke;f(1)`, want: core.ErrGoToolchainOutput},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()

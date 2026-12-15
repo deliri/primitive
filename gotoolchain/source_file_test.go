@@ -152,12 +152,13 @@ func TestSourceFileParsingRefusesUnownedAndCancelledRequests(t *testing.T) {
 	expired, release := context.WithDeadlineCause(t.Context(), time.Time{}, fs.ErrPermission)
 	defer release()
 	for _, row := range []struct {
-		name        string
-		ctx         context.Context
-		want, cause error
+		ctx   context.Context
+		want  error
+		cause error
+		name  string
 	}{
-		{"nil context refuses source parsing", nil, core.ErrGoToolchainContract, nil},
-		{"expired deadline retains source cause", expired, context.DeadlineExceeded, fs.ErrPermission},
+		{name: "nil context refuses source parsing", ctx: nil, want: core.ErrGoToolchainContract, cause: nil},
+		{name: "expired deadline retains source cause", ctx: expired, want: context.DeadlineExceeded, cause: fs.ErrPermission},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()

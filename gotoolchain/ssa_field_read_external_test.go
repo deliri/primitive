@@ -98,25 +98,25 @@ const (
 func TestSSAFieldReadRefusesUnownedOrContradictoryOperands(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
+		wantErr error
 		name    string
 		mode    nativeFieldDamage
-		wantErr error
 	}{
-		{"missing address", nativeFieldMissingAddress, core.ErrGoToolchainOutput},
-		{"typed nil address", nativeFieldTypedNilAddress, core.ErrGoToolchainOutput},
-		{"detached address", nativeFieldDetachedAddress, core.ErrGoToolchainOutput},
-		{"foreign address", nativeFieldForeignAddress, core.ErrGoToolchainOutput},
-		{"missing base", nativeFieldMissingBase, core.ErrGoToolchainOutput},
-		{"typed nil base", nativeFieldTypedNilBase, core.ErrGoToolchainOutput},
-		{"detached base", nativeFieldDetachedBase, core.ErrGoToolchainOutput},
-		{"foreign base", nativeFieldForeignBase, core.ErrGoToolchainOutput},
-		{"negative ordinal", nativeFieldNegativeOrdinal, core.ErrGoToolchainOutput},
-		{"ordinal at width", nativeFieldAtWidthOrdinal, core.ErrGoToolchainOutput},
-		{"member type contradiction", nativeFieldWrongMemberType, core.ErrGoToolchainOutput},
-		{"read type contradiction", nativeFieldWrongReadType, core.ErrGoToolchainOutput},
-		{"address type contradiction", nativeFieldWrongAddressType, core.ErrGoToolchainOutput},
-		{"dereference cannot be comma ok", nativeFieldCommaOK, core.ErrGoToolchainOutput},
-		{"address after read", nativeFieldForwardAddress, core.ErrGoToolchainOutput},
+		{name: "missing address", mode: nativeFieldMissingAddress, wantErr: core.ErrGoToolchainOutput},
+		{name: "typed nil address", mode: nativeFieldTypedNilAddress, wantErr: core.ErrGoToolchainOutput},
+		{name: "detached address", mode: nativeFieldDetachedAddress, wantErr: core.ErrGoToolchainOutput},
+		{name: "foreign address", mode: nativeFieldForeignAddress, wantErr: core.ErrGoToolchainOutput},
+		{name: "missing base", mode: nativeFieldMissingBase, wantErr: core.ErrGoToolchainOutput},
+		{name: "typed nil base", mode: nativeFieldTypedNilBase, wantErr: core.ErrGoToolchainOutput},
+		{name: "detached base", mode: nativeFieldDetachedBase, wantErr: core.ErrGoToolchainOutput},
+		{name: "foreign base", mode: nativeFieldForeignBase, wantErr: core.ErrGoToolchainOutput},
+		{name: "negative ordinal", mode: nativeFieldNegativeOrdinal, wantErr: core.ErrGoToolchainOutput},
+		{name: "ordinal at width", mode: nativeFieldAtWidthOrdinal, wantErr: core.ErrGoToolchainOutput},
+		{name: "member type contradiction", mode: nativeFieldWrongMemberType, wantErr: core.ErrGoToolchainOutput},
+		{name: "read type contradiction", mode: nativeFieldWrongReadType, wantErr: core.ErrGoToolchainOutput},
+		{name: "address type contradiction", mode: nativeFieldWrongAddressType, wantErr: core.ErrGoToolchainOutput},
+		{name: "dereference cannot be comma ok", mode: nativeFieldCommaOK, wantErr: core.ErrGoToolchainOutput},
+		{name: "address after read", mode: nativeFieldForwardAddress, wantErr: core.ErrGoToolchainOutput},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()

@@ -18,9 +18,9 @@ import (
 func TestProviderRefusalsRetainNativeStatusBodyAndCorrelationLayerTriad(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
+		wantErr error
 		name    string
 		status  int
-		wantErr error
 	}{
 		{name: "bad request needs corrected facts", status: 400, wantErr: core.ErrAIRequestRejected},
 		{name: "revoked key needs authentication repair", status: 401, wantErr: core.ErrAIAuthentication},

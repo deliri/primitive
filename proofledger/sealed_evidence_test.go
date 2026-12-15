@@ -57,17 +57,17 @@ func TestSealedEvidenceAuthenticatesExactLedgerTimestamp(t *testing.T) {
 		t.Fatalf("verified timestamp error = %v", err)
 	}
 	for _, row := range []struct {
-		name   string
 		mutate func(*SealedEvidence)
+		name   string
 	}{
-		{"signed timestamp from a different ledger", func(value *SealedEvidence) {
+		{name: "signed timestamp from a different ledger", mutate: func(value *SealedEvidence) {
 			value.ChainSHA256 = core.SHA256Of([]byte("another ledger"))
 		}},
-		{"altered response", func(value *SealedEvidence) {
+		{name: "altered response", mutate: func(value *SealedEvidence) {
 			value.Timestamp.Response = append([]byte(nil), value.Timestamp.Response...)
 			value.Timestamp.Response[0] ^= 1
 		}},
-		{"missing timestamp", func(value *SealedEvidence) { value.Timestamp = timeproof.TimestampSource{} }},
+		{name: "missing timestamp", mutate: func(value *SealedEvidence) { value.Timestamp = timeproof.TimestampSource{} }},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			changed := evidence

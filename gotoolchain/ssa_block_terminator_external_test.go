@@ -72,37 +72,37 @@ func TestSSAInstructionsBorrowEachNativeTerminator(t *testing.T) {
 func TestSSAInstructionsTerminatorRefusesDamagedSelection(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
-		name   string
-		mutate func(*gotoolchain.SSAUnitView, *gotoolchain.SSAInstructionRequest)
 		want   error
+		mutate func(*gotoolchain.SSAUnitView, *gotoolchain.SSAInstructionRequest)
+		name   string
 	}{
-		{"absent view", func(v *gotoolchain.SSAUnitView, _ *gotoolchain.SSAInstructionRequest) { *v = gotoolchain.SSAUnitView{} }, core.ErrGoToolchainContract},
-		{"absent function", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAInstructionRequest) { r.Function = nil }, core.ErrGoToolchainContract},
-		{"absent block", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAInstructionRequest) { r.Block = nil }, core.ErrGoToolchainContract},
-		{"foreign function block", func(v *gotoolchain.SSAUnitView, r *gotoolchain.SSAInstructionRequest) {
+		{name: "absent view", mutate: func(v *gotoolchain.SSAUnitView, _ *gotoolchain.SSAInstructionRequest) { *v = gotoolchain.SSAUnitView{} }, want: core.ErrGoToolchainContract},
+		{name: "absent function", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAInstructionRequest) { r.Function = nil }, want: core.ErrGoToolchainContract},
+		{name: "absent block", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAInstructionRequest) { r.Block = nil }, want: core.ErrGoToolchainContract},
+		{name: "foreign function block", mutate: func(v *gotoolchain.SSAUnitView, r *gotoolchain.SSAInstructionRequest) {
 			r.Block = v.Package.Func("Other").Blocks[0]
-		}, core.ErrGoToolchainContract},
-		{"foreign program", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAInstructionRequest) { r.Function.Prog = nil }, core.ErrGoToolchainContract},
-		{"detached block", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAInstructionRequest) {
+		}, want: core.ErrGoToolchainContract},
+		{name: "foreign program", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAInstructionRequest) { r.Function.Prog = nil }, want: core.ErrGoToolchainContract},
+		{name: "detached block", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAInstructionRequest) {
 			copied := *r.Block
 			r.Block = &copied
-		}, core.ErrGoToolchainOutput},
-		{"negative block ordinal", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAInstructionRequest) { r.Block.Index = -1 }, core.ErrGoToolchainOutput},
-		{"ordinal beyond function", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAInstructionRequest) {
+		}, want: core.ErrGoToolchainOutput},
+		{name: "negative block ordinal", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAInstructionRequest) { r.Block.Index = -1 }, want: core.ErrGoToolchainOutput},
+		{name: "ordinal beyond function", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAInstructionRequest) {
 			r.Block.Index = len(r.Function.Blocks)
-		}, core.ErrGoToolchainOutput},
-		{"missing terminator", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAInstructionRequest) {
+		}, want: core.ErrGoToolchainOutput},
+		{name: "missing terminator", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAInstructionRequest) {
 			r.Block.Instrs[len(r.Block.Instrs)-1] = nil
-		}, core.ErrGoToolchainOutput},
-		{"typed nil terminator", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAInstructionRequest) {
+		}, want: core.ErrGoToolchainOutput},
+		{name: "typed nil terminator", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAInstructionRequest) {
 			r.Block.Instrs[len(r.Block.Instrs)-1] = (*ssa.Return)(nil)
-		}, core.ErrGoToolchainOutput},
-		{"foreign terminator", func(v *gotoolchain.SSAUnitView, r *gotoolchain.SSAInstructionRequest) {
+		}, want: core.ErrGoToolchainOutput},
+		{name: "foreign terminator", mutate: func(v *gotoolchain.SSAUnitView, r *gotoolchain.SSAInstructionRequest) {
 			r.Block.Instrs[len(r.Block.Instrs)-1] = v.Package.Func("Other").Blocks[0].Instrs[0]
-		}, core.ErrGoToolchainOutput},
-		{"ordinary instruction cannot end control flow", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAInstructionRequest) {
+		}, want: core.ErrGoToolchainOutput},
+		{name: "ordinary instruction cannot end control flow", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAInstructionRequest) {
 			r.Block.Instrs = r.Block.Instrs[:len(r.Block.Instrs)-1]
-		}, core.ErrGoToolchainOutput},
+		}, want: core.ErrGoToolchainOutput},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()

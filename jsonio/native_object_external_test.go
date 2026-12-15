@@ -14,16 +14,16 @@ import (
 func TestNativeIntegerObjectRetainsGoProjection(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
-		name  string
 		value map[string]any
+		name  string
 	}{
-		{"empty object is a document", map[string]any{}},
-		{"native signed maximum", map[string]any{"integer": int64(math.MaxInt64)}},
-		{"native signed minimum", map[string]any{"integer": int64(math.MinInt64)}},
-		{"above floating precision", map[string]any{"integer": int64(1<<53 + 1)}},
-		{"neutral native zero", map[string]any{"integer": int64(0)}},
-		{"nested null and empty collections", map[string]any{"array": []any{nil, false, "123", int64(-7)}, "empty": map[string]any{}}},
-		{"unicode ordering and escaping belongs to Go", map[string]any{"\U00010000": "a & b < c", "\ue000": "é\n\"\\"}},
+		{name: "empty object is a document", value: map[string]any{}},
+		{name: "native signed maximum", value: map[string]any{"integer": int64(math.MaxInt64)}},
+		{name: "native signed minimum", value: map[string]any{"integer": int64(math.MinInt64)}},
+		{name: "above floating precision", value: map[string]any{"integer": int64(1<<53 + 1)}},
+		{name: "neutral native zero", value: map[string]any{"integer": int64(0)}},
+		{name: "nested null and empty collections", value: map[string]any{"array": []any{nil, false, "123", int64(-7)}, "empty": map[string]any{}}},
+		{name: "unicode ordering and escaping belongs to Go", value: map[string]any{"\U00010000": "a & b < c", "\ue000": "é\n\"\\"}},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()

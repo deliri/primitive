@@ -26,20 +26,20 @@ func TestSSATupleElementSchemaLayerTriad(t *testing.T) {
 			t.Fatalf("schema source got=%v, want actual native extraction", element)
 		}
 		for _, row := range []struct {
-			name    string
-			in      gotoolchain.SSATupleElementObservation
 			wantErr error
+			in      gotoolchain.SSATupleElementObservation
+			name    string
 		}{
-			{"first result", gotoolchain.SSATupleElementObservation{Tuple: element.Tuple, Index: 0}, nil},
-			{"last result", gotoolchain.SSATupleElementObservation{Tuple: element.Tuple, Index: 1}, nil},
-			{"empty projection", gotoolchain.SSATupleElementObservation{}, nil},
-			{"negative ordinal", gotoolchain.SSATupleElementObservation{Tuple: element.Tuple, Index: -1}, core.ErrGoToolchainOutput},
-			{"ordinal at width", gotoolchain.SSATupleElementObservation{Tuple: element.Tuple, Index: 2}, core.ErrGoToolchainOutput},
-			{"ordinal above width", gotoolchain.SSATupleElementObservation{Tuple: element.Tuple, Index: 3}, core.ErrGoToolchainOutput},
-			{"ordinal without tuple", gotoolchain.SSATupleElementObservation{Index: 1}, core.ErrGoToolchainOutput},
-			{"typed nil tuple", gotoolchain.SSATupleElementObservation{Tuple: (*ssa.Call)(nil)}, core.ErrGoToolchainOutput},
-			{"scalar interface tuple", gotoolchain.SSATupleElementObservation{Tuple: foreignConditionalScalar{}}, core.ErrGoToolchainOutput},
-			{"nontuple type", gotoolchain.SSATupleElementObservation{Tuple: ssa.NewConst(nil, types.Typ[types.Bool])}, core.ErrGoToolchainOutput},
+			{name: "first result", in: gotoolchain.SSATupleElementObservation{Tuple: element.Tuple, Index: 0}, wantErr: nil},
+			{name: "last result", in: gotoolchain.SSATupleElementObservation{Tuple: element.Tuple, Index: 1}, wantErr: nil},
+			{name: "empty projection", in: gotoolchain.SSATupleElementObservation{}, wantErr: nil},
+			{name: "negative ordinal", in: gotoolchain.SSATupleElementObservation{Tuple: element.Tuple, Index: -1}, wantErr: core.ErrGoToolchainOutput},
+			{name: "ordinal at width", in: gotoolchain.SSATupleElementObservation{Tuple: element.Tuple, Index: 2}, wantErr: core.ErrGoToolchainOutput},
+			{name: "ordinal above width", in: gotoolchain.SSATupleElementObservation{Tuple: element.Tuple, Index: 3}, wantErr: core.ErrGoToolchainOutput},
+			{name: "ordinal without tuple", in: gotoolchain.SSATupleElementObservation{Index: 1}, wantErr: core.ErrGoToolchainOutput},
+			{name: "typed nil tuple", in: gotoolchain.SSATupleElementObservation{Tuple: (*ssa.Call)(nil)}, wantErr: core.ErrGoToolchainOutput},
+			{name: "scalar interface tuple", in: gotoolchain.SSATupleElementObservation{Tuple: foreignConditionalScalar{}}, wantErr: core.ErrGoToolchainOutput},
+			{name: "nontuple type", in: gotoolchain.SSATupleElementObservation{Tuple: ssa.NewConst(nil, types.Typ[types.Bool])}, wantErr: core.ErrGoToolchainOutput},
 		} {
 			queryErr := row.in.Validate()
 			if row.wantErr == nil && queryErr != nil || row.wantErr != nil && !errors.Is(queryErr, row.wantErr) {
@@ -47,13 +47,13 @@ func TestSSATupleElementSchemaLayerTriad(t *testing.T) {
 			}
 		}
 		for _, row := range []struct {
-			name    string
-			in      gotoolchain.SSATupleElementRequest
 			wantErr error
+			in      gotoolchain.SSATupleElementRequest
+			name    string
 		}{
-			{"actual extraction", gotoolchain.SSATupleElementRequest{Element: element}, nil},
-			{"absent extraction", gotoolchain.SSATupleElementRequest{}, core.ErrGoToolchainContract},
-			{"empty instruction", gotoolchain.SSATupleElementRequest{Element: &ssa.Extract{}}, core.ErrGoToolchainContract},
+			{name: "actual extraction", in: gotoolchain.SSATupleElementRequest{Element: element}, wantErr: nil},
+			{name: "absent extraction", in: gotoolchain.SSATupleElementRequest{}, wantErr: core.ErrGoToolchainContract},
+			{name: "empty instruction", in: gotoolchain.SSATupleElementRequest{Element: &ssa.Extract{}}, wantErr: core.ErrGoToolchainContract},
 		} {
 			queryErr := row.in.Validate()
 			if row.wantErr == nil && queryErr != nil || row.wantErr != nil && !errors.Is(queryErr, row.wantErr) {
@@ -83,12 +83,13 @@ func TestSSATupleElementPreservesAbsentAndExpiredContexts(t *testing.T) {
 		deadline, stop := context.WithDeadlineCause(ctx, time.Time{}, errors.ErrUnsupported)
 		defer stop()
 		for _, row := range []struct {
-			name                string
-			ctx                 context.Context
-			wantErr, errorCause error
+			ctx        context.Context
+			wantErr    error
+			errorCause error
+			name       string
 		}{
-			{"absent", nil, core.ErrNilContext, nil},
-			{"expired", deadline, context.DeadlineExceeded, errors.ErrUnsupported},
+			{name: "absent", ctx: nil, wantErr: core.ErrNilContext, errorCause: nil},
+			{name: "expired", ctx: deadline, wantErr: context.DeadlineExceeded, errorCause: errors.ErrUnsupported},
 		} {
 			got, queryErr := v.TupleElement(row.ctx, gotoolchain.SSATupleElementRequest{Element: element})
 			if got != (gotoolchain.SSATupleElementObservation{}) || !errors.Is(queryErr, row.wantErr) || row.errorCause != nil && !errors.Is(queryErr, row.errorCause) {

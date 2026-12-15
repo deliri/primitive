@@ -98,20 +98,20 @@ func TestSSACalleeSourcePreservesNativePosition(t *testing.T) {
 func TestSSACalleeSourceLayerTriadAndCustody(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
+		want error
 		name string
 		mode uint8
-		want error
 	}{
-		{"actual source", 0, nil}, {"opaque source", 1, nil}, {"absent request", 2, core.ErrGoToolchainContract},
-		{"typed nil request", 3, core.ErrGoToolchainContract}, {"parentless call", 4, core.ErrGoToolchainContract},
-		{"cloned call", 5, core.ErrGoToolchainContract}, {"missing unit", 6, core.ErrGoToolchainContract},
-		{"cloned function", 7, core.ErrGoToolchainOutput}, {"cloned representation", 8, core.ErrGoToolchainOutput},
-		{"missing callee", 9, core.ErrGoToolchainOutput}, {"typed nil callee", 10, core.ErrGoToolchainOutput},
-		{"wrong callee type", 11, core.ErrGoToolchainOutput}, {"missing argument", 12, core.ErrGoToolchainOutput},
-		{"nil argument", 13, core.ErrGoToolchainOutput}, {"foreign argument", 14, core.ErrGoToolchainOutput},
-		{"invalid block ordinal", 15, core.ErrGoToolchainOutput}, {"native cancellation", 16, io.ErrClosedPipe},
-		{"missing capture", 17, core.ErrGoToolchainOutput}, {"foreign capture", 18, core.ErrGoToolchainOutput},
-		{"cloned closure", 19, core.ErrGoToolchainOutput}, {"foreign lexical target", 20, core.ErrGoToolchainOutput},
+		{name: "actual source", mode: 0, want: nil}, {name: "opaque source", mode: 1, want: nil}, {name: "absent request", mode: 2, want: core.ErrGoToolchainContract},
+		{name: "typed nil request", mode: 3, want: core.ErrGoToolchainContract}, {name: "parentless call", mode: 4, want: core.ErrGoToolchainContract},
+		{name: "cloned call", mode: 5, want: core.ErrGoToolchainContract}, {name: "missing unit", mode: 6, want: core.ErrGoToolchainContract},
+		{name: "cloned function", mode: 7, want: core.ErrGoToolchainOutput}, {name: "cloned representation", mode: 8, want: core.ErrGoToolchainOutput},
+		{name: "missing callee", mode: 9, want: core.ErrGoToolchainOutput}, {name: "typed nil callee", mode: 10, want: core.ErrGoToolchainOutput},
+		{name: "wrong callee type", mode: 11, want: core.ErrGoToolchainOutput}, {name: "missing argument", mode: 12, want: core.ErrGoToolchainOutput},
+		{name: "nil argument", mode: 13, want: core.ErrGoToolchainOutput}, {name: "foreign argument", mode: 14, want: core.ErrGoToolchainOutput},
+		{name: "invalid block ordinal", mode: 15, want: core.ErrGoToolchainOutput}, {name: "native cancellation", mode: 16, want: io.ErrClosedPipe},
+		{name: "missing capture", mode: 17, want: core.ErrGoToolchainOutput}, {name: "foreign capture", mode: 18, want: core.ErrGoToolchainOutput},
+		{name: "cloned closure", mode: 19, want: core.ErrGoToolchainOutput}, {name: "foreign lexical target", mode: 20, want: core.ErrGoToolchainOutput},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()

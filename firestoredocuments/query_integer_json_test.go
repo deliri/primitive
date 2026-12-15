@@ -82,13 +82,13 @@ func TestQueryIntegerJSONEmulatorReadsJSONShapedRowsInOrder(t *testing.T) {
 func TestQueryIntegerJSONEmulatorRefusesRowsThePointReadRefuses(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
-		name string
-		data map[string]any
 		want error
+		data map[string]any
+		name string
 	}{
-		{"native double revision refuses before projection", map[string]any{"owner": "target", "revision": float64(7), "nested": map[string]any{"index": int64(0)}}, core.ErrFirestoreDocumentsOperation},
-		{"unknown member is not discarded", map[string]any{"owner": "target", "revision": int64(7), "nested": map[string]any{"index": int64(0)}, "extra": "member"}, core.ErrFirestoreDocumentsOperation},
-		{"owner-invalid record never reaches the visitor", map[string]any{"owner": "target", "revision": int64(0), "nested": map[string]any{"index": int64(0)}}, core.ErrFirestoreDocumentsContract},
+		{name: "native double revision refuses before projection", data: map[string]any{"owner": "target", "revision": float64(7), "nested": map[string]any{"index": int64(0)}}, want: core.ErrFirestoreDocumentsOperation},
+		{name: "unknown member is not discarded", data: map[string]any{"owner": "target", "revision": int64(7), "nested": map[string]any{"index": int64(0)}, "extra": "member"}, want: core.ErrFirestoreDocumentsOperation},
+		{name: "owner-invalid record never reaches the visitor", data: map[string]any{"owner": "target", "revision": int64(0), "nested": map[string]any{"index": int64(0)}}, want: core.ErrFirestoreDocumentsContract},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()

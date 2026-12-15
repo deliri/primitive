@@ -103,11 +103,12 @@ func TestSocketUniqueQuerySelectedScalar(t *testing.T) {
 func TestSocketUniqueCookieSelectedScalar(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
-		name             string
-		lines            []string
-		limit            uint64
-		want             string
-		present, refused bool
+		name    string
+		want    string
+		lines   []string
+		limit   uint64
+		present bool
+		refused bool
 	}{
 		{name: "absent cookie headers are neutral", limit: 8},
 		{name: "unrelated cookie remains neutral", lines: []string{"other=a"}, limit: 8},

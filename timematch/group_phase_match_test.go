@@ -236,32 +236,32 @@ func phaseMask(mask uint8) [][2]int64 {
 func TestGroupPhaseHostileContracts(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
-		name   string
 		change func(*GroupMatchRequest)
+		name   string
 	}{
-		{"both signed offset arms", func(r *GroupMatchRequest) {
+		{name: "both signed offset arms", change: func(r *GroupMatchRequest) {
 			r.PhaseConstraints[0].Offset = groupDuration(t, 1)
 			r.PhaseConstraints[0].OffsetBefore = groupDuration(t, 1)
 		}},
-		{"duplicate ordinal", func(r *GroupMatchRequest) { r.PhaseConstraints[1].Ordinal = 0 }},
-		{"window mismatch", func(r *GroupMatchRequest) {
+		{name: "duplicate ordinal", change: func(r *GroupMatchRequest) { r.PhaseConstraints[1].Ordinal = 0 }},
+		{name: "window mismatch", change: func(r *GroupMatchRequest) {
 			r.PhaseConstraints[0].Availability.Window.End = temporal.InstantFromNanoseconds(7)
 		}},
-		{"zero duration", func(r *GroupMatchRequest) { r.PhaseConstraints[0].Duration = temporal.Duration{} }},
-		{"before add overflow", func(r *GroupMatchRequest) { r.PhaseConstraints[0].Before = groupDuration(t, math.MaxInt64) }},
-		{"after add overflow", func(r *GroupMatchRequest) { r.PhaseConstraints[0].After = groupDuration(t, math.MaxInt64) }},
-		{"invalid state", func(r *GroupMatchRequest) {
+		{name: "zero duration", change: func(r *GroupMatchRequest) { r.PhaseConstraints[0].Duration = temporal.Duration{} }},
+		{name: "before add overflow", change: func(r *GroupMatchRequest) { r.PhaseConstraints[0].Before = groupDuration(t, math.MaxInt64) }},
+		{name: "after add overflow", change: func(r *GroupMatchRequest) { r.PhaseConstraints[0].After = groupDuration(t, math.MaxInt64) }},
+		{name: "invalid state", change: func(r *GroupMatchRequest) {
 			r.PhaseConstraints[0].Availability.Calendars[0].State = AvailabilityInvalid
 		}},
-		{"unknown with busy", func(r *GroupMatchRequest) {
+		{name: "unknown with busy", change: func(r *GroupMatchRequest) {
 			c := &r.PhaseConstraints[0].Availability.Calendars[0]
 			c.State = AvailabilityUnknown
 			c.Busy = []temporal.IntervalBounds{{Start: temporal.InstantFromNanoseconds(0), End: temporal.InstantFromNanoseconds(1)}}
 		}},
-		{"busy outside window", func(r *GroupMatchRequest) {
+		{name: "busy outside window", change: func(r *GroupMatchRequest) {
 			r.PhaseConstraints[0].Availability.Calendars[0].Busy = []temporal.IntervalBounds{{Start: temporal.InstantFromNanoseconds(-1), End: temporal.InstantFromNanoseconds(1)}}
 		}},
-		{"missing knowledge", func(r *GroupMatchRequest) { r.PhaseConstraints[0].Availability.Calendars = nil }},
+		{name: "missing knowledge", change: func(r *GroupMatchRequest) { r.PhaseConstraints[0].Availability.Calendars = nil }},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {

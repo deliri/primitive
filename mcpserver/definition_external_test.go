@@ -56,9 +56,9 @@ func TestNewServerAdmitsOnlyCompleteDefinitions(t *testing.T) {
 	longestTool := strings.Repeat("t", 128)
 	longestProperty := strings.Repeat("p", 64)
 	cases := []struct {
-		name    string
-		change  func(*mcpserver.Definition)
 		wantErr error
+		change  func(*mcpserver.Definition)
+		name    string
 	}{
 		{name: "smallest definition is admitted", change: func(*mcpserver.Definition) {}},
 		{name: "no tools is admitted as an empty list", change: func(d *mcpserver.Definition) { d.Tools = nil }},
@@ -143,10 +143,10 @@ func TestToolHintsStateEveryEffect(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
 		name       string
+		want       string
 		effect     mcpserver.Effect
 		repeatable bool
 		openWorld  bool
-		want       string
 	}{
 		{name: "read", effect: mcpserver.EffectRead, want: `{"readOnlyHint":true,"destructiveHint":false,"idempotentHint":true,"openWorldHint":false}`},
 		{name: "read is repeatable whether declared or not", effect: mcpserver.EffectRead, repeatable: true, want: `{"readOnlyHint":true,"destructiveHint":false,"idempotentHint":true,"openWorldHint":false}`},
@@ -184,8 +184,8 @@ func TestDiscoveryPublishesFreshnessInMilliseconds(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
 		name        string
-		nanoseconds int64
 		want        string
+		nanoseconds int64
 	}{
 		{name: "zero asks clients to fetch every time", nanoseconds: 0, want: `"ttlMs":0,`},
 		{name: "below one millisecond rounds down to zero", nanoseconds: 999_999, want: `"ttlMs":0,`},
@@ -224,9 +224,9 @@ func TestToolResultsAdmitOnlyReadableContent(t *testing.T) {
 		t.Fatalf("Structured(object) error = %v, want nil", structuredErr)
 	}
 	cases := []struct {
+		wantErr error
 		name    string
 		in      mcpserver.ToolResult
-		wantErr error
 	}{
 		{name: "text is admitted", in: mcpserver.Text("Two bookings.")},
 		{name: "failure is admitted", in: mcpserver.Failure("No booking has that reference.")},
@@ -329,9 +329,9 @@ func TestReplyValidateBindsBodyAndFaultToTheOutcome(t *testing.T) {
 	t.Parallel()
 	body := []byte(`{"jsonrpc":"2.0","id":1,"result":{}}`)
 	cases := []struct {
-		name    string
 		in      mcpserver.Reply
 		wantErr error
+		name    string
 	}{
 		{name: "result with a body is valid", in: mcpserver.Reply{Status: mcpserver.StatusOK, Body: body, Outcome: mcpserver.OutcomeDescribed}},
 		{name: "accepted notification without a body is valid", in: mcpserver.Reply{Status: mcpserver.StatusAccepted, Outcome: mcpserver.OutcomeAccepted}},

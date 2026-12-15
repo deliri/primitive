@@ -105,9 +105,9 @@ func TestPageIngressRetainsProviderFactsAndCallerBounds(t *testing.T) {
 	base := encodedFixture(t, fixturePage())
 	limits := fixtureLimits(t)
 	cases := []struct {
-		name         string
 		mutate       func([]byte) []byte
 		changeLimits func(*PageLimits)
+		name         string
 		wantErr      bool
 	}{
 		{name: "canonical provider facts"},

@@ -82,12 +82,12 @@ func TestProjectionCursorStreamsArrayAndRetainsNativeRefusals(t *testing.T) {
 func TestWriteProjectionNativeFormattingAndWriteIdentity(t *testing.T) {
 	t.Parallel()
 	for _, test := range []struct {
-		layout jsonio.Layout
 		want   string
+		layout jsonio.Layout
 	}{
-		{jsonio.LayoutCompact, `{"z":1,"a":"x"}`},
-		{jsonio.LayoutTwoSpaces, "{\n  \"z\": 1,\n  \"a\": \"x\"\n}"},
-		{jsonio.LayoutTabs, "{\n\t\"z\": 1,\n\t\"a\": \"x\"\n}"},
+		{layout: jsonio.LayoutCompact, want: `{"z":1,"a":"x"}`},
+		{layout: jsonio.LayoutTwoSpaces, want: "{\n  \"z\": 1,\n  \"a\": \"x\"\n}"},
+		{layout: jsonio.LayoutTabs, want: "{\n\t\"z\": 1,\n\t\"a\": \"x\"\n}"},
 	} {
 		var output bytes.Buffer
 		if err := jsonio.WriteProjection(t.Context(), &output, canonicalProjection{Z: 1, A: "x"}, jsonio.OwnedCodecPolicy{}, test.layout); err != nil || output.String() != test.want {

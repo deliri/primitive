@@ -24,16 +24,16 @@ func TestSSAFieldReadSchemaLayerTriad(t *testing.T) {
 			t.Fatalf("schema source got=%+v,%v, want native field/base,nil", actual, queryErr)
 		}
 		for _, row := range []struct {
-			name    string
 			value   gotoolchain.SSAFieldReadObservation
 			wantErr error
+			name    string
 		}{
-			{"neutral absent pair", gotoolchain.SSAFieldReadObservation{}, nil},
-			{"base without field", gotoolchain.SSAFieldReadObservation{Base: actual.Base}, core.ErrGoToolchainOutput},
-			{"field without base", gotoolchain.SSAFieldReadObservation{Field: actual.Field}, core.ErrGoToolchainOutput},
-			{"actual field pair", actual, nil},
-			{"typed nil base", gotoolchain.SSAFieldReadObservation{Base: (*ssa.Parameter)(nil), Field: actual.Field}, core.ErrGoToolchainOutput},
-			{"local variable cannot be a field", gotoolchain.SSAFieldReadObservation{Base: actual.Base, Field: types.NewVar(token.NoPos, nil, "local", types.Typ[types.Int])}, core.ErrGoToolchainOutput},
+			{name: "neutral absent pair", value: gotoolchain.SSAFieldReadObservation{}, wantErr: nil},
+			{name: "base without field", value: gotoolchain.SSAFieldReadObservation{Base: actual.Base}, wantErr: core.ErrGoToolchainOutput},
+			{name: "field without base", value: gotoolchain.SSAFieldReadObservation{Field: actual.Field}, wantErr: core.ErrGoToolchainOutput},
+			{name: "actual field pair", value: actual, wantErr: nil},
+			{name: "typed nil base", value: gotoolchain.SSAFieldReadObservation{Base: (*ssa.Parameter)(nil), Field: actual.Field}, wantErr: core.ErrGoToolchainOutput},
+			{name: "local variable cannot be a field", value: gotoolchain.SSAFieldReadObservation{Base: actual.Base, Field: types.NewVar(token.NoPos, nil, "local", types.Typ[types.Int])}, wantErr: core.ErrGoToolchainOutput},
 		} {
 			gotErr := row.value.Validate()
 			if !errors.Is(gotErr, row.wantErr) {
@@ -41,13 +41,13 @@ func TestSSAFieldReadSchemaLayerTriad(t *testing.T) {
 			}
 		}
 		for _, row := range []struct {
-			name    string
-			request gotoolchain.SSAFieldReadRequest
 			wantErr error
+			request gotoolchain.SSAFieldReadRequest
+			name    string
 		}{
-			{"absent read", gotoolchain.SSAFieldReadRequest{}, core.ErrGoToolchainContract},
-			{"parentless read", gotoolchain.SSAFieldReadRequest{Read: &ssa.UnOp{}}, core.ErrGoToolchainContract},
-			{"actual read", gotoolchain.SSAFieldReadRequest{Read: read}, nil},
+			{name: "absent read", request: gotoolchain.SSAFieldReadRequest{}, wantErr: core.ErrGoToolchainContract},
+			{name: "parentless read", request: gotoolchain.SSAFieldReadRequest{Read: &ssa.UnOp{}}, wantErr: core.ErrGoToolchainContract},
+			{name: "actual read", request: gotoolchain.SSAFieldReadRequest{Read: read}, wantErr: nil},
 		} {
 			if gotErr := row.request.Validate(); !errors.Is(gotErr, row.wantErr) {
 				t.Fatalf("%s request got=%v, want %v", row.name, gotErr, row.wantErr)
@@ -90,11 +90,12 @@ func TestSSAFieldReadCancellationAtEveryObservation(t *testing.T) {
 		deadline, stop := context.WithDeadlineCause(ctx, time.Time{}, io.ErrClosedPipe)
 		defer stop()
 		for _, row := range []struct {
-			name               string
-			ctx                context.Context
-			wantErr, wantCause error
+			ctx       context.Context
+			wantErr   error
+			wantCause error
+			name      string
 		}{
-			{"nil", nil, core.ErrNilContext, nil}, {"expired", deadline, context.DeadlineExceeded, io.ErrClosedPipe},
+			{name: "nil", ctx: nil, wantErr: core.ErrNilContext, wantCause: nil}, {name: "expired", ctx: deadline, wantErr: context.DeadlineExceeded, wantCause: io.ErrClosedPipe},
 		} {
 			got, queryErr := view.FieldRead(row.ctx, request)
 			if got != (gotoolchain.SSAFieldReadObservation{}) || !errors.Is(queryErr, row.wantErr) || row.wantCause != nil && !errors.Is(queryErr, row.wantCause) {

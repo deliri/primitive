@@ -55,33 +55,33 @@ func TestSSAInstructionsLendOnlySelectedNativeBlock(t *testing.T) {
 func TestSSAInstructionsRefuseMalformedBlockSelection(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
-		name   string
-		mutate func(*gotoolchain.SSAUnitView, *gotoolchain.SSAInstructionRequest)
 		want   error
+		mutate func(*gotoolchain.SSAUnitView, *gotoolchain.SSAInstructionRequest)
+		name   string
 	}{
-		{"absent block", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAInstructionRequest) { r.Block = nil }, core.ErrGoToolchainContract},
-		{"function extent with block", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAInstructionRequest) {
+		{name: "absent block", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAInstructionRequest) { r.Block = nil }, want: core.ErrGoToolchainContract},
+		{name: "function extent with block", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAInstructionRequest) {
 			r.Extent = gotoolchain.SSAInstructionExtentFunction
-		}, core.ErrGoToolchainContract},
-		{"lexical extent with block", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAInstructionRequest) {
+		}, want: core.ErrGoToolchainContract},
+		{name: "lexical extent with block", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAInstructionRequest) {
 			r.Extent = gotoolchain.SSAInstructionExtentLexical
-		}, core.ErrGoToolchainContract},
-		{"foreign function block", func(v *gotoolchain.SSAUnitView, r *gotoolchain.SSAInstructionRequest) {
+		}, want: core.ErrGoToolchainContract},
+		{name: "foreign function block", mutate: func(v *gotoolchain.SSAUnitView, r *gotoolchain.SSAInstructionRequest) {
 			r.Block = v.Package.Func("Other").Blocks[0]
-		}, core.ErrGoToolchainContract},
-		{"detached block", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAInstructionRequest) {
+		}, want: core.ErrGoToolchainContract},
+		{name: "detached block", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAInstructionRequest) {
 			copied := *r.Block
 			r.Block = &copied
-		}, core.ErrGoToolchainOutput},
-		{"malformed ordinal", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAInstructionRequest) { r.Block.Index += 99 }, core.ErrGoToolchainOutput},
-		{"nil instruction", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAInstructionRequest) { r.Block.Instrs[0] = nil }, core.ErrGoToolchainOutput},
-		{"typed nil instruction", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAInstructionRequest) {
+		}, want: core.ErrGoToolchainOutput},
+		{name: "malformed ordinal", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAInstructionRequest) { r.Block.Index += 99 }, want: core.ErrGoToolchainOutput},
+		{name: "nil instruction", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAInstructionRequest) { r.Block.Instrs[0] = nil }, want: core.ErrGoToolchainOutput},
+		{name: "typed nil instruction", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAInstructionRequest) {
 			r.Block.Instrs[0] = (*ssa.Call)(nil)
-		}, core.ErrGoToolchainOutput},
-		{"foreign instruction", func(v *gotoolchain.SSAUnitView, r *gotoolchain.SSAInstructionRequest) {
+		}, want: core.ErrGoToolchainOutput},
+		{name: "foreign instruction", mutate: func(v *gotoolchain.SSAUnitView, r *gotoolchain.SSAInstructionRequest) {
 			r.Block.Instrs[0] = v.Package.Func("Other").Blocks[0].Instrs[0]
-		}, core.ErrGoToolchainOutput},
-		{"absent native loan", func(v *gotoolchain.SSAUnitView, _ *gotoolchain.SSAInstructionRequest) { *v = gotoolchain.SSAUnitView{} }, core.ErrGoToolchainContract},
+		}, want: core.ErrGoToolchainOutput},
+		{name: "absent native loan", mutate: func(v *gotoolchain.SSAUnitView, _ *gotoolchain.SSAInstructionRequest) { *v = gotoolchain.SSAUnitView{} }, want: core.ErrGoToolchainContract},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()

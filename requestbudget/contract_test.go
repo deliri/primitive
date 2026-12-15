@@ -19,28 +19,28 @@ import (
 func TestContractBoundaryLayerTriad(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
-		name    string
-		change  func(*Request)
 		wantErr error
+		change  func(*Request)
+		name    string
 	}{
-		{"exact start is inside", func(r *Request) { r.Observed = r.Reservation.Window.Start }, nil},
-		{"last nanosecond is inside", func(r *Request) { r.Observed = temporal.InstantFromNanoseconds(9) }, nil},
-		{"unset identity refuses", func(r *Request) { r.Reservation.Key = Key{} }, core.ErrRequestBudgetContract},
-		{"unset start refuses", func(r *Request) { r.Reservation.Window.Start = temporal.Instant{} }, core.ErrRequestBudgetContract},
-		{"unset end refuses", func(r *Request) { r.Reservation.Window.End = temporal.Instant{} }, core.ErrRequestBudgetContract},
-		{"equal interval bounds refuse", func(r *Request) { r.Reservation.Window.End = r.Reservation.Window.Start }, core.ErrRequestBudgetContract},
-		{"reversed interval bounds refuse", func(r *Request) { r.Reservation.Window.End = temporal.InstantFromNanoseconds(-1) }, core.ErrRequestBudgetContract},
-		{"unset observation refuses", func(r *Request) { r.Observed = temporal.Instant{} }, core.ErrRequestBudgetContract},
-		{"zero batch refuses", func(r *Request) { r.Reservation.Batch = 0 }, core.ErrRequestBudgetContract},
-		{"maximum batch is representable", func(r *Request) { r.Reservation.Batch = math.MaxUint16 }, nil},
-		{"minimum signed instant stays valid", func(r *Request) {
+		{name: "exact start is inside", change: func(r *Request) { r.Observed = r.Reservation.Window.Start }, wantErr: nil},
+		{name: "last nanosecond is inside", change: func(r *Request) { r.Observed = temporal.InstantFromNanoseconds(9) }, wantErr: nil},
+		{name: "unset identity refuses", change: func(r *Request) { r.Reservation.Key = Key{} }, wantErr: core.ErrRequestBudgetContract},
+		{name: "unset start refuses", change: func(r *Request) { r.Reservation.Window.Start = temporal.Instant{} }, wantErr: core.ErrRequestBudgetContract},
+		{name: "unset end refuses", change: func(r *Request) { r.Reservation.Window.End = temporal.Instant{} }, wantErr: core.ErrRequestBudgetContract},
+		{name: "equal interval bounds refuse", change: func(r *Request) { r.Reservation.Window.End = r.Reservation.Window.Start }, wantErr: core.ErrRequestBudgetContract},
+		{name: "reversed interval bounds refuse", change: func(r *Request) { r.Reservation.Window.End = temporal.InstantFromNanoseconds(-1) }, wantErr: core.ErrRequestBudgetContract},
+		{name: "unset observation refuses", change: func(r *Request) { r.Observed = temporal.Instant{} }, wantErr: core.ErrRequestBudgetContract},
+		{name: "zero batch refuses", change: func(r *Request) { r.Reservation.Batch = 0 }, wantErr: core.ErrRequestBudgetContract},
+		{name: "maximum batch is representable", change: func(r *Request) { r.Reservation.Batch = math.MaxUint16 }, wantErr: nil},
+		{name: "minimum signed instant stays valid", change: func(r *Request) {
 			r.Reservation.Window.Start = temporal.InstantFromNanoseconds(math.MinInt64)
 			r.Observed = r.Reservation.Window.Start
-		}, nil},
-		{"maximum signed end stays valid", func(r *Request) {
+		}, wantErr: nil},
+		{name: "maximum signed end stays valid", change: func(r *Request) {
 			r.Reservation.Window.End = temporal.InstantFromNanoseconds(math.MaxInt64)
 			r.Observed = temporal.InstantFromNanoseconds(math.MaxInt64 - 1)
-		}, nil},
+		}, wantErr: nil},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {

@@ -69,17 +69,25 @@ func TestBrowserPeopleProfileNativeLayerTriad(t *testing.T) {
 	all := BrowserProfileRequest{Name: true, PhoneNumber: true, Birthday: true}
 	available, missing, partial, invalid, denied, unavailable := core.OAuthProfileAvailable, core.OAuthProfileMissing, core.OAuthProfilePartial, core.OAuthProfileInvalid, core.OAuthProfileDenied, core.OAuthProfileUnavailable
 	rows := []struct {
-		name                                 string
-		mutate                               func(*people.Person)
-		request                              BrowserProfileRequest
-		scope                                *string
-		status                               int
-		raw                                  string
-		wantName, wantPhone, wantBirthday    core.OAuthProfileOutcome
-		wantMask, full, given, family, phone string
-		year                                 int32
-		month, day                           uint8
-		verified, refusal                    bool
+		mutate       func(*people.Person)
+		scope        *string
+		wantMask     string
+		phone        string
+		name         string
+		raw          string
+		family       string
+		given        string
+		full         string
+		status       int
+		year         int32
+		request      BrowserProfileRequest
+		wantBirthday core.OAuthProfileOutcome
+		wantPhone    core.OAuthProfileOutcome
+		wantName     core.OAuthProfileOutcome
+		month        uint8
+		day          uint8
+		verified     bool
+		refusal      bool
 	}{
 		{name: "positive all selected verified observations", request: all, wantMask: "names,phoneNumbers,birthdays", wantName: available, wantPhone: available, wantBirthday: available, full: "Ada Lovelace", given: "Ada", family: "Lovelace", phone: "+14165550123", year: 2000, month: 2, day: 29, verified: true},
 		{name: "neutral no selection performs no HTTP", mutate: nil},

@@ -16,59 +16,59 @@ import (
 func TestSSAArgumentInvocationRootLayerTriadAndRefusals(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
-		name   string
-		mutate func(*gotoolchain.SSAUnitView, *gotoolchain.SSAArgumentInvocationsRequest)
 		want   error
+		mutate func(*gotoolchain.SSAUnitView, *gotoolchain.SSAArgumentInvocationsRequest)
+		name   string
 	}{
-		{"missing function", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAArgumentInvocationsRequest) { r.Function = nil }, core.ErrGoToolchainContract},
-		{"missing argument", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAArgumentInvocationsRequest) { r.Argument = nil }, core.ErrGoToolchainContract},
-		{"typed nil argument", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAArgumentInvocationsRequest) {
+		{name: "missing function", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAArgumentInvocationsRequest) { r.Function = nil }, want: core.ErrGoToolchainContract},
+		{name: "missing argument", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAArgumentInvocationsRequest) { r.Argument = nil }, want: core.ErrGoToolchainContract},
+		{name: "typed nil argument", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAArgumentInvocationsRequest) {
 			r.Argument = (*ssa.Parameter)(nil)
-		}, core.ErrGoToolchainContract},
-		{"copied argument", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAArgumentInvocationsRequest) {
+		}, want: core.ErrGoToolchainContract},
+		{name: "copied argument", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAArgumentInvocationsRequest) {
 			copied := *r.Function.Params[0]
 			r.Argument = &copied
-		}, core.ErrGoToolchainContract},
-		{"foreign argument", func(v *gotoolchain.SSAUnitView, r *gotoolchain.SSAArgumentInvocationsRequest) {
+		}, want: core.ErrGoToolchainContract},
+		{name: "foreign argument", mutate: func(v *gotoolchain.SSAUnitView, r *gotoolchain.SSAArgumentInvocationsRequest) {
 			r.Argument = v.Package.Func("Foreign").Params[0]
-		}, core.ErrGoToolchainContract},
-		{"missing program", func(v *gotoolchain.SSAUnitView, _ *gotoolchain.SSAArgumentInvocationsRequest) { v.Program = nil }, core.ErrGoToolchainContract},
-		{"missing package", func(v *gotoolchain.SSAUnitView, _ *gotoolchain.SSAArgumentInvocationsRequest) { v.Package = nil }, core.ErrGoToolchainContract},
-		{"missing source", func(v *gotoolchain.SSAUnitView, _ *gotoolchain.SSAArgumentInvocationsRequest) { v.Source = nil }, core.ErrGoToolchainContract},
-		{"detached function program", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAArgumentInvocationsRequest) { r.Function.Prog = nil }, core.ErrGoToolchainContract},
-		{"detached function package", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAArgumentInvocationsRequest) { r.Function.Pkg = nil }, core.ErrGoToolchainContract},
-		{"missing signature", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAArgumentInvocationsRequest) {
+		}, want: core.ErrGoToolchainContract},
+		{name: "missing program", mutate: func(v *gotoolchain.SSAUnitView, _ *gotoolchain.SSAArgumentInvocationsRequest) { v.Program = nil }, want: core.ErrGoToolchainContract},
+		{name: "missing package", mutate: func(v *gotoolchain.SSAUnitView, _ *gotoolchain.SSAArgumentInvocationsRequest) { v.Package = nil }, want: core.ErrGoToolchainContract},
+		{name: "missing source", mutate: func(v *gotoolchain.SSAUnitView, _ *gotoolchain.SSAArgumentInvocationsRequest) { v.Source = nil }, want: core.ErrGoToolchainContract},
+		{name: "detached function program", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAArgumentInvocationsRequest) { r.Function.Prog = nil }, want: core.ErrGoToolchainContract},
+		{name: "detached function package", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAArgumentInvocationsRequest) { r.Function.Pkg = nil }, want: core.ErrGoToolchainContract},
+		{name: "missing signature", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAArgumentInvocationsRequest) {
 			r.Function.Signature = nil
-		}, core.ErrGoToolchainOutput},
-		{"missing entry block", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAArgumentInvocationsRequest) {
+		}, want: core.ErrGoToolchainOutput},
+		{name: "missing entry block", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAArgumentInvocationsRequest) {
 			r.Function.Blocks[0] = nil
-		}, core.ErrGoToolchainOutput},
-		{"wrong entry ordinal", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAArgumentInvocationsRequest) {
+		}, want: core.ErrGoToolchainOutput},
+		{name: "wrong entry ordinal", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAArgumentInvocationsRequest) {
 			r.Function.Blocks[0].Index = 9
-		}, core.ErrGoToolchainOutput},
-		{"foreign entry block", func(v *gotoolchain.SSAUnitView, r *gotoolchain.SSAArgumentInvocationsRequest) {
+		}, want: core.ErrGoToolchainOutput},
+		{name: "foreign entry block", mutate: func(v *gotoolchain.SSAUnitView, r *gotoolchain.SSAArgumentInvocationsRequest) {
 			r.Function.Blocks[0] = v.Package.Func("Foreign").Blocks[0]
-		}, core.ErrGoToolchainOutput},
-		{"slot without callback", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAArgumentInvocationsRequest) {
+		}, want: core.ErrGoToolchainOutput},
+		{name: "slot without callback", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAArgumentInvocationsRequest) {
 			r.CallbackParameter = 1
-		}, core.ErrGoToolchainContract},
-		{"callback slot outside signature", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAArgumentInvocationsRequest) {
+		}, want: core.ErrGoToolchainContract},
+		{name: "callback slot outside signature", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAArgumentInvocationsRequest) {
 			selection, _ := types.LookupSelection(r.Argument.Type(), false, nil, "Run")
 			r.CallbackMethod = selection.Obj().(*types.Func)
 			r.CallbackParameter = 1
-		}, core.ErrGoToolchainContract},
-		{"callback without function argument", func(v *gotoolchain.SSAUnitView, r *gotoolchain.SSAArgumentInvocationsRequest) {
+		}, want: core.ErrGoToolchainContract},
+		{name: "callback without function argument", mutate: func(v *gotoolchain.SSAUnitView, r *gotoolchain.SSAArgumentInvocationsRequest) {
 			r.CallbackMethod = v.Package.Func("helper").Object().(*types.Func)
-		}, core.ErrGoToolchainContract},
-		{"callback without arguments", func(v *gotoolchain.SSAUnitView, r *gotoolchain.SSAArgumentInvocationsRequest) {
+		}, want: core.ErrGoToolchainContract},
+		{name: "callback without arguments", mutate: func(v *gotoolchain.SSAUnitView, r *gotoolchain.SSAArgumentInvocationsRequest) {
 			r.CallbackMethod = v.Package.Func("NoArgs").Object().(*types.Func)
-		}, core.ErrGoToolchainContract},
-		{"foreign callback object", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAArgumentInvocationsRequest) {
+		}, want: core.ErrGoToolchainContract},
+		{name: "foreign callback object", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAArgumentInvocationsRequest) {
 			selection, _ := types.LookupSelection(r.Argument.Type(), false, nil, "Run")
 			native := selection.Obj().(*types.Func)
 			r.CallbackMethod = types.NewFunc(token.NoPos, types.NewPackage("foreign", "foreign"), "Run", native.Signature())
-		}, core.ErrGoToolchainContract},
-		{"canceled root", func(_ *gotoolchain.SSAUnitView, _ *gotoolchain.SSAArgumentInvocationsRequest) {}, io.ErrClosedPipe},
+		}, want: core.ErrGoToolchainContract},
+		{name: "canceled root", mutate: func(_ *gotoolchain.SSAUnitView, _ *gotoolchain.SSAArgumentInvocationsRequest) {}, want: io.ErrClosedPipe},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()

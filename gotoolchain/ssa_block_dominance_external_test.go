@@ -58,48 +58,48 @@ func TestSSABlockDominanceConservesEveryDiamondRelation(t *testing.T) {
 func TestSSABlockDominanceRefusesUnownedLoans(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
-		name   string
-		mutate func(*gotoolchain.SSAUnitView, *gotoolchain.SSABlockDominanceRequest)
 		want   error
+		mutate func(*gotoolchain.SSAUnitView, *gotoolchain.SSABlockDominanceRequest)
+		name   string
 	}{
-		{"absent unit", func(v *gotoolchain.SSAUnitView, _ *gotoolchain.SSABlockDominanceRequest) {
+		{name: "absent unit", mutate: func(v *gotoolchain.SSAUnitView, _ *gotoolchain.SSABlockDominanceRequest) {
 			*v = gotoolchain.SSAUnitView{}
-		}, core.ErrGoToolchainContract},
-		{"absent dominator", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockDominanceRequest) { r.Dominator = nil }, core.ErrGoToolchainContract},
-		{"absent block", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockDominanceRequest) { r.Block = nil }, core.ErrGoToolchainContract},
-		{"parentless dominator", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockDominanceRequest) {
+		}, want: core.ErrGoToolchainContract},
+		{name: "absent dominator", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockDominanceRequest) { r.Dominator = nil }, want: core.ErrGoToolchainContract},
+		{name: "absent block", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockDominanceRequest) { r.Block = nil }, want: core.ErrGoToolchainContract},
+		{name: "parentless dominator", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockDominanceRequest) {
 			r.Dominator = &ssa.BasicBlock{}
-		}, core.ErrGoToolchainContract},
-		{"parentless block", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockDominanceRequest) { r.Block = &ssa.BasicBlock{} }, core.ErrGoToolchainContract},
-		{"different native function", func(v *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockDominanceRequest) {
+		}, want: core.ErrGoToolchainContract},
+		{name: "parentless block", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockDominanceRequest) { r.Block = &ssa.BasicBlock{} }, want: core.ErrGoToolchainContract},
+		{name: "different native function", mutate: func(v *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockDominanceRequest) {
 			r.Dominator = v.Package.Func("Other").Blocks[0]
-		}, core.ErrGoToolchainContract},
-		{"foreign program", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockDominanceRequest) { r.Block.Parent().Prog = nil }, core.ErrGoToolchainContract},
-		{"foreign package", func(v *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockDominanceRequest) {
+		}, want: core.ErrGoToolchainContract},
+		{name: "foreign program", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockDominanceRequest) { r.Block.Parent().Prog = nil }, want: core.ErrGoToolchainContract},
+		{name: "foreign package", mutate: func(v *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockDominanceRequest) {
 			r.Block.Parent().Pkg = &ssa.Package{Prog: v.Program, Pkg: v.Source.Types}
-		}, core.ErrGoToolchainContract},
-		{"detached dominator", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockDominanceRequest) {
+		}, want: core.ErrGoToolchainContract},
+		{name: "detached dominator", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockDominanceRequest) {
 			copied := *r.Dominator
 			r.Dominator = &copied
-		}, core.ErrGoToolchainOutput},
-		{"detached block", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockDominanceRequest) {
+		}, want: core.ErrGoToolchainOutput},
+		{name: "detached block", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockDominanceRequest) {
 			copied := *r.Block
 			r.Block = &copied
-		}, core.ErrGoToolchainOutput},
-		{"negative dominator ordinal", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockDominanceRequest) { r.Dominator.Index = -1 }, core.ErrGoToolchainOutput},
-		{"negative block ordinal", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockDominanceRequest) { r.Block.Index = -1 }, core.ErrGoToolchainOutput},
-		{"dominator ordinal at extent", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockDominanceRequest) {
+		}, want: core.ErrGoToolchainOutput},
+		{name: "negative dominator ordinal", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockDominanceRequest) { r.Dominator.Index = -1 }, want: core.ErrGoToolchainOutput},
+		{name: "negative block ordinal", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockDominanceRequest) { r.Block.Index = -1 }, want: core.ErrGoToolchainOutput},
+		{name: "dominator ordinal at extent", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockDominanceRequest) {
 			r.Dominator.Index = len(r.Dominator.Parent().Blocks)
-		}, core.ErrGoToolchainOutput},
-		{"block ordinal at extent", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockDominanceRequest) {
+		}, want: core.ErrGoToolchainOutput},
+		{name: "block ordinal at extent", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockDominanceRequest) {
 			r.Block.Index = len(r.Block.Parent().Blocks)
-		}, core.ErrGoToolchainOutput},
-		{"dominator missing from native slots", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockDominanceRequest) {
+		}, want: core.ErrGoToolchainOutput},
+		{name: "dominator missing from native slots", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockDominanceRequest) {
 			r.Dominator.Parent().Blocks[r.Dominator.Index] = nil
-		}, core.ErrGoToolchainOutput},
-		{"block missing from native slots", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockDominanceRequest) {
+		}, want: core.ErrGoToolchainOutput},
+		{name: "block missing from native slots", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockDominanceRequest) {
 			r.Block.Parent().Blocks[r.Block.Index] = nil
-		}, core.ErrGoToolchainOutput},
+		}, want: core.ErrGoToolchainOutput},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()
@@ -151,15 +151,15 @@ func TestSSABlockDominanceProducerLayerTriad(t *testing.T) {
 func TestSSABlockDominancePreservesContextAuthority(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
+		want error
 		name string
 		mode nativeBlockDominanceContextMode
-		want error
 	}{
-		{"absent", nativeBlockDominanceContextAbsent, core.ErrNilContext},
-		{"cancelled", nativeBlockDominanceContextCancelled, io.ErrClosedPipe},
-		{"expired deadline", nativeBlockDominanceContextExpired, context.DeadlineExceeded},
-		{"final cancellation", nativeBlockDominanceContextFinal, io.ErrClosedPipe},
-		{"cancelled invalid request", nativeBlockDominanceContextInvalid, core.ErrGoToolchainContract},
+		{name: "absent", mode: nativeBlockDominanceContextAbsent, want: core.ErrNilContext},
+		{name: "cancelled", mode: nativeBlockDominanceContextCancelled, want: io.ErrClosedPipe},
+		{name: "expired deadline", mode: nativeBlockDominanceContextExpired, want: context.DeadlineExceeded},
+		{name: "final cancellation", mode: nativeBlockDominanceContextFinal, want: io.ErrClosedPipe},
+		{name: "cancelled invalid request", mode: nativeBlockDominanceContextInvalid, want: core.ErrGoToolchainContract},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()

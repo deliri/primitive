@@ -105,9 +105,9 @@ func runReceiptFixture(t testing.TB) RunReceipt {
 func TestRunReceiptLayerTriad(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
-		name    string
-		edit    func(*RunReceipt)
 		wantErr error
+		edit    func(*RunReceipt)
+		name    string
 	}{
 		{name: "snapshot retains actual captured tree", edit: func(*RunReceipt) {}},
 		{name: "commit retains distinct source kind", edit: func(r *RunReceipt) { r.Source.Kind = RunSourceCommit }},

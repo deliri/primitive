@@ -119,16 +119,16 @@ func TestSSABlockPredecessorsRetainUntakenIncomingEdges(t *testing.T) {
 func TestSSABlockPredecessorsRefuseUnownedEdges(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
-		name    string
-		damage  func(gotoolchain.SSAUnitView, *ssa.BasicBlock)
 		wantErr error
+		damage  func(gotoolchain.SSAUnitView, *ssa.BasicBlock)
+		name    string
 	}{
-		{"nil edge", func(_ gotoolchain.SSAUnitView, b *ssa.BasicBlock) { b.Preds[0] = nil }, core.ErrGoToolchainOutput},
-		{"parentless edge", func(_ gotoolchain.SSAUnitView, b *ssa.BasicBlock) { b.Preds[0] = &ssa.BasicBlock{} }, core.ErrGoToolchainOutput},
-		{"foreign edge", func(v gotoolchain.SSAUnitView, b *ssa.BasicBlock) { b.Preds[0] = v.Package.Func("Other").Blocks[0] }, core.ErrGoToolchainOutput},
-		{"detached edge", func(_ gotoolchain.SSAUnitView, b *ssa.BasicBlock) { copy := *b.Preds[0]; b.Preds[0] = &copy }, core.ErrGoToolchainOutput},
-		{"negative edge ordinal", func(_ gotoolchain.SSAUnitView, b *ssa.BasicBlock) { b.Preds[0].Index = -1 }, core.ErrGoToolchainOutput},
-		{"edge ordinal at width", func(_ gotoolchain.SSAUnitView, b *ssa.BasicBlock) { b.Preds[0].Index = len(b.Parent().Blocks) }, core.ErrGoToolchainOutput},
+		{name: "nil edge", damage: func(_ gotoolchain.SSAUnitView, b *ssa.BasicBlock) { b.Preds[0] = nil }, wantErr: core.ErrGoToolchainOutput},
+		{name: "parentless edge", damage: func(_ gotoolchain.SSAUnitView, b *ssa.BasicBlock) { b.Preds[0] = &ssa.BasicBlock{} }, wantErr: core.ErrGoToolchainOutput},
+		{name: "foreign edge", damage: func(v gotoolchain.SSAUnitView, b *ssa.BasicBlock) { b.Preds[0] = v.Package.Func("Other").Blocks[0] }, wantErr: core.ErrGoToolchainOutput},
+		{name: "detached edge", damage: func(_ gotoolchain.SSAUnitView, b *ssa.BasicBlock) { copy := *b.Preds[0]; b.Preds[0] = &copy }, wantErr: core.ErrGoToolchainOutput},
+		{name: "negative edge ordinal", damage: func(_ gotoolchain.SSAUnitView, b *ssa.BasicBlock) { b.Preds[0].Index = -1 }, wantErr: core.ErrGoToolchainOutput},
+		{name: "edge ordinal at width", damage: func(_ gotoolchain.SSAUnitView, b *ssa.BasicBlock) { b.Preds[0].Index = len(b.Parent().Blocks) }, wantErr: core.ErrGoToolchainOutput},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()

@@ -55,18 +55,18 @@ func TestStreamCharactersRefusalsAndConsumerBackpressure(t *testing.T) {
 	ctx, cancel := context.WithCancel(t.Context())
 	cancel()
 	cases := []struct {
-		name   string
 		ctx    context.Context
 		source io.Reader
 		want   error
+		name   string
 		prefix int
 	}{
-		{"nil context", nil, strings.NewReader("x"), core.ErrNilContext, 0},
-		{"canceled ingress", ctx, strings.NewReader("x"), context.Canceled, 0},
-		{"nil source", t.Context(), nil, core.ErrLineIOContract, 0},
-		{"native reader refusal", t.Context(), iotest.ErrReader(io.ErrUnexpectedEOF), io.ErrUnexpectedEOF, 0},
-		{"prefix before native refusal", t.Context(), io.MultiReader(strings.NewReader("a界"), iotest.ErrReader(io.ErrUnexpectedEOF)), io.ErrUnexpectedEOF, 2},
-		{"wrapped EOF remains refusal", t.Context(), iotest.ErrReader(fmt.Errorf("native EOF: %w", io.EOF)), core.ErrLineIOScan, 0},
+		{name: "nil context", ctx: nil, source: strings.NewReader("x"), want: core.ErrNilContext, prefix: 0},
+		{name: "canceled ingress", ctx: ctx, source: strings.NewReader("x"), want: context.Canceled, prefix: 0},
+		{name: "nil source", ctx: t.Context(), source: nil, want: core.ErrLineIOContract, prefix: 0},
+		{name: "native reader refusal", ctx: t.Context(), source: iotest.ErrReader(io.ErrUnexpectedEOF), want: io.ErrUnexpectedEOF, prefix: 0},
+		{name: "prefix before native refusal", ctx: t.Context(), source: io.MultiReader(strings.NewReader("a界"), iotest.ErrReader(io.ErrUnexpectedEOF)), want: io.ErrUnexpectedEOF, prefix: 2},
+		{name: "wrapped EOF remains refusal", ctx: t.Context(), source: iotest.ErrReader(fmt.Errorf("native EOF: %w", io.EOF)), want: core.ErrLineIOScan, prefix: 0},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {

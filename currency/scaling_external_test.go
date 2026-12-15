@@ -121,8 +121,8 @@ func TestCurrencyArithmeticAdmissionLayerTriad(t *testing.T) {
 		t.Fatalf("rate = %v, want nil", err)
 	}
 	failures := []struct {
-		name string
 		call func() (currency.Amount, error)
+		name string
 	}{
 		{name: "unconstructed amount multiply", call: func() (currency.Amount, error) { return (currency.Amount{}).MultiplyQuantity(zero) }},
 		{name: "unconstructed quantity", call: func() (currency.Amount, error) { return amount.MultiplyQuantity(currency.Quantity{}) }},

@@ -108,8 +108,8 @@ func TestErrorObjectsCarryTheAllocatedCodes(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
 		name string
-		code errorCode
 		want string
+		code errorCode
 	}{
 		{name: "parse error is JSON-RPC -32700", code: errorCodeParse, want: `{"code":-32700,"message":"Parse error"}`},
 		{name: "invalid request is JSON-RPC -32600", code: errorCodeInvalidRequest, want: `{"code":-32600,"message":"Invalid request"}`},

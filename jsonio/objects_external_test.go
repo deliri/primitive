@@ -123,16 +123,17 @@ func (w *objectWriteDestination) Write(data []byte) (int, error) {
 func TestJSONObjectEncoderPreservesWriteRefusals(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name            string
-		maximum         int
-		sourceErr, want error
-		canceled        bool
+		sourceErr error
+		want      error
+		name      string
+		maximum   int
+		canceled  bool
 	}{
-		{"zero acknowledged bytes", 0, nil, io.ErrShortWrite, false},
-		{"partial acknowledged bytes", 1, nil, io.ErrShortWrite, false},
-		{"partial native failure", 1, io.ErrClosedPipe, io.ErrClosedPipe, false},
-		{"complete byte acknowledgement with failure", 1024, io.ErrClosedPipe, io.ErrClosedPipe, false},
-		{"cancellation during a completed write", 1024, nil, context.Canceled, true},
+		{name: "zero acknowledged bytes", maximum: 0, sourceErr: nil, want: io.ErrShortWrite, canceled: false},
+		{name: "partial acknowledged bytes", maximum: 1, sourceErr: nil, want: io.ErrShortWrite, canceled: false},
+		{name: "partial native failure", maximum: 1, sourceErr: io.ErrClosedPipe, want: io.ErrClosedPipe, canceled: false},
+		{name: "complete byte acknowledgement with failure", maximum: 1024, sourceErr: io.ErrClosedPipe, want: io.ErrClosedPipe, canceled: false},
+		{name: "cancellation during a completed write", maximum: 1024, sourceErr: nil, want: context.Canceled, canceled: true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()

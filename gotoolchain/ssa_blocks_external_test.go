@@ -56,21 +56,21 @@ func TestSSABlocksLendNativeFunctionExtent(t *testing.T) {
 func TestSSABlocksPreserveCustodyRefusals(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
-		name   string
-		mutate func(*gotoolchain.SSAUnitView, *gotoolchain.SSABlockRequest)
 		want   error
+		mutate func(*gotoolchain.SSAUnitView, *gotoolchain.SSABlockRequest)
+		name   string
 	}{
-		{"absent loan", func(v *gotoolchain.SSAUnitView, _ *gotoolchain.SSABlockRequest) { *v = gotoolchain.SSAUnitView{} }, core.ErrGoToolchainContract},
-		{"absent function", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockRequest) { r.Function = nil }, core.ErrGoToolchainContract},
-		{"foreign program", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockRequest) { r.Function.Prog = nil }, core.ErrGoToolchainContract},
-		{"foreign package custody", func(v *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockRequest) {
+		{name: "absent loan", mutate: func(v *gotoolchain.SSAUnitView, _ *gotoolchain.SSABlockRequest) { *v = gotoolchain.SSAUnitView{} }, want: core.ErrGoToolchainContract},
+		{name: "absent function", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockRequest) { r.Function = nil }, want: core.ErrGoToolchainContract},
+		{name: "foreign program", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockRequest) { r.Function.Prog = nil }, want: core.ErrGoToolchainContract},
+		{name: "foreign package custody", mutate: func(v *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockRequest) {
 			r.Function.Pkg = &ssa.Package{Prog: v.Program, Pkg: v.Source.Types}
-		}, core.ErrGoToolchainContract},
-		{"nil block", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockRequest) { r.Function.Blocks[0] = nil }, core.ErrGoToolchainOutput},
-		{"wrong ordinal", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockRequest) { r.Function.Blocks[0].Index += 99 }, core.ErrGoToolchainOutput},
-		{"wrong native parent", func(v *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockRequest) {
+		}, want: core.ErrGoToolchainContract},
+		{name: "nil block", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockRequest) { r.Function.Blocks[0] = nil }, want: core.ErrGoToolchainOutput},
+		{name: "wrong ordinal", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockRequest) { r.Function.Blocks[0].Index += 99 }, want: core.ErrGoToolchainOutput},
+		{name: "wrong native parent", mutate: func(v *gotoolchain.SSAUnitView, r *gotoolchain.SSABlockRequest) {
 			r.Function.Blocks[0] = v.Package.Func("Other").Blocks[0]
-		}, core.ErrGoToolchainOutput},
+		}, want: core.ErrGoToolchainOutput},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()

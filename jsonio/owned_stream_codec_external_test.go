@@ -139,17 +139,17 @@ func TestNativeOwnedStreamingCodecLayerTriadAndArrayEmbedding(t *testing.T) {
 func TestNativeOwnedStreamingPolicyRefusalsPrecedeEffects(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
-		name      string
-		policy    jsonio.OwnedCodecPolicy
-		items     int
-		cancelled bool
 		wantErr   error
+		name      string
+		items     int
+		policy    jsonio.OwnedCodecPolicy
+		cancelled bool
 	}{
-		{"strict root refuses native hook", jsonio.OwnedCodecPolicy{}, 1, false, core.ErrJSONContract},
-		{"future root policy refuses before hook", jsonio.OwnedCodecPolicy{Root: jsonio.RootCodecPolicy(255)}, 1, false, core.ErrJSONContract},
-		{"future null policy refuses before hook", jsonio.OwnedCodecPolicy{Root: jsonio.RootOwnedMethods, PointerNulls: jsonio.PointerNullPolicy(255)}, 1, false, core.ErrJSONContract},
-		{"owner validation refuses before hook", jsonio.OwnedCodecPolicy{Root: jsonio.RootOwnedMethods}, -1, false, core.ErrNumericOverflow},
-		{"cancelled lifetime refuses before hook", jsonio.OwnedCodecPolicy{Root: jsonio.RootOwnedMethods}, 1, true, context.Canceled},
+		{name: "strict root refuses native hook", policy: jsonio.OwnedCodecPolicy{}, items: 1, cancelled: false, wantErr: core.ErrJSONContract},
+		{name: "future root policy refuses before hook", policy: jsonio.OwnedCodecPolicy{Root: jsonio.RootCodecPolicy(255)}, items: 1, cancelled: false, wantErr: core.ErrJSONContract},
+		{name: "future null policy refuses before hook", policy: jsonio.OwnedCodecPolicy{Root: jsonio.RootOwnedMethods, PointerNulls: jsonio.PointerNullPolicy(255)}, items: 1, cancelled: false, wantErr: core.ErrJSONContract},
+		{name: "owner validation refuses before hook", policy: jsonio.OwnedCodecPolicy{Root: jsonio.RootOwnedMethods}, items: -1, cancelled: false, wantErr: core.ErrNumericOverflow},
+		{name: "cancelled lifetime refuses before hook", policy: jsonio.OwnedCodecPolicy{Root: jsonio.RootOwnedMethods}, items: 1, cancelled: true, wantErr: context.Canceled},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()
@@ -195,11 +195,11 @@ func TestNativeOwnedStreamingFailurePrefixesKeepNativeIdentities(t *testing.T) {
 		})
 	}
 	for _, row := range []struct {
-		name      string
 		cause     error
-		malformed bool
 		wantErr   error
-	}{{"owned streaming hook refusal", core.ErrCurrencyOverflow, false, core.ErrCurrencyOverflow}, {"incomplete streaming hook grammar", nil, true, core.ErrJSONContract}} {
+		name      string
+		malformed bool
+	}{{name: "owned streaming hook refusal", cause: core.ErrCurrencyOverflow, malformed: false, wantErr: core.ErrCurrencyOverflow}, {name: "incomplete streaming hook grammar", cause: nil, malformed: true, wantErr: core.ErrJSONContract}} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()
 			var calls uint64

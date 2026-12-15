@@ -14,32 +14,32 @@ import (
 func TestSSACaptureFramesRefusesBrokenNativeCustody(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
-		name   string
-		damage uint8
-		prefix int
 		want   error
+		name   string
+		prefix int
+		damage uint8
 	}{
-		{"missing root", 0, 0, core.ErrGoToolchainContract},
-		{"missing value", 1, 0, core.ErrGoToolchainContract},
-		{"typed nil parameter", 2, 0, core.ErrGoToolchainContract},
-		{"foreign parameter", 3, 0, core.ErrGoToolchainContract},
-		{"copied root", 4, 0, core.ErrGoToolchainContract},
-		{"copied parameter", 5, 0, core.ErrGoToolchainContract},
-		{"missing view", 6, 0, core.ErrGoToolchainContract},
-		{"non-entry native value", 7, 0, core.ErrGoToolchainContract},
-		{"missing capture target", 8, 1, core.ErrGoToolchainOutput},
-		{"typed nil capture target", 9, 1, core.ErrGoToolchainOutput},
-		{"foreign capture target", 10, 1, core.ErrGoToolchainOutput},
-		{"copied capture target", 11, 1, core.ErrGoToolchainOutput},
-		{"missing capture layout", 12, 1, core.ErrGoToolchainOutput},
-		{"extra capture", 13, 1, core.ErrGoToolchainOutput},
-		{"foreign trailing capture", 14, 1, core.ErrGoToolchainOutput},
-		{"nil trailing capture", 15, 1, core.ErrGoToolchainOutput},
-		{"typed nil trailing capture", 16, 1, core.ErrGoToolchainOutput},
-		{"detached trailing capture", 17, 1, core.ErrGoToolchainOutput},
-		{"missing local", 18, 1, core.ErrGoToolchainOutput},
-		{"foreign local", 19, 1, core.ErrGoToolchainOutput},
-		{"contradictory native block ordinal", 20, 1, core.ErrGoToolchainOutput},
+		{name: "missing root", damage: 0, prefix: 0, want: core.ErrGoToolchainContract},
+		{name: "missing value", damage: 1, prefix: 0, want: core.ErrGoToolchainContract},
+		{name: "typed nil parameter", damage: 2, prefix: 0, want: core.ErrGoToolchainContract},
+		{name: "foreign parameter", damage: 3, prefix: 0, want: core.ErrGoToolchainContract},
+		{name: "copied root", damage: 4, prefix: 0, want: core.ErrGoToolchainContract},
+		{name: "copied parameter", damage: 5, prefix: 0, want: core.ErrGoToolchainContract},
+		{name: "missing view", damage: 6, prefix: 0, want: core.ErrGoToolchainContract},
+		{name: "non-entry native value", damage: 7, prefix: 0, want: core.ErrGoToolchainContract},
+		{name: "missing capture target", damage: 8, prefix: 1, want: core.ErrGoToolchainOutput},
+		{name: "typed nil capture target", damage: 9, prefix: 1, want: core.ErrGoToolchainOutput},
+		{name: "foreign capture target", damage: 10, prefix: 1, want: core.ErrGoToolchainOutput},
+		{name: "copied capture target", damage: 11, prefix: 1, want: core.ErrGoToolchainOutput},
+		{name: "missing capture layout", damage: 12, prefix: 1, want: core.ErrGoToolchainOutput},
+		{name: "extra capture", damage: 13, prefix: 1, want: core.ErrGoToolchainOutput},
+		{name: "foreign trailing capture", damage: 14, prefix: 1, want: core.ErrGoToolchainOutput},
+		{name: "nil trailing capture", damage: 15, prefix: 1, want: core.ErrGoToolchainOutput},
+		{name: "typed nil trailing capture", damage: 16, prefix: 1, want: core.ErrGoToolchainOutput},
+		{name: "detached trailing capture", damage: 17, prefix: 1, want: core.ErrGoToolchainOutput},
+		{name: "missing local", damage: 18, prefix: 1, want: core.ErrGoToolchainOutput},
+		{name: "foreign local", damage: 19, prefix: 1, want: core.ErrGoToolchainOutput},
+		{name: "contradictory native block ordinal", damage: 20, prefix: 1, want: core.ErrGoToolchainOutput},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()

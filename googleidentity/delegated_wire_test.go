@@ -75,10 +75,10 @@ func TestDelegatedTokenReplyBoundaries(t *testing.T) {
 	canonical := tokenReplyFixture{Token: wireFixtureToken, Type: "Bearer", Expires: 3600, Scope: GmailReadOnlyScope}
 	doc := providerFixtureJSON(t, canonical)
 	cases := []struct {
+		wantErr     error
 		name        string
 		body        []byte
 		wantSeconds uint64
-		wantErr     error
 	}{
 		{name: "quarter-hour short-lived bearer", body: providerFixtureJSON(t, tokenReplyFixture{Token: wireFixtureToken, Type: "Bearer", Expires: 900}), wantSeconds: 900},
 		{name: "one second minimum with explicit scope", body: providerFixtureJSON(t, tokenReplyFixture{Token: wireFixtureToken, Type: "Bearer", Expires: 1, Scope: GmailReadOnlyScope}), wantSeconds: 1},
@@ -138,9 +138,9 @@ func TestDelegatedAssertionRejectsIndependentSubstitutions(t *testing.T) {
 	claims := providerClaimsFixture(t)
 	baseline := providerAssertionFixture(t, claims, wireFixtureKey)
 	rows := []struct {
-		name    string
-		edit    func(signReplyFixture, delegationClaims) signReplyFixture
 		wantErr error
+		edit    func(signReplyFixture, delegationClaims) signReplyFixture
+		name    string
 	}{
 		{name: "original assertion", edit: func(f signReplyFixture, _ delegationClaims) signReplyFixture { return f }},
 		{name: "foreign issuer", edit: func(_ signReplyFixture, c delegationClaims) signReplyFixture {
@@ -208,17 +208,17 @@ func TestDelegatedRequestRefusesWrongScopeAndClock(t *testing.T) {
 	}
 	baseline := DelegatedAccessRequest{Signer: signer, Subject: subject, Scope: DelegatedScopeGmailReadOnly, ObservedAt: temporal.InstantFromNanoseconds(wireFixtureTime), Policy: policy}
 	for _, row := range []struct {
-		name    string
-		edit    func(*DelegatedAccessRequest)
 		wantErr error
+		edit    func(*DelegatedAccessRequest)
+		name    string
 	}{
-		{"configured signer, exact subject and only Gmail-read scope", func(*DelegatedAccessRequest) {}, nil},
-		{"zero signer", func(r *DelegatedAccessRequest) { r.Signer = ServiceAccountEmail{} }, core.ErrGoogleIdentityContract},
-		{"zero subject", func(r *DelegatedAccessRequest) { r.Subject = WorkspaceSubject{} }, core.ErrGoogleIdentityContract},
-		{"invalid scope", func(r *DelegatedAccessRequest) { r.Scope = DelegatedScopeInvalid }, core.ErrGoogleIdentityContract},
-		{"unknown next scope", func(r *DelegatedAccessRequest) { r.Scope = DelegatedScope(2) }, core.ErrGoogleIdentityContract},
-		{"negative observed wall time", func(r *DelegatedAccessRequest) { r.ObservedAt = temporal.InstantFromNanoseconds(-1) }, core.ErrGoogleIdentityContract},
-		{"cannot fit provider lifetime", func(r *DelegatedAccessRequest) { r.ObservedAt = temporal.InstantFromNanoseconds(math.MaxInt64) }, core.ErrGoogleIdentityContract},
+		{name: "configured signer, exact subject and only Gmail-read scope", edit: func(*DelegatedAccessRequest) {}, wantErr: nil},
+		{name: "zero signer", edit: func(r *DelegatedAccessRequest) { r.Signer = ServiceAccountEmail{} }, wantErr: core.ErrGoogleIdentityContract},
+		{name: "zero subject", edit: func(r *DelegatedAccessRequest) { r.Subject = WorkspaceSubject{} }, wantErr: core.ErrGoogleIdentityContract},
+		{name: "invalid scope", edit: func(r *DelegatedAccessRequest) { r.Scope = DelegatedScopeInvalid }, wantErr: core.ErrGoogleIdentityContract},
+		{name: "unknown next scope", edit: func(r *DelegatedAccessRequest) { r.Scope = DelegatedScope(2) }, wantErr: core.ErrGoogleIdentityContract},
+		{name: "negative observed wall time", edit: func(r *DelegatedAccessRequest) { r.ObservedAt = temporal.InstantFromNanoseconds(-1) }, wantErr: core.ErrGoogleIdentityContract},
+		{name: "cannot fit provider lifetime", edit: func(r *DelegatedAccessRequest) { r.ObservedAt = temporal.InstantFromNanoseconds(math.MaxInt64) }, wantErr: core.ErrGoogleIdentityContract},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()

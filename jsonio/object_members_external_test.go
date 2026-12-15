@@ -133,9 +133,9 @@ func TestObjectMembersPreservesPartialWriterAndCancellationCauses(t *testing.T) 
 func TestObjectMembersNativeGrammarAndRefusalBoundaries(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
+		cause  error
 		name   string
 		tokens []jsonio.Token
-		cause  error
 	}{
 		{name: "duplicate member", tokens: []jsonio.Token{{Kind: jsonio.TokenString, Text: "x"}, {Kind: jsonio.TokenNull}, {Kind: jsonio.TokenString, Text: "x"}, {Kind: jsonio.TokenNull}}, cause: jsontext.ErrDuplicateName},
 		{name: "missing member value", tokens: []jsonio.Token{{Kind: jsonio.TokenString, Text: "x"}}},

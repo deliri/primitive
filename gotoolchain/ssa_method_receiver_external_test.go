@@ -92,47 +92,47 @@ func TestSSAMethodReceiverConservesActualOperand(t *testing.T) {
 func TestSSAMethodReceiverRefusesDamagedNativeFacts(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
-		name   string
-		mutate func(*gotoolchain.SSAUnitView, *gotoolchain.SSAMethodReceiverRequest)
 		want   error
+		mutate func(*gotoolchain.SSAUnitView, *gotoolchain.SSAMethodReceiverRequest)
+		name   string
 	}{
-		{"absent loan", func(v *gotoolchain.SSAUnitView, _ *gotoolchain.SSAMethodReceiverRequest) {
+		{name: "absent loan", mutate: func(v *gotoolchain.SSAUnitView, _ *gotoolchain.SSAMethodReceiverRequest) {
 			*v = gotoolchain.SSAUnitView{}
-		}, core.ErrGoToolchainContract},
-		{"absent selected call", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAMethodReceiverRequest) { r.Call = nil }, core.ErrGoToolchainContract},
-		{"parentless call", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAMethodReceiverRequest) { r.Call = &ssa.Call{} }, core.ErrGoToolchainContract},
-		{"detached selected call", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAMethodReceiverRequest) {
+		}, want: core.ErrGoToolchainContract},
+		{name: "absent selected call", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAMethodReceiverRequest) { r.Call = nil }, want: core.ErrGoToolchainContract},
+		{name: "parentless call", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAMethodReceiverRequest) { r.Call = &ssa.Call{} }, want: core.ErrGoToolchainContract},
+		{name: "detached selected call", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAMethodReceiverRequest) {
 			copy := *r.Call.(*ssa.Call)
 			r.Call = &copy
-		}, core.ErrGoToolchainContract},
-		{"foreign call program", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAMethodReceiverRequest) { r.Call.Parent().Prog = nil }, core.ErrGoToolchainContract},
-		{"damaged block ordinal", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAMethodReceiverRequest) { r.Call.Block().Index = -1 }, core.ErrGoToolchainOutput},
-		{"missing callee value", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAMethodReceiverRequest) { r.Call.Common().Value = nil }, core.ErrGoToolchainOutput},
-		{"typed nil callee value", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAMethodReceiverRequest) {
+		}, want: core.ErrGoToolchainContract},
+		{name: "foreign call program", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAMethodReceiverRequest) { r.Call.Parent().Prog = nil }, want: core.ErrGoToolchainContract},
+		{name: "damaged block ordinal", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAMethodReceiverRequest) { r.Call.Block().Index = -1 }, want: core.ErrGoToolchainOutput},
+		{name: "missing callee value", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAMethodReceiverRequest) { r.Call.Common().Value = nil }, want: core.ErrGoToolchainOutput},
+		{name: "typed nil callee value", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAMethodReceiverRequest) {
 			r.Call.Common().Value = (*ssa.Function)(nil)
-		}, core.ErrGoToolchainOutput},
-		{"missing static signature", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAMethodReceiverRequest) {
+		}, want: core.ErrGoToolchainOutput},
+		{name: "missing static signature", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAMethodReceiverRequest) {
 			r.Call.Common().StaticCallee().Signature = nil
-		}, core.ErrGoToolchainOutput},
-		{"missing receiver slot", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAMethodReceiverRequest) { r.Call.Common().Args = nil }, core.ErrGoToolchainOutput},
-		{"nil receiver", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAMethodReceiverRequest) {
+		}, want: core.ErrGoToolchainOutput},
+		{name: "missing receiver slot", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAMethodReceiverRequest) { r.Call.Common().Args = nil }, want: core.ErrGoToolchainOutput},
+		{name: "nil receiver", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAMethodReceiverRequest) {
 			r.Call.Common().Args[0] = nil
-		}, core.ErrGoToolchainOutput},
-		{"typed nil receiver", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAMethodReceiverRequest) {
+		}, want: core.ErrGoToolchainOutput},
+		{name: "typed nil receiver", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAMethodReceiverRequest) {
 			r.Call.Common().Args[0] = (*ssa.Parameter)(nil)
-		}, core.ErrGoToolchainOutput},
-		{"foreign receiver", func(v *gotoolchain.SSAUnitView, r *gotoolchain.SSAMethodReceiverRequest) {
+		}, want: core.ErrGoToolchainOutput},
+		{name: "foreign receiver", mutate: func(v *gotoolchain.SSAUnitView, r *gotoolchain.SSAMethodReceiverRequest) {
 			r.Call.Common().Args[0] = v.Package.Func("Other").Params[0]
-		}, core.ErrGoToolchainOutput},
-		{"detached receiver", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAMethodReceiverRequest) {
+		}, want: core.ErrGoToolchainOutput},
+		{name: "detached receiver", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAMethodReceiverRequest) {
 			copy := *r.Call.(*ssa.Call).Parent().Params[0]
 			r.Call.Common().Args[0] = &copy
-		}, core.ErrGoToolchainOutput},
-		{"foreign package global", func(v *gotoolchain.SSAUnitView, r *gotoolchain.SSAMethodReceiverRequest) {
+		}, want: core.ErrGoToolchainOutput},
+		{name: "foreign package global", mutate: func(v *gotoolchain.SSAUnitView, r *gotoolchain.SSAMethodReceiverRequest) {
 			g := v.Package.Members["global"].(*ssa.Global)
 			g.Pkg = &ssa.Package{Prog: v.Program, Pkg: v.Source.Types, Members: map[string]ssa.Member{"global": g}}
 			r.Call.Common().Args[0] = g
-		}, core.ErrGoToolchainOutput},
+		}, want: core.ErrGoToolchainOutput},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()

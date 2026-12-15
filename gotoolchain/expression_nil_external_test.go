@@ -80,16 +80,16 @@ func TestExpressionNilRefusesForeignAndMissingNativeFacts(t *testing.T) {
 	t.Parallel()
 	analysis := nativeSymbolSourceAnalysis(t, t.TempDir(), "package sample;func observe(any){};func F(){var value any;observe(value);observe(nil)}")
 	for _, row := range []struct {
+		want   error
 		name   string
 		debug  bool
 		damage uint8
-		want   error
 	}{
-		{"native metadata", true, 0, nil}, {"source values absent", false, 0, core.ErrGoToolchainOutput},
-		{"foreign expression", true, 1, core.ErrGoToolchainContract}, {"missing type value", true, 2, core.ErrGoToolchainOutput},
-		{"foreign analysis", true, 3, core.ErrGoToolchainContract}, {"incomplete analysis", true, 4, core.ErrGoToolchainOutput},
-		{"nil expression", true, 5, core.ErrGoToolchainContract}, {"canceled query", true, 6, context.Canceled},
-		{"nil query context", true, 7, core.ErrNilContext},
+		{name: "native metadata", debug: true, damage: 0, want: nil}, {name: "source values absent", debug: false, damage: 0, want: core.ErrGoToolchainOutput},
+		{name: "foreign expression", debug: true, damage: 1, want: core.ErrGoToolchainContract}, {name: "missing type value", debug: true, damage: 2, want: core.ErrGoToolchainOutput},
+		{name: "foreign analysis", debug: true, damage: 3, want: core.ErrGoToolchainContract}, {name: "incomplete analysis", debug: true, damage: 4, want: core.ErrGoToolchainOutput},
+		{name: "nil expression", debug: true, damage: 5, want: core.ErrGoToolchainContract}, {name: "canceled query", debug: true, damage: 6, want: context.Canceled},
+		{name: "nil query context", debug: true, damage: 7, want: core.ErrNilContext},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			// This subtest temporarily damages its loan; no compiler object is shared concurrently.

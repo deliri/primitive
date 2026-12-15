@@ -19,12 +19,12 @@ import (
 func TestGCSMediaUploadObjectScopeLayerTriad(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
+		wantErr error
 		name    string
 		body    []byte
 		status  int
 		omitACL bool
 		nullACL bool
-		wantErr error
 	}{
 		{name: "public bytes commit with only an object grant", body: []byte("public legal document\n")},
 		{name: "empty served object still has an explicit object grant"},
@@ -89,19 +89,19 @@ func TestGCSObjectPublicReadGrantLayerTriad(t *testing.T) {
 	reader := storageapi.ObjectAccessControl{Entity: "group-private@example.test", Role: "READER"}
 	public := storageapi.ObjectAccessControl{Entity: "allUsers", Role: "READER"}
 	cases := []struct {
+		wantErr                 error
 		name                    string
 		before                  []storageapi.ObjectAccessControl
 		readStatus              int
 		patchStatus             int
-		foreignRead             bool
-		missingMetageneration   bool
+		wantPatches             int64
 		nullACLEntry            bool
 		foreignAfter            bool
 		droppedOwner            bool
 		unchangedMetageneration bool
-		wantPatches             int64
+		missingMetageneration   bool
 		wantChanged             bool
-		wantErr                 error
+		foreignRead             bool
 	}{
 		{name: "grant preserves owner and unrelated private group", before: []storageapi.ObjectAccessControl{owner, reader}, wantPatches: 1, wantChanged: true},
 		{name: "already public observes without rewriting access", before: []storageapi.ObjectAccessControl{owner, reader, public}},

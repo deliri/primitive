@@ -55,21 +55,21 @@ func TestListSKUsOnePageAndOriginalSourceLayerTriad(t *testing.T) {
 	// Noncanonical whitespace proves the sink and digest retain provider bytes.
 	body := append(append([]byte(" \n"), canonical...), '\n')
 	cases := []struct {
-		name        string
-		status      int
-		data        []byte
-		token       PageToken
-		failAt      int
+		wantErr     error
 		failure     error
-		short       bool
+		token       PageToken
+		name        string
+		data        []byte
+		status      int
+		failAt      int
 		bodyMaximum int
-		truncate    bool
-		cancel      bool
+		wantCalls   int
+		short       bool
 		nilProof    bool
 		cancelProof bool
-		wantErr     error
+		cancel      bool
 		wantProof   bool
-		wantCalls   int
+		truncate    bool
 	}{
 		{name: "complete page retains exact source and next token", status: 200, wantProof: true, wantCalls: 1},
 		{name: "opaque token escaped exactly once", status: 200, token: "/+=?&", wantProof: true, wantCalls: 1},

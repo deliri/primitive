@@ -13,27 +13,27 @@ import (
 func TestSSAMethodReceiverPreservesBoundCaptureContract(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
-		name   string
 		mutate func(gotoolchain.SSAUnitView, *ssa.Function, *ssa.MakeClosure)
+		name   string
 	}{
-		{"missing bound target", func(_ gotoolchain.SSAUnitView, _ *ssa.Function, c *ssa.MakeClosure) { c.Fn = nil }},
-		{"typed nil bound target", func(_ gotoolchain.SSAUnitView, _ *ssa.Function, c *ssa.MakeClosure) { c.Fn = (*ssa.Function)(nil) }},
-		{"missing binding", func(_ gotoolchain.SSAUnitView, _ *ssa.Function, c *ssa.MakeClosure) { c.Bindings = nil }},
-		{"nil binding", func(_ gotoolchain.SSAUnitView, _ *ssa.Function, c *ssa.MakeClosure) { c.Bindings[0] = nil }},
-		{"typed nil binding", func(_ gotoolchain.SSAUnitView, _ *ssa.Function, c *ssa.MakeClosure) {
+		{name: "missing bound target", mutate: func(_ gotoolchain.SSAUnitView, _ *ssa.Function, c *ssa.MakeClosure) { c.Fn = nil }},
+		{name: "typed nil bound target", mutate: func(_ gotoolchain.SSAUnitView, _ *ssa.Function, c *ssa.MakeClosure) { c.Fn = (*ssa.Function)(nil) }},
+		{name: "missing binding", mutate: func(_ gotoolchain.SSAUnitView, _ *ssa.Function, c *ssa.MakeClosure) { c.Bindings = nil }},
+		{name: "nil binding", mutate: func(_ gotoolchain.SSAUnitView, _ *ssa.Function, c *ssa.MakeClosure) { c.Bindings[0] = nil }},
+		{name: "typed nil binding", mutate: func(_ gotoolchain.SSAUnitView, _ *ssa.Function, c *ssa.MakeClosure) {
 			c.Bindings[0] = (*ssa.Parameter)(nil)
 		}},
-		{"foreign binding", func(v gotoolchain.SSAUnitView, _ *ssa.Function, c *ssa.MakeClosure) {
+		{name: "foreign binding", mutate: func(v gotoolchain.SSAUnitView, _ *ssa.Function, c *ssa.MakeClosure) {
 			c.Bindings[0] = v.Package.Func("Other").Params[0]
 		}},
-		{"wrong native binding type", func(_ gotoolchain.SSAUnitView, fn *ssa.Function, c *ssa.MakeClosure) { c.Bindings[0] = fn.Params[1] }},
-		{"missing native capture slot", func(_ gotoolchain.SSAUnitView, _ *ssa.Function, c *ssa.MakeClosure) {
+		{name: "wrong native binding type", mutate: func(_ gotoolchain.SSAUnitView, fn *ssa.Function, c *ssa.MakeClosure) { c.Bindings[0] = fn.Params[1] }},
+		{name: "missing native capture slot", mutate: func(_ gotoolchain.SSAUnitView, _ *ssa.Function, c *ssa.MakeClosure) {
 			c.Fn.(*ssa.Function).FreeVars = nil
 		}},
-		{"nil native capture slot", func(_ gotoolchain.SSAUnitView, _ *ssa.Function, c *ssa.MakeClosure) {
+		{name: "nil native capture slot", mutate: func(_ gotoolchain.SSAUnitView, _ *ssa.Function, c *ssa.MakeClosure) {
 			c.Fn.(*ssa.Function).FreeVars[0] = nil
 		}},
-		{"unbound target cannot borrow a capture", func(v gotoolchain.SSAUnitView, _ *ssa.Function, c *ssa.MakeClosure) { c.Fn = v.Package.Func("plain") }},
+		{name: "unbound target cannot borrow a capture", mutate: func(v gotoolchain.SSAUnitView, _ *ssa.Function, c *ssa.MakeClosure) { c.Fn = v.Package.Func("plain") }},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()

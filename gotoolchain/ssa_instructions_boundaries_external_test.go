@@ -13,21 +13,21 @@ import (
 func TestSSAInstructionsRefuseMalformedNativeLoan(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
-		name   string
-		mutate func(*gotoolchain.SSAUnitView, *gotoolchain.SSAInstructionRequest)
 		want   error
+		mutate func(*gotoolchain.SSAUnitView, *gotoolchain.SSAInstructionRequest)
+		name   string
 	}{
-		{"absent native view", func(v *gotoolchain.SSAUnitView, _ *gotoolchain.SSAInstructionRequest) { *v = gotoolchain.SSAUnitView{} }, core.ErrGoToolchainContract},
-		{"nil native block", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAInstructionRequest) { r.Function.Blocks[0] = nil }, core.ErrGoToolchainOutput},
-		{"foreign block ordinal", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAInstructionRequest) {
+		{name: "absent native view", mutate: func(v *gotoolchain.SSAUnitView, _ *gotoolchain.SSAInstructionRequest) { *v = gotoolchain.SSAUnitView{} }, want: core.ErrGoToolchainContract},
+		{name: "nil native block", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAInstructionRequest) { r.Function.Blocks[0] = nil }, want: core.ErrGoToolchainOutput},
+		{name: "foreign block ordinal", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAInstructionRequest) {
 			r.Function.Blocks[0].Index = 99
-		}, core.ErrGoToolchainOutput},
-		{"nil native instruction", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAInstructionRequest) {
+		}, want: core.ErrGoToolchainOutput},
+		{name: "nil native instruction", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAInstructionRequest) {
 			r.Function.Blocks[0].Instrs[0] = nil
-		}, core.ErrGoToolchainOutput},
-		{"typed nil native instruction", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAInstructionRequest) {
+		}, want: core.ErrGoToolchainOutput},
+		{name: "typed nil native instruction", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAInstructionRequest) {
 			r.Function.Blocks[0].Instrs[0] = (*ssa.Call)(nil)
-		}, core.ErrGoToolchainOutput},
+		}, want: core.ErrGoToolchainOutput},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()

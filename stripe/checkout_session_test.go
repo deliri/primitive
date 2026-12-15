@@ -78,8 +78,8 @@ func checkoutDecodeRequest(t testing.TB, source io.Reader, maximum uint64) Check
 func TestCheckoutSessionProjectionLayerTriad(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
-		name string
 		edit func(*checkoutSessionFixture)
+		name string
 	}{
 		{name: "positive exact expired unpaid zero and explicit absent references"},
 		{name: "neutral explicit null status remains observed null", edit: func(v *checkoutSessionFixture) { v.Status = nil }},
@@ -171,8 +171,10 @@ func TestCheckoutSessionRequiredMembers(t *testing.T) {
 func TestCheckoutSessionHostileWire(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
-		name, old, replacement string
-		cause                  error
+		cause       error
+		name        string
+		old         string
+		replacement string
 	}{
 		{name: "wrong object family", old: `"object":"checkout.session"`, replacement: `"object":"customer"`},
 		{name: "foreign ID family", old: `"cs_test_owned"`, replacement: `"cus_owned"`},
@@ -242,9 +244,9 @@ func TestCheckoutSessionExtentAndSource(t *testing.T) {
 		}
 	})
 	cases := []struct {
-		name       string
-		makeSource func([]byte) io.Reader
 		want       error
+		makeSource func([]byte) io.Reader
+		name       string
 	}{
 		{name: "one byte reads preserve native grammar", makeSource: func(b []byte) io.Reader { return iotest.OneByteReader(bytes.NewReader(b)) }},
 		{name: "source cause after complete JSON is not success", makeSource: func(b []byte) io.Reader {
@@ -321,14 +323,14 @@ func TestCheckoutSessionEnumsExhaustUnderlyingDomains(t *testing.T) {
 	for n := 0; n <= math.MaxUint8; n++ {
 		status, payment, mode := CheckoutSessionStatus(n), CheckoutSessionPaymentStatus(n), CheckoutSessionMode(n)
 		for _, got := range []struct {
-			valid bool
 			err   error
 			text  string
+			valid bool
 			want  bool
 		}{
-			{status.IsValid(), status.Validate(), status.String(), n >= 1 && n <= 4},
-			{payment.IsValid(), payment.Validate(), payment.String(), n >= 1 && n <= 3},
-			{mode.IsValid(), mode.Validate(), mode.String(), n >= 1 && n <= 3},
+			{valid: status.IsValid(), err: status.Validate(), text: status.String(), want: n >= 1 && n <= 4},
+			{valid: payment.IsValid(), err: payment.Validate(), text: payment.String(), want: n >= 1 && n <= 3},
+			{valid: mode.IsValid(), err: mode.Validate(), text: mode.String(), want: n >= 1 && n <= 3},
 		} {
 			if got.valid != got.want || (got.err == nil) != got.want || !got.want && (!errors.Is(got.err, core.ErrStripeContract) || got.text != core.UnknownEnumDiagnostic) || got.want && got.text == core.UnknownEnumDiagnostic {
 				t.Fatalf("enum %d observation = %+v, want closed typed domain", n, got)

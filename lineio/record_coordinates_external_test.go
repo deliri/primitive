@@ -24,11 +24,12 @@ func TestRecordCoordinatesPreserveNativeEndpoints(t *testing.T) {
 		}
 	}
 	for _, row := range []struct {
-		offset, length int64
-		want           error
+		want   error
+		offset int64
+		length int64
 	}{
-		{-1, 1, core.ErrNumericOverflow}, {0, -1, core.ErrNumericOverflow}, {0, 0, core.ErrLineIOContract},
-		{1, math.MaxInt64, core.ErrLineIOContract}, {math.MaxInt64, 1, core.ErrLineIOContract},
+		{offset: -1, length: 1, want: core.ErrNumericOverflow}, {offset: 0, length: -1, want: core.ErrNumericOverflow}, {offset: 0, length: 0, want: core.ErrLineIOContract},
+		{offset: 1, length: math.MaxInt64, want: core.ErrLineIOContract}, {offset: math.MaxInt64, length: 1, want: core.ErrLineIOContract},
 	} {
 		r, err := lineio.NewRecordRange(row.offset, row.length, lineio.RecordFramingOpaque)
 		if !errors.Is(err, row.want) || r != (lineio.RecordRange{}) {

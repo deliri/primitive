@@ -221,21 +221,21 @@ func (o ownedCustomObject) MarshalJSON() ([]byte, error) {
 func TestJSONCustomMarshalerAdmissionCannotBypassObjectGrammar(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
-		name   string
 		object ownedCustomObject
 		want   error
+		name   string
 	}{
-		{"owner emits object", ownedCustomObject{Name: "owned"}, nil},
-		{"owner emits whitespace object", ownedCustomObject{Name: "owned", Wire: " {\"Name\":\"owned\"} "}, nil},
-		{"owner refuses meaning", ownedCustomObject{}, core.ErrSourceObservationContract},
-		{"marshaler native refusal", ownedCustomObject{Name: "owned", Failure: io.ErrClosedPipe}, io.ErrClosedPipe},
-		{"scalar bypass", ownedCustomObject{Name: "owned", Wire: "1"}, core.ErrJSONContract},
-		{"null bypass", ownedCustomObject{Name: "owned", Wire: "null"}, core.ErrJSONContract},
-		{"array bypass", ownedCustomObject{Name: "owned", Wire: "[]"}, core.ErrJSONContract},
-		{"two objects", ownedCustomObject{Name: "owned", Wire: "{}{}"}, core.ErrJSONContract},
-		{"duplicate names", ownedCustomObject{Name: "owned", Wire: `{"a":1,"a":2}`}, core.ErrJSONContract},
-		{"invalid utf8", ownedCustomObject{Name: "owned", Wire: "{\"a\":\"\xff\"}"}, core.ErrJSONContract},
-		{"truncated object", ownedCustomObject{Name: "owned", Wire: "{"}, core.ErrJSONContract},
+		{name: "owner emits object", object: ownedCustomObject{Name: "owned"}, want: nil},
+		{name: "owner emits whitespace object", object: ownedCustomObject{Name: "owned", Wire: " {\"Name\":\"owned\"} "}, want: nil},
+		{name: "owner refuses meaning", object: ownedCustomObject{}, want: core.ErrSourceObservationContract},
+		{name: "marshaler native refusal", object: ownedCustomObject{Name: "owned", Failure: io.ErrClosedPipe}, want: io.ErrClosedPipe},
+		{name: "scalar bypass", object: ownedCustomObject{Name: "owned", Wire: "1"}, want: core.ErrJSONContract},
+		{name: "null bypass", object: ownedCustomObject{Name: "owned", Wire: "null"}, want: core.ErrJSONContract},
+		{name: "array bypass", object: ownedCustomObject{Name: "owned", Wire: "[]"}, want: core.ErrJSONContract},
+		{name: "two objects", object: ownedCustomObject{Name: "owned", Wire: "{}{}"}, want: core.ErrJSONContract},
+		{name: "duplicate names", object: ownedCustomObject{Name: "owned", Wire: `{"a":1,"a":2}`}, want: core.ErrJSONContract},
+		{name: "invalid utf8", object: ownedCustomObject{Name: "owned", Wire: "{\"a\":\"\xff\"}"}, want: core.ErrJSONContract},
+		{name: "truncated object", object: ownedCustomObject{Name: "owned", Wire: "{"}, want: core.ErrJSONContract},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {

@@ -313,9 +313,9 @@ func TestHTTPPostQuantumCookieJar(t *testing.T) {
 		t.Fatalf("derived session lost transport or jar isolation: %v", err)
 	}
 	for _, tc := range []struct {
-		client Client
 		jar    *cookiejar.Jar
-	}{{original, nil}, {Client{}, jar}} {
+		client Client
+	}{{client: original, jar: nil}, {client: Client{}, jar: jar}} {
 		if got, err := tc.client.WithCookieJar(tc.jar); !errors.Is(err, core.ErrExchangeContract) || got.Validate() == nil {
 			t.Fatalf("invalid session = %v, want exchange refusal", err)
 		}

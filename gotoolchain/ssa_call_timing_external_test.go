@@ -13,14 +13,14 @@ import (
 func TestSSACallTimingHasClosedNativeContract(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
+		text  string
 		value gotoolchain.SSACallTiming
 		want  bool
-		text  string
 	}{
-		{gotoolchain.SSACallTimingUnknown, false, core.UnknownEnumDiagnostic},
-		{gotoolchain.SSACallTimingImmediate, true, "immediate"},
-		{gotoolchain.SSACallTimingSynchronous, true, "synchronous"},
-		{gotoolchain.SSACallTiming(255), false, core.UnknownEnumDiagnostic},
+		{value: gotoolchain.SSACallTimingUnknown, want: false, text: core.UnknownEnumDiagnostic},
+		{value: gotoolchain.SSACallTimingImmediate, want: true, text: "immediate"},
+		{value: gotoolchain.SSACallTimingSynchronous, want: true, text: "synchronous"},
+		{value: gotoolchain.SSACallTiming(255), want: false, text: core.UnknownEnumDiagnostic},
 	} {
 		got := row.value.Validate()
 		if row.value.IsValid() != row.want || (got == nil) != row.want || (!row.want && !errors.Is(got, core.ErrGoToolchainContract)) {

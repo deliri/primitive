@@ -145,13 +145,13 @@ func TestSSARelationRequestsRejectTypedNilOperands(t *testing.T) {
 	t.Parallel()
 	var call *ssa.Call
 	for _, row := range []struct {
-		name string
 		err  error
+		name string
 	}{
-		{"missing instruction", (gotoolchain.SSAInstructionOrderRequest{}).Validate()},
-		{"typed nil instruction", (gotoolchain.SSAInstructionOrderRequest{Before: call, After: call}).Validate()},
-		{"missing address", (gotoolchain.SSAStorageRequest{}).Validate()},
-		{"typed nil address", (gotoolchain.SSAStorageRequest{Left: call, Right: call}).Validate()},
+		{name: "missing instruction", err: (gotoolchain.SSAInstructionOrderRequest{}).Validate()},
+		{name: "typed nil instruction", err: (gotoolchain.SSAInstructionOrderRequest{Before: call, After: call}).Validate()},
+		{name: "missing address", err: (gotoolchain.SSAStorageRequest{}).Validate()},
+		{name: "typed nil address", err: (gotoolchain.SSAStorageRequest{Left: call, Right: call}).Validate()},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()

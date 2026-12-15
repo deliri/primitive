@@ -365,9 +365,9 @@ func (s *seamServer) RoundTrip(context.Context, ai.Request, exchange.StreamPolic
 func TestClientRefusesForeignRoutesBeforeServerExecutionLayerTriad(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
-		name    string
-		mutate  func(*ai.Request)
 		wantErr error
+		mutate  func(*ai.Request)
+		name    string
 	}{
 		{name: "neutral missing source", mutate: func(r *ai.Request) { r.Stream.Source = nil }, wantErr: core.ErrAIContract},
 		{name: "foreign host", mutate: func(r *ai.Request) {

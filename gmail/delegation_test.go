@@ -290,9 +290,9 @@ func TestDelegatedGmailUsesOneVerifiedBearerForAllReads(t *testing.T) {
 func TestDelegatedGmailBindsProviderAndBoundsFailures(t *testing.T) {
 	t.Parallel()
 	rows := []struct {
-		name        string
 		behavior    scenario
 		wantErr     error
+		name        string
 		want        delegatedFixtureCounts
 		wantCleared bool
 	}{

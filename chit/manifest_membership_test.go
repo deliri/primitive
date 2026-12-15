@@ -135,9 +135,9 @@ func TestManifestMembershipLayerTriad(t *testing.T) {
 		t.Fatal(err)
 	}
 	cases := []struct {
-		name   string
-		mutate func(*ManifestMembershipVerification)
 		want   error
+		mutate func(*ManifestMembershipVerification)
+		name   string
 	}{
 		{name: "positive exact verified closure restores exact entry"},
 		{name: "neutral repeated verification yields same membership"},

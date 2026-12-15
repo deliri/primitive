@@ -115,10 +115,10 @@ func TestSSAStorageRefusesClonedNativeOperands(t *testing.T) {
 			t.Fatal("native fixture omitted pointer load or field address")
 		}
 		for _, row := range []struct {
-			name  string
 			value ssa.Value
+			name  string
 		}{
-			{"parameter clone", &parameter}, {"capture clone", &capture}, {"global clone", &global}, {"load clone", load}, {"field address clone", address},
+			{name: "parameter clone", value: &parameter}, {name: "capture clone", value: &capture}, {name: "global clone", value: &global}, {name: "load clone", value: load}, {name: "field address clone", value: address},
 		} {
 			t.Run(row.name, func(t *testing.T) {
 				got, err := view.SameStorage(ctx, gotoolchain.SSAStorageRequest{Left: row.value, Right: row.value})

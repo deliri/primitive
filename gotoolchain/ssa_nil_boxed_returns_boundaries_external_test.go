@@ -28,13 +28,13 @@ func TestSSANilBoxedReturnsPreserveLoanAndConsumerAuthority(t *testing.T) {
 	err = a.WithSSAUnit(t.Context(), gotoolchain.SSAUnitRequest{Unit: a.Units[0], Use: func(ctx context.Context, v gotoolchain.SSAUnitView) error {
 		request := gotoolchain.SSANilBoxedReturnRequest{Function: v.Package.Func("Entry"), Interface: types.Universe.Lookup("error").Type().Underlying().(*types.Interface)}
 		for _, row := range []struct {
-			name   string
 			change func(*gotoolchain.SSAUnitView, *gotoolchain.SSANilBoxedReturnRequest)
+			name   string
 		}{
-			{"absent function", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSANilBoxedReturnRequest) { r.Function = nil }},
-			{"absent interface", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSANilBoxedReturnRequest) { r.Interface = nil }},
-			{"foreign native function", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSANilBoxedReturnRequest) { r.Function = foreignFrame }},
-			{"absent native loan", func(v *gotoolchain.SSAUnitView, _ *gotoolchain.SSANilBoxedReturnRequest) {
+			{name: "absent function", change: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSANilBoxedReturnRequest) { r.Function = nil }},
+			{name: "absent interface", change: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSANilBoxedReturnRequest) { r.Interface = nil }},
+			{name: "foreign native function", change: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSANilBoxedReturnRequest) { r.Function = foreignFrame }},
+			{name: "absent native loan", change: func(v *gotoolchain.SSAUnitView, _ *gotoolchain.SSANilBoxedReturnRequest) {
 				*v = gotoolchain.SSAUnitView{}
 			}},
 		} {

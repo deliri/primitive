@@ -154,12 +154,12 @@ func TestMicrosoftLostCreateRecoveryNeverRepeatsPOST(t *testing.T) {
 func TestMicrosoftRecoveryHostileNative(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
-		name         string
+		wantErr      error
 		mutate       func(*graphOwnedPage, *graphCreated)
+		name         string
+		raw          string
 		lookupStatus int
 		detailStatus int
-		raw          string
-		wantErr      error
 		wantDetails  int
 	}{
 		{name: "owned event in another calendar retains immutable identity", wantDetails: 1},
@@ -275,11 +275,11 @@ func TestMicrosoftRecoveryHostileNative(t *testing.T) {
 func TestMicrosoftMutationOwnershipNative(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
-		name           string
+		wantErr        error
 		mutate         func(*graphOwnedMetadata)
+		name           string
 		readStatus     int
 		mutationStatus int
-		wantErr        error
 		wantEffects    int
 	}{
 		{name: "owned event moved calendar still updates immutable id", wantEffects: 1},
@@ -464,8 +464,10 @@ func FuzzMicrosoftOwnedMetadataSemanticClosure(f *testing.F) {
 func TestMicrosoftTickPrecisionNative(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
-		name, start, end string
-		wantErr          error
+		wantErr error
+		name    string
+		start   string
+		end     string
 	}{
 		{name: "whole second", start: "2026-11-02T15:00:00Z", end: "2026-11-02T16:00:00Z"},
 		{name: "first representable tick", start: "2026-11-02T15:00:00.0000001Z", end: "2026-11-02T16:00:00Z"},
@@ -664,10 +666,10 @@ func TestMicrosoftCalendarMoveKeepsOwnedMutationReachable(t *testing.T) {
 func TestMicrosoftPagingNeverBroadensPrivacyNative(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
-		name      string
 		change    func(url.Values)
-		wantKnown bool
+		name      string
 		wantCalls int
+		wantKnown bool
 	}{
 		{name: "opaque paging retains exact timing projection", wantKnown: true, wantCalls: 2},
 		{name: "dropped timing selection blocks second request", change: func(q url.Values) { q.Del("$select") }, wantCalls: 1},
@@ -912,11 +914,11 @@ func TestMicrosoftRecoveryUsesDocumentedSingleResourceExpansion(t *testing.T) {
 func TestMicrosoftRecoveryCandidateRequiresResourceAuthority(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
-		name        string
-		mutate      func(*graphOwnedMetadata)
-		status      int
-		raw         string
 		wantErr     error
+		mutate      func(*graphOwnedMetadata)
+		name        string
+		raw         string
+		status      int
 		wantDetails int
 	}{
 		{name: "exact individual expansion authorizes one own detail read", wantDetails: 1},

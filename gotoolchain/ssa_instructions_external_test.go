@@ -68,11 +68,11 @@ func TestSSAInstructionsPreserveRefusalAndConsumerAuthority(t *testing.T) {
 		fn := v.Package.Func("Entry")
 		r := gotoolchain.SSAInstructionRequest{Function: fn, Extent: gotoolchain.SSAInstructionExtentLexical}
 		for _, row := range []struct {
-			name   string
 			fn     *ssa.Function
+			name   string
 			extent gotoolchain.SSAInstructionExtent
 		}{
-			{"absent function", nil, r.Extent}, {"unknown extent", fn, gotoolchain.SSAInstructionExtentUnknown}, {"invalid extent", fn, gotoolchain.SSAInstructionExtent(255)}, {"foreign function", foreignFunction, r.Extent},
+			{name: "absent function", fn: nil, extent: r.Extent}, {name: "unknown extent", fn: fn, extent: gotoolchain.SSAInstructionExtentUnknown}, {name: "invalid extent", fn: fn, extent: gotoolchain.SSAInstructionExtent(255)}, {name: "foreign function", fn: foreignFunction, extent: r.Extent},
 		} {
 			refusals := 0
 			for instruction, err := range v.Instructions(ctx, gotoolchain.SSAInstructionRequest{Function: row.fn, Extent: row.extent}) {

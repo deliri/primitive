@@ -59,9 +59,9 @@ func TestLowerHexJSONMatchesCanonicalString(t *testing.T) {
 	}
 	key := Ed25519PublicKey{value: [32]byte{0: 0xff, 31: 0x0a}, set: true}
 	cases := []struct {
-		name    string
 		marshal func() ([]byte, error)
 		text    func() (string, error)
+		name    string
 	}{
 		{name: "sha256 digest", marshal: digest.MarshalJSON, text: digest.Hex},
 		{name: "build commit", marshal: commit.MarshalJSON, text: func() (string, error) { return commit.String(), nil }},

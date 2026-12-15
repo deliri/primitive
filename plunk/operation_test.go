@@ -16,28 +16,28 @@ import (
 func TestDocumentedResourceOperationLayerTriad(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
-		name    string
+		wantErr error
 		route   Route
+		name    string
 		path    string
 		method  exchange.Method
-		wantErr error
 	}{
-		{"send email", Route{Operation: SendEmail}, "/v1/send", exchange.MethodPost, nil},
-		{"upsert contact", Route{Operation: UpsertContact}, "/contacts", exchange.MethodPost, nil},
-		{"list contacts", Route{Operation: ListContacts}, "/contacts", exchange.MethodGet, nil},
-		{"read contact", Route{ReadContact, "cnt_abc"}, "/contacts/cnt_abc", exchange.MethodGet, nil},
-		{"update contact", Route{UpdateContact, "cnt_abc"}, "/contacts/cnt_abc", exchange.MethodPatch, nil},
-		{"delete contact", Route{DeleteContact, "cnt_abc"}, "/contacts/cnt_abc", exchange.MethodDelete, nil},
-		{"create campaign", Route{Operation: CreateCampaign}, "/campaigns", exchange.MethodPost, nil},
-		{"list campaigns", Route{Operation: ListCampaigns}, "/campaigns", exchange.MethodGet, nil},
-		{"read campaign", Route{ReadCampaign, "campaign-1"}, "/campaigns/campaign-1", exchange.MethodGet, nil},
-		{"update campaign", Route{UpdateCampaign, "campaign-1"}, "/campaigns/campaign-1", exchange.MethodPatch, nil},
-		{"delete campaign", Route{DeleteCampaign, "campaign-1"}, "/campaigns/campaign-1", exchange.MethodDelete, nil},
-		{"send campaign", Route{SendCampaign, "campaign-1"}, "/campaigns/campaign-1/send", exchange.MethodPost, nil},
-		{"cancel campaign", Route{CancelCampaign, "campaign-1"}, "/campaigns/campaign-1/cancel", exchange.MethodPost, nil},
-		{"campaign statistics", Route{ReadCampaignStats, "campaign-1"}, "/campaigns/campaign-1/stats", exchange.MethodGet, nil},
-		{"campaign preview send", Route{TestCampaign, "campaign-1"}, "/campaigns/campaign-1/test", exchange.MethodPost, nil},
-		{"read template metadata", Route{ReadTemplate, "template-1"}, "/templates/template-1", exchange.MethodGet, nil},
+		{name: "send email", route: Route{Operation: SendEmail}, path: "/v1/send", method: exchange.MethodPost, wantErr: nil},
+		{name: "upsert contact", route: Route{Operation: UpsertContact}, path: "/contacts", method: exchange.MethodPost, wantErr: nil},
+		{name: "list contacts", route: Route{Operation: ListContacts}, path: "/contacts", method: exchange.MethodGet, wantErr: nil},
+		{name: "read contact", route: Route{ReadContact, "cnt_abc"}, path: "/contacts/cnt_abc", method: exchange.MethodGet, wantErr: nil},
+		{name: "update contact", route: Route{UpdateContact, "cnt_abc"}, path: "/contacts/cnt_abc", method: exchange.MethodPatch, wantErr: nil},
+		{name: "delete contact", route: Route{DeleteContact, "cnt_abc"}, path: "/contacts/cnt_abc", method: exchange.MethodDelete, wantErr: nil},
+		{name: "create campaign", route: Route{Operation: CreateCampaign}, path: "/campaigns", method: exchange.MethodPost, wantErr: nil},
+		{name: "list campaigns", route: Route{Operation: ListCampaigns}, path: "/campaigns", method: exchange.MethodGet, wantErr: nil},
+		{name: "read campaign", route: Route{ReadCampaign, "campaign-1"}, path: "/campaigns/campaign-1", method: exchange.MethodGet, wantErr: nil},
+		{name: "update campaign", route: Route{UpdateCampaign, "campaign-1"}, path: "/campaigns/campaign-1", method: exchange.MethodPatch, wantErr: nil},
+		{name: "delete campaign", route: Route{DeleteCampaign, "campaign-1"}, path: "/campaigns/campaign-1", method: exchange.MethodDelete, wantErr: nil},
+		{name: "send campaign", route: Route{SendCampaign, "campaign-1"}, path: "/campaigns/campaign-1/send", method: exchange.MethodPost, wantErr: nil},
+		{name: "cancel campaign", route: Route{CancelCampaign, "campaign-1"}, path: "/campaigns/campaign-1/cancel", method: exchange.MethodPost, wantErr: nil},
+		{name: "campaign statistics", route: Route{ReadCampaignStats, "campaign-1"}, path: "/campaigns/campaign-1/stats", method: exchange.MethodGet, wantErr: nil},
+		{name: "campaign preview send", route: Route{TestCampaign, "campaign-1"}, path: "/campaigns/campaign-1/test", method: exchange.MethodPost, wantErr: nil},
+		{name: "read template metadata", route: Route{ReadTemplate, "template-1"}, path: "/templates/template-1", method: exchange.MethodGet, wantErr: nil},
 		{name: "absent operation", wantErr: core.ErrPlunkBinding},
 		{name: "future operation", route: Route{Operation: 255}, wantErr: core.ErrPlunkBinding},
 		{name: "missing resource", route: Route{Operation: SendCampaign}, wantErr: core.ErrPlunkBinding},
@@ -127,19 +127,19 @@ func (r resourceRedirect) RoundTrip(req *http.Request) (*http.Response, error) {
 func TestResourceClientUsesExchangeAndSingleAttemptLayerTriad(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
-		name      string
-		route     Route
-		method    exchange.Method
-		wantCalls int64
 		wantErr   error
+		route     Route
+		name      string
+		wantCalls int64
+		method    exchange.Method
 	}{
-		{"create campaign reaches provider", Route{Operation: CreateCampaign}, exchange.MethodPost, 1, nil},
-		{"send campaign reaches provider", Route{SendCampaign, "campaign-1"}, exchange.MethodPost, 1, nil},
-		{"cancel campaign reaches provider", Route{CancelCampaign, "campaign-1"}, exchange.MethodPost, 1, nil},
-		{"contact patch reaches provider", Route{UpdateContact, "contact-1"}, exchange.MethodPatch, 1, nil},
-		{"contact delete reaches provider", Route{DeleteContact, "contact-1"}, exchange.MethodDelete, 1, nil},
-		{"read cannot cross write door", Route{ReadCampaign, "campaign-1"}, exchange.MethodGet, 0, core.ErrPlunkBinding},
-		{"wrong operation method emits no request", Route{SendCampaign, "campaign-1"}, exchange.MethodPatch, 0, core.ErrPlunkBinding},
+		{name: "create campaign reaches provider", route: Route{Operation: CreateCampaign}, method: exchange.MethodPost, wantCalls: 1, wantErr: nil},
+		{name: "send campaign reaches provider", route: Route{SendCampaign, "campaign-1"}, method: exchange.MethodPost, wantCalls: 1, wantErr: nil},
+		{name: "cancel campaign reaches provider", route: Route{CancelCampaign, "campaign-1"}, method: exchange.MethodPost, wantCalls: 1, wantErr: nil},
+		{name: "contact patch reaches provider", route: Route{UpdateContact, "contact-1"}, method: exchange.MethodPatch, wantCalls: 1, wantErr: nil},
+		{name: "contact delete reaches provider", route: Route{DeleteContact, "contact-1"}, method: exchange.MethodDelete, wantCalls: 1, wantErr: nil},
+		{name: "read cannot cross write door", route: Route{ReadCampaign, "campaign-1"}, method: exchange.MethodGet, wantCalls: 0, wantErr: core.ErrPlunkBinding},
+		{name: "wrong operation method emits no request", route: Route{SendCampaign, "campaign-1"}, method: exchange.MethodPatch, wantCalls: 0, wantErr: core.ErrPlunkBinding},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {

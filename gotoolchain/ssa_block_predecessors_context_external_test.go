@@ -52,11 +52,12 @@ func TestSSABlockPredecessorsRefuseAbsentAndExpiredContexts(t *testing.T) {
 		deadline, stop := context.WithDeadlineCause(ctx, time.Time{}, io.ErrClosedPipe)
 		defer stop()
 		for _, row := range []struct {
-			name               string
-			ctx                context.Context
-			wantErr, wantCause error
+			ctx       context.Context
+			wantErr   error
+			wantCause error
+			name      string
 		}{
-			{"absent", nil, core.ErrNilContext, nil}, {"expired", deadline, context.DeadlineExceeded, io.ErrClosedPipe},
+			{name: "absent", ctx: nil, wantErr: core.ErrNilContext, wantCause: nil}, {name: "expired", ctx: deadline, wantErr: context.DeadlineExceeded, wantCause: io.ErrClosedPipe},
 		} {
 			refused := 0
 			for predecessor, queryErr := range v.BlockLinks(row.ctx, gotoolchain.SSABlockLinkRequest{Block: entry.Succs[0], Kind: gotoolchain.SSABlockLinkPredecessors}) {

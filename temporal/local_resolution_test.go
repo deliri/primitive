@@ -12,26 +12,27 @@ import (
 func TestResolveUniqueCivilTime(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name         string
-		zone         LocationName
-		date         string
-		hour, minute uint8
-		want         string
-		offset       UTCOffsetSeconds
-		refusal      error
+		refusal error
+		name    string
+		zone    LocationName
+		date    string
+		want    string
+		offset  UTCOffsetSeconds
+		hour    uint8
+		minute  uint8
 	}{
-		{"Vancouver December first", "America/Vancouver", "2026-12-01", 16, 0, "2026-12-01T23:00:00Z", -25200, nil},
-		{"Vancouver December eighth", "America/Vancouver", "2026-12-08", 14, 0, "2026-12-08T21:00:00Z", -25200, nil},
-		{"Vancouver January", "America/Vancouver", "2027-01-15", 14, 0, "2027-01-15T21:00:00Z", -25200, nil},
-		{"Winnipeg 2026f", "America/Winnipeg", "2026-11-28", 14, 0, "2026-11-28T19:00:00Z", -18000, nil},
-		{"Havana 2026f", "America/Havana", "2026-11-28", 14, 0, "2026-11-28T18:00:00Z", -14400, nil},
-		{"Toronto gap", "America/Toronto", "2026-03-08", 2, 30, "", 0, ErrLocalTimeGap},
-		{"Toronto fold", "America/Toronto", "2026-11-01", 1, 30, "", 0, ErrLocalTimeFold},
-		{"Lord Howe half hour gap", "Australia/Lord_Howe", "2026-10-04", 2, 15, "", 0, ErrLocalTimeGap},
-		{"Lord Howe half hour fold", "Australia/Lord_Howe", "2026-04-05", 1, 45, "", 0, ErrLocalTimeFold},
-		{"Apia skipped date", "Pacific/Apia", "2011-12-30", 12, 0, "", 0, ErrLocalTimeGap},
-		{"offset includes seconds", "Europe/Amsterdam", "1900-01-01", 12, 0, "1900-01-01T11:40:28Z", 1172, nil},
-		{"UTC zero offset is valid", LocationUTC, "2026-11-01", 1, 30, "2026-11-01T01:30:00Z", 0, nil},
+		{name: "Vancouver December first", zone: "America/Vancouver", date: "2026-12-01", hour: 16, minute: 0, want: "2026-12-01T23:00:00Z", offset: -25200, refusal: nil},
+		{name: "Vancouver December eighth", zone: "America/Vancouver", date: "2026-12-08", hour: 14, minute: 0, want: "2026-12-08T21:00:00Z", offset: -25200, refusal: nil},
+		{name: "Vancouver January", zone: "America/Vancouver", date: "2027-01-15", hour: 14, minute: 0, want: "2027-01-15T21:00:00Z", offset: -25200, refusal: nil},
+		{name: "Winnipeg 2026f", zone: "America/Winnipeg", date: "2026-11-28", hour: 14, minute: 0, want: "2026-11-28T19:00:00Z", offset: -18000, refusal: nil},
+		{name: "Havana 2026f", zone: "America/Havana", date: "2026-11-28", hour: 14, minute: 0, want: "2026-11-28T18:00:00Z", offset: -14400, refusal: nil},
+		{name: "Toronto gap", zone: "America/Toronto", date: "2026-03-08", hour: 2, minute: 30, want: "", offset: 0, refusal: ErrLocalTimeGap},
+		{name: "Toronto fold", zone: "America/Toronto", date: "2026-11-01", hour: 1, minute: 30, want: "", offset: 0, refusal: ErrLocalTimeFold},
+		{name: "Lord Howe half hour gap", zone: "Australia/Lord_Howe", date: "2026-10-04", hour: 2, minute: 15, want: "", offset: 0, refusal: ErrLocalTimeGap},
+		{name: "Lord Howe half hour fold", zone: "Australia/Lord_Howe", date: "2026-04-05", hour: 1, minute: 45, want: "", offset: 0, refusal: ErrLocalTimeFold},
+		{name: "Apia skipped date", zone: "Pacific/Apia", date: "2011-12-30", hour: 12, minute: 0, want: "", offset: 0, refusal: ErrLocalTimeGap},
+		{name: "offset includes seconds", zone: "Europe/Amsterdam", date: "1900-01-01", hour: 12, minute: 0, want: "1900-01-01T11:40:28Z", offset: 1172, refusal: nil},
+		{name: "UTC zero offset is valid", zone: LocationUTC, date: "2026-11-01", hour: 1, minute: 30, want: "2026-11-01T01:30:00Z", offset: 0, refusal: nil},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
@@ -67,16 +68,16 @@ func TestResolveUniqueAdmissionAndLegacyInstant(t *testing.T) {
 	}
 
 	for _, tc := range []struct {
-		name   string
 		mutate func(*LocalTimeRequest)
+		name   string
 	}{
-		{"unknown location", func(r *LocalTimeRequest) { r.Location, _ = NewLocation("America/toronto") }},
-		{"zero civil date", func(r *LocalTimeRequest) { r.Date = CivilDate{} }},
-		{"hour 24", func(r *LocalTimeRequest) { r.Hour = 24 }},
-		{"minute 60", func(r *LocalTimeRequest) { r.Minute = 60 }},
-		{"second 60", func(r *LocalTimeRequest) { r.Second = 60 }},
-		{"negative fractional second", func(r *LocalTimeRequest) { r.Nanosecond = -1 }},
-		{"one billion nanoseconds", func(r *LocalTimeRequest) { r.Nanosecond = 1000000000 }},
+		{name: "unknown location", mutate: func(r *LocalTimeRequest) { r.Location, _ = NewLocation("America/toronto") }},
+		{name: "zero civil date", mutate: func(r *LocalTimeRequest) { r.Date = CivilDate{} }},
+		{name: "hour 24", mutate: func(r *LocalTimeRequest) { r.Hour = 24 }},
+		{name: "minute 60", mutate: func(r *LocalTimeRequest) { r.Minute = 60 }},
+		{name: "second 60", mutate: func(r *LocalTimeRequest) { r.Second = 60 }},
+		{name: "negative fractional second", mutate: func(r *LocalTimeRequest) { r.Nanosecond = -1 }},
+		{name: "one billion nanoseconds", mutate: func(r *LocalTimeRequest) { r.Nanosecond = 1000000000 }},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()

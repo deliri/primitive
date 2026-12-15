@@ -200,30 +200,30 @@ func TestReadWOFF2RefusesHostileFonts(t *testing.T) {
 	binary.BigEndian.PutUint32(manyGroups[12:], 1000)
 	inverted := format12([3]uint32{0x43, 0x41, 5})
 	for _, tc := range []struct {
+		want error
 		name string
 		font []byte
-		want error
 	}{
-		{"empty", nil, core.ErrFontContract},
-		{"header only", inter[:48], core.ErrFontContract},
-		{"truncated directory", inter[:52], core.ErrFontContract},
-		{"truncated stream", inter[:len(inter)/2], core.ErrFontContract},
-		{"lying file length", mutate(inter, func(f []byte) { binary.BigEndian.PutUint32(f[8:], uint32(len(f)+1)) }), core.ErrFontContract},
-		{"compressed size past the end", mutate(inter, func(f []byte) { binary.BigEndian.PutUint32(f[20:], uint32(len(f))) }), core.ErrFontContract},
-		{"WOFF1 signature", mutate(inter, func(f []byte) { copy(f, "wOFF") }), core.ErrFontContract},
-		{"font collection", mutate(inter, func(f []byte) { copy(f[4:], "ttcf") }), core.ErrFontContract},
-		{"over the font bound", make([]byte, fontcmap.FontMaximumBytes+1), core.ErrFontContract},
-		{"table longer than the stream", woff2(t, table{tag: 0, data: good, length: len(good) + 10}), core.ErrFontContract},
-		{"no cmap table", woff2(t, table{tag: 1, data: good}), core.ErrFontContract},
-		{"two cmap tables", woff2(t, table{tag: 0, data: good}, table{tag: 0, data: good}), core.ErrFontContract},
-		{"cmap offset past the end", woff2(t, table{tag: 0, data: badOffset}), core.ErrFontContract},
-		{"format 4 segments past the end", woff2(t, table{tag: 0, data: cmap(record(3, 1, shortFormat4))}), core.ErrFontContract},
-		{"format 4 glyph index past the end", woff2(t, table{tag: 0, data: cmap(record(3, 1, rangeOffset))}), core.ErrFontContract},
-		{"format 12 groups past the end", woff2(t, table{tag: 0, data: cmap(record(3, 10, manyGroups))}), core.ErrFontContract},
-		{"format 12 group count exceeds native signed width", woff2(t, table{tag: 0, data: cmap(record(3, 10, append(format12()[:12:12], 0xff, 0xff, 0xff, 0xff)))}), core.ErrFontContract},
-		{"format 12 high endpoint past Unicode", woff2(t, table{tag: 0, data: cmap(record(3, 10, format12([3]uint32{0x41, 0x110000, 2})))}), core.ErrFontContract},
-		{"format 12 inverted group", woff2(t, table{tag: 0, data: cmap(record(3, 10, inverted))}), core.ErrFontContract},
-		{"only a Macintosh subtable", woff2(t, table{tag: 0, data: cmap(record(1, 0, format4('a', 'c', 7)))}), core.ErrFontCmapUnsupported},
+		{name: "empty", font: nil, want: core.ErrFontContract},
+		{name: "header only", font: inter[:48], want: core.ErrFontContract},
+		{name: "truncated directory", font: inter[:52], want: core.ErrFontContract},
+		{name: "truncated stream", font: inter[:len(inter)/2], want: core.ErrFontContract},
+		{name: "lying file length", font: mutate(inter, func(f []byte) { binary.BigEndian.PutUint32(f[8:], uint32(len(f)+1)) }), want: core.ErrFontContract},
+		{name: "compressed size past the end", font: mutate(inter, func(f []byte) { binary.BigEndian.PutUint32(f[20:], uint32(len(f))) }), want: core.ErrFontContract},
+		{name: "WOFF1 signature", font: mutate(inter, func(f []byte) { copy(f, "wOFF") }), want: core.ErrFontContract},
+		{name: "font collection", font: mutate(inter, func(f []byte) { copy(f[4:], "ttcf") }), want: core.ErrFontContract},
+		{name: "over the font bound", font: make([]byte, fontcmap.FontMaximumBytes+1), want: core.ErrFontContract},
+		{name: "table longer than the stream", font: woff2(t, table{tag: 0, data: good, length: len(good) + 10}), want: core.ErrFontContract},
+		{name: "no cmap table", font: woff2(t, table{tag: 1, data: good}), want: core.ErrFontContract},
+		{name: "two cmap tables", font: woff2(t, table{tag: 0, data: good}, table{tag: 0, data: good}), want: core.ErrFontContract},
+		{name: "cmap offset past the end", font: woff2(t, table{tag: 0, data: badOffset}), want: core.ErrFontContract},
+		{name: "format 4 segments past the end", font: woff2(t, table{tag: 0, data: cmap(record(3, 1, shortFormat4))}), want: core.ErrFontContract},
+		{name: "format 4 glyph index past the end", font: woff2(t, table{tag: 0, data: cmap(record(3, 1, rangeOffset))}), want: core.ErrFontContract},
+		{name: "format 12 groups past the end", font: woff2(t, table{tag: 0, data: cmap(record(3, 10, manyGroups))}), want: core.ErrFontContract},
+		{name: "format 12 group count exceeds native signed width", font: woff2(t, table{tag: 0, data: cmap(record(3, 10, append(format12()[:12:12], 0xff, 0xff, 0xff, 0xff)))}), want: core.ErrFontContract},
+		{name: "format 12 high endpoint past Unicode", font: woff2(t, table{tag: 0, data: cmap(record(3, 10, format12([3]uint32{0x41, 0x110000, 2})))}), want: core.ErrFontContract},
+		{name: "format 12 inverted group", font: woff2(t, table{tag: 0, data: cmap(record(3, 10, inverted))}), want: core.ErrFontContract},
+		{name: "only a Macintosh subtable", font: woff2(t, table{tag: 0, data: cmap(record(1, 0, format4('a', 'c', 7)))}), want: core.ErrFontCmapUnsupported},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()

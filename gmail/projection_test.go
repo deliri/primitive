@@ -27,11 +27,11 @@ func TestGmailThreadPageIsBoundToItsRequest(t *testing.T) {
 	wide := strings.Repeat("x", idMaximumBytes)
 	cursor := strings.Repeat("p", cursorMaximumBytes)
 	cases := []struct {
-		name   string
-		wire   threadPageWire
-		limit  uint8
-		before PageToken
 		want   error
+		wire   threadPageWire
+		name   string
+		before PageToken
+		limit  uint8
 	}{
 		{name: "empty page has no continuation", limit: 1},
 		{name: "exhausted cursor has clean zero rows", limit: 2, before: "old"},

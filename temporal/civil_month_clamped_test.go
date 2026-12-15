@@ -22,41 +22,41 @@ func TestCivilDateClampedMonthLayerTriad(t *testing.T) {
 	for _, tc := range []struct {
 		name      string
 		year      int32
-		month     Month
-		day       uint8
 		delta     int32
 		wantYear  int32
+		month     Month
+		day       uint8
 		wantMonth Month
 		wantDay   uint8
 	}{
-		{"ordinary date stays anchored", 2026, November, 2, 1, 2026, December, 2},
-		{"January31 clamps to nonleap February", 2026, January, 31, 1, 2026, February, 28},
-		{"January30 clamps to nonleap February", 2026, January, 30, 1, 2026, February, 28},
-		{"January29 clamps to nonleap February", 2026, January, 29, 1, 2026, February, 28},
-		{"January28 stays at exact February limit", 2026, January, 28, 1, 2026, February, 28},
-		{"January27 stays below February limit", 2026, January, 27, 1, 2026, February, 27},
-		{"leap February retains29", 2024, January, 29, 1, 2024, February, 29},
-		{"leap February clamps30", 2024, January, 30, 1, 2024, February, 29},
-		{"leap February clamps31", 2024, January, 31, 1, 2024, February, 29},
-		{"Gregorian century is not leap", 2100, January, 31, 1, 2100, February, 28},
-		{"Gregorian400 century is leap", 2000, January, 31, 1, 2000, February, 29},
-		{"year zero is Gregorian leap", 0, January, 31, 1, 0, February, 29},
-		{"March31 moves backward into February", 2026, March, 31, -1, 2026, February, 28},
-		{"March31 moves backward into leap February", 2024, March, 31, -1, 2024, February, 29},
-		{"thirty day target clamps31", 2026, March, 31, 1, 2026, April, 30},
-		{"longer month keeps original30", 2026, April, 30, 1, 2026, May, 30},
-		{"direct two month shift retains original31", 2026, January, 31, 2, 2026, March, 31},
-		{"eighteen month horizon crosses year", 2026, August, 31, 18, 2028, February, 29},
-		{"negative eighteen month horizon", 2028, August, 31, -18, 2027, February, 28},
-		{"year transition forward", 2026, December, 31, 1, 2027, January, 31},
-		{"year transition backward", 2026, January, 31, -1, 2025, December, 31},
-		{"leap anniversary clamps", 2024, February, 29, 12, 2025, February, 28},
-		{"negative leap anniversary clamps", 2024, February, 29, -12, 2023, February, 28},
-		{"zero months is neutral", 2024, February, 29, 0, 2024, February, 29},
-		{"minimum profile zero shift", 0, January, 1, 0, 0, January, 1},
-		{"maximum profile zero shift", 9999, December, 31, 0, 9999, December, 31},
-		{"exact minimum month", 1, January, 31, -12, 0, January, 31},
-		{"exact maximum month", 9998, December, 31, 12, 9999, December, 31},
+		{name: "ordinary date stays anchored", year: 2026, month: November, day: 2, delta: 1, wantYear: 2026, wantMonth: December, wantDay: 2},
+		{name: "January31 clamps to nonleap February", year: 2026, month: January, day: 31, delta: 1, wantYear: 2026, wantMonth: February, wantDay: 28},
+		{name: "January30 clamps to nonleap February", year: 2026, month: January, day: 30, delta: 1, wantYear: 2026, wantMonth: February, wantDay: 28},
+		{name: "January29 clamps to nonleap February", year: 2026, month: January, day: 29, delta: 1, wantYear: 2026, wantMonth: February, wantDay: 28},
+		{name: "January28 stays at exact February limit", year: 2026, month: January, day: 28, delta: 1, wantYear: 2026, wantMonth: February, wantDay: 28},
+		{name: "January27 stays below February limit", year: 2026, month: January, day: 27, delta: 1, wantYear: 2026, wantMonth: February, wantDay: 27},
+		{name: "leap February retains29", year: 2024, month: January, day: 29, delta: 1, wantYear: 2024, wantMonth: February, wantDay: 29},
+		{name: "leap February clamps30", year: 2024, month: January, day: 30, delta: 1, wantYear: 2024, wantMonth: February, wantDay: 29},
+		{name: "leap February clamps31", year: 2024, month: January, day: 31, delta: 1, wantYear: 2024, wantMonth: February, wantDay: 29},
+		{name: "Gregorian century is not leap", year: 2100, month: January, day: 31, delta: 1, wantYear: 2100, wantMonth: February, wantDay: 28},
+		{name: "Gregorian400 century is leap", year: 2000, month: January, day: 31, delta: 1, wantYear: 2000, wantMonth: February, wantDay: 29},
+		{name: "year zero is Gregorian leap", year: 0, month: January, day: 31, delta: 1, wantYear: 0, wantMonth: February, wantDay: 29},
+		{name: "March31 moves backward into February", year: 2026, month: March, day: 31, delta: -1, wantYear: 2026, wantMonth: February, wantDay: 28},
+		{name: "March31 moves backward into leap February", year: 2024, month: March, day: 31, delta: -1, wantYear: 2024, wantMonth: February, wantDay: 29},
+		{name: "thirty day target clamps31", year: 2026, month: March, day: 31, delta: 1, wantYear: 2026, wantMonth: April, wantDay: 30},
+		{name: "longer month keeps original30", year: 2026, month: April, day: 30, delta: 1, wantYear: 2026, wantMonth: May, wantDay: 30},
+		{name: "direct two month shift retains original31", year: 2026, month: January, day: 31, delta: 2, wantYear: 2026, wantMonth: March, wantDay: 31},
+		{name: "eighteen month horizon crosses year", year: 2026, month: August, day: 31, delta: 18, wantYear: 2028, wantMonth: February, wantDay: 29},
+		{name: "negative eighteen month horizon", year: 2028, month: August, day: 31, delta: -18, wantYear: 2027, wantMonth: February, wantDay: 28},
+		{name: "year transition forward", year: 2026, month: December, day: 31, delta: 1, wantYear: 2027, wantMonth: January, wantDay: 31},
+		{name: "year transition backward", year: 2026, month: January, day: 31, delta: -1, wantYear: 2025, wantMonth: December, wantDay: 31},
+		{name: "leap anniversary clamps", year: 2024, month: February, day: 29, delta: 12, wantYear: 2025, wantMonth: February, wantDay: 28},
+		{name: "negative leap anniversary clamps", year: 2024, month: February, day: 29, delta: -12, wantYear: 2023, wantMonth: February, wantDay: 28},
+		{name: "zero months is neutral", year: 2024, month: February, day: 29, delta: 0, wantYear: 2024, wantMonth: February, wantDay: 29},
+		{name: "minimum profile zero shift", year: 0, month: January, day: 1, delta: 0, wantYear: 0, wantMonth: January, wantDay: 1},
+		{name: "maximum profile zero shift", year: 9999, month: December, day: 31, delta: 0, wantYear: 9999, wantMonth: December, wantDay: 31},
+		{name: "exact minimum month", year: 1, month: January, day: 31, delta: -12, wantYear: 0, wantMonth: January, wantDay: 31},
+		{name: "exact maximum month", year: 9998, month: December, day: 31, delta: 12, wantYear: 9999, wantMonth: December, wantDay: 31},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
@@ -70,18 +70,18 @@ func TestCivilDateClampedMonthLayerTriad(t *testing.T) {
 		})
 	}
 	for _, tc := range []struct {
+		wantErr error
 		name    string
 		date    CivilDate
 		delta   int32
-		wantErr error
 	}{
-		{"unset receiver refuses", CivilDate{}, 0, core.ErrTemporalContract},
-		{"one month below minimum", clampedDate(t, 0, January, 1), -1, core.ErrTemporalOverflow},
-		{"one month above maximum", clampedDate(t, 9999, December, 31), 1, core.ErrTemporalOverflow},
-		{"int32 minimum months", clampedDate(t, 2026, November, 2), math.MinInt32, core.ErrTemporalOverflow},
-		{"int32 maximum months", clampedDate(t, 2026, November, 2), math.MaxInt32, core.ErrTemporalOverflow},
-		{"full negative profile plus one", clampedDate(t, 9999, December, 31), -120000, core.ErrTemporalOverflow},
-		{"full positive profile plus one", clampedDate(t, 0, January, 1), 120000, core.ErrTemporalOverflow},
+		{name: "unset receiver refuses", date: CivilDate{}, delta: 0, wantErr: core.ErrTemporalContract},
+		{name: "one month below minimum", date: clampedDate(t, 0, January, 1), delta: -1, wantErr: core.ErrTemporalOverflow},
+		{name: "one month above maximum", date: clampedDate(t, 9999, December, 31), delta: 1, wantErr: core.ErrTemporalOverflow},
+		{name: "int32 minimum months", date: clampedDate(t, 2026, November, 2), delta: math.MinInt32, wantErr: core.ErrTemporalOverflow},
+		{name: "int32 maximum months", date: clampedDate(t, 2026, November, 2), delta: math.MaxInt32, wantErr: core.ErrTemporalOverflow},
+		{name: "full negative profile plus one", date: clampedDate(t, 9999, December, 31), delta: -120000, wantErr: core.ErrTemporalOverflow},
+		{name: "full positive profile plus one", date: clampedDate(t, 0, January, 1), delta: 120000, wantErr: core.ErrTemporalOverflow},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()

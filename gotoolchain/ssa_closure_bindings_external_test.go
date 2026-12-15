@@ -106,19 +106,19 @@ func TestSSAClosureBindingsLayerTriad(t *testing.T) {
 func TestSSAClosureBindingsRefusesMalformedNativeCustody(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
+		want   error
 		name   string
 		damage uint8
-		want   error
 	}{
-		{"missing closure", 0, core.ErrGoToolchainContract}, {"missing reference", 1, core.ErrGoToolchainContract},
-		{"typed nil reference", 2, core.ErrGoToolchainContract}, {"foreign reference", 3, core.ErrGoToolchainContract},
-		{"detached closure", 4, core.ErrGoToolchainContract}, {"missing target", 5, core.ErrGoToolchainOutput},
-		{"typed nil target", 6, core.ErrGoToolchainOutput}, {"foreign target", 7, core.ErrGoToolchainOutput},
-		{"detached target", 8, core.ErrGoToolchainOutput}, {"missing captures", 9, core.ErrGoToolchainOutput},
-		{"extra capture", 10, core.ErrGoToolchainOutput}, {"foreign trailing capture", 11, core.ErrGoToolchainOutput},
-		{"nil trailing capture", 12, core.ErrGoToolchainOutput}, {"typed nil trailing capture", 13, core.ErrGoToolchainOutput},
-		{"detached capture", 14, core.ErrGoToolchainOutput}, {"missing local", 15, core.ErrGoToolchainOutput},
-		{"foreign local", 16, core.ErrGoToolchainOutput}, {"missing loan", 17, core.ErrGoToolchainContract},
+		{name: "missing closure", damage: 0, want: core.ErrGoToolchainContract}, {name: "missing reference", damage: 1, want: core.ErrGoToolchainContract},
+		{name: "typed nil reference", damage: 2, want: core.ErrGoToolchainContract}, {name: "foreign reference", damage: 3, want: core.ErrGoToolchainContract},
+		{name: "detached closure", damage: 4, want: core.ErrGoToolchainContract}, {name: "missing target", damage: 5, want: core.ErrGoToolchainOutput},
+		{name: "typed nil target", damage: 6, want: core.ErrGoToolchainOutput}, {name: "foreign target", damage: 7, want: core.ErrGoToolchainOutput},
+		{name: "detached target", damage: 8, want: core.ErrGoToolchainOutput}, {name: "missing captures", damage: 9, want: core.ErrGoToolchainOutput},
+		{name: "extra capture", damage: 10, want: core.ErrGoToolchainOutput}, {name: "foreign trailing capture", damage: 11, want: core.ErrGoToolchainOutput},
+		{name: "nil trailing capture", damage: 12, want: core.ErrGoToolchainOutput}, {name: "typed nil trailing capture", damage: 13, want: core.ErrGoToolchainOutput},
+		{name: "detached capture", damage: 14, want: core.ErrGoToolchainOutput}, {name: "missing local", damage: 15, want: core.ErrGoToolchainOutput},
+		{name: "foreign local", damage: 16, want: core.ErrGoToolchainOutput}, {name: "missing loan", damage: 17, want: core.ErrGoToolchainContract},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()

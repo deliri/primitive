@@ -19,23 +19,23 @@ import (
 func TestMapIterationNativeExpressionMatrix(t *testing.T) {
 	t.Parallel()
 	shapes := []struct {
-		name   string
 		source func(string, string) string
+		name   string
 	}{
-		{"parameter", func(typ, zero string) string { return "func F(v " + typ + "){for range v{}}" }},
-		{"named", func(typ, zero string) string { return "type Values " + typ + ";func F(v Values){for range v{}}" }},
-		{"alias", func(typ, zero string) string { return "type Values=" + typ + ";func F(v Values){for range v{}}" }},
-		{"field", func(typ, zero string) string {
+		{name: "parameter", source: func(typ, zero string) string { return "func F(v " + typ + "){for range v{}}" }},
+		{name: "named", source: func(typ, zero string) string { return "type Values " + typ + ";func F(v Values){for range v{}}" }},
+		{name: "alias", source: func(typ, zero string) string { return "type Values=" + typ + ";func F(v Values){for range v{}}" }},
+		{name: "field", source: func(typ, zero string) string {
 			return "type Record struct{Values " + typ + "};func F(r Record){for range r.Values{}}"
 		}},
-		{"function", func(typ, zero string) string {
+		{name: "function", source: func(typ, zero string) string {
 			return "func values()" + typ + "{return " + zero + "};func F(){for range values(){}}"
 		}},
-		{"tuple", func(typ, zero string) string {
+		{name: "tuple", source: func(typ, zero string) string {
 			return "func values()(int," + typ + "){return 0," + zero + "};func F(){_,v:=values();for range v{}}"
 		}},
-		{"dereference", func(typ, zero string) string { return "func F(p *" + typ + "){for range *p{}}" }},
-		{"copy", func(typ, zero string) string { return "func F(v " + typ + "){next:=v;for range next{}}" }},
+		{name: "dereference", source: func(typ, zero string) string { return "func F(p *" + typ + "){for range *p{}}" }},
+		{name: "copy", source: func(typ, zero string) string { return "func F(v " + typ + "){next:=v;for range next{}}" }},
 	}
 	for _, kind := range []struct {
 		name, typ, zero string

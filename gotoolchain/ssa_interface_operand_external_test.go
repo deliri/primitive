@@ -75,16 +75,16 @@ func TestSSAInterfaceOperandCustodyAndUntakenTriad(t *testing.T) {
 		t.Run(form.name, func(t *testing.T) {
 			t.Parallel()
 			for _, row := range []struct {
+				want error
 				name string
 				kind uint8
-				want error
 			}{
-				{"native", 0, nil}, {"foreign input", 1, core.ErrGoToolchainOutput},
-				{"untaken", 2, nil}, {"cloned instruction", 3, core.ErrGoToolchainContract},
-				{"nil input", 4, core.ErrGoToolchainOutput}, {"typed nil input", 5, core.ErrGoToolchainOutput},
-				{"self input", 6, core.ErrGoToolchainOutput}, {"wrong function", 7, core.ErrGoToolchainContract},
-				{"typed nil request", 8, core.ErrGoToolchainContract}, {"missing view", 9, core.ErrGoToolchainContract},
-				{"cancelled", 10, io.ErrClosedPipe},
+				{name: "native", kind: 0, want: nil}, {name: "foreign input", kind: 1, want: core.ErrGoToolchainOutput},
+				{name: "untaken", kind: 2, want: nil}, {name: "cloned instruction", kind: 3, want: core.ErrGoToolchainContract},
+				{name: "nil input", kind: 4, want: core.ErrGoToolchainOutput}, {name: "typed nil input", kind: 5, want: core.ErrGoToolchainOutput},
+				{name: "self input", kind: 6, want: core.ErrGoToolchainOutput}, {name: "wrong function", kind: 7, want: core.ErrGoToolchainContract},
+				{name: "typed nil request", kind: 8, want: core.ErrGoToolchainContract}, {name: "missing view", kind: 9, want: core.ErrGoToolchainContract},
+				{name: "cancelled", kind: 10, want: io.ErrClosedPipe},
 			} {
 				t.Run(row.name, func(t *testing.T) {
 					t.Parallel()

@@ -61,13 +61,13 @@ func TestSSABlocksSelectNativeDominatorRegion(t *testing.T) {
 func TestSSABlocksRefuseForeignOrDetachedDominator(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
+		want error
 		name string
 		mode int
-		want error
 	}{
-		{"different native function", 0, core.ErrGoToolchainContract},
-		{"detached native pointer", 1, core.ErrGoToolchainOutput},
-		{"malformed native ordinal", 2, core.ErrGoToolchainOutput},
+		{name: "different native function", mode: 0, want: core.ErrGoToolchainContract},
+		{name: "detached native pointer", mode: 1, want: core.ErrGoToolchainOutput},
+		{name: "malformed native ordinal", mode: 2, want: core.ErrGoToolchainOutput},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()

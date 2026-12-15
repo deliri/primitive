@@ -27,18 +27,19 @@ func TestContentStreamOwnedLifetime(t *testing.T) {
 	a := filestore.ContentIndexEntry{Digest: core.SHA256Of([]byte("a")), Extent: one}
 	b := filestore.ContentIndexEntry{Digest: core.SHA256Of([]byte("b")), Extent: one}
 	cases := []struct {
-		name             string
-		records          []filestore.ContentIndexEntry
-		fail             error
-		want             error
-		observed, unique uint64
+		fail     error
+		want     error
+		name     string
+		records  []filestore.ContentIndexEntry
+		observed uint64
+		unique   uint64
 	}{
-		{"empty admitted stream", nil, nil, nil, 0, 0},
-		{"unique records", []filestore.ContentIndexEntry{a, b}, nil, nil, 2, 2},
-		{"repeated record", []filestore.ContentIndexEntry{b, a, b}, nil, nil, 3, 2},
-		{"conflicting extent", []filestore.ContentIndexEntry{a, {Digest: a.Digest, Extent: two}}, nil, core.ErrFilestoreConflict, 0, 0},
-		{"source fails after prefix", []filestore.ContentIndexEntry{a}, refusal, refusal, 0, 0},
-		{"invalid source record", []filestore.ContentIndexEntry{{}}, nil, core.ErrFilestoreContract, 0, 0},
+		{name: "empty admitted stream", records: nil, fail: nil, want: nil, observed: 0, unique: 0},
+		{name: "unique records", records: []filestore.ContentIndexEntry{a, b}, fail: nil, want: nil, observed: 2, unique: 2},
+		{name: "repeated record", records: []filestore.ContentIndexEntry{b, a, b}, fail: nil, want: nil, observed: 3, unique: 2},
+		{name: "conflicting extent", records: []filestore.ContentIndexEntry{a, {Digest: a.Digest, Extent: two}}, fail: nil, want: core.ErrFilestoreConflict, observed: 0, unique: 0},
+		{name: "source fails after prefix", records: []filestore.ContentIndexEntry{a}, fail: refusal, want: refusal, observed: 0, unique: 0},
+		{name: "invalid source record", records: []filestore.ContentIndexEntry{{}}, fail: nil, want: core.ErrFilestoreContract, observed: 0, unique: 0},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -106,16 +107,16 @@ func TestContentStreamTrustBoundary(t *testing.T) {
 	canceled, cancel := context.WithCancel(t.Context())
 	cancel()
 	cases := []struct {
-		name    string
-		ctx     context.Context
 		request filestore.ContentStreamRequest
+		ctx     context.Context
 		want    error
+		name    string
 	}{
-		{"nil context", nil, filestore.ContentStreamRequest{Parent: parent, Source: empty, Destination: io.Discard}, core.ErrNilContext},
-		{"canceled admission", canceled, filestore.ContentStreamRequest{Parent: parent, Source: empty, Destination: io.Discard}, context.Canceled},
-		{"missing parent", t.Context(), filestore.ContentStreamRequest{Source: empty, Destination: io.Discard}, core.ErrFilestoreContract},
-		{"missing source", t.Context(), filestore.ContentStreamRequest{Parent: parent, Destination: io.Discard}, core.ErrFilestoreContract},
-		{"missing destination", t.Context(), filestore.ContentStreamRequest{Parent: parent, Source: empty}, core.ErrFilestoreContract},
+		{name: "nil context", ctx: nil, request: filestore.ContentStreamRequest{Parent: parent, Source: empty, Destination: io.Discard}, want: core.ErrNilContext},
+		{name: "canceled admission", ctx: canceled, request: filestore.ContentStreamRequest{Parent: parent, Source: empty, Destination: io.Discard}, want: context.Canceled},
+		{name: "missing parent", ctx: t.Context(), request: filestore.ContentStreamRequest{Source: empty, Destination: io.Discard}, want: core.ErrFilestoreContract},
+		{name: "missing source", ctx: t.Context(), request: filestore.ContentStreamRequest{Parent: parent, Destination: io.Discard}, want: core.ErrFilestoreContract},
+		{name: "missing destination", ctx: t.Context(), request: filestore.ContentStreamRequest{Parent: parent, Source: empty}, want: core.ErrFilestoreContract},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {

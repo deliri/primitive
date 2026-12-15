@@ -99,47 +99,47 @@ func TestSSAConditionalBranchExhaustiveBooleanProjection(t *testing.T) {
 func TestSSAConditionalBranchRefusesBrokenOperandCustody(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
-		name    string
-		mutate  func(gotoolchain.SSAUnitView, *ssa.Function, *ssa.If)
 		wantErr error
+		mutate  func(gotoolchain.SSAUnitView, *ssa.Function, *ssa.If)
+		name    string
 	}{
-		{"missing", func(_ gotoolchain.SSAUnitView, _ *ssa.Function, b *ssa.If) { b.Cond = nil }, core.ErrGoToolchainOutput},
-		{"typed nil", func(_ gotoolchain.SSAUnitView, _ *ssa.Function, b *ssa.If) { b.Cond = (*ssa.Call)(nil) }, core.ErrGoToolchainOutput},
-		{"foreign parameter", func(v gotoolchain.SSAUnitView, _ *ssa.Function, b *ssa.If) {
+		{name: "missing", mutate: func(_ gotoolchain.SSAUnitView, _ *ssa.Function, b *ssa.If) { b.Cond = nil }, wantErr: core.ErrGoToolchainOutput},
+		{name: "typed nil", mutate: func(_ gotoolchain.SSAUnitView, _ *ssa.Function, b *ssa.If) { b.Cond = (*ssa.Call)(nil) }, wantErr: core.ErrGoToolchainOutput},
+		{name: "foreign parameter", mutate: func(v gotoolchain.SSAUnitView, _ *ssa.Function, b *ssa.If) {
 			b.Cond = v.Package.Func("Other").Params[0]
-		}, core.ErrGoToolchainOutput},
-		{"detached parameter", func(_ gotoolchain.SSAUnitView, f *ssa.Function, b *ssa.If) { p := *f.Params[0]; b.Cond = &p }, core.ErrGoToolchainOutput},
-		{"detached condition", func(_ gotoolchain.SSAUnitView, _ *ssa.Function, b *ssa.If) { x := *b.Cond.(*ssa.BinOp); b.Cond = &x }, core.ErrGoToolchainOutput},
-		{"missing child", func(_ gotoolchain.SSAUnitView, _ *ssa.Function, b *ssa.If) { b.Cond.(*ssa.BinOp).X = nil }, core.ErrGoToolchainOutput},
-		{"typed nil child", func(_ gotoolchain.SSAUnitView, _ *ssa.Function, b *ssa.If) { b.Cond.(*ssa.BinOp).X = (*ssa.UnOp)(nil) }, core.ErrGoToolchainOutput},
-		{"detached child", func(_ gotoolchain.SSAUnitView, _ *ssa.Function, b *ssa.If) {
+		}, wantErr: core.ErrGoToolchainOutput},
+		{name: "detached parameter", mutate: func(_ gotoolchain.SSAUnitView, f *ssa.Function, b *ssa.If) { p := *f.Params[0]; b.Cond = &p }, wantErr: core.ErrGoToolchainOutput},
+		{name: "detached condition", mutate: func(_ gotoolchain.SSAUnitView, _ *ssa.Function, b *ssa.If) { x := *b.Cond.(*ssa.BinOp); b.Cond = &x }, wantErr: core.ErrGoToolchainOutput},
+		{name: "missing child", mutate: func(_ gotoolchain.SSAUnitView, _ *ssa.Function, b *ssa.If) { b.Cond.(*ssa.BinOp).X = nil }, wantErr: core.ErrGoToolchainOutput},
+		{name: "typed nil child", mutate: func(_ gotoolchain.SSAUnitView, _ *ssa.Function, b *ssa.If) { b.Cond.(*ssa.BinOp).X = (*ssa.UnOp)(nil) }, wantErr: core.ErrGoToolchainOutput},
+		{name: "detached child", mutate: func(_ gotoolchain.SSAUnitView, _ *ssa.Function, b *ssa.If) {
 			x := *b.Cond.(*ssa.BinOp).X.(*ssa.UnOp)
 			b.Cond.(*ssa.BinOp).X = &x
-		}, core.ErrGoToolchainOutput},
-		{"foreign child", func(v gotoolchain.SSAUnitView, _ *ssa.Function, b *ssa.If) {
+		}, wantErr: core.ErrGoToolchainOutput},
+		{name: "foreign child", mutate: func(v gotoolchain.SSAUnitView, _ *ssa.Function, b *ssa.If) {
 			b.Cond.(*ssa.BinOp).X = v.Package.Func("Other").Params[0]
-		}, core.ErrGoToolchainOutput},
-		{"self cycle", func(_ gotoolchain.SSAUnitView, _ *ssa.Function, b *ssa.If) { b.Cond.(*ssa.BinOp).X = b.Cond }, core.ErrGoToolchainOutput},
-		{"two value cycle", func(_ gotoolchain.SSAUnitView, _ *ssa.Function, b *ssa.If) {
+		}, wantErr: core.ErrGoToolchainOutput},
+		{name: "self cycle", mutate: func(_ gotoolchain.SSAUnitView, _ *ssa.Function, b *ssa.If) { b.Cond.(*ssa.BinOp).X = b.Cond }, wantErr: core.ErrGoToolchainOutput},
+		{name: "two value cycle", mutate: func(_ gotoolchain.SSAUnitView, _ *ssa.Function, b *ssa.If) {
 			b.Cond.(*ssa.BinOp).X.(*ssa.UnOp).X = b.Cond
-		}, core.ErrGoToolchainOutput},
-		{"nonboolean child", func(_ gotoolchain.SSAUnitView, _ *ssa.Function, b *ssa.If) {
+		}, wantErr: core.ErrGoToolchainOutput},
+		{name: "nonboolean child", mutate: func(_ gotoolchain.SSAUnitView, _ *ssa.Function, b *ssa.If) {
 			b.Cond.(*ssa.BinOp).X = ssa.NewConst(constant.MakeInt64(1), types.Typ[types.Int])
-		}, core.ErrGoToolchainOutput},
-		{"missing boolean constant", func(_ gotoolchain.SSAUnitView, _ *ssa.Function, b *ssa.If) {
+		}, wantErr: core.ErrGoToolchainOutput},
+		{name: "missing boolean constant", mutate: func(_ gotoolchain.SSAUnitView, _ *ssa.Function, b *ssa.If) {
 			b.Cond.(*ssa.BinOp).Y.(*ssa.Const).Value = nil
-		}, core.ErrGoToolchainOutput},
-		{"wrong boolean constant", func(_ gotoolchain.SSAUnitView, _ *ssa.Function, b *ssa.If) {
+		}, wantErr: core.ErrGoToolchainOutput},
+		{name: "wrong boolean constant", mutate: func(_ gotoolchain.SSAUnitView, _ *ssa.Function, b *ssa.If) {
 			b.Cond.(*ssa.BinOp).Y = ssa.NewConst(constant.MakeInt64(1), types.Typ[types.Bool])
-		}, core.ErrGoToolchainOutput},
-		{"missing edge", func(_ gotoolchain.SSAUnitView, f *ssa.Function, _ *ssa.If) { f.Blocks[0].Succs = f.Blocks[0].Succs[:1] }, core.ErrGoToolchainOutput},
-		{"foreign edge", func(v gotoolchain.SSAUnitView, f *ssa.Function, _ *ssa.If) {
+		}, wantErr: core.ErrGoToolchainOutput},
+		{name: "missing edge", mutate: func(_ gotoolchain.SSAUnitView, f *ssa.Function, _ *ssa.If) { f.Blocks[0].Succs = f.Blocks[0].Succs[:1] }, wantErr: core.ErrGoToolchainOutput},
+		{name: "foreign edge", mutate: func(v gotoolchain.SSAUnitView, f *ssa.Function, _ *ssa.If) {
 			f.Blocks[0].Succs[0] = v.Package.Func("Other").Blocks[0]
-		}, core.ErrGoToolchainOutput},
-		{"detached edge", func(_ gotoolchain.SSAUnitView, f *ssa.Function, _ *ssa.If) {
+		}, wantErr: core.ErrGoToolchainOutput},
+		{name: "detached edge", mutate: func(_ gotoolchain.SSAUnitView, f *ssa.Function, _ *ssa.If) {
 			x := *f.Blocks[0].Succs[0]
 			f.Blocks[0].Succs[0] = &x
-		}, core.ErrGoToolchainOutput},
+		}, wantErr: core.ErrGoToolchainOutput},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()

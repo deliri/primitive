@@ -208,12 +208,13 @@ func TestModuleFileAdmissionAndNativeCauses(t *testing.T) {
 	expired, release := context.WithDeadlineCause(t.Context(), time.Time{}, io.ErrClosedPipe)
 	defer release()
 	for _, row := range []struct {
-		name        string
-		ctx         context.Context
-		want, cause error
+		ctx   context.Context
+		want  error
+		cause error
+		name  string
 	}{
-		{"nil context refuses module execution", nil, core.ErrGoToolchainContract, nil},
-		{"expired deadline retains module cause", expired, context.DeadlineExceeded, io.ErrClosedPipe},
+		{name: "nil context refuses module execution", ctx: nil, want: core.ErrGoToolchainContract, cause: nil},
+		{name: "expired deadline retains module cause", ctx: expired, want: context.DeadlineExceeded, cause: io.ErrClosedPipe},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()

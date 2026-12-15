@@ -15,16 +15,16 @@ import (
 func TestSSASourceCallFallbackRefusesMalformedNativeInstructions(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
-		name         string
 		mutate       func(*ssa.Function, *ssa.Function)
+		name         string
 		runtimeCause bool
 	}{
-		{"nil block", func(fn, _ *ssa.Function) { fn.Blocks[0] = nil }, true},
-		{"malformed block ordinal", func(fn, _ *ssa.Function) { fn.Blocks[0].Index += 100 }, false},
-		{"nil instruction", func(fn, _ *ssa.Function) { fn.Blocks[0].Instrs[0] = nil }, false},
-		{"typed nil call instruction", func(fn, _ *ssa.Function) { fn.Blocks[0].Instrs[0] = (*ssa.Call)(nil) }, false},
-		{"typed nil debug reference", func(fn, _ *ssa.Function) { fn.Blocks[0].Instrs[0] = (*ssa.DebugRef)(nil) }, true},
-		{"foreign instruction", func(fn, other *ssa.Function) { fn.Blocks[0].Instrs[0] = other.Blocks[0].Instrs[0] }, false},
+		{name: "nil block", mutate: func(fn, _ *ssa.Function) { fn.Blocks[0] = nil }, runtimeCause: true},
+		{name: "malformed block ordinal", mutate: func(fn, _ *ssa.Function) { fn.Blocks[0].Index += 100 }, runtimeCause: false},
+		{name: "nil instruction", mutate: func(fn, _ *ssa.Function) { fn.Blocks[0].Instrs[0] = nil }, runtimeCause: false},
+		{name: "typed nil call instruction", mutate: func(fn, _ *ssa.Function) { fn.Blocks[0].Instrs[0] = (*ssa.Call)(nil) }, runtimeCause: false},
+		{name: "typed nil debug reference", mutate: func(fn, _ *ssa.Function) { fn.Blocks[0].Instrs[0] = (*ssa.DebugRef)(nil) }, runtimeCause: true},
+		{name: "foreign instruction", mutate: func(fn, other *ssa.Function) { fn.Blocks[0].Instrs[0] = other.Blocks[0].Instrs[0] }, runtimeCause: false},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()

@@ -100,10 +100,10 @@ func TestAmbientEnvironmentMutationRefusesBeforeExecution(t *testing.T) {
 	canceled, cancel := context.WithCancel(t.Context())
 	cancel()
 	cases := []struct {
-		name     string
 		ctx      context.Context
-		variable process.EnvironmentVariable
 		want     error
+		name     string
+		variable process.EnvironmentVariable
 	}{
 		{name: "nil context", variable: process.EnvironmentVariable{Name: name, Value: value}, want: core.ErrNilContext},
 		{name: "canceled intent", ctx: canceled, variable: process.EnvironmentVariable{Name: name, Value: value}, want: context.Canceled},

@@ -32,23 +32,23 @@ func TestSSAObjectWrittenPreservesNativeLoanAndRefusal(t *testing.T) {
 		entry := v.Package.Func("Entry")
 		r := gotoolchain.SSAObjectWriteRequest{Function: entry.AnonFuncs[0], Object: entry.Signature.Results().At(0)}
 		for _, row := range []struct {
-			name   string
 			change func(*gotoolchain.SSAUnitView, *gotoolchain.SSAObjectWriteRequest)
+			name   string
 		}{
-			{"absent frame", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAObjectWriteRequest) { r.Function = nil }},
-			{"absent variable", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAObjectWriteRequest) { r.Object = nil }},
-			{"foreign frame", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAObjectWriteRequest) { r.Function = foreignFrame }},
-			{"foreign variable", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAObjectWriteRequest) { r.Object = foreignObject }},
-			{"absent source package", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAObjectWriteRequest) {
+			{name: "absent frame", change: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAObjectWriteRequest) { r.Function = nil }},
+			{name: "absent variable", change: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAObjectWriteRequest) { r.Object = nil }},
+			{name: "foreign frame", change: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAObjectWriteRequest) { r.Function = foreignFrame }},
+			{name: "foreign variable", change: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAObjectWriteRequest) { r.Object = foreignObject }},
+			{name: "absent source package", change: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAObjectWriteRequest) {
 				r.Object = types.NewVar(token.NoPos, nil, "result", types.Typ[types.Int])
 			}},
-			{"absent variable type", func(v *gotoolchain.SSAUnitView, r *gotoolchain.SSAObjectWriteRequest) {
+			{name: "absent variable type", change: func(v *gotoolchain.SSAUnitView, r *gotoolchain.SSAObjectWriteRequest) {
 				r.Object = types.NewVar(token.NoPos, v.Source.Types, "result", nil)
 			}},
-			{"field is no local variable", func(v *gotoolchain.SSAUnitView, r *gotoolchain.SSAObjectWriteRequest) {
+			{name: "field is no local variable", change: func(v *gotoolchain.SSAUnitView, r *gotoolchain.SSAObjectWriteRequest) {
 				r.Object = types.NewField(token.NoPos, v.Source.Types, "result", types.Typ[types.Int], false)
 			}},
-			{"absent native loan", func(v *gotoolchain.SSAUnitView, _ *gotoolchain.SSAObjectWriteRequest) { *v = gotoolchain.SSAUnitView{} }},
+			{name: "absent native loan", change: func(v *gotoolchain.SSAUnitView, _ *gotoolchain.SSAObjectWriteRequest) { *v = gotoolchain.SSAUnitView{} }},
 		} {
 			view, request := v, r
 			row.change(&view, &request)

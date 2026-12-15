@@ -232,16 +232,16 @@ func TestGoFuzzInputRecordRefusalLayerTriad(t *testing.T) {
 	ctx, cancel := context.WithCancel(t.Context())
 	cancel()
 	for _, tc := range []struct {
-		name    string
 		request runprotocol.GoFuzzInputSourceRequest
 		ctx     context.Context
 		want    error
+		name    string
 	}{
-		{"nil source", runprotocol.GoFuzzInputSourceRequest{}, t.Context(), core.ErrGoToolchainContract},
-		{"cancelled source", runprotocol.GoFuzzInputSourceRequest{Source: strings.NewReader("failing input written to seed\n")}, ctx, context.Canceled},
-		{"sequential native refusal", runprotocol.GoFuzzInputSourceRequest{Source: fuzzCompletionRefusingSource{Reader: strings.NewReader("failing input seed\n"), readCause: os.ErrPermission}}, t.Context(), os.ErrPermission},
-		{"positional native refusal", runprotocol.GoFuzzInputSourceRequest{Source: fuzzCompletionRefusingSource{Reader: strings.NewReader("failing input seed\n"), positionalCause: os.ErrPermission}}, t.Context(), os.ErrPermission},
-		{"joined EOF native refusal", runprotocol.GoFuzzInputSourceRequest{Source: fuzzCompletionRefusingSource{Reader: strings.NewReader("failing input seed\n"), positionalCause: errors.Join(io.EOF, os.ErrPermission)}}, t.Context(), os.ErrPermission},
+		{name: "nil source", request: runprotocol.GoFuzzInputSourceRequest{}, ctx: t.Context(), want: core.ErrGoToolchainContract},
+		{name: "cancelled source", request: runprotocol.GoFuzzInputSourceRequest{Source: strings.NewReader("failing input written to seed\n")}, ctx: ctx, want: context.Canceled},
+		{name: "sequential native refusal", request: runprotocol.GoFuzzInputSourceRequest{Source: fuzzCompletionRefusingSource{Reader: strings.NewReader("failing input seed\n"), readCause: os.ErrPermission}}, ctx: t.Context(), want: os.ErrPermission},
+		{name: "positional native refusal", request: runprotocol.GoFuzzInputSourceRequest{Source: fuzzCompletionRefusingSource{Reader: strings.NewReader("failing input seed\n"), positionalCause: os.ErrPermission}}, ctx: t.Context(), want: os.ErrPermission},
+		{name: "joined EOF native refusal", request: runprotocol.GoFuzzInputSourceRequest{Source: fuzzCompletionRefusingSource{Reader: strings.NewReader("failing input seed\n"), positionalCause: errors.Join(io.EOF, os.ErrPermission)}}, ctx: t.Context(), want: os.ErrPermission},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()

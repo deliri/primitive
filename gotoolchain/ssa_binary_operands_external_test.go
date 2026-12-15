@@ -90,13 +90,13 @@ func TestSSABinaryOperandsLayerTriad(t *testing.T) {
 func TestSSABinaryOperandsRefusesBrokenNativeCustody(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
+		want   error
 		name   string
 		damage uint8
-		want   error
 	}{
-		{"missing function", 0, core.ErrGoToolchainContract}, {"missing operation", 1, core.ErrGoToolchainContract}, {"foreign function", 2, core.ErrGoToolchainContract}, {"detached operation", 3, core.ErrGoToolchainContract},
-		{"foreign left input", 4, core.ErrGoToolchainOutput}, {"foreign right input", 5, core.ErrGoToolchainOutput}, {"nil left input", 6, core.ErrGoToolchainOutput}, {"typed nil right input", 7, core.ErrGoToolchainOutput},
-		{"detached left input", 8, core.ErrGoToolchainOutput}, {"missing loan", 9, core.ErrGoToolchainContract}, {"native cancellation", 10, io.ErrClosedPipe},
+		{name: "missing function", damage: 0, want: core.ErrGoToolchainContract}, {name: "missing operation", damage: 1, want: core.ErrGoToolchainContract}, {name: "foreign function", damage: 2, want: core.ErrGoToolchainContract}, {name: "detached operation", damage: 3, want: core.ErrGoToolchainContract},
+		{name: "foreign left input", damage: 4, want: core.ErrGoToolchainOutput}, {name: "foreign right input", damage: 5, want: core.ErrGoToolchainOutput}, {name: "nil left input", damage: 6, want: core.ErrGoToolchainOutput}, {name: "typed nil right input", damage: 7, want: core.ErrGoToolchainOutput},
+		{name: "detached left input", damage: 8, want: core.ErrGoToolchainOutput}, {name: "missing loan", damage: 9, want: core.ErrGoToolchainContract}, {name: "native cancellation", damage: 10, want: io.ErrClosedPipe},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()

@@ -14,18 +14,18 @@ import (
 func TestSSAReceiverStorageRefusesBrokenBindings(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
-		name   string
 		change func(*ssa.Call, *ssa.MakeClosure)
+		name   string
 	}{
-		{"absent callee", func(c *ssa.Call, _ *ssa.MakeClosure) { c.Call.Value = nil }},
-		{"typed nil callee", func(c *ssa.Call, _ *ssa.MakeClosure) { c.Call.Value = (*ssa.Function)(nil) }},
-		{"typed nil receiver", func(_ *ssa.Call, b *ssa.MakeClosure) { b.Bindings[0] = (*ssa.Parameter)(nil) }},
-		{"absent receiver", func(_ *ssa.Call, b *ssa.MakeClosure) { b.Bindings[0] = nil }},
-		{"absent closure function", func(_ *ssa.Call, b *ssa.MakeClosure) { b.Fn = nil }},
-		{"wrong closure function kind", func(_ *ssa.Call, b *ssa.MakeClosure) { b.Fn = b.Bindings[0] }},
-		{"absent binding", func(_ *ssa.Call, b *ssa.MakeClosure) { b.Bindings = nil }},
-		{"wrong binding type", func(c *ssa.Call, b *ssa.MakeClosure) { b.Bindings[0] = c.Parent().Params[1] }},
-		{"missing target signature", func(_ *ssa.Call, b *ssa.MakeClosure) { b.Fn.(*ssa.Function).Signature = nil }},
+		{name: "absent callee", change: func(c *ssa.Call, _ *ssa.MakeClosure) { c.Call.Value = nil }},
+		{name: "typed nil callee", change: func(c *ssa.Call, _ *ssa.MakeClosure) { c.Call.Value = (*ssa.Function)(nil) }},
+		{name: "typed nil receiver", change: func(_ *ssa.Call, b *ssa.MakeClosure) { b.Bindings[0] = (*ssa.Parameter)(nil) }},
+		{name: "absent receiver", change: func(_ *ssa.Call, b *ssa.MakeClosure) { b.Bindings[0] = nil }},
+		{name: "absent closure function", change: func(_ *ssa.Call, b *ssa.MakeClosure) { b.Fn = nil }},
+		{name: "wrong closure function kind", change: func(_ *ssa.Call, b *ssa.MakeClosure) { b.Fn = b.Bindings[0] }},
+		{name: "absent binding", change: func(_ *ssa.Call, b *ssa.MakeClosure) { b.Bindings = nil }},
+		{name: "wrong binding type", change: func(c *ssa.Call, b *ssa.MakeClosure) { b.Bindings[0] = c.Parent().Params[1] }},
+		{name: "missing target signature", change: func(_ *ssa.Call, b *ssa.MakeClosure) { b.Fn.(*ssa.Function).Signature = nil }},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()
@@ -94,18 +94,19 @@ func TestSSAReceiverStorageRequiresLoanAndContext(t *testing.T) {
 		cancelled, cancel := context.WithCancelCause(ctx)
 		cancel(io.ErrClosedPipe)
 		for _, row := range []struct {
-			name        string
-			view        gotoolchain.SSAUnitView
-			ctx         context.Context
-			left, right *ssa.Call
-			want        error
+			view  gotoolchain.SSAUnitView
+			ctx   context.Context
+			want  error
+			left  *ssa.Call
+			right *ssa.Call
+			name  string
 		}{
-			{"absent loan", gotoolchain.SSAUnitView{}, ctx, calls[0], calls[1], core.ErrGoToolchainContract},
-			{"absent left call", v, ctx, nil, calls[1], core.ErrGoToolchainContract},
-			{"absent right call", v, ctx, calls[0], nil, core.ErrGoToolchainContract},
-			{"cloned call", v, ctx, &clone, calls[1], core.ErrGoToolchainContract},
-			{"nil context", v, nil, calls[0], calls[1], core.ErrNilContext},
-			{"custom cancellation cause", v, cancelled, calls[0], calls[1], io.ErrClosedPipe},
+			{name: "absent loan", view: gotoolchain.SSAUnitView{}, ctx: ctx, left: calls[0], right: calls[1], want: core.ErrGoToolchainContract},
+			{name: "absent left call", view: v, ctx: ctx, left: nil, right: calls[1], want: core.ErrGoToolchainContract},
+			{name: "absent right call", view: v, ctx: ctx, left: calls[0], right: nil, want: core.ErrGoToolchainContract},
+			{name: "cloned call", view: v, ctx: ctx, left: &clone, right: calls[1], want: core.ErrGoToolchainContract},
+			{name: "nil context", view: v, ctx: nil, left: calls[0], right: calls[1], want: core.ErrNilContext},
+			{name: "custom cancellation cause", view: v, ctx: cancelled, left: calls[0], right: calls[1], want: io.ErrClosedPipe},
 		} {
 			t.Run(row.name, func(t *testing.T) {
 				got, queryErr := row.view.SameReceiverStorage(row.ctx, gotoolchain.SSACallReceiverStorageRequest{Left: row.left, Right: row.right})

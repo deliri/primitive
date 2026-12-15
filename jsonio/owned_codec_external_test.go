@@ -90,14 +90,15 @@ func (ownedCodecOmittedPointer) Validate() error { return nil }
 func TestOwnedCodecNativeNullProjectionLayerTriad(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
-		name, raw string
-		wantErr   error
+		wantErr error
+		name    string
+		raw     string
 	}{
-		{"ordinary object", `{"value":1}`, nil},
-		{"empty object neutral", `{}`, nil},
-		{"text spelling null is data", `{"value":"null"}`, nil},
-		{"nested member null refused", `{"value":{"nested":null}}`, core.ErrJSONContract},
-		{"array element null refused", `{"value":[1,null,2]}`, core.ErrJSONContract},
+		{name: "ordinary object", raw: `{"value":1}`, wantErr: nil},
+		{name: "empty object neutral", raw: `{}`, wantErr: nil},
+		{name: "text spelling null is data", raw: `{"value":"null"}`, wantErr: nil},
+		{name: "nested member null refused", raw: `{"value":{"nested":null}}`, wantErr: core.ErrJSONContract},
+		{name: "array element null refused", raw: `{"value":[1,null,2]}`, wantErr: core.ErrJSONContract},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()
@@ -126,11 +127,11 @@ func TestOwnedCodecPolicyEnumerationsAreExhaustiveAndExclusive(t *testing.T) {
 			t.Parallel()
 			root, nulls := jsonio.RootCodecPolicy(raw), jsonio.PointerNullPolicy(raw)
 			for _, row := range []struct {
-				name  string
 				got   core.OffWireEnum
-				valid bool
+				name  string
 				text  string
-			}{{"root", root, raw <= 1, root.String()}, {"pointer null", nulls, raw <= 1, nulls.String()}} {
+				valid bool
+			}{{name: "root", got: root, valid: raw <= 1, text: root.String()}, {name: "pointer null", got: nulls, valid: raw <= 1, text: nulls.String()}} {
 				err := row.got.Validate()
 				if row.valid && (err != nil || row.text == core.UnknownEnumDiagnostic) || !row.valid && (!errors.Is(err, core.ErrJSONContract) || row.text != core.UnknownEnumDiagnostic) {
 					t.Fatalf("%s(%d)=%q/%v, want valid=%t", row.name, raw, row.text, err, row.valid)
@@ -151,32 +152,33 @@ func TestOwnedCodecPolicyEnumerationsAreExhaustiveAndExclusive(t *testing.T) {
 func TestOwnedCodecDeclaredFieldPoliciesLayerTriad(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
-		name, raw string
-		policy    jsonio.OwnedCodecPolicy
-		want      ownedCodecDocument
-		wantErr   error
+		want    ownedCodecDocument
+		wantErr error
+		name    string
+		raw     string
+		policy  jsonio.OwnedCodecPolicy
 	}{
-		{"ordinary declared fields", `{"text":"typed","count":1,"optional":{"value":2}}`, jsonio.OwnedCodecPolicy{}, ownedCodecDocument{Text: "typed", Count: 1, Optional: &ownedCodecLeaf{Value: 2}}, nil},
-		{"zero count neutral", `{"text":"typed","count":0,"optional":{"value":2}}`, jsonio.OwnedCodecPolicy{}, ownedCodecDocument{Text: "typed", Optional: &ownedCodecLeaf{Value: 2}}, nil},
-		{"missing optional neutral", `{"text":"typed","count":0}`, jsonio.OwnedCodecPolicy{}, ownedCodecDocument{Text: "typed"}, nil},
-		{"pointer null strict refusal", `{"text":"typed","count":0,"optional":null}`, jsonio.OwnedCodecPolicy{}, ownedCodecDocument{}, core.ErrJSONContract},
-		{"pointer null explicit permission", `{"text":"typed","count":0,"optional":null}`, jsonio.OwnedCodecPolicy{PointerNulls: jsonio.PointerNullPermitted}, ownedCodecDocument{Text: "typed"}, nil},
-		{"null integer stays forbidden", `{"text":"typed","count":null,"optional":null}`, jsonio.OwnedCodecPolicy{PointerNulls: jsonio.PointerNullPermitted}, ownedCodecDocument{}, core.ErrJSONContract},
-		{"null text stays forbidden", `{"text":null,"count":0}`, jsonio.OwnedCodecPolicy{PointerNulls: jsonio.PointerNullPermitted}, ownedCodecDocument{}, core.ErrJSONContract},
-		{"unknown extra strict refusal", `{"text":"typed","count":0,"extra":true}`, jsonio.OwnedCodecPolicy{}, ownedCodecDocument{}, core.ErrJSONContract},
-		{"foreign extra explicit permission", `{"text":"typed","count":0,"extra":{"nested":[true,null,1]}}`, jsonio.OwnedCodecPolicy{Members: jsonio.MembersIgnoreExtra}, ownedCodecDocument{Text: "typed"}, nil},
-		{"foreign extra cannot hide bad owned field", `{"text":"typed","count":-1,"extra":true}`, jsonio.OwnedCodecPolicy{Members: jsonio.MembersIgnoreExtra}, ownedCodecDocument{}, core.ErrJSONContract},
-		{"foreign unknown duplicate is not open schema", `{"text":"typed","count":0,"extra":1,"extra":2}`, jsonio.OwnedCodecPolicy{Members: jsonio.MembersIgnoreExtra}, ownedCodecDocument{}, core.ErrJSONContract},
-		{"known duplicate refusal", `{"text":"first","text":"second","count":0}`, jsonio.OwnedCodecPolicy{}, ownedCodecDocument{}, core.ErrJSONContract},
-		{"escaped duplicate refusal", `{"text":"first","\u0074ext":"second","count":0}`, jsonio.OwnedCodecPolicy{}, ownedCodecDocument{}, core.ErrJSONContract},
-		{"nested duplicate refusal", `{"text":"typed","count":0,"optional":{"value":1,"value":2}}`, jsonio.OwnedCodecPolicy{}, ownedCodecDocument{}, core.ErrJSONContract},
-		{"root null even pointer permission", `null`, jsonio.OwnedCodecPolicy{PointerNulls: jsonio.PointerNullPermitted}, ownedCodecDocument{}, core.ErrJSONContract},
-		{"second root is refused", `{"text":"typed","count":0} {"text":"again"}`, jsonio.OwnedCodecPolicy{}, ownedCodecDocument{}, core.ErrJSONContract},
-		{"wrong numeric type", `{"text":"typed","count":"0"}`, jsonio.OwnedCodecPolicy{}, ownedCodecDocument{}, core.ErrJSONContract},
-		{"integer overflow", `{"text":"typed","count":9223372036854775808}`, jsonio.OwnedCodecPolicy{}, ownedCodecDocument{}, core.ErrJSONContract},
-		{"nested owner refusal preserved", `{"text":"typed","count":0,"optional":{"value":0}}`, jsonio.OwnedCodecPolicy{}, ownedCodecDocument{}, core.ErrNumericOverflow},
-		{"root array refused", `[]`, jsonio.OwnedCodecPolicy{}, ownedCodecDocument{}, core.ErrJSONContract},
-		{"empty root refused", ``, jsonio.OwnedCodecPolicy{}, ownedCodecDocument{}, core.ErrJSONContract},
+		{name: "ordinary declared fields", raw: `{"text":"typed","count":1,"optional":{"value":2}}`, policy: jsonio.OwnedCodecPolicy{}, want: ownedCodecDocument{Text: "typed", Count: 1, Optional: &ownedCodecLeaf{Value: 2}}, wantErr: nil},
+		{name: "zero count neutral", raw: `{"text":"typed","count":0,"optional":{"value":2}}`, policy: jsonio.OwnedCodecPolicy{}, want: ownedCodecDocument{Text: "typed", Optional: &ownedCodecLeaf{Value: 2}}, wantErr: nil},
+		{name: "missing optional neutral", raw: `{"text":"typed","count":0}`, policy: jsonio.OwnedCodecPolicy{}, want: ownedCodecDocument{Text: "typed"}, wantErr: nil},
+		{name: "pointer null strict refusal", raw: `{"text":"typed","count":0,"optional":null}`, policy: jsonio.OwnedCodecPolicy{}, want: ownedCodecDocument{}, wantErr: core.ErrJSONContract},
+		{name: "pointer null explicit permission", raw: `{"text":"typed","count":0,"optional":null}`, policy: jsonio.OwnedCodecPolicy{PointerNulls: jsonio.PointerNullPermitted}, want: ownedCodecDocument{Text: "typed"}, wantErr: nil},
+		{name: "null integer stays forbidden", raw: `{"text":"typed","count":null,"optional":null}`, policy: jsonio.OwnedCodecPolicy{PointerNulls: jsonio.PointerNullPermitted}, want: ownedCodecDocument{}, wantErr: core.ErrJSONContract},
+		{name: "null text stays forbidden", raw: `{"text":null,"count":0}`, policy: jsonio.OwnedCodecPolicy{PointerNulls: jsonio.PointerNullPermitted}, want: ownedCodecDocument{}, wantErr: core.ErrJSONContract},
+		{name: "unknown extra strict refusal", raw: `{"text":"typed","count":0,"extra":true}`, policy: jsonio.OwnedCodecPolicy{}, want: ownedCodecDocument{}, wantErr: core.ErrJSONContract},
+		{name: "foreign extra explicit permission", raw: `{"text":"typed","count":0,"extra":{"nested":[true,null,1]}}`, policy: jsonio.OwnedCodecPolicy{Members: jsonio.MembersIgnoreExtra}, want: ownedCodecDocument{Text: "typed"}, wantErr: nil},
+		{name: "foreign extra cannot hide bad owned field", raw: `{"text":"typed","count":-1,"extra":true}`, policy: jsonio.OwnedCodecPolicy{Members: jsonio.MembersIgnoreExtra}, want: ownedCodecDocument{}, wantErr: core.ErrJSONContract},
+		{name: "foreign unknown duplicate is not open schema", raw: `{"text":"typed","count":0,"extra":1,"extra":2}`, policy: jsonio.OwnedCodecPolicy{Members: jsonio.MembersIgnoreExtra}, want: ownedCodecDocument{}, wantErr: core.ErrJSONContract},
+		{name: "known duplicate refusal", raw: `{"text":"first","text":"second","count":0}`, policy: jsonio.OwnedCodecPolicy{}, want: ownedCodecDocument{}, wantErr: core.ErrJSONContract},
+		{name: "escaped duplicate refusal", raw: `{"text":"first","\u0074ext":"second","count":0}`, policy: jsonio.OwnedCodecPolicy{}, want: ownedCodecDocument{}, wantErr: core.ErrJSONContract},
+		{name: "nested duplicate refusal", raw: `{"text":"typed","count":0,"optional":{"value":1,"value":2}}`, policy: jsonio.OwnedCodecPolicy{}, want: ownedCodecDocument{}, wantErr: core.ErrJSONContract},
+		{name: "root null even pointer permission", raw: `null`, policy: jsonio.OwnedCodecPolicy{PointerNulls: jsonio.PointerNullPermitted}, want: ownedCodecDocument{}, wantErr: core.ErrJSONContract},
+		{name: "second root is refused", raw: `{"text":"typed","count":0} {"text":"again"}`, policy: jsonio.OwnedCodecPolicy{}, want: ownedCodecDocument{}, wantErr: core.ErrJSONContract},
+		{name: "wrong numeric type", raw: `{"text":"typed","count":"0"}`, policy: jsonio.OwnedCodecPolicy{}, want: ownedCodecDocument{}, wantErr: core.ErrJSONContract},
+		{name: "integer overflow", raw: `{"text":"typed","count":9223372036854775808}`, policy: jsonio.OwnedCodecPolicy{}, want: ownedCodecDocument{}, wantErr: core.ErrJSONContract},
+		{name: "nested owner refusal preserved", raw: `{"text":"typed","count":0,"optional":{"value":0}}`, policy: jsonio.OwnedCodecPolicy{}, want: ownedCodecDocument{}, wantErr: core.ErrNumericOverflow},
+		{name: "root array refused", raw: `[]`, policy: jsonio.OwnedCodecPolicy{}, want: ownedCodecDocument{}, wantErr: core.ErrJSONContract},
+		{name: "empty root refused", raw: ``, policy: jsonio.OwnedCodecPolicy{}, want: ownedCodecDocument{}, wantErr: core.ErrJSONContract},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()
@@ -211,20 +213,21 @@ func TestOwnedCodecDeclaredFieldPoliciesLayerTriad(t *testing.T) {
 func TestOwnedCodecNativeNumericAndWholeValueBoundaries(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
-		name        string
-		count, leaf int64
-		wantErr     error
+		wantErr error
+		name    string
+		count   int64
+		leaf    int64
 	}{
-		{"count threshold below", -1, 1, core.ErrJSONContract},
-		{"count threshold exact", 0, 1, nil},
-		{"count threshold above", 1, 1, nil},
-		{"count extreme positive", math.MaxInt64, 1, nil},
-		{"count extreme negative", math.MinInt64, 1, core.ErrJSONContract},
-		{"leaf threshold below", 1, 0, core.ErrNumericOverflow},
-		{"leaf threshold exact", 1, 1, nil},
-		{"leaf threshold above", 1, 2, nil},
-		{"leaf extreme positive", 1, math.MaxInt64, nil},
-		{"leaf extreme negative", 1, math.MinInt64, core.ErrNumericOverflow},
+		{name: "count threshold below", count: -1, leaf: 1, wantErr: core.ErrJSONContract},
+		{name: "count threshold exact", count: 0, leaf: 1, wantErr: nil},
+		{name: "count threshold above", count: 1, leaf: 1, wantErr: nil},
+		{name: "count extreme positive", count: math.MaxInt64, leaf: 1, wantErr: nil},
+		{name: "count extreme negative", count: math.MinInt64, leaf: 1, wantErr: core.ErrJSONContract},
+		{name: "leaf threshold below", count: 1, leaf: 0, wantErr: core.ErrNumericOverflow},
+		{name: "leaf threshold exact", count: 1, leaf: 1, wantErr: nil},
+		{name: "leaf threshold above", count: 1, leaf: 2, wantErr: nil},
+		{name: "leaf extreme positive", count: 1, leaf: math.MaxInt64, wantErr: nil},
+		{name: "leaf extreme negative", count: 1, leaf: math.MinInt64, wantErr: core.ErrNumericOverflow},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()

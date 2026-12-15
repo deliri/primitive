@@ -84,20 +84,20 @@ func TestSSAConversionOperandLayerTriad(t *testing.T) {
 func TestSSAConversionOperandRefusesBrokenNativeCustody(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
+		want error
 		name string
 		kind uint8
-		want error
 	}{
-		{"missing owner", 0, core.ErrGoToolchainContract},
-		{"missing conversion", 1, core.ErrGoToolchainContract},
-		{"typed nil conversion", 2, core.ErrGoToolchainContract},
-		{"different operation kind", 3, core.ErrGoToolchainContract},
-		{"foreign function", 4, core.ErrGoToolchainContract},
-		{"cloned conversion", 5, core.ErrGoToolchainContract},
-		{"foreign input", 6, core.ErrGoToolchainOutput},
-		{"nil input", 7, core.ErrGoToolchainOutput},
-		{"typed nil input", 8, core.ErrGoToolchainOutput},
-		{"native cancellation cause", 9, io.ErrClosedPipe},
+		{name: "missing owner", kind: 0, want: core.ErrGoToolchainContract},
+		{name: "missing conversion", kind: 1, want: core.ErrGoToolchainContract},
+		{name: "typed nil conversion", kind: 2, want: core.ErrGoToolchainContract},
+		{name: "different operation kind", kind: 3, want: core.ErrGoToolchainContract},
+		{name: "foreign function", kind: 4, want: core.ErrGoToolchainContract},
+		{name: "cloned conversion", kind: 5, want: core.ErrGoToolchainContract},
+		{name: "foreign input", kind: 6, want: core.ErrGoToolchainOutput},
+		{name: "nil input", kind: 7, want: core.ErrGoToolchainOutput},
+		{name: "typed nil input", kind: 8, want: core.ErrGoToolchainOutput},
+		{name: "native cancellation cause", kind: 9, want: io.ErrClosedPipe},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()

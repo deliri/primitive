@@ -13,56 +13,56 @@ import (
 func TestSSAFunctionAncestorsMalformedLoans(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
-		name   string
-		mutate func(*gotoolchain.SSAUnitView, *gotoolchain.SSAFunctionAncestorsRequest)
 		want   error
+		mutate func(*gotoolchain.SSAUnitView, *gotoolchain.SSAFunctionAncestorsRequest)
+		name   string
 		loans  int
 	}{
-		{"missing function", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAFunctionAncestorsRequest) { r.Function = nil }, core.ErrGoToolchainContract, 0},
-		{"missing source", func(v *gotoolchain.SSAUnitView, _ *gotoolchain.SSAFunctionAncestorsRequest) { v.Source = nil }, core.ErrGoToolchainContract, 0},
-		{"missing program", func(v *gotoolchain.SSAUnitView, _ *gotoolchain.SSAFunctionAncestorsRequest) { v.Program = nil }, core.ErrGoToolchainContract, 0},
-		{"missing package", func(v *gotoolchain.SSAUnitView, _ *gotoolchain.SSAFunctionAncestorsRequest) { v.Package = nil }, core.ErrGoToolchainContract, 0},
-		{"foreign selected program", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAFunctionAncestorsRequest) { r.Function.Prog = nil }, core.ErrGoToolchainContract, 0},
-		{"foreign selected package", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAFunctionAncestorsRequest) { r.Function.Pkg = nil }, core.ErrGoToolchainContract, 0},
-		{"missing selected signature", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAFunctionAncestorsRequest) {
+		{name: "missing function", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAFunctionAncestorsRequest) { r.Function = nil }, want: core.ErrGoToolchainContract, loans: 0},
+		{name: "missing source", mutate: func(v *gotoolchain.SSAUnitView, _ *gotoolchain.SSAFunctionAncestorsRequest) { v.Source = nil }, want: core.ErrGoToolchainContract, loans: 0},
+		{name: "missing program", mutate: func(v *gotoolchain.SSAUnitView, _ *gotoolchain.SSAFunctionAncestorsRequest) { v.Program = nil }, want: core.ErrGoToolchainContract, loans: 0},
+		{name: "missing package", mutate: func(v *gotoolchain.SSAUnitView, _ *gotoolchain.SSAFunctionAncestorsRequest) { v.Package = nil }, want: core.ErrGoToolchainContract, loans: 0},
+		{name: "foreign selected program", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAFunctionAncestorsRequest) { r.Function.Prog = nil }, want: core.ErrGoToolchainContract, loans: 0},
+		{name: "foreign selected package", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAFunctionAncestorsRequest) { r.Function.Pkg = nil }, want: core.ErrGoToolchainContract, loans: 0},
+		{name: "missing selected signature", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAFunctionAncestorsRequest) {
 			r.Function.Signature = nil
-		}, core.ErrGoToolchainOutput, 0},
-		{"copied selected frame", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAFunctionAncestorsRequest) {
+		}, want: core.ErrGoToolchainOutput, loans: 0},
+		{name: "copied selected frame", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAFunctionAncestorsRequest) {
 			clone := *r.Function
 			r.Function = &clone
-		}, core.ErrGoToolchainOutput, 0},
-		{"nil native entry block", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAFunctionAncestorsRequest) {
+		}, want: core.ErrGoToolchainOutput, loans: 0},
+		{name: "nil native entry block", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAFunctionAncestorsRequest) {
 			r.Function.Blocks[0] = nil
-		}, core.ErrGoToolchainOutput, 0},
-		{"wrong native entry block", func(v *gotoolchain.SSAUnitView, r *gotoolchain.SSAFunctionAncestorsRequest) {
+		}, want: core.ErrGoToolchainOutput, loans: 0},
+		{name: "wrong native entry block", mutate: func(v *gotoolchain.SSAUnitView, r *gotoolchain.SSAFunctionAncestorsRequest) {
 			r.Function.Blocks[0] = v.Package.Func("Instantiate").Blocks[0]
-		}, core.ErrGoToolchainOutput, 0},
-		{"wrong native entry ordinal", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAFunctionAncestorsRequest) {
+		}, want: core.ErrGoToolchainOutput, loans: 0},
+		{name: "wrong native entry ordinal", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAFunctionAncestorsRequest) {
 			r.Function.Blocks[0].Index = 1
-		}, core.ErrGoToolchainOutput, 0},
-		{"absent native child membership", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAFunctionAncestorsRequest) {
+		}, want: core.ErrGoToolchainOutput, loans: 0},
+		{name: "absent native child membership", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAFunctionAncestorsRequest) {
 			r.Function.Parent().AnonFuncs = nil
-		}, core.ErrGoToolchainOutput, 0},
-		{"broken parent signature", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAFunctionAncestorsRequest) {
+		}, want: core.ErrGoToolchainOutput, loans: 0},
+		{name: "broken parent signature", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAFunctionAncestorsRequest) {
 			r.Function.Parent().Signature = nil
-		}, core.ErrGoToolchainOutput, 1},
-		{"broken parent program", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAFunctionAncestorsRequest) {
+		}, want: core.ErrGoToolchainOutput, loans: 1},
+		{name: "broken parent program", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAFunctionAncestorsRequest) {
 			r.Function.Parent().Prog = nil
-		}, core.ErrGoToolchainOutput, 1},
-		{"broken parent package", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAFunctionAncestorsRequest) {
+		}, want: core.ErrGoToolchainOutput, loans: 1},
+		{name: "broken parent package", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAFunctionAncestorsRequest) {
 			r.Function.Parent().Pkg = nil
-		}, core.ErrGoToolchainOutput, 1},
-		{"copied intermediate membership", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAFunctionAncestorsRequest) {
+		}, want: core.ErrGoToolchainOutput, loans: 1},
+		{name: "copied intermediate membership", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAFunctionAncestorsRequest) {
 			middle := r.Function.Parent()
 			clone := *middle
 			middle.Parent().AnonFuncs[0] = &clone
-		}, core.ErrGoToolchainOutput, 1},
-		{"broken root signature", func(v *gotoolchain.SSAUnitView, _ *gotoolchain.SSAFunctionAncestorsRequest) {
+		}, want: core.ErrGoToolchainOutput, loans: 1},
+		{name: "broken root signature", mutate: func(v *gotoolchain.SSAUnitView, _ *gotoolchain.SSAFunctionAncestorsRequest) {
 			v.Package.Func("Entry").Signature = nil
-		}, core.ErrGoToolchainOutput, 2},
-		{"broken root block", func(v *gotoolchain.SSAUnitView, _ *gotoolchain.SSAFunctionAncestorsRequest) {
+		}, want: core.ErrGoToolchainOutput, loans: 2},
+		{name: "broken root block", mutate: func(v *gotoolchain.SSAUnitView, _ *gotoolchain.SSAFunctionAncestorsRequest) {
 			v.Package.Func("Entry").Blocks[0] = nil
-		}, core.ErrGoToolchainOutput, 2},
+		}, want: core.ErrGoToolchainOutput, loans: 2},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()

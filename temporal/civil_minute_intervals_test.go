@@ -43,11 +43,14 @@ func civilPreimageBounds(t testing.TB, start, end string) IntervalBounds {
 func TestCivilMinuteIntervalsExactKnownTransitions(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
-		name             string
-		zone             LocationName
-		date, start, end string
-		open, duration   uint16
-		want             []string
+		name     string
+		zone     LocationName
+		date     string
+		start    string
+		end      string
+		want     []string
+		open     uint16
+		duration uint16
 	}{
 		{name: "UTC ordinary opening", zone: LocationUTC, date: "2026-11-02", start: "2026-11-02T00:00:00Z", end: "2026-11-03T00:00:00Z", open: 540, duration: 60, want: []string{"2026-11-02T09:00:00Z/2026-11-02T10:00:00Z"}},
 		{name: "Toronto ordinary offset", zone: "America/Toronto", date: "2026-11-02", start: "2026-11-02T00:00:00Z", end: "2026-11-03T00:00:00Z", open: 540, duration: 60, want: []string{"2026-11-02T14:00:00Z/2026-11-02T15:00:00Z"}},
@@ -147,9 +150,9 @@ func civilPreimagePointOracle(t *testing.T, l Location, window IntervalBounds, d
 func TestCivilMinuteIntervalsTypedRefusals(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
-		name    string
-		change  func(*Location, *IntervalBounds, *CivilDate, *uint16, *uint16)
 		wantErr error
+		change  func(*Location, *IntervalBounds, *CivilDate, *uint16, *uint16)
+		name    string
 	}{
 		{name: "unset location", change: func(l *Location, _ *IntervalBounds, _ *CivilDate, _ *uint16, _ *uint16) { *l = Location{} }, wantErr: core.ErrTemporalContract},
 		{name: "unset date", change: func(_ *Location, _ *IntervalBounds, d *CivilDate, _ *uint16, _ *uint16) { *d = CivilDate{} }, wantErr: core.ErrTemporalContract},
@@ -188,9 +191,9 @@ func TestCivilMinuteRangeAdmission(t *testing.T) {
 	t.Parallel()
 	date := civilPreimageDate(t, "2026-11-02")
 	cases := []struct {
+		wantErr    error
 		name       string
 		rangeValue CivilMinuteRange
-		wantErr    error
 	}{
 		{name: "ordinary opening", rangeValue: CivilMinuteRange{Date: date, OpenMinute: 540, DurationMinutes: 60}},
 		{name: "first minute minimum duration", rangeValue: CivilMinuteRange{Date: date, OpenMinute: 0, DurationMinutes: 1}},

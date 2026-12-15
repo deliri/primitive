@@ -17,14 +17,15 @@ func TestSSAScalarObservationRejectsPartialAndTypedNilLoans(t *testing.T) {
 	t.Parallel()
 	value := ssa.NewConst(constant.MakeInt64(1), types.Typ[types.Int])
 	for _, row := range []struct {
-		name        string
-		left, right ssa.Value
-		want        error
+		left  ssa.Value
+		right ssa.Value
+		want  error
+		name  string
 	}{
-		{"absent pair", nil, nil, nil}, {"complete native pair", value, value, nil},
-		{"left only", value, nil, core.ErrGoToolchainOutput}, {"right only", nil, value, core.ErrGoToolchainOutput},
-		{"typed nil left", (*ssa.Parameter)(nil), value, core.ErrGoToolchainOutput},
-		{"typed nil right", value, (*ssa.Parameter)(nil), core.ErrGoToolchainOutput},
+		{name: "absent pair", left: nil, right: nil, want: nil}, {name: "complete native pair", left: value, right: value, want: nil},
+		{name: "left only", left: value, right: nil, want: core.ErrGoToolchainOutput}, {name: "right only", left: nil, right: value, want: core.ErrGoToolchainOutput},
+		{name: "typed nil left", left: (*ssa.Parameter)(nil), right: value, want: core.ErrGoToolchainOutput},
+		{name: "typed nil right", left: value, right: (*ssa.Parameter)(nil), want: core.ErrGoToolchainOutput},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()
@@ -35,11 +36,11 @@ func TestSSAScalarObservationRejectsPartialAndTypedNilLoans(t *testing.T) {
 		})
 	}
 	for _, row := range []struct {
-		name    string
 		operand ssa.Value
 		want    error
+		name    string
 	}{
-		{"absent conversion input", nil, nil}, {"native conversion input", value, nil}, {"typed nil conversion input", (*ssa.Parameter)(nil), core.ErrGoToolchainOutput},
+		{name: "absent conversion input", operand: nil, want: nil}, {name: "native conversion input", operand: value, want: nil}, {name: "typed nil conversion input", operand: (*ssa.Parameter)(nil), want: core.ErrGoToolchainOutput},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()

@@ -14,12 +14,13 @@ import (
 func TestVisitorCodeExchangeReturnsRequiredContact(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
-		name           string
-		provider       Provider
-		profile, phone string
-		phoneStatus    int
-		absentPhone    bool
-		wantErr        error
+		wantErr     error
+		name        string
+		profile     string
+		phone       string
+		phoneStatus int
+		provider    Provider
+		absentPhone bool
 	}{
 		{name: "Google complete contact", provider: ProviderGoogle},
 		{name: "Outlook complete contact", provider: ProviderMicrosoft},

@@ -106,9 +106,9 @@ func TestReplaceCurrentNativeRefusalLeavesCallerRunning(t *testing.T) {
 		t.Fatalf("WriteFile(unmarked) error = %v, want nil", err)
 	}
 	cases := []struct {
+		want error
 		name string
 		path string
-		want error
 	}{
 		{name: "absent command", path: filepath.Join(directory, "absent"), want: fs.ErrNotExist},
 		{name: "file without execute permission", path: unmarked, want: fs.ErrPermission},

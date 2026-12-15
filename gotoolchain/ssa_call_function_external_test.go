@@ -80,15 +80,15 @@ func TestSSACallFunctionLendsNativeNamedObject(t *testing.T) {
 func TestSSACallFunctionLayerTriadAndCustody(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
+		want error
 		name string
 		mode uint8
-		want error
 	}{
-		{"actual imported object", 0, nil}, {"opaque callable", 1, nil}, {"missing request", 2, core.ErrGoToolchainContract},
-		{"typed nil request", 3, core.ErrGoToolchainContract}, {"parentless call", 4, core.ErrGoToolchainContract}, {"cloned call", 5, core.ErrGoToolchainContract},
-		{"missing unit", 6, core.ErrGoToolchainContract}, {"missing callee", 7, core.ErrGoToolchainOutput}, {"typed nil callee", 8, core.ErrGoToolchainOutput},
-		{"foreign callee program", 9, core.ErrGoToolchainOutput}, {"missing signature", 10, core.ErrGoToolchainOutput}, {"extra argument", 11, core.ErrGoToolchainOutput},
-		{"invalid block ordinal", 12, core.ErrGoToolchainOutput}, {"native cancellation cause", 13, io.ErrClosedPipe},
+		{name: "actual imported object", mode: 0, want: nil}, {name: "opaque callable", mode: 1, want: nil}, {name: "missing request", mode: 2, want: core.ErrGoToolchainContract},
+		{name: "typed nil request", mode: 3, want: core.ErrGoToolchainContract}, {name: "parentless call", mode: 4, want: core.ErrGoToolchainContract}, {name: "cloned call", mode: 5, want: core.ErrGoToolchainContract},
+		{name: "missing unit", mode: 6, want: core.ErrGoToolchainContract}, {name: "missing callee", mode: 7, want: core.ErrGoToolchainOutput}, {name: "typed nil callee", mode: 8, want: core.ErrGoToolchainOutput},
+		{name: "foreign callee program", mode: 9, want: core.ErrGoToolchainOutput}, {name: "missing signature", mode: 10, want: core.ErrGoToolchainOutput}, {name: "extra argument", mode: 11, want: core.ErrGoToolchainOutput},
+		{name: "invalid block ordinal", mode: 12, want: core.ErrGoToolchainOutput}, {name: "native cancellation cause", mode: 13, want: io.ErrClosedPipe},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()

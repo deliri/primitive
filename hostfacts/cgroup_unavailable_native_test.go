@@ -17,22 +17,24 @@ import (
 func TestCgroupUnavailableNativeObservationLayerTriad(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
-		name, membership, mounts string
-		wantState                WorkloadMemoryLimitState
-		wantErr                  error
+		wantErr    error
+		name       string
+		membership string
+		mounts     string
+		wantState  WorkloadMemoryLimitState
 	}{
-		{"visible finite v2", "0::/job\n", "v2", WorkloadMemoryLimitLimited, nil},
-		{"visible finite v1", "5:memory:/job\n", "v1", WorkloadMemoryLimitLimited, nil},
-		{"v2 filesystem hidden", "0::/job\n", "none", WorkloadMemoryLimitUnavailable, nil},
-		{"v1 filesystem hidden", "5:memory:/job\n", "none", WorkloadMemoryLimitUnavailable, nil},
-		{"hybrid memory owner hidden", "0::/job\n5:memory:/job\n", "v2", WorkloadMemoryLimitUnavailable, nil},
-		{"v2 path outside namespace", "0::/../..\n", "v2", WorkloadMemoryLimitUnavailable, nil},
-		{"v1 path outside namespace", "5:memory:/../..\n", "v1", WorkloadMemoryLimitUnavailable, nil},
-		{"hybrid memory owner outside namespace", "0::/job\n5:memory:/../..\n", "v2", WorkloadMemoryLimitUnavailable, nil},
-		{"no memory membership", "2:cpu:/job\n", "v2", WorkloadMemoryLimitUnavailable, nil},
-		{"missing mountinfo source", "0::/job\n", "missing", WorkloadMemoryLimitUnknown, fs.ErrNotExist},
-		{"malformed membership", "0::/a/../b\n", "v2", WorkloadMemoryLimitUnknown, core.ErrHostFactsObservation},
-		{"malformed mountinfo", "0::/job\n", "broken", WorkloadMemoryLimitUnknown, core.ErrHostFactsObservation},
+		{name: "visible finite v2", membership: "0::/job\n", mounts: "v2", wantState: WorkloadMemoryLimitLimited, wantErr: nil},
+		{name: "visible finite v1", membership: "5:memory:/job\n", mounts: "v1", wantState: WorkloadMemoryLimitLimited, wantErr: nil},
+		{name: "v2 filesystem hidden", membership: "0::/job\n", mounts: "none", wantState: WorkloadMemoryLimitUnavailable, wantErr: nil},
+		{name: "v1 filesystem hidden", membership: "5:memory:/job\n", mounts: "none", wantState: WorkloadMemoryLimitUnavailable, wantErr: nil},
+		{name: "hybrid memory owner hidden", membership: "0::/job\n5:memory:/job\n", mounts: "v2", wantState: WorkloadMemoryLimitUnavailable, wantErr: nil},
+		{name: "v2 path outside namespace", membership: "0::/../..\n", mounts: "v2", wantState: WorkloadMemoryLimitUnavailable, wantErr: nil},
+		{name: "v1 path outside namespace", membership: "5:memory:/../..\n", mounts: "v1", wantState: WorkloadMemoryLimitUnavailable, wantErr: nil},
+		{name: "hybrid memory owner outside namespace", membership: "0::/job\n5:memory:/../..\n", mounts: "v2", wantState: WorkloadMemoryLimitUnavailable, wantErr: nil},
+		{name: "no memory membership", membership: "2:cpu:/job\n", mounts: "v2", wantState: WorkloadMemoryLimitUnavailable, wantErr: nil},
+		{name: "missing mountinfo source", membership: "0::/job\n", mounts: "missing", wantState: WorkloadMemoryLimitUnknown, wantErr: fs.ErrNotExist},
+		{name: "malformed membership", membership: "0::/a/../b\n", mounts: "v2", wantState: WorkloadMemoryLimitUnknown, wantErr: core.ErrHostFactsObservation},
+		{name: "malformed mountinfo", membership: "0::/job\n", mounts: "broken", wantState: WorkloadMemoryLimitUnknown, wantErr: core.ErrHostFactsObservation},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {

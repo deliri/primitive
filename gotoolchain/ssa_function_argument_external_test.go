@@ -154,17 +154,17 @@ func TestSSALastFunctionArgumentLayerTriad(t *testing.T) {
 func TestSSALastFunctionArgumentRefusesBrokenCallCustody(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
+		want error
 		name string
 		mode uint8
-		want error
 	}{
-		{"missing call", 0, core.ErrGoToolchainContract}, {"missing unit loan", 1, core.ErrGoToolchainContract}, {"cloned call", 2, core.ErrGoToolchainContract},
-		{"parentless call", 3, core.ErrGoToolchainContract}, {"missing final argument", 4, core.ErrGoToolchainOutput}, {"nil final argument", 5, core.ErrGoToolchainOutput},
-		{"typed nil final argument", 6, core.ErrGoToolchainOutput}, {"cloned named target", 7, core.ErrGoToolchainOutput}, {"foreign callback parameter", 8, core.ErrGoToolchainOutput},
-		{"wrong argument type", 9, core.ErrGoToolchainOutput}, {"missing callee", 10, core.ErrGoToolchainOutput}, {"typed nil callee", 11, core.ErrGoToolchainOutput},
-		{"missing callee signature", 12, core.ErrGoToolchainOutput}, {"nil earlier argument", 13, core.ErrGoToolchainOutput}, {"extra argument", 14, core.ErrGoToolchainOutput},
-		{"cloned callback parameter", 15, core.ErrGoToolchainOutput}, {"native cancellation cause", 16, io.ErrClosedPipe}, {"bad native block ordinal", 17, core.ErrGoToolchainOutput},
-		{"foreign target program", 18, core.ErrGoToolchainOutput}, {"wrong callee type", 19, core.ErrGoToolchainOutput},
+		{name: "missing call", mode: 0, want: core.ErrGoToolchainContract}, {name: "missing unit loan", mode: 1, want: core.ErrGoToolchainContract}, {name: "cloned call", mode: 2, want: core.ErrGoToolchainContract},
+		{name: "parentless call", mode: 3, want: core.ErrGoToolchainContract}, {name: "missing final argument", mode: 4, want: core.ErrGoToolchainOutput}, {name: "nil final argument", mode: 5, want: core.ErrGoToolchainOutput},
+		{name: "typed nil final argument", mode: 6, want: core.ErrGoToolchainOutput}, {name: "cloned named target", mode: 7, want: core.ErrGoToolchainOutput}, {name: "foreign callback parameter", mode: 8, want: core.ErrGoToolchainOutput},
+		{name: "wrong argument type", mode: 9, want: core.ErrGoToolchainOutput}, {name: "missing callee", mode: 10, want: core.ErrGoToolchainOutput}, {name: "typed nil callee", mode: 11, want: core.ErrGoToolchainOutput},
+		{name: "missing callee signature", mode: 12, want: core.ErrGoToolchainOutput}, {name: "nil earlier argument", mode: 13, want: core.ErrGoToolchainOutput}, {name: "extra argument", mode: 14, want: core.ErrGoToolchainOutput},
+		{name: "cloned callback parameter", mode: 15, want: core.ErrGoToolchainOutput}, {name: "native cancellation cause", mode: 16, want: io.ErrClosedPipe}, {name: "bad native block ordinal", mode: 17, want: core.ErrGoToolchainOutput},
+		{name: "foreign target program", mode: 18, want: core.ErrGoToolchainOutput}, {name: "wrong callee type", mode: 19, want: core.ErrGoToolchainOutput},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()

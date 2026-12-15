@@ -183,10 +183,10 @@ func TestGooglePutEventNative(t *testing.T) {
 		return intent(t, "primary", "Visit, Jane", "2026-11-02T15:00:00Z", "2026-11-02T16:00:00Z")
 	}
 	cases := []struct {
-		name        string
+		wantErr     error
 		existing    func(t *testing.T) string
 		fail        func(method string, attempt int, w http.ResponseWriter) bool
-		wantErr     error
+		name        string
 		wantInserts int
 		wantStored  bool
 	}{
@@ -318,11 +318,11 @@ type graphCreated struct {
 func TestMicrosoftEventsNative(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
-		name    string
-		mutate  func(*graphCreated)
-		cut     bool
-		status  int
 		wantErr error
+		mutate  func(*graphCreated)
+		name    string
+		status  int
+		cut     bool
 	}{
 		{name: "created event bound by transactionId is a receipt", status: 201},
 		{name: "returned event with another transactionId is a conflict", status: 201, mutate: func(e *graphCreated) { e.TransactionID = "other" }, wantErr: core.ErrTimeMatchConflict},
@@ -413,10 +413,10 @@ func TestAppleEventsNative(t *testing.T) {
 		return intent(t, home, "Visit; with, escapes", "2026-11-02T15:00:00Z", "2026-11-02T16:00:00Z")
 	}
 	cases := []struct {
+		wantErr  error
+		existing func(t *testing.T) string
 		name     string
 		status   int
-		existing func(t *testing.T) string
-		wantErr  error
 	}{
 		{name: "absent resource is created", status: 201},
 		{name: "no content create is read back, never assumed", status: 204, existing: func(t *testing.T) string {

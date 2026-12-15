@@ -38,29 +38,29 @@ func fixtureExecutor(t *testing.T, capacity uint16, reserve Reserve) *Executor {
 func TestCapacityWindowLayerTriad(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
-		name      string
-		change    func(*Request)
-		want      Decision
 		wantErr   error
+		change    func(*Request)
+		name      string
 		wantCalls int
+		want      Decision
 	}{
-		{"cached exhaustion never re-reserves", func(*Request) {}, Exhausted, nil, 1},
-		{"different live key refuses capacity", func(r *Request) { r.Reservation.Key, _ = NewKey([32]byte{2}) }, decisionUnknown, core.ErrRequestBudgetCapacity, 1},
-		{"changed batch refuses binding", func(r *Request) { r.Reservation.Batch++ }, decisionUnknown, core.ErrRequestBudgetBinding, 1},
-		{"overlapping window refuses binding", func(r *Request) { r.Reservation.Window.End = temporal.InstantFromNanoseconds(11) }, decisionUnknown, core.ErrRequestBudgetBinding, 1},
-		{"same key next window reserves anew", func(r *Request) {
+		{name: "cached exhaustion never re-reserves", change: func(*Request) {}, want: Exhausted, wantErr: nil, wantCalls: 1},
+		{name: "different live key refuses capacity", change: func(r *Request) { r.Reservation.Key, _ = NewKey([32]byte{2}) }, want: decisionUnknown, wantErr: core.ErrRequestBudgetCapacity, wantCalls: 1},
+		{name: "changed batch refuses binding", change: func(r *Request) { r.Reservation.Batch++ }, want: decisionUnknown, wantErr: core.ErrRequestBudgetBinding, wantCalls: 1},
+		{name: "overlapping window refuses binding", change: func(r *Request) { r.Reservation.Window.End = temporal.InstantFromNanoseconds(11) }, want: decisionUnknown, wantErr: core.ErrRequestBudgetBinding, wantCalls: 1},
+		{name: "same key next window reserves anew", change: func(r *Request) {
 			r.Reservation.Window = Window{Start: temporal.InstantFromNanoseconds(10), End: temporal.InstantFromNanoseconds(20)}
 			r.Observed = temporal.InstantFromNanoseconds(10)
-		}, Exhausted, nil, 2},
-		{"expired slot admits different key", func(r *Request) {
+		}, want: Exhausted, wantErr: nil, wantCalls: 2},
+		{name: "expired slot admits different key", change: func(r *Request) {
 			r.Reservation.Key, _ = NewKey([32]byte{2})
 			r.Reservation.Window = Window{Start: temporal.InstantFromNanoseconds(10), End: temporal.InstantFromNanoseconds(20)}
 			r.Observed = temporal.InstantFromNanoseconds(10)
-		}, Exhausted, nil, 2},
-		{"one below window end keeps exhaustion", func(r *Request) { r.Observed = temporal.InstantFromNanoseconds(9) }, Exhausted, nil, 1},
-		{"exact window end refuses observation", func(r *Request) { r.Observed = temporal.InstantFromNanoseconds(10) }, decisionUnknown, core.ErrRequestBudgetWindow, 1},
-		{"one above window end refuses observation", func(r *Request) { r.Observed = temporal.InstantFromNanoseconds(11) }, decisionUnknown, core.ErrRequestBudgetWindow, 1},
-		{"one below start refuses observation", func(r *Request) { r.Observed = temporal.InstantFromNanoseconds(-1) }, decisionUnknown, core.ErrRequestBudgetWindow, 1},
+		}, want: Exhausted, wantErr: nil, wantCalls: 2},
+		{name: "one below window end keeps exhaustion", change: func(r *Request) { r.Observed = temporal.InstantFromNanoseconds(9) }, want: Exhausted, wantErr: nil, wantCalls: 1},
+		{name: "exact window end refuses observation", change: func(r *Request) { r.Observed = temporal.InstantFromNanoseconds(10) }, want: decisionUnknown, wantErr: core.ErrRequestBudgetWindow, wantCalls: 1},
+		{name: "one above window end refuses observation", change: func(r *Request) { r.Observed = temporal.InstantFromNanoseconds(11) }, want: decisionUnknown, wantErr: core.ErrRequestBudgetWindow, wantCalls: 1},
+		{name: "one below start refuses observation", change: func(r *Request) { r.Observed = temporal.InstantFromNanoseconds(-1) }, want: decisionUnknown, wantErr: core.ErrRequestBudgetWindow, wantCalls: 1},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -377,13 +377,13 @@ func TestPendingWindowRolloverAndDeadline(t *testing.T) {
 func TestGrantBindingFieldsAndMaximumCredits(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
-		name   string
 		change func(*Reservation)
+		name   string
 	}{
-		{"foreign key cannot mint credits", func(r *Reservation) { r.Key, _ = NewKey([32]byte{2}) }},
-		{"foreign start cannot mint credits", func(r *Reservation) { r.Window.Start = temporal.InstantFromNanoseconds(-1) }},
-		{"foreign end cannot mint credits", func(r *Reservation) { r.Window.End = temporal.InstantFromNanoseconds(11) }},
-		{"foreign batch cannot mint credits", func(r *Reservation) { r.Batch = 3 }},
+		{name: "foreign key cannot mint credits", change: func(r *Reservation) { r.Key, _ = NewKey([32]byte{2}) }},
+		{name: "foreign start cannot mint credits", change: func(r *Reservation) { r.Window.Start = temporal.InstantFromNanoseconds(-1) }},
+		{name: "foreign end cannot mint credits", change: func(r *Reservation) { r.Window.End = temporal.InstantFromNanoseconds(11) }},
+		{name: "foreign batch cannot mint credits", change: func(r *Reservation) { r.Batch = 3 }},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {

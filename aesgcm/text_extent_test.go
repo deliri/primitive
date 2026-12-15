@@ -41,10 +41,10 @@ func TestAESGCMTextExtentIdentityLayerTriad(t *testing.T) {
 		})
 	}
 	for _, row := range []struct {
+		want    error
 		name    string
 		request OpenTextRequest
-		want    error
-	}{{"empty representation is contract failure", OpenTextRequest{MaximumTextBytes: maximum}, core.ErrAESGCMContract}, {"missing capacity is contract failure", OpenTextRequest{Ciphertext: seed.String()}, core.ErrAESGCMContract}, {"malformed representation is contract failure", OpenTextRequest{Ciphertext: "!", MaximumTextBytes: maximum}, core.ErrAESGCMContract}, {"wrong AAD is authentication failure", OpenTextRequest{Ciphertext: seed.String(), AdditionalData: []byte("foreign"), MaximumTextBytes: maximum}, core.ErrAESGCMAuthentication}} {
+	}{{name: "empty representation is contract failure", request: OpenTextRequest{MaximumTextBytes: maximum}, want: core.ErrAESGCMContract}, {name: "missing capacity is contract failure", request: OpenTextRequest{Ciphertext: seed.String()}, want: core.ErrAESGCMContract}, {name: "malformed representation is contract failure", request: OpenTextRequest{Ciphertext: "!", MaximumTextBytes: maximum}, want: core.ErrAESGCMContract}, {name: "wrong AAD is authentication failure", request: OpenTextRequest{Ciphertext: seed.String(), AdditionalData: []byte("foreign"), MaximumTextBytes: maximum}, want: core.ErrAESGCMAuthentication}} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()
 			got, err := c.OpenText(row.request)

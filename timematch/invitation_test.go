@@ -78,8 +78,8 @@ func TestSecretCopyBytesCustody(t *testing.T) {
 func TestInvitationAdmissionAndNoPartialRefusal(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
-		name   string
 		change func(*Invitation)
+		name   string
 		valid  bool
 	}{
 		{name: "request initial", valid: true},

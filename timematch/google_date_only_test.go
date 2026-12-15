@@ -152,9 +152,9 @@ func TestGoogleDateOnlyRefusalsBeforeHTTP(t *testing.T) {
 	unknownBlocking := intent(t, "primary", "Visit", "2026-11-02T15:00:00Z", "2026-11-02T16:00:00Z")
 	unknownBlocking.Blocking = EventFree + 1
 	cases := []struct {
+		connection *Connection
 		name       string
 		owned      EventIntent
-		connection *Connection
 	}{
 		{name: "end before start", owned: dateOnly(t, "Bid closes", "2026-12-05", "2026-12-04", EventFree)},
 		{name: "end equal to start is an empty day span", owned: dateOnly(t, "Bid closes", "2026-12-04", "2026-12-04", EventFree)},

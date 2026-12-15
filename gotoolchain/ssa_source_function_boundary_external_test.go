@@ -15,34 +15,34 @@ import (
 func TestSSASourceFunctionRefusesUnownedInputAndBrokenNativeOutput(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
+		want        error
 		name        string
 		damage      uint8
-		want        error
 		nativePanic bool
 	}{
-		{"unknown selection", 0, core.ErrGoToolchainContract, false},
-		{"invalid selection", 1, core.ErrGoToolchainContract, false},
-		{"missing declaration", 2, core.ErrGoToolchainContract, false},
-		{"initializer with declaration", 3, core.ErrGoToolchainContract, false},
-		{"missing declaration name", 4, core.ErrGoToolchainContract, false},
-		{"copied declaration", 5, core.ErrGoToolchainContract, false},
-		{"copied declaration and identifier", 6, core.ErrGoToolchainContract, false},
-		{"foreign source declaration", 7, core.ErrGoToolchainContract, false},
-		{"missing view", 8, core.ErrGoToolchainContract, false},
-		{"missing native binding", 9, core.ErrGoToolchainOutput, false},
-		{"typed nil native function", 10, core.ErrGoToolchainOutput, false},
-		{"wrong native object kind", 11, core.ErrGoToolchainOutput, false},
-		{"counterfeit function identity", 12, core.ErrGoToolchainOutput, false},
-		{"foreign native object", 13, core.ErrGoToolchainOutput, false},
-		{"different actual declaration object", 14, core.ErrGoToolchainOutput, false},
-		{"missing source file", 15, core.ErrGoToolchainOutput, false},
-		{"missing declaration population", 16, core.ErrGoToolchainOutput, false},
-		{"native declaration search panic", 17, core.ErrGoToolchainOutput, true},
-		{"copied synthetic initializer", 18, core.ErrGoToolchainOutput, false},
-		{"named function substituted for initializer", 19, core.ErrGoToolchainOutput, false},
-		{"initializer block ordinal contradiction", 20, core.ErrGoToolchainOutput, false},
-		{"nil initializer block", 21, core.ErrGoToolchainOutput, false},
-		{"nil context", 22, core.ErrNilContext, false},
+		{name: "unknown selection", damage: 0, want: core.ErrGoToolchainContract, nativePanic: false},
+		{name: "invalid selection", damage: 1, want: core.ErrGoToolchainContract, nativePanic: false},
+		{name: "missing declaration", damage: 2, want: core.ErrGoToolchainContract, nativePanic: false},
+		{name: "initializer with declaration", damage: 3, want: core.ErrGoToolchainContract, nativePanic: false},
+		{name: "missing declaration name", damage: 4, want: core.ErrGoToolchainContract, nativePanic: false},
+		{name: "copied declaration", damage: 5, want: core.ErrGoToolchainContract, nativePanic: false},
+		{name: "copied declaration and identifier", damage: 6, want: core.ErrGoToolchainContract, nativePanic: false},
+		{name: "foreign source declaration", damage: 7, want: core.ErrGoToolchainContract, nativePanic: false},
+		{name: "missing view", damage: 8, want: core.ErrGoToolchainContract, nativePanic: false},
+		{name: "missing native binding", damage: 9, want: core.ErrGoToolchainOutput, nativePanic: false},
+		{name: "typed nil native function", damage: 10, want: core.ErrGoToolchainOutput, nativePanic: false},
+		{name: "wrong native object kind", damage: 11, want: core.ErrGoToolchainOutput, nativePanic: false},
+		{name: "counterfeit function identity", damage: 12, want: core.ErrGoToolchainOutput, nativePanic: false},
+		{name: "foreign native object", damage: 13, want: core.ErrGoToolchainOutput, nativePanic: false},
+		{name: "different actual declaration object", damage: 14, want: core.ErrGoToolchainOutput, nativePanic: false},
+		{name: "missing source file", damage: 15, want: core.ErrGoToolchainOutput, nativePanic: false},
+		{name: "missing declaration population", damage: 16, want: core.ErrGoToolchainOutput, nativePanic: false},
+		{name: "native declaration search panic", damage: 17, want: core.ErrGoToolchainOutput, nativePanic: true},
+		{name: "copied synthetic initializer", damage: 18, want: core.ErrGoToolchainOutput, nativePanic: false},
+		{name: "named function substituted for initializer", damage: 19, want: core.ErrGoToolchainOutput, nativePanic: false},
+		{name: "initializer block ordinal contradiction", damage: 20, want: core.ErrGoToolchainOutput, nativePanic: false},
+		{name: "nil initializer block", damage: 21, want: core.ErrGoToolchainOutput, nativePanic: false},
+		{name: "nil context", damage: 22, want: core.ErrNilContext, nativePanic: false},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()

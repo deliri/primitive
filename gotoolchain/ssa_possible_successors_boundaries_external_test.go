@@ -59,31 +59,31 @@ func TestSSAPossibleSuccessorsProducerLayerTriad(t *testing.T) {
 func TestSSAPossibleSuccessorsRefuseDamagedConditionalLoans(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
-		name   string
 		damage func(gotoolchain.SSAUnitView, *ssa.BasicBlock)
+		name   string
 	}{
-		{"missing condition", func(_ gotoolchain.SSAUnitView, b *ssa.BasicBlock) { b.Instrs[len(b.Instrs)-1].(*ssa.If).Cond = nil }},
-		{"typed nil condition", func(_ gotoolchain.SSAUnitView, b *ssa.BasicBlock) {
+		{name: "missing condition", damage: func(_ gotoolchain.SSAUnitView, b *ssa.BasicBlock) { b.Instrs[len(b.Instrs)-1].(*ssa.If).Cond = nil }},
+		{name: "typed nil condition", damage: func(_ gotoolchain.SSAUnitView, b *ssa.BasicBlock) {
 			b.Instrs[len(b.Instrs)-1].(*ssa.If).Cond = (*ssa.Parameter)(nil)
 		}},
-		{"foreign condition", func(v gotoolchain.SSAUnitView, b *ssa.BasicBlock) {
+		{name: "foreign condition", damage: func(v gotoolchain.SSAUnitView, b *ssa.BasicBlock) {
 			b.Instrs[len(b.Instrs)-1].(*ssa.If).Cond = v.Package.Func("Other").Params[0]
 		}},
-		{"detached condition", func(_ gotoolchain.SSAUnitView, b *ssa.BasicBlock) {
+		{name: "detached condition", damage: func(_ gotoolchain.SSAUnitView, b *ssa.BasicBlock) {
 			branch := b.Instrs[len(b.Instrs)-1].(*ssa.If)
 			copy := *branch.Cond.(*ssa.Parameter)
 			branch.Cond = &copy
 		}},
-		{"integer condition", func(_ gotoolchain.SSAUnitView, b *ssa.BasicBlock) {
+		{name: "integer condition", damage: func(_ gotoolchain.SSAUnitView, b *ssa.BasicBlock) {
 			b.Instrs[len(b.Instrs)-1].(*ssa.If).Cond = ssa.NewConst(constant.MakeInt64(1), types.Typ[types.Int])
 		}},
-		{"nil terminator", func(_ gotoolchain.SSAUnitView, b *ssa.BasicBlock) { b.Instrs[len(b.Instrs)-1] = nil }},
-		{"typed nil terminator", func(_ gotoolchain.SSAUnitView, b *ssa.BasicBlock) { b.Instrs[len(b.Instrs)-1] = (*ssa.If)(nil) }},
-		{"missing successor", func(_ gotoolchain.SSAUnitView, b *ssa.BasicBlock) { b.Succs = b.Succs[:1] }},
-		{"nil successor", func(_ gotoolchain.SSAUnitView, b *ssa.BasicBlock) { b.Succs[1] = nil }},
-		{"foreign successor", func(v gotoolchain.SSAUnitView, b *ssa.BasicBlock) { b.Succs[1] = v.Package.Func("Other").Blocks[0] }},
-		{"detached successor", func(_ gotoolchain.SSAUnitView, b *ssa.BasicBlock) { copy := *b.Succs[1]; b.Succs[1] = &copy }},
-		{"negative successor ordinal", func(_ gotoolchain.SSAUnitView, b *ssa.BasicBlock) { b.Succs[1].Index = -1 }},
+		{name: "nil terminator", damage: func(_ gotoolchain.SSAUnitView, b *ssa.BasicBlock) { b.Instrs[len(b.Instrs)-1] = nil }},
+		{name: "typed nil terminator", damage: func(_ gotoolchain.SSAUnitView, b *ssa.BasicBlock) { b.Instrs[len(b.Instrs)-1] = (*ssa.If)(nil) }},
+		{name: "missing successor", damage: func(_ gotoolchain.SSAUnitView, b *ssa.BasicBlock) { b.Succs = b.Succs[:1] }},
+		{name: "nil successor", damage: func(_ gotoolchain.SSAUnitView, b *ssa.BasicBlock) { b.Succs[1] = nil }},
+		{name: "foreign successor", damage: func(v gotoolchain.SSAUnitView, b *ssa.BasicBlock) { b.Succs[1] = v.Package.Func("Other").Blocks[0] }},
+		{name: "detached successor", damage: func(_ gotoolchain.SSAUnitView, b *ssa.BasicBlock) { copy := *b.Succs[1]; b.Succs[1] = &copy }},
+		{name: "negative successor ordinal", damage: func(_ gotoolchain.SSAUnitView, b *ssa.BasicBlock) { b.Succs[1].Index = -1 }},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()

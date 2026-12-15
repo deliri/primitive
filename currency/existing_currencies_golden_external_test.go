@@ -33,9 +33,9 @@ func TestExistingCurrenciesGolden(t *testing.T) {
 		}
 	}
 	for _, refused := range []struct {
-		code currency.Code
 		raw  string
-	}{{currency.CodeUSD, "0.001"}, {currency.CodeCAD, "92233720368547758.08"}, {currency.CodeEUR, "1,000.00"}} {
+		code currency.Code
+	}{{code: currency.CodeUSD, raw: "0.001"}, {code: currency.CodeCAD, raw: "92233720368547758.08"}, {code: currency.CodeEUR, raw: "1,000.00"}} {
 		if _, err := currency.Parse(refused.code, refused.raw); err == nil {
 			t.Fatalf("%v %q admitted, want refusal", refused.code, refused.raw)
 		}

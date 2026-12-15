@@ -82,14 +82,14 @@ func TestMLDSA87CanonicalAttestation(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, tc := range []struct {
-		name    string
-		body    literalBody
-		sig     attest.MLDSA87Signature
 		trusted attest.MLDSA87PublicKey
+		name    string
+		sig     attest.MLDSA87Signature
+		body    literalBody
 	}{
-		{"body", literalBody{domain: testDomainPrimary, value: []byte("receipT")}, sig, public},
-		{"domain", literalBody{domain: testDomainAlternate, value: body.value}, sig, public},
-		{"signature", body, altered, public}, {"public key", body, sig, foreign},
+		{name: "body", body: literalBody{domain: testDomainPrimary, value: []byte("receipT")}, sig: sig, trusted: public},
+		{name: "domain", body: literalBody{domain: testDomainAlternate, value: body.value}, sig: sig, trusted: public},
+		{name: "signature", body: body, sig: altered, trusted: public}, {name: "public key", body: body, sig: sig, trusted: foreign},
 	} {
 		if err := attest.VerifyMLDSA87(tc.body, tc.sig, tc.trusted); !errors.Is(err, core.ErrAttestVerification) {
 			t.Errorf("changed %s verification = %v, want refusal", tc.name, err)

@@ -12,11 +12,11 @@ import (
 func TestRunFactMeasuredKindsLayerTriad(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name    string
-		edit    func(testing.TB, *RunReceipt, []RunFact)
 		wantErr error
+		edit    func(testing.TB, *RunReceipt, []RunFact)
+		name    string
 	}{
-		{"benchmark retains exact standard measurements", func(t testing.TB, r *RunReceipt, f []RunFact) {
+		{name: "benchmark retains exact standard measurements", edit: func(t testing.TB, r *RunReceipt, f []RunFact) {
 			name := receiptLabel(t, "BenchmarkNative-1")
 			nominal, err := NewName(name.String())
 			if err != nil {
@@ -27,21 +27,21 @@ func TestRunFactMeasuredKindsLayerTriad(t *testing.T) {
 			r.Summary.Tests = RunCounts{StartedCount: 1}
 			r.Summary.Benchmarks = &RunBenchmarkCounts{Rows: 1, Measured: 1}
 			f[2].Result = &RunResult{Kind: RunResultBenchmark, Suite: receiptLabel(t, "example.org/project/pkg"), Name: &name, Benchmark: &GoBenchmarkRow{Kind: GoBenchmarkRowMeasured, Measurement: &BenchmarkMeasurement{Name: nominal, Iterations: 10, NanosecondsPerOp: DecimalMeasurement{Coefficient: 1}, BytesPerOp: 0, AllocationsPerOp: 0}}}
-		}, nil},
-		{"benchmark row without metrics remains explicitly thin", func(t testing.TB, r *RunReceipt, f []RunFact) {
+		}, wantErr: nil},
+		{name: "benchmark row without metrics remains explicitly thin", edit: func(t testing.TB, r *RunReceipt, f []RunFact) {
 			r.Kind = RunKindBenchmark
 			r.Summary.Tests = RunCounts{StartedCount: 1}
 			r.Summary.Benchmarks = &RunBenchmarkCounts{Rows: 1}
 			r.Outcome = OutcomeSkipped
 			f[2].Result = &RunResult{Kind: RunResultBenchmark, Suite: receiptLabel(t, "example.org/project/pkg"), Benchmark: &GoBenchmarkRow{Kind: GoBenchmarkRowMetricsMissing}}
-		}, nil},
-		{"benchmark summary cannot invent measured rows", func(t testing.TB, r *RunReceipt, f []RunFact) {
+		}, wantErr: nil},
+		{name: "benchmark summary cannot invent measured rows", edit: func(t testing.TB, r *RunReceipt, f []RunFact) {
 			r.Kind = RunKindBenchmark
 			r.Summary.Tests = RunCounts{StartedCount: 1}
 			r.Summary.Benchmarks = &RunBenchmarkCounts{Rows: 1, Measured: 1}
 			f[2].Result = &RunResult{Kind: RunResultBenchmark, Suite: receiptLabel(t, "example.org/project/pkg"), Benchmark: &GoBenchmarkRow{Kind: GoBenchmarkRowMetricsMissing}}
-		}, core.ErrRunProtocolConflict},
-		{"measured fuzz preserves a real observed zero", func(t testing.TB, r *RunReceipt, f []RunFact) {
+		}, wantErr: core.ErrRunProtocolConflict},
+		{name: "measured fuzz preserves a real observed zero", edit: func(t testing.TB, r *RunReceipt, f []RunFact) {
 			r.Kind = RunKindFuzz
 			zero := uint64(0)
 			r.Summary.Fuzz = &RunFuzzCounts{Executions: &zero}
@@ -49,23 +49,23 @@ func TestRunFactMeasuredKindsLayerTriad(t *testing.T) {
 			f[2].Result.Kind = RunResultFuzz
 			name := receiptLabel(t, "FuzzNative")
 			f[2].Result.Name = &name
-		}, nil},
-		{"unobserved fuzz counters remain absent", func(_ testing.TB, r *RunReceipt, f []RunFact) {
+		}, wantErr: nil},
+		{name: "unobserved fuzz counters remain absent", edit: func(_ testing.TB, r *RunReceipt, f []RunFact) {
 			r.Kind = RunKindFuzz
 			r.Summary.Fuzz = nil
 			r.Outcome = OutcomeSkipped
 			f[2].Result.Kind = RunResultFuzz
 			name := receiptLabel(t, "FuzzNative")
 			f[2].Result.Name = &name
-		}, nil},
-		{"measured fuzz campaign retains actual executions", func(t testing.TB, r *RunReceipt, f []RunFact) {
+		}, wantErr: nil},
+		{name: "measured fuzz campaign retains actual executions", edit: func(t testing.TB, r *RunReceipt, f []RunFact) {
 			r.Kind = RunKindFuzz
 			executions := uint64(10)
 			r.Summary.Fuzz = &RunFuzzCounts{Executions: &executions}
 			f[2].Result.Kind = RunResultFuzz
 			name := receiptLabel(t, "FuzzNative")
 			f[2].Result.Name = &name
-		}, nil},
+		}, wantErr: nil},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()

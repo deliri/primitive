@@ -18,10 +18,10 @@ import (
 func TestOutputWriterCapabilityRefusesInvalidRoutesBeforeEffects(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
+		wantErr   error
 		name      string
 		stream    process.Stream
 		nilStream process.Stream
-		wantErr   error
 	}{
 		{name: "stdout lends only its admitted route", stream: process.StreamStdout},
 		{name: "stderr lends only its admitted route", stream: process.StreamStderr},

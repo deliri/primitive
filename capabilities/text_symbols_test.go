@@ -15,16 +15,16 @@ func TestTextSymbolOwnershipBoundaries(t *testing.T) {
 	t.Parallel()
 	groups := []struct {
 		path        string
-		disposition StandardSymbolDisposition
 		selectors   []string
+		disposition StandardSymbolDisposition
 	}{
-		{"strings", StandardSymbolPure, []string{"Clone", "Compare", "Contains", "ContainsAny", "ContainsRune", "Count", "Cut", "CutPrefix", "CutSuffix", "CutLast", "EqualFold", "Fields", "FieldsSeq", "HasPrefix", "HasSuffix", "Index", "IndexAny", "IndexByte", "IndexRune", "Join", "LastIndex", "LastIndexAny", "LastIndexByte", "NewReader", "NewReplacer", "Repeat", "Replace", "ReplaceAll", "Split", "SplitAfter", "SplitAfterN", "SplitAfterSeq", "SplitN", "SplitSeq", "Title", "ToLower", "ToLowerSpecial", "ToTitle", "ToTitleSpecial", "ToUpper", "ToUpperSpecial", "ToValidUTF8", "Trim", "TrimLeft", "TrimPrefix", "TrimRight", "TrimSpace", "TrimSuffix"}},
-		{"strings", StandardSymbolContextual, []string{"ContainsFunc", "FieldsFunc", "FieldsFuncSeq", "IndexFunc", "LastIndexFunc", "Map", "TrimFunc", "TrimLeftFunc", "TrimRightFunc"}},
-		{"bytes", StandardSymbolPure, []string{"Clone", "Compare", "Contains", "Cut", "Equal", "HasPrefix", "Join", "NewBuffer", "NewBufferString", "NewReader", "Runes", "TrimSpace"}},
-		{"bytes", StandardSymbolContextual, []string{"ContainsFunc", "FieldsFunc", "FieldsFuncSeq", "IndexFunc", "LastIndexFunc", "Map", "TrimFunc", "TrimLeftFunc", "TrimRightFunc"}},
-		{"strconv", StandardSymbolPure, []string{"AppendBool", "AppendFloat", "AppendInt", "AppendQuote", "AppendUint", "Atoi", "CanBackquote", "FormatBool", "FormatComplex", "FormatFloat", "FormatInt", "FormatUint", "Itoa", "ParseBool", "ParseComplex", "ParseFloat", "ParseInt", "ParseUint", "Quote", "QuotedPrefix", "QuoteRune", "Unquote", "UnquoteChar"}},
-		{"strings", StandardSymbolUnresolved, []string{"FutureOperation", "ReadFile", "WriteFile", "Now", "Open"}},
-		{"example.com/product/strings", StandardSymbolUnresolved, []string{"Contains", "Map", "TrimSpace"}},
+		{path: "strings", disposition: StandardSymbolPure, selectors: []string{"Clone", "Compare", "Contains", "ContainsAny", "ContainsRune", "Count", "Cut", "CutPrefix", "CutSuffix", "CutLast", "EqualFold", "Fields", "FieldsSeq", "HasPrefix", "HasSuffix", "Index", "IndexAny", "IndexByte", "IndexRune", "Join", "LastIndex", "LastIndexAny", "LastIndexByte", "NewReader", "NewReplacer", "Repeat", "Replace", "ReplaceAll", "Split", "SplitAfter", "SplitAfterN", "SplitAfterSeq", "SplitN", "SplitSeq", "Title", "ToLower", "ToLowerSpecial", "ToTitle", "ToTitleSpecial", "ToUpper", "ToUpperSpecial", "ToValidUTF8", "Trim", "TrimLeft", "TrimPrefix", "TrimRight", "TrimSpace", "TrimSuffix"}},
+		{path: "strings", disposition: StandardSymbolContextual, selectors: []string{"ContainsFunc", "FieldsFunc", "FieldsFuncSeq", "IndexFunc", "LastIndexFunc", "Map", "TrimFunc", "TrimLeftFunc", "TrimRightFunc"}},
+		{path: "bytes", disposition: StandardSymbolPure, selectors: []string{"Clone", "Compare", "Contains", "Cut", "Equal", "HasPrefix", "Join", "NewBuffer", "NewBufferString", "NewReader", "Runes", "TrimSpace"}},
+		{path: "bytes", disposition: StandardSymbolContextual, selectors: []string{"ContainsFunc", "FieldsFunc", "FieldsFuncSeq", "IndexFunc", "LastIndexFunc", "Map", "TrimFunc", "TrimLeftFunc", "TrimRightFunc"}},
+		{path: "strconv", disposition: StandardSymbolPure, selectors: []string{"AppendBool", "AppendFloat", "AppendInt", "AppendQuote", "AppendUint", "Atoi", "CanBackquote", "FormatBool", "FormatComplex", "FormatFloat", "FormatInt", "FormatUint", "Itoa", "ParseBool", "ParseComplex", "ParseFloat", "ParseInt", "ParseUint", "Quote", "QuotedPrefix", "QuoteRune", "Unquote", "UnquoteChar"}},
+		{path: "strings", disposition: StandardSymbolUnresolved, selectors: []string{"FutureOperation", "ReadFile", "WriteFile", "Now", "Open"}},
+		{path: "example.com/product/strings", disposition: StandardSymbolUnresolved, selectors: []string{"Contains", "Map", "TrimSpace"}},
 	}
 	for _, group := range groups {
 		for _, name := range group.selectors {

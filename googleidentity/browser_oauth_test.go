@@ -153,14 +153,14 @@ func browserLocalClient(t testing.TB, token string, status int, calls *atomic.Ui
 func TestBrowserOAuthLocalProviderLayerTriad(t *testing.T) {
 	t.Parallel()
 	rows := []struct {
-		name      string
-		mutate    func(*browserClaimsFixture)
 		wantErr   error
+		mutate    func(*browserClaimsFixture)
+		name      string
+		status    int
 		foreign   bool
 		noToken   bool
 		cancel    bool
 		authority bool
-		status    int
 	}{
 		{name: "positive/Gmail provider authority", authority: true},
 		{name: "positive/canonical principal from issuer alias", mutate: func(c *browserClaimsFixture) { c.Issuer = "accounts.google.com" }, authority: true},

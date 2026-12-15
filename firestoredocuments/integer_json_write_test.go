@@ -313,13 +313,13 @@ func TestIntegerJSONWriteAdmissionAndCancellation(t *testing.T) {
 	cancelled, cancel := context.WithCancelCause(t.Context())
 	cancel(cause)
 	for _, tc := range []struct {
-		name      string
 		ctx       context.Context
 		wantCause error
+		name      string
 	}{
-		{"nil context refuses before transaction", nil, core.ErrNilContext},
-		{"missing transaction refuses before projection", t.Context(), core.ErrFirestoreDocumentsContract},
-		{"cancelled context preserves actual cause", cancelled, cause},
+		{name: "nil context refuses before transaction", ctx: nil, wantCause: core.ErrNilContext},
+		{name: "missing transaction refuses before projection", ctx: t.Context(), wantCause: core.ErrFirestoreDocumentsContract},
+		{name: "cancelled context preserves actual cause", ctx: cancelled, wantCause: cause},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
@@ -659,15 +659,15 @@ func TestIntegerJSONExtentUsesExactSharedProjection(t *testing.T) {
 		})
 	}
 	for _, tc := range []struct {
-		name   string
 		record integerWriteRawRecord
 		want   error
+		name   string
 	}{
-		{"overflow cannot pass a decoder preflight", integerWriteRawRecord{wire: []byte(`{"revision":9223372036854775808}`)}, core.ErrJSONContract},
-		{"fraction cannot pass a decoder preflight", integerWriteRawRecord{wire: []byte(`{"revision":1.5}`)}, core.ErrJSONContract},
-		{"exponent cannot pass a decoder preflight", integerWriteRawRecord{wire: []byte(`{"revision":1e0}`)}, core.ErrJSONContract},
-		{"owner validation precedes marshaling", integerWriteRawRecord{wire: []byte(`{}`), refusal: core.ErrNumericOverflow}, core.ErrNumericOverflow},
-		{"empty document has real two byte extent", integerWriteRawRecord{wire: []byte(`{}`)}, nil},
+		{name: "overflow cannot pass a decoder preflight", record: integerWriteRawRecord{wire: []byte(`{"revision":9223372036854775808}`)}, want: core.ErrJSONContract},
+		{name: "fraction cannot pass a decoder preflight", record: integerWriteRawRecord{wire: []byte(`{"revision":1.5}`)}, want: core.ErrJSONContract},
+		{name: "exponent cannot pass a decoder preflight", record: integerWriteRawRecord{wire: []byte(`{"revision":1e0}`)}, want: core.ErrJSONContract},
+		{name: "owner validation precedes marshaling", record: integerWriteRawRecord{wire: []byte(`{}`), refusal: core.ErrNumericOverflow}, want: core.ErrNumericOverflow},
+		{name: "empty document has real two byte extent", record: integerWriteRawRecord{wire: []byte(`{}`)}, want: nil},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()

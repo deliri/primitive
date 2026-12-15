@@ -53,12 +53,12 @@ func TestSSAInstructionsFirstObservationRetainsNoPopulation(t *testing.T) {
 func TestSSAInstructionsCompleteStreamAllocatesNoQueryStorage(t *testing.T) {
 	testserial.Declare(t, core.TestIsolationDeclaration{Hazard: core.TestIsolationHazardRuntimeAllocation, Scope: core.TestIsolationScopePackageProcess})
 	for _, row := range []struct {
-		extent gotoolchain.SSAInstructionExtent
 		body   string
 		calls  int
+		extent gotoolchain.SSAInstructionExtent
 	}{
-		{gotoolchain.SSAInstructionExtentFunction, "invoke();", 1},
-		{gotoolchain.SSAInstructionExtentLexical, "func(){invoke()}();", 2},
+		{extent: gotoolchain.SSAInstructionExtentFunction, body: "invoke();", calls: 1},
+		{extent: gotoolchain.SSAInstructionExtentLexical, body: "func(){invoke()}();", calls: 2},
 	} {
 		for _, population := range []int{32, 8193} {
 			t.Run(fmt.Sprintf("%s_%d", row.extent, population), func(t *testing.T) {

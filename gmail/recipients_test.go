@@ -26,12 +26,12 @@ func TestGmailRecipientHeaderGrammarAndBounds(t *testing.T) {
 	wireMaximum := address + strings.Repeat(" ", RecipientHeaderMaximumBytes-len(address))
 	domain := strings.Repeat("d", 63) + "." + strings.Repeat("e", 63) + "." + strings.Repeat("f", 61)
 	cases := []struct {
+		wantErr    error
 		name       string
 		wire       string
 		wantEmail  string
 		wantName   RecipientName
 		wantCount  int
-		wantErr    error
 		allowEmpty bool
 	}{
 		{name: "bare exact plus address", wire: address, wantCount: 1, wantEmail: address},
@@ -104,12 +104,12 @@ func TestGmailRecipientHeaderGrammarAndBounds(t *testing.T) {
 func TestGmailRecipientsThroughLoopback(t *testing.T) {
 	t.Parallel()
 	rows := []struct {
+		wantErr     error
 		name        string
 		from        headerValueWire
 		labels      []labelWire
 		destination []headerWire
 		wantCounts  [3]int
-		wantErr     error
 	}{
 		{name: "own sent message projects each supplied destination", from: fixtureMailbox, labels: []labelWire{labelSent}, destination: []headerWire{
 			{Name: "tO", Value: `"First, Example" <worker+fixture@example.test>`}, {Name: "CC", Value: "Others: cc@example.test;"}, {Name: "bCC", Value: "private@example.test"},

@@ -33,15 +33,15 @@ func TestR2MultipartSignatureBindsOperationAndCoordinate(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
 		name   string
-		action R2MultipartAction
 		method string
 		part   uint16
+		action R2MultipartAction
 	}{
-		{"create one upload", R2MultipartCreate, "POST", 0},
-		{"upload first part", R2MultipartPart, "PUT", 1},
-		{"upload final permitted part", R2MultipartPart, "PUT", 10000},
-		{"complete exact upload", R2MultipartComplete, "POST", 0},
-		{"abort exact upload", R2MultipartAbort, "DELETE", 0},
+		{name: "create one upload", action: R2MultipartCreate, method: "POST", part: 0},
+		{name: "upload first part", action: R2MultipartPart, method: "PUT", part: 1},
+		{name: "upload final permitted part", action: R2MultipartPart, method: "PUT", part: 10000},
+		{name: "complete exact upload", action: R2MultipartComplete, method: "POST", part: 0},
+		{name: "abort exact upload", action: R2MultipartAbort, method: "DELETE", part: 0},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
@@ -89,21 +89,21 @@ func TestR2MultipartSignatureBindsOperationAndCoordinate(t *testing.T) {
 func TestR2MultipartRejectsContradictoryGrants(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name   string
 		mutate func(*R2MultipartPresignRequest)
+		name   string
 	}{
-		{"zero action", func(r *R2MultipartPresignRequest) { r.Action = 0 }},
-		{"unknown action", func(r *R2MultipartPresignRequest) { r.Action = 255 }},
-		{"missing upload ID", func(r *R2MultipartPresignRequest) { r.UploadID = R2UploadID{} }},
-		{"zero part", func(r *R2MultipartPresignRequest) { r.PartNumber = 0 }},
-		{"part beyond provider bound", func(r *R2MultipartPresignRequest) { r.PartNumber = 10001 }},
-		{"content type on part", func(r *R2MultipartPresignRequest) { r.ContentType = core.HTTPMediaTypeJSON() }},
-		{"create cannot reuse upload ID", func(r *R2MultipartPresignRequest) {
+		{name: "zero action", mutate: func(r *R2MultipartPresignRequest) { r.Action = 0 }},
+		{name: "unknown action", mutate: func(r *R2MultipartPresignRequest) { r.Action = 255 }},
+		{name: "missing upload ID", mutate: func(r *R2MultipartPresignRequest) { r.UploadID = R2UploadID{} }},
+		{name: "zero part", mutate: func(r *R2MultipartPresignRequest) { r.PartNumber = 0 }},
+		{name: "part beyond provider bound", mutate: func(r *R2MultipartPresignRequest) { r.PartNumber = 10001 }},
+		{name: "content type on part", mutate: func(r *R2MultipartPresignRequest) { r.ContentType = core.HTTPMediaTypeJSON() }},
+		{name: "create cannot reuse upload ID", mutate: func(r *R2MultipartPresignRequest) {
 			r.Action = R2MultipartCreate
 			r.PartNumber = 0
 			r.ContentType = core.HTTPMediaTypeJSON()
 		}},
-		{"complete cannot name one part", func(r *R2MultipartPresignRequest) { r.Action = R2MultipartComplete }},
+		{name: "complete cannot name one part", mutate: func(r *R2MultipartPresignRequest) { r.Action = R2MultipartComplete }},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()

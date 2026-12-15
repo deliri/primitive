@@ -15,8 +15,8 @@ import (
 func TestRootScopeClosesBorrowedNativeRootOnReturnRefusalAndPanic(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
-		name           string
 		failure        error
+		name           string
 		panicCallback  bool
 		cancelCallback bool
 	}{

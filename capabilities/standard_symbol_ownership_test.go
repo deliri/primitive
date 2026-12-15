@@ -127,10 +127,10 @@ func TestOwnsStandardSymbolRejectsInvalidInputs(t *testing.T) {
 	invalidSymbol := symbol
 	invalidSymbol.Receiver = &invalidReceiver
 	cases := []struct {
-		name    string
-		catalog Catalog
 		symbol  StandardSymbol
+		name    string
 		caller  gomodule.ImportPath
+		catalog Catalog
 	}{
 		{name: "zero catalog cannot grant native authority", symbol: symbol, caller: caller},
 		{name: "zero symbol cannot grant native authority", catalog: catalog, caller: caller},

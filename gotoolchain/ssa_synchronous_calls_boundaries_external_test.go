@@ -28,18 +28,18 @@ func TestSSASynchronousCallsConserveNativeLoanAndConsumerAuthority(t *testing.T)
 	err := analysis.WithSSAUnit(t.Context(), gotoolchain.SSAUnitRequest{Unit: unit, Use: func(ctx context.Context, view gotoolchain.SSAUnitView) error {
 		request := gotoolchain.SSASynchronousCallRequest{Function: view.Package.Func("Entry"), Timing: gotoolchain.SSACallTimingSynchronous}
 		for _, row := range []struct {
-			name   string
 			change func(*gotoolchain.SSASynchronousCallRequest, *gotoolchain.SSAUnitView)
+			name   string
 		}{
-			{"absent frame", func(r *gotoolchain.SSASynchronousCallRequest, _ *gotoolchain.SSAUnitView) { r.Function = nil }},
-			{"unknown timing", func(r *gotoolchain.SSASynchronousCallRequest, _ *gotoolchain.SSAUnitView) {
+			{name: "absent frame", change: func(r *gotoolchain.SSASynchronousCallRequest, _ *gotoolchain.SSAUnitView) { r.Function = nil }},
+			{name: "unknown timing", change: func(r *gotoolchain.SSASynchronousCallRequest, _ *gotoolchain.SSAUnitView) {
 				r.Timing = gotoolchain.SSACallTimingUnknown
 			}},
-			{"invalid timing", func(r *gotoolchain.SSASynchronousCallRequest, _ *gotoolchain.SSAUnitView) {
+			{name: "invalid timing", change: func(r *gotoolchain.SSASynchronousCallRequest, _ *gotoolchain.SSAUnitView) {
 				r.Timing = gotoolchain.SSACallTiming(255)
 			}},
-			{"foreign analysis frame", func(r *gotoolchain.SSASynchronousCallRequest, _ *gotoolchain.SSAUnitView) { r.Function = foreignFrame }},
-			{"absent native view", func(_ *gotoolchain.SSASynchronousCallRequest, v *gotoolchain.SSAUnitView) {
+			{name: "foreign analysis frame", change: func(r *gotoolchain.SSASynchronousCallRequest, _ *gotoolchain.SSAUnitView) { r.Function = foreignFrame }},
+			{name: "absent native view", change: func(_ *gotoolchain.SSASynchronousCallRequest, v *gotoolchain.SSAUnitView) {
 				*v = gotoolchain.SSAUnitView{}
 			}},
 		} {
@@ -165,13 +165,13 @@ func TestSSASynchronousCallsObserveBoundNativeTarget(t *testing.T) {
 func TestSSASynchronousCallsRefuseMalformedNativeInstructions(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
-		name   string
 		mutate func(*ssa.Function)
+		name   string
 	}{
-		{"nil block", func(fn *ssa.Function) { fn.Blocks[0] = nil }},
-		{"foreign block ordinal", func(fn *ssa.Function) { fn.Blocks[0].Index = 99 }},
-		{"nil instruction", func(fn *ssa.Function) { fn.Blocks[0].Instrs[0] = nil }},
-		{"typed nil instruction", func(fn *ssa.Function) { fn.Blocks[0].Instrs[0] = (*ssa.Call)(nil) }},
+		{name: "nil block", mutate: func(fn *ssa.Function) { fn.Blocks[0] = nil }},
+		{name: "foreign block ordinal", mutate: func(fn *ssa.Function) { fn.Blocks[0].Index = 99 }},
+		{name: "nil instruction", mutate: func(fn *ssa.Function) { fn.Blocks[0].Instrs[0] = nil }},
+		{name: "typed nil instruction", mutate: func(fn *ssa.Function) { fn.Blocks[0].Instrs[0] = (*ssa.Call)(nil) }},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()

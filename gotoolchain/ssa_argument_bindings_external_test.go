@@ -91,18 +91,18 @@ func TestSSAArgumentBindingsLayerTriad(t *testing.T) {
 func TestSSAArgumentBindingsRefusesCorruptCustodyBeforeYield(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
+		want   error
 		name   string
 		damage uint8
-		want   error
 	}{
-		{"missing call", 0, core.ErrGoToolchainContract}, {"missing reference", 1, core.ErrGoToolchainContract},
-		{"typed nil reference", 2, core.ErrGoToolchainContract}, {"foreign reference", 3, core.ErrGoToolchainContract},
-		{"detached call", 4, core.ErrGoToolchainContract}, {"foreign trailing argument", 5, core.ErrGoToolchainOutput},
-		{"nil trailing argument", 6, core.ErrGoToolchainOutput}, {"typed nil trailing argument", 7, core.ErrGoToolchainOutput},
-		{"detached trailing argument", 8, core.ErrGoToolchainOutput}, {"missing argument", 9, core.ErrGoToolchainOutput},
-		{"extra argument", 10, core.ErrGoToolchainOutput}, {"detached target", 11, core.ErrGoToolchainOutput},
-		{"missing target", 12, core.ErrGoToolchainOutput}, {"typed nil target", 13, core.ErrGoToolchainOutput},
-		{"missing loan", 14, core.ErrGoToolchainContract}, {"native cause", 15, io.ErrClosedPipe},
+		{name: "missing call", damage: 0, want: core.ErrGoToolchainContract}, {name: "missing reference", damage: 1, want: core.ErrGoToolchainContract},
+		{name: "typed nil reference", damage: 2, want: core.ErrGoToolchainContract}, {name: "foreign reference", damage: 3, want: core.ErrGoToolchainContract},
+		{name: "detached call", damage: 4, want: core.ErrGoToolchainContract}, {name: "foreign trailing argument", damage: 5, want: core.ErrGoToolchainOutput},
+		{name: "nil trailing argument", damage: 6, want: core.ErrGoToolchainOutput}, {name: "typed nil trailing argument", damage: 7, want: core.ErrGoToolchainOutput},
+		{name: "detached trailing argument", damage: 8, want: core.ErrGoToolchainOutput}, {name: "missing argument", damage: 9, want: core.ErrGoToolchainOutput},
+		{name: "extra argument", damage: 10, want: core.ErrGoToolchainOutput}, {name: "detached target", damage: 11, want: core.ErrGoToolchainOutput},
+		{name: "missing target", damage: 12, want: core.ErrGoToolchainOutput}, {name: "typed nil target", damage: 13, want: core.ErrGoToolchainOutput},
+		{name: "missing loan", damage: 14, want: core.ErrGoToolchainContract}, {name: "native cause", damage: 15, want: io.ErrClosedPipe},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()

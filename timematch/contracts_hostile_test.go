@@ -45,9 +45,9 @@ func TestAvailabilityValidateHostileTable(t *testing.T) {
 		return CalendarAvailability{ID: CalendarID{value: id}, State: AvailabilityKnown, Busy: busy}
 	}
 	cases := []struct {
+		build   func(t *testing.T) Availability
 		name    string
 		class   matrixClass
-		build   func(t *testing.T) Availability
 		wantErr bool
 	}{
 		{name: "one known calendar with no busy time", class: classValid, build: func(t *testing.T) Availability {
@@ -189,8 +189,8 @@ func TestAvailabilityValidateHostileTable(t *testing.T) {
 func TestScalarDomainsExhaustBoundaries(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
-		name  string
 		check func() error
+		name  string
 		want  bool
 	}{
 		{name: "event id at minimum length five", check: func() error { _, err := ParseEventID("abcde"); return err }, want: true},
@@ -237,8 +237,8 @@ func TestRequestShapesRefuseUnsafeCombinations(t *testing.T) {
 		return p
 	}
 	cases := []struct {
-		name    string
 		request func(t *testing.T) core.Validatable
+		name    string
 		want    bool
 	}{
 		{name: "oauth connection with token", request: func(t *testing.T) core.Validatable { return oauthConnection(t, ProviderGoogle) }, want: true},
@@ -347,9 +347,9 @@ func TestProviderUnknownPreservesRefusals(t *testing.T) {
 	cancelled, cancel := context.WithCancel(t.Context())
 	cancel()
 	cases := []struct {
-		name string
 		ctx  context.Context
 		err  error
+		name string
 		want bool
 	}{
 		{name: "provider refusal for one calendar is unknown", ctx: t.Context(), err: errors.Join(core.ErrTimeMatchResponse, core.ErrExchangeResponse), want: true},

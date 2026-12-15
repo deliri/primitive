@@ -160,15 +160,15 @@ func TestRequireEditContextAndDuplicateAdmission(t *testing.T) {
 	ctx, cancel := context.WithCancelCause(t.Context())
 	cancel(io.ErrClosedPipe)
 	for _, tc := range []struct {
-		name         string
 		ctx          context.Context
-		requirements []gomodule.Requirement
 		want         error
+		name         string
+		requirements []gomodule.Requirement
 	}{
-		{"nil context", nil, []gomodule.Requirement{requirement}, core.ErrNilContext},
-		{"cancellation retains terminal", ctx, []gomodule.Requirement{requirement}, context.Canceled},
-		{"zero nominal path", t.Context(), []gomodule.Requirement{{Version: "v1.2.3"}}, core.ErrGoModuleContract},
-		{"duplicate requested paths", t.Context(), []gomodule.Requirement{requirement, requirement}, core.ErrGoModuleContract},
+		{name: "nil context", ctx: nil, requirements: []gomodule.Requirement{requirement}, want: core.ErrNilContext},
+		{name: "cancellation retains terminal", ctx: ctx, requirements: []gomodule.Requirement{requirement}, want: context.Canceled},
+		{name: "zero nominal path", ctx: t.Context(), requirements: []gomodule.Requirement{{Version: "v1.2.3"}}, want: core.ErrGoModuleContract},
+		{name: "duplicate requested paths", ctx: t.Context(), requirements: []gomodule.Requirement{requirement, requirement}, want: core.ErrGoModuleContract},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()

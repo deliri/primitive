@@ -187,9 +187,9 @@ func groupCompareResult(t *testing.T, got, want GroupMatchResult) {
 func TestGroupMatchHostileLayerTriad(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
-		name    string
-		change  func(testing.TB, *GroupMatchRequest)
 		wantErr error
+		change  func(testing.TB, *GroupMatchRequest)
+		name    string
 	}{
 		{name: "free required horizon"},
 		{name: "required busy prefix", change: func(tb testing.TB, r *GroupMatchRequest) {
@@ -463,12 +463,12 @@ func TestGroupMatchCancellationPreservesCauseAndNoPartialResult(t *testing.T) {
 	cancelled, cancel := context.WithCancelCause(t.Context())
 	cancel(cause)
 	for _, tc := range []struct {
-		name  string
 		ctx   context.Context
 		want  error
 		cause error
+		name  string
 	}{
-		{"nil context", nil, core.ErrNilContext, nil}, {"cancelled before validation", cancelled, context.Canceled, cause}, {"deadline during validation", &groupTerminalContext{Context: t.Context(), threshold: 2, terminal: context.DeadlineExceeded}, context.DeadlineExceeded, nil}, {"cancelled after materialization", &groupTerminalContext{Context: t.Context(), threshold: 7, terminal: context.Canceled}, context.Canceled, nil},
+		{name: "nil context", ctx: nil, want: core.ErrNilContext, cause: nil}, {name: "cancelled before validation", ctx: cancelled, want: context.Canceled, cause: cause}, {name: "deadline during validation", ctx: &groupTerminalContext{Context: t.Context(), threshold: 2, terminal: context.DeadlineExceeded}, want: context.DeadlineExceeded, cause: nil}, {name: "cancelled after materialization", ctx: &groupTerminalContext{Context: t.Context(), threshold: 7, terminal: context.Canceled}, want: context.Canceled, cause: nil},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()

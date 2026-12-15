@@ -64,10 +64,10 @@ func TestAvailabilityProducerClassifierMatrix(t *testing.T) {
 	cases := []struct {
 		name        string
 		primary     matrixPrimary
+		wantBusy    string
 		pages       []string
 		wantRefused int
 		wantState   AvailabilityState
-		wantBusy    string
 	}{
 		{name: "busy and free claim the same span: busy wins", primary: primaryContradiction, pages: []string{graphView(item("busy", h10, h11), item("free", h10, h11))}, wantState: AvailabilityKnown, wantBusy: "10:00-11:00"},
 		{name: "tentative and free claim the same span: tentative blocks", primary: primaryContradiction, pages: []string{graphView(item("tentative", h10, h11), item("free", h10, h11))}, wantState: AvailabilityKnown, wantBusy: "10:00-11:00"},

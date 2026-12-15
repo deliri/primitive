@@ -108,13 +108,13 @@ func TestPostQuantumLoopbackConnectionOwnership(t *testing.T) {
 	t.Parallel()
 	roots := x509.NewCertPool()
 	for _, tc := range []struct {
-		address string
 		pool    *x509.CertPool
+		address string
 		allow   bool
 	}{
-		{"127.0.0.1:443", roots, true}, {"[::1]:443", roots, true},
-		{"127.0.0.1:0", roots, false}, {"[::1%lo0]:443", roots, false},
-		{"192.0.2.1:443", roots, false}, {"127.0.0.1:443", nil, false},
+		{address: "127.0.0.1:443", pool: roots, allow: true}, {address: "[::1]:443", pool: roots, allow: true},
+		{address: "127.0.0.1:0", pool: roots, allow: false}, {address: "[::1%lo0]:443", pool: roots, allow: false},
+		{address: "192.0.2.1:443", pool: roots, allow: false}, {address: "127.0.0.1:443", pool: nil, allow: false},
 	} {
 		address, err := netip.ParseAddrPort(tc.address)
 		if err != nil {

@@ -72,20 +72,22 @@ func TestCivilZonePeriodEndOnlyRepairsNativeLeapSentinel(t *testing.T) {
 	next := time.Date(2029, time.January, 1, 0, 0, 0, 0, time.UTC)
 	ordinary := time.Date(2027, time.December, 31, 0, 0, 0, 0, time.UTC)
 	for _, tc := range []struct {
-		name                string
-		cursor, bound, want time.Time
+		cursor time.Time
+		bound  time.Time
+		want   time.Time
+		name   string
 	}{
-		{"exact leap sentinel", leap, leap, next},
-		{"one ns into leap sentinel", leap.Add(time.Nanosecond), leap, next},
-		{"last ns of leap year", next.Add(-time.Nanosecond), leap, next},
-		{"valid next year end unchanged", leap, next, next},
-		{"valid intra-day transition unchanged", leap, leap.Add(time.Hour), leap.Add(time.Hour)},
-		{"zero unbounded unchanged", leap, time.Time{}, time.Time{}},
-		{"earlier wrong day refuses in walker", leap, leap.Add(-24 * time.Hour), leap.Add(-24 * time.Hour)},
-		{"wrong ns boundary unchanged", leap.Add(time.Hour), leap.Add(time.Nanosecond), leap.Add(time.Nanosecond)},
-		{"before leap sentinel unchanged", leap.Add(-time.Nanosecond), leap, leap},
-		{"ordinary year bad bound unchanged", ordinary, ordinary, ordinary},
-		{"next year bad bound unchanged", next, leap, leap},
+		{name: "exact leap sentinel", cursor: leap, bound: leap, want: next},
+		{name: "one ns into leap sentinel", cursor: leap.Add(time.Nanosecond), bound: leap, want: next},
+		{name: "last ns of leap year", cursor: next.Add(-time.Nanosecond), bound: leap, want: next},
+		{name: "valid next year end unchanged", cursor: leap, bound: next, want: next},
+		{name: "valid intra-day transition unchanged", cursor: leap, bound: leap.Add(time.Hour), want: leap.Add(time.Hour)},
+		{name: "zero unbounded unchanged", cursor: leap, bound: time.Time{}, want: time.Time{}},
+		{name: "earlier wrong day refuses in walker", cursor: leap, bound: leap.Add(-24 * time.Hour), want: leap.Add(-24 * time.Hour)},
+		{name: "wrong ns boundary unchanged", cursor: leap.Add(time.Hour), bound: leap.Add(time.Nanosecond), want: leap.Add(time.Nanosecond)},
+		{name: "before leap sentinel unchanged", cursor: leap.Add(-time.Nanosecond), bound: leap, want: leap},
+		{name: "ordinary year bad bound unchanged", cursor: ordinary, bound: ordinary, want: ordinary},
+		{name: "next year bad bound unchanged", cursor: next, bound: leap, want: leap},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()

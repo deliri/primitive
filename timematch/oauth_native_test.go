@@ -39,20 +39,20 @@ func codeExchange(t *testing.T, app Application, access Access, lifetime Lifetim
 func TestExchangeCodeNativeOutcomes(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
+		wantErr      error
+		wantRevoke   string
+		wantPath     string
 		name         string
-		provider     Provider
-		tenant       MicrosoftTenant
-		access       Access
-		lifetime     Lifetime
-		status       int
+		wantExpires  string
 		body         string
 		redirect     string
-		wantErr      error
-		wantRefresh  bool
 		wantRequests int
-		wantExpires  string
-		wantPath     string
-		wantRevoke   string
+		status       int
+		access       Access
+		wantRefresh  bool
+		lifetime     Lifetime
+		tenant       MicrosoftTenant
+		provider     Provider
 	}{
 		{name: "google visitor with both availability scopes is an online grant", provider: ProviderGoogle, access: AccessAvailability, lifetime: LifetimeVisitor, status: 200, body: tokenBody("ya29.visitor", "", googleVisitorScope, "Bearer", "3600"), wantRequests: 1, wantExpires: "2026-11-02T11:00:00Z", wantPath: "/token"},
 		{name: "google expiry boundary of one second derives from ObservedAt", provider: ProviderGoogle, access: AccessAvailability, lifetime: LifetimeVisitor, status: 200, body: tokenBody("ya29.visitor", "", googleVisitorScope, "Bearer", "1"), wantRequests: 1, wantExpires: "2026-11-02T10:00:01Z", wantPath: "/token"},
@@ -213,17 +213,17 @@ func TestAuthorizationEndpointRequestsOnlyCalendarScopes(t *testing.T) {
 		t.Fatalf("authorization fixture error = %v, want nil", err)
 	}
 	cases := []struct {
-		name       string
-		provider   Provider
-		tenant     MicrosoftTenant
-		access     Access
-		lifetime   Lifetime
 		wantErr    error
+		name       string
 		wantHost   string
 		wantPath   string
 		wantScope  string
 		wantAccess string
 		wantPrompt string
+		provider   Provider
+		tenant     MicrosoftTenant
+		access     Access
+		lifetime   Lifetime
 	}{
 		{name: "google visitor is online free/busy only without calendar list", provider: ProviderGoogle, access: AccessAvailability, lifetime: LifetimeVisitor, wantHost: "accounts.google.com", wantPath: "/o/oauth2/v2/auth", wantScope: googleVisitorScope, wantAccess: "online"},
 		{name: "google business availability is offline with consent prompt", provider: ProviderGoogle, access: AccessAvailability, lifetime: LifetimeBusiness, wantHost: "accounts.google.com", wantPath: "/o/oauth2/v2/auth", wantScope: googleBusinessAvailabilityScope, wantAccess: "offline", wantPrompt: "consent"},

@@ -12,23 +12,23 @@ import (
 func TestCompactReceiptExecutedFactsConsistency(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name string
 		edit func(testing.TB, *RunReceipt, []RunFact) []RunFact
+		name string
 	}{
-		{"native nonzero exit cannot support claimed success", func(_ testing.TB, _ *RunReceipt, f []RunFact) []RunFact { f[1].Execution.ExitCode = 1; return f }},
-		{"completed execution cannot omit actual command", func(_ testing.TB, _ *RunReceipt, f []RunFact) []RunFact { return f[1:] }},
-		{"empty test evidence cannot claim a passing target", func(_ testing.TB, r *RunReceipt, f []RunFact) []RunFact {
+		{name: "native nonzero exit cannot support claimed success", edit: func(_ testing.TB, _ *RunReceipt, f []RunFact) []RunFact { f[1].Execution.ExitCode = 1; return f }},
+		{name: "completed execution cannot omit actual command", edit: func(_ testing.TB, _ *RunReceipt, f []RunFact) []RunFact { return f[1:] }},
+		{name: "empty test evidence cannot claim a passing target", edit: func(_ testing.TB, r *RunReceipt, f []RunFact) []RunFact {
 			r.Summary.Tests = RunCounts{}
 			return append(f[:2], f[3:]...)
 		}},
-		{"missing benchmark measurements cannot claim measured pass", func(t testing.TB, r *RunReceipt, f []RunFact) []RunFact {
+		{name: "missing benchmark measurements cannot claim measured pass", edit: func(t testing.TB, r *RunReceipt, f []RunFact) []RunFact {
 			r.Kind = RunKindBenchmark
 			r.Summary.Tests = RunCounts{StartedCount: 1}
 			r.Summary.Benchmarks = &RunBenchmarkCounts{Rows: 1}
 			f[2].Result = &RunResult{Kind: RunResultBenchmark, Suite: receiptLabel(t, "example.org/project/pkg"), Benchmark: &GoBenchmarkRow{Kind: GoBenchmarkRowMetricsMissing}}
 			return f
 		}},
-		{"zero fuzz executions cannot claim measured campaign pass", func(t testing.TB, r *RunReceipt, f []RunFact) []RunFact {
+		{name: "zero fuzz executions cannot claim measured campaign pass", edit: func(t testing.TB, r *RunReceipt, f []RunFact) []RunFact {
 			r.Kind = RunKindFuzz
 			zero := uint64(0)
 			r.Summary.Fuzz = &RunFuzzCounts{Executions: &zero}
@@ -37,12 +37,12 @@ func TestCompactReceiptExecutedFactsConsistency(t *testing.T) {
 			f[2].Result.Name = &name
 			return f
 		}},
-		{"unobserved fuzz executions cannot claim measured campaign pass", func(_ testing.TB, r *RunReceipt, f []RunFact) []RunFact {
+		{name: "unobserved fuzz executions cannot claim measured campaign pass", edit: func(_ testing.TB, r *RunReceipt, f []RunFact) []RunFact {
 			r.Kind = RunKindFuzz
 			r.Summary.Fuzz = nil
 			return f
 		}},
-		{"fuzz executions cannot borrow an ordinary test terminal", func(_ testing.TB, r *RunReceipt, f []RunFact) []RunFact {
+		{name: "fuzz executions cannot borrow an ordinary test terminal", edit: func(_ testing.TB, r *RunReceipt, f []RunFact) []RunFact {
 			r.Kind = RunKindFuzz
 			count := uint64(10)
 			r.Summary.Fuzz = &RunFuzzCounts{Executions: &count}
@@ -73,18 +73,18 @@ func TestCompactReceiptExecutedFactsConsistency(t *testing.T) {
 func TestCompactReceiptPartialExecutionLayerTriad(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name    string
-		edit    func(*RunReceipt, []RunFact) []RunFact
 		wantErr error
+		edit    func(*RunReceipt, []RunFact) []RunFact
+		name    string
 	}{
-		{"cancelled process retains command without aggregate exit", func(_ *RunReceipt, f []RunFact) []RunFact { return f }, nil},
-		{"cancelled process cannot discard actual command", func(_ *RunReceipt, f []RunFact) []RunFact { return f[1:] }, core.ErrRunProtocolConflict},
-		{"pre execution cancellation has no invented command", func(r *RunReceipt, _ []RunFact) []RunFact {
+		{name: "cancelled process retains command without aggregate exit", edit: func(_ *RunReceipt, f []RunFact) []RunFact { return f }, wantErr: nil},
+		{name: "cancelled process cannot discard actual command", edit: func(_ *RunReceipt, f []RunFact) []RunFact { return f[1:] }, wantErr: core.ErrRunProtocolConflict},
+		{name: "pre execution cancellation has no invented command", edit: func(r *RunReceipt, _ []RunFact) []RunFact {
 			r.Source.Captured = nil
 			r.Worker = nil
 			r.Budget = nil
 			return nil
-		}, nil},
+		}, wantErr: nil},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()

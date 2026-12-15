@@ -34,40 +34,40 @@ func fixtureRequest() Request {
 func TestArgon2idAdmissionBoundariesLayerTriad(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name   string
 		mutate func(*Request)
+		name   string
 		want   bool
 	}{
-		{"native memory below one-lane floor", func(r *Request) { r.Parameters.MemoryKiB = 7 }, false},
-		{"native memory at one-lane floor", func(r *Request) { r.Parameters.MemoryKiB = 8 }, true},
-		{"native memory above one-lane floor", func(r *Request) { r.Parameters.MemoryKiB = 9 }, true},
-		{"memory below configured ceiling", func(r *Request) { r.Parameters.MemoryKiB = 31 }, true},
-		{"memory at configured ceiling", func(r *Request) { r.Parameters.MemoryKiB = 32 }, true},
-		{"memory above configured ceiling", func(r *Request) { r.Parameters.MemoryKiB = 33 }, false},
-		{"memory at native integer extreme", func(r *Request) { r.Parameters.MemoryKiB = math.MaxUint32 }, false},
-		{"zero iteration count", func(r *Request) { r.Parameters.Iterations = 0 }, false},
-		{"iteration below configured ceiling", func(r *Request) { r.Parameters.Iterations = 1 }, true},
-		{"iteration at configured ceiling", func(r *Request) { r.Parameters.Iterations = 2 }, true},
-		{"iteration above configured ceiling", func(r *Request) { r.Parameters.Iterations = 3 }, false},
-		{"iteration at native integer extreme", func(r *Request) { r.Parameters.Iterations = math.MaxUint32 }, false},
-		{"zero parallelism", func(r *Request) { r.Parameters.Parallelism = 0 }, false},
-		{"parallelism at configured ceiling", func(r *Request) { r.Parameters.Parallelism = 2 }, true},
-		{"parallelism above configured ceiling", func(r *Request) { r.Parameters.Parallelism = 3; r.Parameters.MemoryKiB = 32 }, false},
-		{"memory cannot silently grow to match lanes", func(r *Request) { r.Parameters.Parallelism = 2; r.Parameters.MemoryKiB = 15 }, false},
-		{"empty key extent", func(r *Request) { r.KeyBytes = 0 }, false},
-		{"smallest key extent", func(r *Request) { r.KeyBytes = 1 }, true},
-		{"key below configured extent", func(r *Request) { r.KeyBytes = 31 }, true},
-		{"key at configured extent", func(r *Request) { r.KeyBytes = 32 }, true},
-		{"key above configured extent", func(r *Request) { r.KeyBytes = 33 }, false},
-		{"key native integer extreme", func(r *Request) { r.KeyBytes = math.MaxUint32 }, false},
-		{"empty material is a native KDF input", func(r *Request) { r.Material = nil }, true},
-		{"material below caller bound", func(r *Request) { r.Material = bytes.Repeat([]byte{0x31}, 63) }, true},
-		{"material at caller bound", func(r *Request) { r.Material = bytes.Repeat([]byte{0x31}, 64) }, true},
-		{"material above caller bound", func(r *Request) { r.Material = bytes.Repeat([]byte{0x31}, 65) }, false},
-		{"absent salt", func(r *Request) { r.Salt = nil }, false},
-		{"salt below caller bound", func(r *Request) { r.Salt = bytes.Repeat([]byte{0x52}, 31) }, true},
-		{"salt at caller bound", func(r *Request) { r.Salt = bytes.Repeat([]byte{0x52}, 32) }, true},
-		{"salt above caller bound", func(r *Request) { r.Salt = bytes.Repeat([]byte{0x52}, 33) }, false},
+		{name: "native memory below one-lane floor", mutate: func(r *Request) { r.Parameters.MemoryKiB = 7 }, want: false},
+		{name: "native memory at one-lane floor", mutate: func(r *Request) { r.Parameters.MemoryKiB = 8 }, want: true},
+		{name: "native memory above one-lane floor", mutate: func(r *Request) { r.Parameters.MemoryKiB = 9 }, want: true},
+		{name: "memory below configured ceiling", mutate: func(r *Request) { r.Parameters.MemoryKiB = 31 }, want: true},
+		{name: "memory at configured ceiling", mutate: func(r *Request) { r.Parameters.MemoryKiB = 32 }, want: true},
+		{name: "memory above configured ceiling", mutate: func(r *Request) { r.Parameters.MemoryKiB = 33 }, want: false},
+		{name: "memory at native integer extreme", mutate: func(r *Request) { r.Parameters.MemoryKiB = math.MaxUint32 }, want: false},
+		{name: "zero iteration count", mutate: func(r *Request) { r.Parameters.Iterations = 0 }, want: false},
+		{name: "iteration below configured ceiling", mutate: func(r *Request) { r.Parameters.Iterations = 1 }, want: true},
+		{name: "iteration at configured ceiling", mutate: func(r *Request) { r.Parameters.Iterations = 2 }, want: true},
+		{name: "iteration above configured ceiling", mutate: func(r *Request) { r.Parameters.Iterations = 3 }, want: false},
+		{name: "iteration at native integer extreme", mutate: func(r *Request) { r.Parameters.Iterations = math.MaxUint32 }, want: false},
+		{name: "zero parallelism", mutate: func(r *Request) { r.Parameters.Parallelism = 0 }, want: false},
+		{name: "parallelism at configured ceiling", mutate: func(r *Request) { r.Parameters.Parallelism = 2 }, want: true},
+		{name: "parallelism above configured ceiling", mutate: func(r *Request) { r.Parameters.Parallelism = 3; r.Parameters.MemoryKiB = 32 }, want: false},
+		{name: "memory cannot silently grow to match lanes", mutate: func(r *Request) { r.Parameters.Parallelism = 2; r.Parameters.MemoryKiB = 15 }, want: false},
+		{name: "empty key extent", mutate: func(r *Request) { r.KeyBytes = 0 }, want: false},
+		{name: "smallest key extent", mutate: func(r *Request) { r.KeyBytes = 1 }, want: true},
+		{name: "key below configured extent", mutate: func(r *Request) { r.KeyBytes = 31 }, want: true},
+		{name: "key at configured extent", mutate: func(r *Request) { r.KeyBytes = 32 }, want: true},
+		{name: "key above configured extent", mutate: func(r *Request) { r.KeyBytes = 33 }, want: false},
+		{name: "key native integer extreme", mutate: func(r *Request) { r.KeyBytes = math.MaxUint32 }, want: false},
+		{name: "empty material is a native KDF input", mutate: func(r *Request) { r.Material = nil }, want: true},
+		{name: "material below caller bound", mutate: func(r *Request) { r.Material = bytes.Repeat([]byte{0x31}, 63) }, want: true},
+		{name: "material at caller bound", mutate: func(r *Request) { r.Material = bytes.Repeat([]byte{0x31}, 64) }, want: true},
+		{name: "material above caller bound", mutate: func(r *Request) { r.Material = bytes.Repeat([]byte{0x31}, 65) }, want: false},
+		{name: "absent salt", mutate: func(r *Request) { r.Salt = nil }, want: false},
+		{name: "salt below caller bound", mutate: func(r *Request) { r.Salt = bytes.Repeat([]byte{0x52}, 31) }, want: true},
+		{name: "salt at caller bound", mutate: func(r *Request) { r.Salt = bytes.Repeat([]byte{0x52}, 32) }, want: true},
+		{name: "salt above caller bound", mutate: func(r *Request) { r.Salt = bytes.Repeat([]byte{0x52}, 33) }, want: false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
@@ -104,16 +104,16 @@ func TestArgon2idAdmissionBoundariesLayerTriad(t *testing.T) {
 func TestArgon2idConstructorRefusesMissingLimits(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name   string
 		mutate func(*Limits)
+		name   string
 	}{
-		{"memory below native floor", func(l *Limits) { l.MemoryKiB = 7 }},
-		{"missing iterations", func(l *Limits) { l.Iterations = 0 }},
-		{"missing parallelism", func(l *Limits) { l.Parallelism = 0 }},
-		{"missing key bound", func(l *Limits) { l.KeyBytes = 0 }},
-		{"missing material bound", func(l *Limits) { l.MaterialBytes = 0 }},
-		{"missing salt bound", func(l *Limits) { l.SaltBytes = 0 }},
-		{"missing concurrency bound", func(l *Limits) { l.ConcurrentCalls = 0 }},
+		{name: "memory below native floor", mutate: func(l *Limits) { l.MemoryKiB = 7 }},
+		{name: "missing iterations", mutate: func(l *Limits) { l.Iterations = 0 }},
+		{name: "missing parallelism", mutate: func(l *Limits) { l.Parallelism = 0 }},
+		{name: "missing key bound", mutate: func(l *Limits) { l.KeyBytes = 0 }},
+		{name: "missing material bound", mutate: func(l *Limits) { l.MaterialBytes = 0 }},
+		{name: "missing salt bound", mutate: func(l *Limits) { l.SaltBytes = 0 }},
+		{name: "missing concurrency bound", mutate: func(l *Limits) { l.ConcurrentCalls = 0 }},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
@@ -176,16 +176,16 @@ func TestArgon2idVerificationLayerTriad(t *testing.T) {
 	}
 	foreign[0] ^= 1
 	for _, tc := range []struct {
+		wantErr error
 		name    string
 		digest  []byte
 		want    bool
-		wantErr error
 	}{
-		{"issued digest matches", bytes.Clone(key), true, nil},
-		{"same width foreign digest refuses authentication", foreign, false, nil},
-		{"missing digest refuses contract", nil, false, core.ErrPasswordHashContract},
-		{"short digest refuses contract", key[:len(key)-1], false, core.ErrPasswordHashContract},
-		{"long digest refuses contract", append(bytes.Clone(key), 0), false, core.ErrPasswordHashContract},
+		{name: "issued digest matches", digest: bytes.Clone(key), want: true, wantErr: nil},
+		{name: "same width foreign digest refuses authentication", digest: foreign, want: false, wantErr: nil},
+		{name: "missing digest refuses contract", digest: nil, want: false, wantErr: core.ErrPasswordHashContract},
+		{name: "short digest refuses contract", digest: key[:len(key)-1], want: false, wantErr: core.ErrPasswordHashContract},
+		{name: "long digest refuses contract", digest: append(bytes.Clone(key), 0), want: false, wantErr: core.ErrPasswordHashContract},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
@@ -430,13 +430,13 @@ func TestArgon2idPublishedKnownAnswers(t *testing.T) {
 	// swapped password/salt, or truncating a caller-selected output extent.
 	for _, tc := range []struct {
 		name       string
+		wantHex    string
 		iterations uint32
 		lanes      uint8
-		wantHex    string
 	}{
-		{"single pass", 1, 1, "655ad15eac652dc59f7170a7332bf49b8469be1fdb9c28bb"},
-		{"second pass", 2, 1, "068d62b26455936aa6ebe60060b0a65870dbfa3ddf8d41f7"},
-		{"two lanes", 2, 2, "350ac37222f436ccb5c0972f1ebd3bf6b958bf2071841362"},
+		{name: "single pass", iterations: 1, lanes: 1, wantHex: "655ad15eac652dc59f7170a7332bf49b8469be1fdb9c28bb"},
+		{name: "second pass", iterations: 2, lanes: 1, wantHex: "068d62b26455936aa6ebe60060b0a65870dbfa3ddf8d41f7"},
+		{name: "two lanes", iterations: 2, lanes: 2, wantHex: "350ac37222f436ccb5c0972f1ebd3bf6b958bf2071841362"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()

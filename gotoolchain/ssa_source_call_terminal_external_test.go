@@ -14,12 +14,12 @@ import (
 func TestSSASourceCallFallbackPreservesTerminalBoundary(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
+		want   error
 		name   string
 		panics bool
-		want   error
 	}{
-		{"late cancellation retains native cause", false, io.ErrClosedPipe},
-		{"late context panic refuses observation", true, core.ErrContextObservation},
+		{name: "late cancellation retains native cause", panics: false, want: io.ErrClosedPipe},
+		{name: "late context panic refuses observation", panics: true, want: core.ErrContextObservation},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()

@@ -46,10 +46,12 @@ func appleReviewResource(t testing.TB, additions, timezone string, duration bool
 func TestAppleUpdatePreservesOwnedCalendarUserProperties(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
-		name, additions, timezone string
-		sequence                  string
-		duration                  bool
-		want                      []string
+		name      string
+		additions string
+		timezone  string
+		sequence  string
+		want      []string
+		duration  bool
 	}{
 		{name: "plain private note survives", additions: "DESCRIPTION:Keep this private note\r\n", want: []string{"DESCRIPTION:Keep this private note"}},
 		{name: "quoted property parameters survive", additions: "DESCRIPTION;ALTREP=\"cid:note;part=1\";LANGUAGE=en:Quoted note\r\n", want: []string{"DESCRIPTION;ALTREP=\"cid:note;part=1\";LANGUAGE=en:Quoted note"}},
@@ -174,32 +176,32 @@ func TestAppleBasicHeaderOwnsClearableBytes(t *testing.T) {
 func TestAppleUpdateRejectsAmbiguousOwnedRepresentations(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name string
 		edit func(string) string
+		name string
 	}{
-		{"recurring rule", func(s string) string { return strings.Replace(s, icsEndEvent, "RRULE:FREQ=DAILY\r\n"+icsEndEvent, 1) }},
-		{"recurrence dates", func(s string) string {
+		{name: "recurring rule", edit: func(s string) string { return strings.Replace(s, icsEndEvent, "RRULE:FREQ=DAILY\r\n"+icsEndEvent, 1) }},
+		{name: "recurrence dates", edit: func(s string) string {
 			return strings.Replace(s, icsEndEvent, "RDATE:20261103T150000Z\r\n"+icsEndEvent, 1)
 		}},
-		{"single occurrence cannot rewrite series identity", func(s string) string {
+		{name: "single occurrence cannot rewrite series identity", edit: func(s string) string {
 			return strings.Replace(s, icsEndEvent, "RECURRENCE-ID:20261102T150000Z\r\n"+icsEndEvent, 1)
 		}},
-		{"recurrence exclusions", func(s string) string {
+		{name: "recurrence exclusions", edit: func(s string) string {
 			return strings.Replace(s, icsEndEvent, "EXDATE:20261103T150000Z\r\n"+icsEndEvent, 1)
 		}},
-		{"two events", func(s string) string {
+		{name: "two events", edit: func(s string) string {
 			return strings.Replace(s, "END:VCALENDAR", string(appleMutationBody(t))[strings.Index(s, icsBeginEvent):strings.Index(s, "END:VCALENDAR")]+"END:VCALENDAR", 1)
 		}},
-		{"duplicate UID", func(s string) string {
+		{name: "duplicate UID", edit: func(s string) string {
 			return strings.Replace(s, icsEndEvent, "UID:"+appleMutationIntent(t).ID.String()+"\r\n"+icsEndEvent, 1)
 		}},
-		{"unresolved local timezone", func(s string) string {
+		{name: "unresolved local timezone", edit: func(s string) string {
 			return strings.Replace(s, "DTSTART:20261102T150000Z", "DTSTART;TZID=America/Toronto:20261102T100000", 1)
 		}},
-		{"cancelled owned event", func(s string) string { return strings.Replace(s, icsEndEvent, "STATUS:CANCELLED\r\n"+icsEndEvent, 1) }},
-		{"transparent owned event", func(s string) string { return strings.Replace(s, "TRANSP:OPAQUE", "TRANSP:TRANSPARENT", 1) }},
-		{"missing calendar terminator", func(s string) string { return strings.Replace(s, "END:VCALENDAR\r\n", "", 1) }},
-		{"mismatched nested component", func(s string) string {
+		{name: "cancelled owned event", edit: func(s string) string { return strings.Replace(s, icsEndEvent, "STATUS:CANCELLED\r\n"+icsEndEvent, 1) }},
+		{name: "transparent owned event", edit: func(s string) string { return strings.Replace(s, "TRANSP:OPAQUE", "TRANSP:TRANSPARENT", 1) }},
+		{name: "missing calendar terminator", edit: func(s string) string { return strings.Replace(s, "END:VCALENDAR\r\n", "", 1) }},
+		{name: "mismatched nested component", edit: func(s string) string {
 			return strings.Replace(s, icsEndEvent, "BEGIN:VALARM\r\nACTION:DISPLAY\r\nEND:X-OTHER\r\n"+icsEndEvent, 1)
 		}},
 	} {

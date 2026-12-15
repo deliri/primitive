@@ -16,11 +16,11 @@ func TestParseICSHostileTable(t *testing.T) {
 	cases := []struct {
 		name           string
 		text           string
-		wantErr        bool
 		wantEvents     int
+		wantLength     int64
+		wantErr        bool
 		wantResolvable bool
 		wantBlocking   bool
-		wantLength     int64
 	}{
 		{name: "crlf utc event with dtend", text: vcalendar(vevent("UID:a", "DTSTART:20261102T100000Z", "DTEND:20261102T110000Z")), wantEvents: 1, wantResolvable: true, wantBlocking: true, wantLength: hour},
 		{name: "lf only line endings", text: strings.ReplaceAll(vcalendar(vevent("UID:a", "DTSTART:20261102T100000Z", "DTEND:20261102T110000Z")), "\r\n", "\n"), wantEvents: 1, wantResolvable: true, wantBlocking: true, wantLength: hour},

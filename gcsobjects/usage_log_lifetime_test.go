@@ -106,9 +106,9 @@ func TestVisitGCSUsageLogLifetimeLayerTriad(t *testing.T) {
 					t.Fatalf("failed observation=%v/%v,want zero/error", got, err)
 				}
 				for _, cause := range []struct {
-					want bool
 					err  error
-				}{{tc.wantClose, closeCause}, {tc.wantVisitor, visitorCause}, {tc.wantCancel, cancelCause}} {
+					want bool
+				}{{want: tc.wantClose, err: closeCause}, {want: tc.wantVisitor, err: visitorCause}, {want: tc.wantCancel, err: cancelCause}} {
 					if cause.want && !errors.Is(err, cause.err) {
 						t.Fatalf("error=%v,want retained cause %v", err, cause.err)
 					}

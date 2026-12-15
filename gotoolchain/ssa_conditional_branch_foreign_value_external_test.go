@@ -26,12 +26,12 @@ func (foreignConditionalScalar) Pos() token.Pos                { return token.No
 func TestSSAConditionalBranchRefusesForeignValueRepresentations(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
+		wantErr error
 		name    string
 		pointer bool
-		wantErr error
 	}{
-		{"scalar implementation", false, core.ErrGoToolchainOutput},
-		{"pointer implementation", true, core.ErrGoToolchainOutput},
+		{name: "scalar implementation", pointer: false, wantErr: core.ErrGoToolchainOutput},
+		{name: "pointer implementation", pointer: true, wantErr: core.ErrGoToolchainOutput},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()

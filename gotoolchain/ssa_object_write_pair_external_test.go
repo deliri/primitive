@@ -14,15 +14,15 @@ import (
 func TestSSAObjectWrittenRequiresExactNativeStoreReference(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
-		name   string
-		change func(*ssa.DebugRef)
 		want   error
+		change func(*ssa.DebugRef)
+		name   string
 	}{
-		{"different native value", func(r *ssa.DebugRef) { r.X = ssa.NewConst(nil, r.X.Type()) }, nil},
-		{"address reference is no assignment", func(r *ssa.DebugRef) { r.IsAddr = true }, nil},
-		{"different source position", func(r *ssa.DebugRef) { r.Expr = ast.NewIdent("result") }, nil},
-		{"indirect source is no variable assignment", func(r *ssa.DebugRef) { r.Expr = &ast.StarExpr{Star: r.Expr.Pos(), X: ast.NewIdent("result")} }, nil},
-		{"missing native expression", func(r *ssa.DebugRef) { r.Expr = nil }, core.ErrGoToolchainOutput},
+		{name: "different native value", change: func(r *ssa.DebugRef) { r.X = ssa.NewConst(nil, r.X.Type()) }, want: nil},
+		{name: "address reference is no assignment", change: func(r *ssa.DebugRef) { r.IsAddr = true }, want: nil},
+		{name: "different source position", change: func(r *ssa.DebugRef) { r.Expr = ast.NewIdent("result") }, want: nil},
+		{name: "indirect source is no variable assignment", change: func(r *ssa.DebugRef) { r.Expr = &ast.StarExpr{Star: r.Expr.Pos(), X: ast.NewIdent("result")} }, want: nil},
+		{name: "missing native expression", change: func(r *ssa.DebugRef) { r.Expr = nil }, want: core.ErrGoToolchainOutput},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()

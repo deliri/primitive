@@ -108,17 +108,17 @@ func TestSSAReceiverParameterDistinguishesBoundReceiverFromMatchingArgument(t *t
 func TestSSAReceiverParameterPreservesCustodyAndCause(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
+		want error
 		name string
 		mode uint8
-		want error
 	}{
-		{"missing call", 0, core.ErrGoToolchainContract},
-		{"missing parameter", 1, core.ErrGoToolchainContract},
-		{"foreign parameter", 2, core.ErrGoToolchainContract},
-		{"detached parameter", 3, core.ErrGoToolchainContract},
-		{"malformed call ordinal", 4, core.ErrGoToolchainOutput},
-		{"missing loan", 5, core.ErrGoToolchainContract},
-		{"native cancellation cause", 6, io.ErrClosedPipe},
+		{name: "missing call", mode: 0, want: core.ErrGoToolchainContract},
+		{name: "missing parameter", mode: 1, want: core.ErrGoToolchainContract},
+		{name: "foreign parameter", mode: 2, want: core.ErrGoToolchainContract},
+		{name: "detached parameter", mode: 3, want: core.ErrGoToolchainContract},
+		{name: "malformed call ordinal", mode: 4, want: core.ErrGoToolchainOutput},
+		{name: "missing loan", mode: 5, want: core.ErrGoToolchainContract},
+		{name: "native cancellation cause", mode: 6, want: io.ErrClosedPipe},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()

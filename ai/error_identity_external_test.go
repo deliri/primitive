@@ -12,17 +12,17 @@ func TestCredentialRefusalSelectsExactlyOneAIIdentity(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
 		name     string
-		provider ai.Provider
 		material []byte
 		want     core.ErrorIdentity
+		provider ai.Provider
 	}{
-		{"unknown provider", ai.ProviderUnknown, []byte("key"), core.ErrAIContract},
-		{"future provider", 255, []byte("key"), core.ErrAIContract},
-		{"unknown provider and absent key", ai.ProviderUnknown, nil, core.ErrAIContract},
-		{"OpenAI missing key", ai.OpenAI, nil, core.ErrAIAuthentication},
-		{"Anthropic missing key", ai.Anthropic, nil, core.ErrAIAuthentication},
-		{"OpenAI header injection", ai.OpenAI, []byte("key\r\n"), core.ErrAIAuthentication},
-		{"Anthropic header injection", ai.Anthropic, []byte("key\r\n"), core.ErrAIAuthentication},
+		{name: "unknown provider", provider: ai.ProviderUnknown, material: []byte("key"), want: core.ErrAIContract},
+		{name: "future provider", provider: 255, material: []byte("key"), want: core.ErrAIContract},
+		{name: "unknown provider and absent key", provider: ai.ProviderUnknown, material: nil, want: core.ErrAIContract},
+		{name: "OpenAI missing key", provider: ai.OpenAI, material: nil, want: core.ErrAIAuthentication},
+		{name: "Anthropic missing key", provider: ai.Anthropic, material: nil, want: core.ErrAIAuthentication},
+		{name: "OpenAI header injection", provider: ai.OpenAI, material: []byte("key\r\n"), want: core.ErrAIAuthentication},
+		{name: "Anthropic header injection", provider: ai.Anthropic, material: []byte("key\r\n"), want: core.ErrAIAuthentication},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()

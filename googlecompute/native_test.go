@@ -90,10 +90,10 @@ func TestGoogleComputeNativeRPCs(t *testing.T) {
 func TestGoogleComputeOperationResponseBoundaries(t *testing.T) {
 	t.Parallel()
 	rows := []struct {
-		name       string
-		mutate     func(*compute.Operation)
-		status     int
 		wantErr    error
+		mutate     func(*compute.Operation)
+		name       string
+		status     int
 		wantState  OperationState
 		wantFailed bool
 	}{

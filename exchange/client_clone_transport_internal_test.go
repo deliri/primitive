@@ -14,9 +14,14 @@ import (
 func TestClientCloneStandardTransportLayerTriad(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
-		name                                              string
-		wantErr                                           error
-		implicit, direct, zero, opaque, typedNil, timeout bool
+		wantErr  error
+		name     string
+		implicit bool
+		direct   bool
+		zero     bool
+		opaque   bool
+		typedNil bool
+		timeout  bool
 	}{
 		{name: "configured proxy and client policy survive separate transport custody"},
 		{name: "explicit direct transport remains direct without aliasing", direct: true},

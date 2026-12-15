@@ -23,20 +23,20 @@ func TestSSASourceCallRequiresActualSourceAndLoan(t *testing.T) {
 		cancelled, cancel := context.WithCancelCause(ctx)
 		cancel(io.ErrClosedPipe)
 		for _, row := range []struct {
-			name       string
 			view       gotoolchain.SSAUnitView
 			ctx        context.Context
+			want       error
 			fn         *ssa.Function
 			expression *ast.CallExpr
-			want       error
+			name       string
 		}{
-			{"absent loan", gotoolchain.SSAUnitView{}, ctx, fn, expression, core.ErrGoToolchainContract},
-			{"absent function", v, ctx, nil, expression, core.ErrGoToolchainContract},
-			{"absent expression", v, ctx, fn, nil, core.ErrGoToolchainContract},
-			{"cloned source expression", v, ctx, fn, &clone, core.ErrGoToolchainContract},
-			{"different native frame", v, ctx, other, expression, core.ErrGoToolchainContract},
-			{"nil context", v, nil, fn, expression, core.ErrNilContext},
-			{"custom cancellation cause", v, cancelled, fn, expression, io.ErrClosedPipe},
+			{name: "absent loan", view: gotoolchain.SSAUnitView{}, ctx: ctx, fn: fn, expression: expression, want: core.ErrGoToolchainContract},
+			{name: "absent function", view: v, ctx: ctx, fn: nil, expression: expression, want: core.ErrGoToolchainContract},
+			{name: "absent expression", view: v, ctx: ctx, fn: fn, expression: nil, want: core.ErrGoToolchainContract},
+			{name: "cloned source expression", view: v, ctx: ctx, fn: fn, expression: &clone, want: core.ErrGoToolchainContract},
+			{name: "different native frame", view: v, ctx: ctx, fn: other, expression: expression, want: core.ErrGoToolchainContract},
+			{name: "nil context", view: v, ctx: nil, fn: fn, expression: expression, want: core.ErrNilContext},
+			{name: "custom cancellation cause", view: v, ctx: cancelled, fn: fn, expression: expression, want: io.ErrClosedPipe},
 		} {
 			t.Run(row.name, func(t *testing.T) {
 				got, queryErr := row.view.CallForExpression(row.ctx, gotoolchain.SSASourceCallRequest{Function: row.fn, Expression: row.expression})

@@ -245,10 +245,10 @@ func fixtureAccess(t testing.TB) Access {
 func TestGmailNativeProviderBoundaries(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
+		want   error
+		body   func(testing.TB) []byte
 		name   string
 		status int
-		body   func(testing.TB) []byte
-		want   error
 	}{
 		{name: "exact message belongs to another thread", status: 200, body: func(t testing.TB) []byte {
 			w := fixtureMessageWire()
@@ -306,12 +306,12 @@ func TestGmailNativeProviderBoundaries(t *testing.T) {
 func TestGmailRefreshRefusesWrongScopeMailboxAndRevokedGrant(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
+		want   error
 		name   string
 		scope  scopeWire
 		email  mailAddressWire
 		status int
 		calls  int32
-		want   error
 	}{
 		{name: "wrong mailbox cannot borrow valid token", scope: ReadOnlyScope, email: "foreign@example.com", status: 200, calls: 2, want: core.ErrGmailBinding},
 		{name: "broader scope is refused before profile", scope: "https://www.googleapis.com/auth/gmail.modify", email: fixtureMailbox, status: 200, calls: 1, want: core.ErrGmailConsent},
@@ -354,9 +354,9 @@ func TestGmailRequestRefusalNeverTouchesProvider(t *testing.T) {
 	policy := fixturePolicy(t)
 	access := fixtureAccess(t)
 	cases := []struct {
+		change func(*ThreadReadRequest)
 		name   string
 		id     ThreadID
-		change func(*ThreadReadRequest)
 	}{
 		{name: "slash in path", id: "x/y"},
 		{name: "encoded separator", id: "x%2Fy"},

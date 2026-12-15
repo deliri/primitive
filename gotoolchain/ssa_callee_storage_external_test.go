@@ -65,17 +65,17 @@ func TestSSACalleeSourceBorrowsOnlyStableCapturedFunctionCells(t *testing.T) {
 func TestSSACalleeSourceRefusesDamagedCapturedFunctionCustody(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
+		want error
 		name string
 		mode uint8
-		want error
 	}{
-		{"cloned named stored function", 0, core.ErrGoToolchainOutput},
-		{"foreign frame closure stored in cell", 1, core.ErrGoToolchainOutput},
-		{"cloned callable load", 2, core.ErrGoToolchainOutput},
-		{"cloned closure stored in cell", 3, core.ErrGoToolchainOutput},
-		{"cancelled source loan preserves cause", 4, io.ErrClosedPipe},
-		{"missing stored callable", 5, core.ErrGoToolchainOutput},
-		{"typed nil stored callable", 6, core.ErrGoToolchainOutput},
+		{name: "cloned named stored function", mode: 0, want: core.ErrGoToolchainOutput},
+		{name: "foreign frame closure stored in cell", mode: 1, want: core.ErrGoToolchainOutput},
+		{name: "cloned callable load", mode: 2, want: core.ErrGoToolchainOutput},
+		{name: "cloned closure stored in cell", mode: 3, want: core.ErrGoToolchainOutput},
+		{name: "cancelled source loan preserves cause", mode: 4, want: io.ErrClosedPipe},
+		{name: "missing stored callable", mode: 5, want: core.ErrGoToolchainOutput},
+		{name: "typed nil stored callable", mode: 6, want: core.ErrGoToolchainOutput},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()

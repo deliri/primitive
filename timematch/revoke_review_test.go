@@ -12,24 +12,24 @@ import (
 func TestGoogleRevocationConvergesWithoutHidingFailures(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name    string
-		status  int
-		body    string
-		want    RevokeOutcome
 		wantErr error
+		name    string
+		body    string
+		status  int
+		want    RevokeOutcome
 	}{
-		{"new revocation acknowledged", 200, "", RevokedAtProvider, nil},
-		{"already invalid credential reaches terminal token outcome", 400, `{"error":"invalid_token","error_description":"private-marker"}`, RevokeTokenAlreadyInvalid, nil},
-		{"already invalid with future metadata", 400, `{"error":"invalid_token","future":true}`, RevokeTokenAlreadyInvalid, nil},
-		{"invalid grant retains consent classification", 400, `{"error":"invalid_grant"}`, RevokeInvalid, core.ErrTimeMatchConsent},
-		{"invalid request is not already invalid", 400, `{"error":"invalid_request"}`, RevokeInvalid, core.ErrTimeMatchResponse},
-		{"invalid client is not already invalid", 400, `{"error":"invalid_client"}`, RevokeInvalid, core.ErrTimeMatchResponse},
-		{"unsupported type is not already invalid", 400, `{"error":"unsupported_token_type"}`, RevokeInvalid, core.ErrTimeMatchResponse},
-		{"server refusal cannot prove revocation", 503, `{"error":"invalid_token"}`, RevokeInvalid, core.ErrTimeMatchResponse},
-		{"unauthorized invalid token is not documented success", 401, `{"error":"invalid_token"}`, RevokeInvalid, core.ErrTimeMatchResponse},
-		{"duplicate errors refuse", 400, `{"error":"invalid_request","error":"invalid_token"}`, RevokeInvalid, core.ErrTimeMatchResponse},
-		{"null response refuses", 400, `null`, RevokeInvalid, core.ErrTimeMatchResponse},
-		{"malformed response refuses", 400, `{"error":`, RevokeInvalid, core.ErrTimeMatchResponse},
+		{name: "new revocation acknowledged", status: 200, body: "", want: RevokedAtProvider, wantErr: nil},
+		{name: "already invalid credential reaches terminal token outcome", status: 400, body: `{"error":"invalid_token","error_description":"private-marker"}`, want: RevokeTokenAlreadyInvalid, wantErr: nil},
+		{name: "already invalid with future metadata", status: 400, body: `{"error":"invalid_token","future":true}`, want: RevokeTokenAlreadyInvalid, wantErr: nil},
+		{name: "invalid grant retains consent classification", status: 400, body: `{"error":"invalid_grant"}`, want: RevokeInvalid, wantErr: core.ErrTimeMatchConsent},
+		{name: "invalid request is not already invalid", status: 400, body: `{"error":"invalid_request"}`, want: RevokeInvalid, wantErr: core.ErrTimeMatchResponse},
+		{name: "invalid client is not already invalid", status: 400, body: `{"error":"invalid_client"}`, want: RevokeInvalid, wantErr: core.ErrTimeMatchResponse},
+		{name: "unsupported type is not already invalid", status: 400, body: `{"error":"unsupported_token_type"}`, want: RevokeInvalid, wantErr: core.ErrTimeMatchResponse},
+		{name: "server refusal cannot prove revocation", status: 503, body: `{"error":"invalid_token"}`, want: RevokeInvalid, wantErr: core.ErrTimeMatchResponse},
+		{name: "unauthorized invalid token is not documented success", status: 401, body: `{"error":"invalid_token"}`, want: RevokeInvalid, wantErr: core.ErrTimeMatchResponse},
+		{name: "duplicate errors refuse", status: 400, body: `{"error":"invalid_request","error":"invalid_token"}`, want: RevokeInvalid, wantErr: core.ErrTimeMatchResponse},
+		{name: "null response refuses", status: 400, body: `null`, want: RevokeInvalid, wantErr: core.ErrTimeMatchResponse},
+		{name: "malformed response refuses", status: 400, body: `{"error":`, want: RevokeInvalid, wantErr: core.ErrTimeMatchResponse},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()

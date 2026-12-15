@@ -48,42 +48,42 @@ func Entry(r *Runner){helper(r,func(){use(r)})}
 func TestSSAInvocationCalleeRejectsBrokenContextAndPreservesCauses(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
-		name   string
-		mutate func(*gotoolchain.SSAUnitView, *gotoolchain.SSAArgumentInvocationRequest)
 		want   error
+		mutate func(*gotoolchain.SSAUnitView, *gotoolchain.SSAArgumentInvocationRequest)
+		name   string
 	}{
-		{"missing caller", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAArgumentInvocationRequest) { r.Caller = nil }, core.ErrGoToolchainContract},
-		{"missing call", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAArgumentInvocationRequest) { r.Call = nil }, core.ErrGoToolchainContract},
-		{"missing view", func(v *gotoolchain.SSAUnitView, _ *gotoolchain.SSAArgumentInvocationRequest) {
+		{name: "missing caller", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAArgumentInvocationRequest) { r.Caller = nil }, want: core.ErrGoToolchainContract},
+		{name: "missing call", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAArgumentInvocationRequest) { r.Call = nil }, want: core.ErrGoToolchainContract},
+		{name: "missing view", mutate: func(v *gotoolchain.SSAUnitView, _ *gotoolchain.SSAArgumentInvocationRequest) {
 			*v = gotoolchain.SSAUnitView{}
-		}, core.ErrGoToolchainContract},
-		{"copied call", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAArgumentInvocationRequest) {
+		}, want: core.ErrGoToolchainContract},
+		{name: "copied call", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAArgumentInvocationRequest) {
 			copy := *r.Call
 			r.Call = &copy
-		}, core.ErrGoToolchainContract},
-		{"foreign call", func(v *gotoolchain.SSAUnitView, r *gotoolchain.SSAArgumentInvocationRequest) {
+		}, want: core.ErrGoToolchainContract},
+		{name: "foreign call", mutate: func(v *gotoolchain.SSAUnitView, r *gotoolchain.SSAArgumentInvocationRequest) {
 			r.Call = nativeCalleeCall(t, v.Package.Func("other")).(*ssa.Call)
-		}, core.ErrGoToolchainContract},
-		{"missing callable", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAArgumentInvocationRequest) { r.Call.Call.Value = nil }, core.ErrGoToolchainOutput},
-		{"extra callback argument", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAArgumentInvocationRequest) {
+		}, want: core.ErrGoToolchainContract},
+		{name: "missing callable", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAArgumentInvocationRequest) { r.Call.Call.Value = nil }, want: core.ErrGoToolchainOutput},
+		{name: "extra callback argument", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAArgumentInvocationRequest) {
 			r.Call.Call.Args = append(r.Call.Call.Args, nil)
-		}, core.ErrGoToolchainOutput},
-		{"copied callback parameter", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAArgumentInvocationRequest) {
+		}, want: core.ErrGoToolchainOutput},
+		{name: "copied callback parameter", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAArgumentInvocationRequest) {
 			copy := *r.Call.Call.Value.(*ssa.Parameter)
 			r.Call.Call.Value = &copy
-		}, core.ErrGoToolchainOutput},
-		{"different parent callee", func(v *gotoolchain.SSAUnitView, r *gotoolchain.SSAArgumentInvocationRequest) {
+		}, want: core.ErrGoToolchainOutput},
+		{name: "different parent callee", mutate: func(v *gotoolchain.SSAUnitView, r *gotoolchain.SSAArgumentInvocationRequest) {
 			r.Caller.Call().Call.Value = v.Package.Func("other")
-		}, core.ErrGoToolchainOutput},
-		{"missing parent callback", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAArgumentInvocationRequest) {
+		}, want: core.ErrGoToolchainOutput},
+		{name: "missing parent callback", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAArgumentInvocationRequest) {
 			r.Caller.Call().Call.Args[1] = nil
-		}, core.ErrGoToolchainOutput},
-		{"truncated parent arguments", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAArgumentInvocationRequest) {
+		}, want: core.ErrGoToolchainOutput},
+		{name: "truncated parent arguments", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAArgumentInvocationRequest) {
 			r.Caller.Call().Call.Args = r.Caller.Call().Call.Args[:1]
-		}, core.ErrGoToolchainOutput},
-		{"native nonfunction signature cause", func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAArgumentInvocationRequest) {
+		}, want: core.ErrGoToolchainOutput},
+		{name: "native nonfunction signature cause", mutate: func(_ *gotoolchain.SSAUnitView, r *gotoolchain.SSAArgumentInvocationRequest) {
 			r.Call.Call.Value = r.Caller.Binding().Function.Params[0]
-		}, core.ErrGoToolchainOutput},
+		}, want: core.ErrGoToolchainOutput},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()

@@ -15,36 +15,36 @@ import (
 func TestSSAArgumentCallRefusesInvalidNativeLoans(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
-		name   string
 		change func(*gotoolchain.SSAArgumentCallRequest, *gotoolchain.SSAUnitView)
+		name   string
 	}{
-		{"absent frame", func(r *gotoolchain.SSAArgumentCallRequest, _ *gotoolchain.SSAUnitView) { r.Function = nil }},
-		{"absent argument", func(r *gotoolchain.SSAArgumentCallRequest, _ *gotoolchain.SSAUnitView) { r.Argument = nil }},
-		{"typed nil argument", func(r *gotoolchain.SSAArgumentCallRequest, _ *gotoolchain.SSAUnitView) {
+		{name: "absent frame", change: func(r *gotoolchain.SSAArgumentCallRequest, _ *gotoolchain.SSAUnitView) { r.Function = nil }},
+		{name: "absent argument", change: func(r *gotoolchain.SSAArgumentCallRequest, _ *gotoolchain.SSAUnitView) { r.Argument = nil }},
+		{name: "typed nil argument", change: func(r *gotoolchain.SSAArgumentCallRequest, _ *gotoolchain.SSAUnitView) {
 			r.Argument = (*ssa.Parameter)(nil)
 		}},
-		{"absent target", func(r *gotoolchain.SSAArgumentCallRequest, _ *gotoolchain.SSAUnitView) { r.Target = nil }},
-		{"target without native signature", func(r *gotoolchain.SSAArgumentCallRequest, _ *gotoolchain.SSAUnitView) {
+		{name: "absent target", change: func(r *gotoolchain.SSAArgumentCallRequest, _ *gotoolchain.SSAUnitView) { r.Target = nil }},
+		{name: "target without native signature", change: func(r *gotoolchain.SSAArgumentCallRequest, _ *gotoolchain.SSAUnitView) {
 			r.Target = types.NewFunc(r.Target.Pos(), r.Target.Pkg(), r.Target.Name(), nil)
 		}},
-		{"unknown call timing", func(r *gotoolchain.SSAArgumentCallRequest, _ *gotoolchain.SSAUnitView) {
+		{name: "unknown call timing", change: func(r *gotoolchain.SSAArgumentCallRequest, _ *gotoolchain.SSAUnitView) {
 			r.Timing = gotoolchain.SSACallTimingUnknown
 		}},
-		{"invalid call timing", func(r *gotoolchain.SSAArgumentCallRequest, _ *gotoolchain.SSAUnitView) {
+		{name: "invalid call timing", change: func(r *gotoolchain.SSAArgumentCallRequest, _ *gotoolchain.SSAUnitView) {
 			r.Timing = gotoolchain.SSACallTiming(255)
 		}},
-		{"out of range slot", func(r *gotoolchain.SSAArgumentCallRequest, _ *gotoolchain.SSAUnitView) { r.Index = 1 }},
-		{"maximum slot", func(r *gotoolchain.SSAArgumentCallRequest, _ *gotoolchain.SSAUnitView) { r.Index = ^uint64(0) }},
-		{"absent native view", func(_ *gotoolchain.SSAArgumentCallRequest, v *gotoolchain.SSAUnitView) {
+		{name: "out of range slot", change: func(r *gotoolchain.SSAArgumentCallRequest, _ *gotoolchain.SSAUnitView) { r.Index = 1 }},
+		{name: "maximum slot", change: func(r *gotoolchain.SSAArgumentCallRequest, _ *gotoolchain.SSAUnitView) { r.Index = ^uint64(0) }},
+		{name: "absent native view", change: func(_ *gotoolchain.SSAArgumentCallRequest, v *gotoolchain.SSAUnitView) {
 			*v = gotoolchain.SSAUnitView{}
 		}},
-		{"fabricated same spelled target", func(r *gotoolchain.SSAArgumentCallRequest, _ *gotoolchain.SSAUnitView) {
+		{name: "fabricated same spelled target", change: func(r *gotoolchain.SSAArgumentCallRequest, _ *gotoolchain.SSAUnitView) {
 			r.Target = types.NewFunc(r.Target.Pos(), r.Target.Pkg(), r.Target.Name(), r.Target.Signature())
 		}},
-		{"argument belongs to another frame", func(r *gotoolchain.SSAArgumentCallRequest, v *gotoolchain.SSAUnitView) {
+		{name: "argument belongs to another frame", change: func(r *gotoolchain.SSAArgumentCallRequest, v *gotoolchain.SSAUnitView) {
 			r.Argument = v.Package.Func("Other").Params[0]
 		}},
-		{"unowned native frame", func(r *gotoolchain.SSAArgumentCallRequest, _ *gotoolchain.SSAUnitView) { r.Function = &ssa.Function{} }},
+		{name: "unowned native frame", change: func(r *gotoolchain.SSAArgumentCallRequest, _ *gotoolchain.SSAUnitView) { r.Function = &ssa.Function{} }},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()

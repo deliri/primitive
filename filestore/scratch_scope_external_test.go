@@ -14,13 +14,13 @@ func TestScratchScopeOwnsNativeLifetime(t *testing.T) {
 	t.Parallel()
 	refusal := errors.New("scope consumer refused")
 	for _, tc := range []struct {
-		name   string
 		fail   error
+		name   string
 		cancel bool
 	}{
-		{"completed native write", nil, false},
-		{"failed consumer preserves identity", refusal, false},
-		{"canceled consumer still cleans namespace", context.Canceled, true},
+		{name: "completed native write", fail: nil, cancel: false},
+		{name: "failed consumer preserves identity", fail: refusal, cancel: false},
+		{name: "canceled consumer still cleans namespace", fail: context.Canceled, cancel: true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
@@ -76,16 +76,16 @@ func TestScratchScopeRefusesInvalidIntentBeforeUse(t *testing.T) {
 	canceled, cancel := context.WithCancel(t.Context())
 	cancel()
 	for _, tc := range []struct {
-		name       string
 		ctx        context.Context
+		want       error
+		name       string
 		parent     core.AbsolutePath
 		missingUse bool
-		want       error
 	}{
-		{"nil context", nil, parent, false, core.ErrNilContext},
-		{"canceled ingress", canceled, parent, false, context.Canceled},
-		{"missing parent", t.Context(), core.AbsolutePath{}, false, core.ErrFilestoreContract},
-		{"missing consumer", t.Context(), parent, true, core.ErrFilestoreContract},
+		{name: "nil context", ctx: nil, parent: parent, missingUse: false, want: core.ErrNilContext},
+		{name: "canceled ingress", ctx: canceled, parent: parent, missingUse: false, want: context.Canceled},
+		{name: "missing parent", ctx: t.Context(), parent: core.AbsolutePath{}, missingUse: false, want: core.ErrFilestoreContract},
+		{name: "missing consumer", ctx: t.Context(), parent: parent, missingUse: true, want: core.ErrFilestoreContract},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()

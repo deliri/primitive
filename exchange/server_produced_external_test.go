@@ -17,9 +17,9 @@ func TestWriteProducedStreamsPastDocumentCeilingAndRetainsFailures(t *testing.T)
 	const chunks = 256
 	const chunkBytes = 8192
 	tests := []struct {
-		name      string
-		producer  func(context.Context, io.Writer) error
 		wantError error
+		producer  func(context.Context, io.Writer) error
+		name      string
 		wantBytes int
 	}{
 		{name: "large incremental response", producer: func(_ context.Context, writer io.Writer) error {

@@ -28,9 +28,9 @@ func TestGoFuzzSignalNativeCoordinatesLayerTriad(t *testing.T) {
 					t.Fatal(err)
 				}
 				markers := [...]struct {
-					span    lineio.RecordRange
 					literal string
-				}{{observed.Panic, "panic:"}, {observed.Deadline, "context deadline exceeded"}, {observed.FailureHeader, "--- FAIL:"}, {observed.FailingInput, "failing input"}, {observed.RerunHeader, "to re-run:"}, {observed.ReplayCommand, "go test "}}
+					span    lineio.RecordRange
+				}{{span: observed.Panic, literal: "panic:"}, {span: observed.Deadline, literal: "context deadline exceeded"}, {span: observed.FailureHeader, literal: "--- FAIL:"}, {span: observed.FailingInput, literal: "failing input"}, {span: observed.RerunHeader, literal: "to re-run:"}, {span: observed.ReplayCommand, literal: "go test "}}
 				for _, marker := range markers {
 					folded := []byte(text)
 					for i, b := range folded {

@@ -16,14 +16,14 @@ func TestSSACallFunctionSchemaLayerTriad(t *testing.T) {
 	t.Parallel()
 	signature := types.NewSignatureType(nil, nil, nil, types.NewTuple(), types.NewTuple(), false)
 	for _, row := range []struct {
-		name        string
-		observation gotoolchain.SSACallFunctionObservation
 		want        error
+		observation gotoolchain.SSACallFunctionObservation
+		name        string
 	}{
-		{"named Go declaration", gotoolchain.SSACallFunctionObservation{Function: types.NewFunc(token.NoPos, types.NewPackage("example.com/sample", "sample"), "Function", signature)}, nil},
-		{"no named declaration", gotoolchain.SSACallFunctionObservation{}, nil},
-		{"declaration without package", gotoolchain.SSACallFunctionObservation{Function: types.NewFunc(token.NoPos, nil, "Function", signature)}, core.ErrGoToolchainOutput},
-		{"declaration without signature", gotoolchain.SSACallFunctionObservation{Function: types.NewFunc(token.NoPos, types.NewPackage("example.com/sample", "sample"), "Function", nil)}, core.ErrGoToolchainOutput},
+		{name: "named Go declaration", observation: gotoolchain.SSACallFunctionObservation{Function: types.NewFunc(token.NoPos, types.NewPackage("example.com/sample", "sample"), "Function", signature)}, want: nil},
+		{name: "no named declaration", observation: gotoolchain.SSACallFunctionObservation{}, want: nil},
+		{name: "declaration without package", observation: gotoolchain.SSACallFunctionObservation{Function: types.NewFunc(token.NoPos, nil, "Function", signature)}, want: core.ErrGoToolchainOutput},
+		{name: "declaration without signature", observation: gotoolchain.SSACallFunctionObservation{Function: types.NewFunc(token.NoPos, types.NewPackage("example.com/sample", "sample"), "Function", nil)}, want: core.ErrGoToolchainOutput},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()

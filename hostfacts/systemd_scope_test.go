@@ -13,20 +13,21 @@ import (
 func TestSystemdScopeObservationLayerTriad(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name, text string
-		want       process.Liveness
-		wantErr    error
+		wantErr error
+		name    string
+		text    string
+		want    process.Liveness
 	}{
-		{"loaded scope remains charged regardless of process groups", "loaded\n", process.LivenessAlive, nil},
-		{"collected scope is absent", "not-found\n", process.LivenessGone, nil},
-		{"empty command output is unknown rather than gone", "", process.LivenessUnknown, core.ErrHostFactsObservation},
-		{"failed loading cannot imply absence", "error\n", process.LivenessUnknown, core.ErrHostFactsObservation},
-		{"masked unit is outside transient scope contract", "masked\n", process.LivenessUnknown, core.ErrHostFactsObservation},
-		{"truncated state is refused", "not-foun", process.LivenessUnknown, core.ErrHostFactsObservation},
-		{"multiple replies cannot hide a surviving scope", "not-found\nloaded\n", process.LivenessUnknown, core.ErrHostFactsObservation},
-		{"duplicate records are refused", "loaded\nloaded\n", process.LivenessUnknown, core.ErrHostFactsObservation},
-		{"unknown future state is refused", "future\n", process.LivenessUnknown, core.ErrHostFactsObservation},
-		{"NUL cannot disappear from a state", "not-found\x00\n", process.LivenessUnknown, core.ErrHostFactsObservation},
+		{name: "loaded scope remains charged regardless of process groups", text: "loaded\n", want: process.LivenessAlive, wantErr: nil},
+		{name: "collected scope is absent", text: "not-found\n", want: process.LivenessGone, wantErr: nil},
+		{name: "empty command output is unknown rather than gone", text: "", want: process.LivenessUnknown, wantErr: core.ErrHostFactsObservation},
+		{name: "failed loading cannot imply absence", text: "error\n", want: process.LivenessUnknown, wantErr: core.ErrHostFactsObservation},
+		{name: "masked unit is outside transient scope contract", text: "masked\n", want: process.LivenessUnknown, wantErr: core.ErrHostFactsObservation},
+		{name: "truncated state is refused", text: "not-foun", want: process.LivenessUnknown, wantErr: core.ErrHostFactsObservation},
+		{name: "multiple replies cannot hide a surviving scope", text: "not-found\nloaded\n", want: process.LivenessUnknown, wantErr: core.ErrHostFactsObservation},
+		{name: "duplicate records are refused", text: "loaded\nloaded\n", want: process.LivenessUnknown, wantErr: core.ErrHostFactsObservation},
+		{name: "unknown future state is refused", text: "future\n", want: process.LivenessUnknown, wantErr: core.ErrHostFactsObservation},
+		{name: "NUL cannot disappear from a state", text: "not-found\x00\n", want: process.LivenessUnknown, wantErr: core.ErrHostFactsObservation},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
