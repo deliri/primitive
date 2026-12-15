@@ -39,7 +39,10 @@ func TestWaitPreservesCauseAfterNativeTimerAcquisition(t *testing.T) {
 		cancel(nil)
 		if !finished {
 			select {
-			case <-done:
+			case err := <-done:
+				if !errors.Is(err, context.Canceled) {
+					t.Errorf("Wait after cleanup cancellation = %v, want cancellation", err)
+				}
 			case <-time.After(10 * time.Second):
 				t.Error("owned Wait goroutine did not exit after cleanup cancellation")
 			}
@@ -48,9 +51,9 @@ func TestWaitPreservesCauseAfterNativeTimerAcquisition(t *testing.T) {
 	go func() { done <- temporal.Wait(temporal.WaitRequest{Context: ctx, Duration: duration}) }()
 	select {
 	case <-ctx.observed:
-	case <-done:
+	case err := <-done:
 		finished = true
-		t.Fatal("Wait returned before native timer/select acquisition")
+		t.Fatalf("Wait returned %v before native timer/select acquisition", err)
 	case <-time.After(10 * time.Second):
 		t.Fatal("Wait did not acquire its native timer/select inputs")
 	}

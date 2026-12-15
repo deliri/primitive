@@ -15,6 +15,17 @@ import (
 	"github.com/deliri/primitive/v2026/temporal"
 )
 
+// Only act on a child whose wait is still ours. Once reaped, a numeric
+// process group address may have been recycled.
+func stopAbsentTestChild(t *testing.T, execution *process.Execution) {
+	t.Helper()
+	stopErr := execution.Terminate()
+	_, waitErr := execution.Wait()
+	if err := errors.Join(stopErr, waitErr); err != nil {
+		t.Errorf("stopping test child: %v, want termination and wait to succeed", err)
+	}
+}
+
 func TestWaitGroupAbsentNativeExecutionLayerTriad(t *testing.T) {
 	t.Parallel()
 	owner, cancel := context.WithTimeout(t.Context(), processTestBackstop)
@@ -22,18 +33,6 @@ func TestWaitGroupAbsentNativeExecutionLayerTriad(t *testing.T) {
 	ready := make(chan struct{})
 	request := processRequest(t, "wait", process.Streams{Stdin: bytes.NewReader(nil), Stdout: &readyWriter{ready: ready}, Stderr: io.Discard})
 	request.Containment.Isolation = process.IsolationGroup
-	execution, err := process.Begin(owner, request)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer execution.Sweep()
-	select {
-	case <-ready:
-	case <-owner.Done():
-		execution.Terminate()
-		execution.Wait()
-		t.Fatal(owner.Err())
-	}
 	budget, err := temporal.DurationFromMilliseconds(10)
 	if err != nil {
 		t.Fatal(err)
@@ -42,15 +41,24 @@ func TestWaitGroupAbsentNativeExecutionLayerTriad(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	execution, err := process.Begin(owner, request)
+	if err != nil {
+		t.Fatal(err)
+	}
+	select {
+	case <-ready:
+	case <-owner.Done():
+		stopAbsentTestChild(t, execution)
+		t.Fatal(owner.Err())
+	}
 	got, err := process.WaitGroupAbsent(owner, process.WaitGroupAbsentRequest{Execution: execution, Timeout: budget, Interval: interval})
 	if got != process.LivenessUnknown || !errors.Is(err, context.DeadlineExceeded) {
-		execution.Terminate()
-		execution.Wait()
+		stopAbsentTestChild(t, execution)
 		t.Fatalf("livegroup=%v/%v,want noabsence/native deadline", got, err)
 	}
 	if err := execution.Terminate(); err != nil {
-		execution.Wait()
-		t.Fatal(err)
+		_, waitErr := execution.Wait()
+		t.Fatalf("Terminate = %v, Wait = %v, want clean termination", err, waitErr)
 	}
 	if _, err := execution.Wait(); err != nil {
 		t.Fatal(err)
@@ -96,23 +104,6 @@ func TestWaitGroupAbsentDoesNotConsumeWaitOrReleaseBorrowedOutput(t *testing.T) 
 	defer release.Do(func() { close(gate.release) })
 	request := processRequest(t, "wait", process.Streams{Stdin: bytes.NewReader(nil), Stdout: gate, Stderr: io.Discard})
 	request.Containment.Isolation = process.IsolationGroup
-	execution, err := process.Begin(owner, request)
-	if err != nil {
-		t.Fatal(err)
-	}
-	select {
-	case <-gate.ready:
-	case <-owner.Done():
-		release.Do(func() { close(gate.release) })
-		execution.Terminate()
-		execution.Wait()
-		t.Fatal(owner.Err())
-	}
-	if err := execution.Terminate(); err != nil {
-		release.Do(func() { close(gate.release) })
-		execution.Wait()
-		t.Fatal(err)
-	}
 	budget, err := temporal.DurationFromSeconds(1)
 	if err != nil {
 		t.Fatal(err)
@@ -121,6 +112,22 @@ func TestWaitGroupAbsentDoesNotConsumeWaitOrReleaseBorrowedOutput(t *testing.T) 
 	if err != nil {
 		t.Fatal(err)
 	}
+	execution, err := process.Begin(owner, request)
+	if err != nil {
+		t.Fatal(err)
+	}
+	select {
+	case <-gate.ready:
+	case <-owner.Done():
+		release.Do(func() { close(gate.release) })
+		stopAbsentTestChild(t, execution)
+		t.Fatal(owner.Err())
+	}
+	if err := execution.Terminate(); err != nil {
+		release.Do(func() { close(gate.release) })
+		_, waitErr := execution.Wait()
+		t.Fatalf("Terminate = %v, Wait = %v, want clean termination", err, waitErr)
+	}
 	// A concurrent native Wait reaps the killed child while its output copier
 	// remains blocked on caller-owned data-plane custody.
 	completed := make(chan error, 1)
@@ -128,8 +135,8 @@ func TestWaitGroupAbsentDoesNotConsumeWaitOrReleaseBorrowedOutput(t *testing.T) 
 	got, err := process.WaitGroupAbsent(owner, process.WaitGroupAbsentRequest{Execution: execution, Timeout: budget, Interval: interval})
 	if err != nil || got != process.LivenessGone {
 		release.Do(func() { close(gate.release) })
-		<-completed
-		t.Fatalf("absence=%v/%v,want nativegone with pending output custody", got, err)
+		waitErr := <-completed
+		t.Fatalf("absence=%v/%v, Wait=%v, want group gone with pending output custody", got, err, waitErr)
 	}
 	select {
 	case err := <-completed:
@@ -150,18 +157,17 @@ func TestWaitGroupAbsentDoesNotConsumeWaitOrReleaseBorrowedOutput(t *testing.T) 
 func TestWaitGroupAbsentDoesNotProbeReapedDirectIdentity(t *testing.T) {
 	t.Parallel()
 	request := processRequest(t, "copy", process.Streams{Stdin: bytes.NewReader(nil), Stdout: io.Discard, Stderr: io.Discard})
-	execution, err := process.Begin(t.Context(), request)
+	duration, err := temporal.DurationFromMilliseconds(1)
 	if err != nil {
 		t.Fatal(err)
 	}
-	duration, err := temporal.DurationFromMilliseconds(1)
+	execution, err := process.Begin(t.Context(), request)
 	if err != nil {
 		t.Fatal(err)
 	}
 	got, err := process.WaitGroupAbsent(t.Context(), process.WaitGroupAbsentRequest{Execution: execution, Timeout: duration, Interval: duration})
 	if got != process.LivenessUnknown || !errors.Is(err, core.ErrProcessContract) {
-		execution.Terminate()
-		execution.Wait()
+		stopAbsentTestChild(t, execution)
 		t.Fatalf("direct group request=%v/%v,want explicit containment refusal", got, err)
 	}
 	if _, err := execution.Wait(); err != nil {

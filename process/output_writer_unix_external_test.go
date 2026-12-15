@@ -44,7 +44,7 @@ func TestOutputWriterNativePipesPreserveReturnsAndDefers(t *testing.T) {
 					if err := read.Close(); err != nil {
 						t.Fatal(err)
 					}
-					defer write.Close()
+					defer checkTestPipeClose(t, write)
 					if stream == process.StreamStdout {
 						command.Stdout = write
 					} else {

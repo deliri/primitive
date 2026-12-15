@@ -14,8 +14,11 @@ func BenchmarkExecutionScopeVisitOwnedChild(b *testing.B) {
 	ctx, cancel := context.WithCancel(b.Context())
 	defer cancel()
 	reader, writer := io.Pipe()
-	defer reader.Close()
-	defer writer.Close()
+	defer func() {
+		if err := errors.Join(writer.Close(), reader.Close()); err != nil {
+			b.Errorf("pipe cleanup = %v, want nil", err)
+		}
+	}()
 	var scope process.ExecutionScope
 	request := processRequest(b, "copy", process.Streams{Stdin: reader, Stdout: io.Discard, Stderr: io.Discard})
 	execution, err := scope.Begin(ctx, request)
@@ -23,8 +26,6 @@ func BenchmarkExecutionScopeVisitOwnedChild(b *testing.B) {
 		b.Fatal(err)
 	}
 	b.Cleanup(func() {
-		_ = writer.Close()
-		_ = reader.Close()
 		cancel()
 		if scope.ActiveCount() != 0 {
 			if _, err := scope.Wait(process.ExecutionWaitRequest{Execution: execution}); err != nil && !errors.Is(err, context.Canceled) {

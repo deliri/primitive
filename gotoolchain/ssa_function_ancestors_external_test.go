@@ -143,7 +143,10 @@ func TestSSAFunctionAncestorsStopAndCancellation(t *testing.T) {
 								t.Fatalf("caller panic=%v, want exact native cause", got)
 							}
 						}()
-						for range v.FunctionAncestors(ctx, gotoolchain.SSAFunctionAncestorsRequest{Function: leaf}) {
+						for _, queryErr := range v.FunctionAncestors(ctx, gotoolchain.SSAFunctionAncestorsRequest{Function: leaf}) {
+							if queryErr != nil {
+								t.Fatalf("iteration error = %v, want a native observation before panic", queryErr)
+							}
 							panic(io.ErrClosedPipe)
 						}
 						t.Fatal("ancestor query swallowed caller panic")

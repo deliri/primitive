@@ -111,7 +111,10 @@ func TestSyntaxWalkPreservesConsumerPanicIdentity(t *testing.T) {
 			t.Fatalf("consumer panic=%v,want exact native marker", got)
 		}
 	}()
-	for range WalkSyntax(t.Context(), SyntaxWalkRequest{Root: ast.NewIdent("value")}) {
+	for _, queryErr := range WalkSyntax(t.Context(), SyntaxWalkRequest{Root: ast.NewIdent("value")}) {
+		if queryErr != nil {
+			t.Fatalf("iteration error = %v, want a native observation before panic", queryErr)
+		}
 		panic(io.ErrClosedPipe)
 	}
 }
@@ -245,7 +248,10 @@ func TestSyntaxWalkKeepsNativeMalformedTreePanic(t *testing.T) {
 	}{
 		{name: "native_standard_walker", walk: func(root ast.Node) { ast.PreorderStack(root, nil, func(ast.Node, []ast.Node) bool { return true }) }},
 		{name: "primitive_native_observations", walk: func(root ast.Node) {
-			for range WalkSyntax(t.Context(), SyntaxWalkRequest{Root: root}) {
+			for _, queryErr := range WalkSyntax(t.Context(), SyntaxWalkRequest{Root: root}) {
+				if queryErr != nil {
+					t.Fatalf("iteration error = %v, want a native observation before panic", queryErr)
+				}
 			}
 		}},
 	} {

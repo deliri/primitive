@@ -345,12 +345,17 @@ func TestExecutionScopeCompletionRemainsOwnedAndPreservesRefusal(t *testing.T) {
 		<-release
 		return errors.Join(io.ErrClosedPipe, os.ErrPermission)
 	}}
+	joined := false
 	go func() { _, err := scope.Wait(complete); done <- err }()
 	defer func() {
 		closeRelease.Do(func() { close(release) })
+		if joined {
+			return
+		}
 		cancel()
 		select {
-		case <-done:
+		case err := <-done:
+			t.Errorf("completion joined only on cleanup with error %v, want completion before cleanup", err)
 		case <-processTestDeadline(t, processTestBackstop):
 			t.Errorf("native completion joined=false after %v backstop, want joined", processTestBackstop)
 		}
@@ -369,7 +374,7 @@ func TestExecutionScopeCompletionRemainsOwnedAndPreservesRefusal(t *testing.T) {
 	closeRelease.Do(func() { close(release) })
 	select {
 	case err := <-done:
-		done <- err
+		joined = true
 		if !errors.Is(err, io.ErrClosedPipe) || !errors.Is(err, os.ErrPermission) || scope.ActiveCount() != 0 {
 			t.Fatalf("completion=%v active=%d,want original joined cleanup causes and released custody", err, scope.ActiveCount())
 		}

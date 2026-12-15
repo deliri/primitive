@@ -5,6 +5,7 @@ package process_test
 import (
 	"bytes"
 	"errors"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -28,7 +29,7 @@ func TestStreamsWriteOutputNativeBrokenPipeReturnsThroughDefers(t *testing.T) {
 			if err := read.Close(); err != nil {
 				t.Fatal(err)
 			}
-			defer write.Close()
+			defer checkTestPipeClose(t, write)
 			executable, err := os.Executable()
 			if err != nil {
 				t.Fatal(err)
@@ -125,7 +126,7 @@ func TestStreamsWriteOutputNativeSuccessAndEmpty(t *testing.T) {
 				if err := read.Close(); err != nil {
 					t.Fatal(err)
 				}
-				defer write.Close()
+				defer checkTestPipeClose(t, write)
 				command.Stdout = write
 			}
 			if err := command.Run(); err != nil {
@@ -143,5 +144,12 @@ func TestStreamsWriteOutputNativeSuccessAndEmpty(t *testing.T) {
 				t.Fatalf("marker=%q/%v, want completed defer", data, err)
 			}
 		})
+	}
+}
+
+func checkTestPipeClose(t *testing.T, pipe io.Closer) {
+	t.Helper()
+	if err := pipe.Close(); err != nil {
+		t.Errorf("Close(%T) error = %v, want nil", pipe, err)
 	}
 }

@@ -85,7 +85,10 @@ func TestSSAReferrersConserveNativeUsesAndConsumerAuthority(t *testing.T) {
 		recovered := false
 		func() {
 			defer func() { recovered = recover() == io.ErrClosedPipe }()
-			for range view.Referrers(ctx, request) {
+			for _, queryErr := range view.Referrers(ctx, request) {
+				if queryErr != nil {
+					t.Fatalf("iteration error = %v, want a native observation before panic", queryErr)
+				}
 				panic(io.ErrClosedPipe)
 			}
 		}()
