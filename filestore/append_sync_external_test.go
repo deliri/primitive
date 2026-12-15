@@ -20,7 +20,7 @@ func FuzzAppendSynchronizationReceiptsMatchNativeBytes(f *testing.F) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		defer root.Close()
+		defer closeTestHandle(t, root)
 		path, err := core.ParseRelativePath("native")
 		if err != nil {
 			t.Fatal(err)
@@ -29,7 +29,7 @@ func FuzzAppendSynchronizationReceiptsMatchNativeBytes(f *testing.F) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		defer d.Close()
+		defer closeTestHandle(t, d)
 		if n, err := d.Write(first); n != len(first) || err != nil {
 			t.Fatalf("first write=%d/%v", n, err)
 		}

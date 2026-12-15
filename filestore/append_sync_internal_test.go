@@ -78,7 +78,7 @@ func TestAppendSynchronizationAdmissionCannotFlush(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer root.Close()
+	defer closeTestHandle(t, root)
 	path, err := core.ParseRelativePath("subject")
 	if err != nil {
 		t.Fatal(err)
@@ -87,7 +87,7 @@ func TestAppendSynchronizationAdmissionCannotFlush(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer d.Close()
+	defer closeTestHandle(t, d)
 	if _, err := d.Write([]byte("buffered")); err != nil {
 		t.Fatal(err)
 	}

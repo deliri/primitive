@@ -71,7 +71,7 @@ func TestAppendAcceptanceSignedSizeBoundaryRefusesBeforeWrite(t *testing.T) {
 	}
 	d := &AppendDestination{file: file, writer: bufio.NewWriter(file), accepted: initial}
 	d.self = d
-	defer d.Close()
+	defer closeTestHandle(t, d)
 	n, err := d.Write([]byte("abc"))
 	if n != 0 || !errors.Is(err, core.ErrNumericOverflow) {
 		t.Fatalf("over-bound write=%d/%v,want zero/overflow", n, err)

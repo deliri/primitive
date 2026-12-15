@@ -114,7 +114,7 @@ func TestReadSnapshotUsesHeldInodeAndNativeClosure(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer root.Close()
+	defer closeTestHandle(t, root)
 	name, err := core.ParseRelativePath("source")
 	if err != nil {
 		t.Fatal(err)
@@ -130,7 +130,7 @@ func TestReadSnapshotUsesHeldInodeAndNativeClosure(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer readable.Close()
+	defer closeTestHandle(t, readable)
 	if err := os.WriteFile(filepath.Join(directory, "source"), []byte("original"), 0600); err != nil {
 		t.Fatal(err)
 	}

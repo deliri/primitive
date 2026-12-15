@@ -66,7 +66,7 @@ func TestJSONObjectDecoderNativeResetAdmissionMatrix(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-				defer file.Close()
+				defer closeTestHandle(t, file)
 				decoder, err := jsonio.NewObjectDecoder[scalarObject](jsonio.ObjectSourceRequest{Source: strings.NewReader("broken")})
 				if err != nil {
 					t.Fatal(err)
@@ -184,7 +184,7 @@ func TestJSONObjectDecoderPreservesNativeRefusalAlongsideCompleteBytes(t *testin
 			if err != nil {
 				t.Fatal(err)
 			}
-			defer file.Close()
+			defer closeTestHandle(t, file)
 			var source io.Reader = io.NewSectionReader(decoderNativeAtRefusal{source: file}, 0, int64(prefix))
 			if prefix == 0 {
 				source = decoderNativeRefusal{source: source}
@@ -265,5 +265,14 @@ func BenchmarkJSONObjectDecoderResetScalar(b *testing.B) {
 		if _, err := decoder.Decode(b.Context()); err != io.EOF {
 			b.Fatalf("closure%v", err)
 		}
+	}
+}
+
+// Some tests deliberately close a handle before observing a failed operation.
+// Cleanup must still report any other error.
+func closeTestHandle(t testing.TB, handle io.Closer) {
+	t.Helper()
+	if err := handle.Close(); err != nil && !errors.Is(err, os.ErrClosed) {
+		t.Errorf("Close(%T) = %v, want nil or already closed", handle, err)
 	}
 }

@@ -48,7 +48,7 @@ func TestFilesystemDurabilityAdmission(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			defer root.Close()
+			defer closeTestHandle(t, root)
 			path, err := core.ParseRelativePath("directory")
 			if err != nil {
 				t.Fatal(err)

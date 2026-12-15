@@ -115,7 +115,7 @@ func TestDelimitedReaderConservesNativeCloseAndCancelCauses(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			defer file.Close()
+			defer closeTestHandle(t, file)
 			if _, err := io.WriteString(file, strings.Repeat("x", 65537)); err != nil {
 				t.Fatal(err)
 			}
@@ -165,7 +165,7 @@ func BenchmarkDelimitedReaderNativeWorkingMemory(b *testing.B) {
 			if err != nil {
 				b.Fatal(err)
 			}
-			defer file.Close()
+			defer closeTestHandle(b, file)
 			block := []byte(strings.Repeat("x", 4095) + "\t")
 			for written := int64(0); written < extent; written += int64(len(block)) {
 				if _, err := file.Write(block); err != nil {
@@ -208,5 +208,14 @@ func BenchmarkDelimitedReaderNativeWorkingMemory(b *testing.B) {
 				}
 			}
 		})
+	}
+}
+
+// Some tests deliberately close a handle before observing a failed operation.
+// Cleanup must still report any other error.
+func closeTestHandle(t testing.TB, handle io.Closer) {
+	t.Helper()
+	if err := handle.Close(); err != nil && !errors.Is(err, os.ErrClosed) {
+		t.Errorf("Close(%T) = %v, want nil or already closed", handle, err)
 	}
 }

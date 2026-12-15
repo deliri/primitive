@@ -79,7 +79,7 @@ func TestTrimRecordSuffixWithdrawsCoordinatesOnNativeRefusal(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			defer file.Close()
+			defer closeTestHandle(t, file)
 			const body = "frame\r\n"
 			if _, err := io.WriteString(file, body); err != nil {
 				t.Fatal(err)

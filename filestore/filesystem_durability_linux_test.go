@@ -178,7 +178,7 @@ func TestFilesystemDurabilityNativeChild(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer root.Close()
+	defer closeTestHandle(t, root)
 	path, err := core.ParseRelativePath("held")
 	if err != nil {
 		t.Fatal(err)
@@ -207,7 +207,9 @@ func TestFilesystemDurabilityNativeChild(t *testing.T) {
 		observedErr = WithFilesystemDurability(ctx, FilesystemDurabilityRequest{Location: Location{Root: root, Path: path}, Use: func(ctx context.Context) error {
 			uses++
 			fd = filesystemOwnedDescriptor(t, held)
-			fmt.Fprintf(os.Stdout, "filesystem-scope-use-fd=%d\n", fd)
+			if _, err := fmt.Fprintf(os.Stdout, "filesystem-scope-use-fd=%d\n", fd); err != nil {
+				return err
+			}
 			if mode == filesystemJoinedWriter {
 				command, parseErr := core.ParseAbsolutePath("/bin/sh")
 				working, workErr := core.ParseAbsolutePath(held)
@@ -270,7 +272,9 @@ func TestFilesystemDurabilityNativeChild(t *testing.T) {
 			default:
 				return core.ErrFilestoreContract
 			}
-			fmt.Fprintln(os.Stdout, "filesystem-scope-use-done")
+			if _, err := fmt.Fprintln(os.Stdout, "filesystem-scope-use-done"); err != nil {
+				return err
+			}
 			if mode == filesystemCallbackPanic {
 				panic(core.ErrFilestoreConflict)
 			}
@@ -280,7 +284,9 @@ func TestFilesystemDurabilityNativeChild(t *testing.T) {
 			return nil
 		}})
 	}()
-	fmt.Fprintln(os.Stdout, "filesystem-scope-returned")
+	if _, err := fmt.Fprintln(os.Stdout, "filesystem-scope-returned"); err != nil {
+		t.Fatalf("publish return marker: %v", err)
+	}
 	if mode == filesystemBeforeCancellation {
 		if uses != 0 {
 			t.Fatalf("precancelled callback uses=%d, want zero", uses)
@@ -401,7 +407,7 @@ func FuzzFilesystemDurabilityNativeCustody(f *testing.F) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		defer root.Close()
+		defer closeTestHandle(t, root)
 		path, err := core.ParseRelativePath("held")
 		if err != nil {
 			t.Fatal(err)

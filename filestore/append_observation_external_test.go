@@ -162,8 +162,8 @@ func TestAppendObservationRefusesCopiedAndUnsetOwners(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer destination.Close()
-	defer root.Close()
+	defer closeTestHandle(t, destination)
+	defer closeTestHandle(t, root)
 	copied := *destination
 	if observation, err := copied.ObserveAppend(); !errors.Is(err, core.ErrFilestoreContract) || observation != (filestore.AppendObservation{}) {
 		t.Fatalf("copied observation = (%+v,%v), want zero and refusal", observation, err)
@@ -193,12 +193,12 @@ func FuzzAppendRotationObservationMatchesNativeFiles(f *testing.F) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		defer root.Close()
+		defer closeTestHandle(t, root)
 		destination, err := filestore.OpenAppendDestination(t.Context(), filestore.AppendRequest{Location: filestore.Location{Root: root, Path: mustRelativePath(t, "outgoing")}, Mode: 0o600, Append: filestore.AppendCreate})
 		if err != nil {
 			t.Fatal(err)
 		}
-		defer destination.Close()
+		defer closeTestHandle(t, destination)
 		if _, err := destination.Write(payload); err != nil {
 			t.Fatal(err)
 		}

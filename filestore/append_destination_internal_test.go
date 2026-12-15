@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"testing"
 
@@ -18,10 +19,10 @@ func TestAppendDestinationDiscardDoesNotReachDiskOrRepairClosedHandle(t *testing
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer file.Close()
+	defer closeTestHandle(t, file)
 	d := &AppendDestination{file: file, writer: bufio.NewWriter(file)}
 	d.self = d
-	defer d.Close()
+	defer closeTestHandle(t, d)
 	if _, err := d.Write([]byte("abandoned")); err != nil {
 		t.Fatal(err)
 	}
@@ -81,7 +82,7 @@ func TestAppendDestinationCanceledAcquisitionAndTruncateHaveNoEffects(t *testing
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer root.Close()
+	defer closeTestHandle(t, root)
 	name, err := core.ParseRelativePath("subject")
 	if err != nil {
 		t.Fatal(err)
@@ -99,7 +100,7 @@ func TestAppendDestinationCanceledAcquisitionAndTruncateHaveNoEffects(t *testing
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer d.Close()
+	defer closeTestHandle(t, d)
 	if _, err := d.Write([]byte("accepted")); err != nil {
 		t.Fatal(err)
 	}
@@ -136,7 +137,7 @@ func TestAppendDestinationRejectsUnsetCopiedAndSettledCustody(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer root.Close()
+	defer closeTestHandle(t, root)
 	path, err := core.ParseRelativePath("subject")
 	if err != nil {
 		t.Fatal(err)
@@ -145,7 +146,7 @@ func TestAppendDestinationRejectsUnsetCopiedAndSettledCustody(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer d.Close()
+	defer closeTestHandle(t, d)
 	copied := *d
 	if copied.Validate() == nil || !errors.Is(copied.Close(), core.ErrFilestoreContract) {
 		t.Fatal("copy acquired custody")
@@ -182,7 +183,7 @@ func TestAppendDestinationNativeFailureStillClosesAndRefusesRotation(t *testing.
 			if err != nil {
 				t.Fatal(err)
 			}
-			defer file.Close()
+			defer closeTestHandle(t, file)
 			d := &AppendDestination{file: file, writer: bufio.NewWriter(file)}
 			d.self = d
 			if _, err := d.Write([]byte("refused")); err != nil {
@@ -200,7 +201,7 @@ func TestAppendDestinationNativeFailureStillClosesAndRefusesRotation(t *testing.
 			if err != nil {
 				t.Fatal(err)
 			}
-			defer root.Close()
+			defer closeTestHandle(t, root)
 			name, err := core.ParseRelativePath("incoming")
 			if err != nil {
 				t.Fatal(err)
@@ -230,5 +231,14 @@ func TestAppendDestinationNativeFailureStillClosesAndRefusesRotation(t *testing.
 				t.Fatalf("refused write changed native bytes=%q,%v", got, err)
 			}
 		})
+	}
+}
+
+// Some tests deliberately close a handle before observing a failed operation.
+// Cleanup must still report any other error.
+func closeTestHandle(t testing.TB, handle io.Closer) {
+	t.Helper()
+	if err := handle.Close(); err != nil && !errors.Is(err, os.ErrClosed) {
+		t.Errorf("Close(%T) = %v, want nil or already closed", handle, err)
 	}
 }

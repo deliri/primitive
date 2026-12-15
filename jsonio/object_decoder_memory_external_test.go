@@ -23,7 +23,7 @@ func TestJSONObjectDecoderNativeResetRetainsConstantMemory(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer file.Close()
+	defer closeTestHandle(t, file)
 	const allowance = 256 << 10
 	for _, count := range []int{4096, 65536, 262144} {
 		decoder, err := jsonio.NewObjectDecoder[scalarObject](jsonio.ObjectSourceRequest{Source: io.NewSectionReader(file, 0, int64(len(data)))})

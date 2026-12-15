@@ -125,7 +125,11 @@ func TestCreateNamedPipeRefusalLayerTriad(t *testing.T) {
 				if err := os.Chmod(directory, 0o500); err != nil {
 					t.Fatal(err)
 				}
-				defer os.Chmod(directory, 0o700)
+				defer func() {
+					if err := os.Chmod(directory, 0o700); err != nil {
+						t.Errorf("restore directory permissions = %v, want nil", err)
+					}
+				}()
 				want, native = core.ErrFilestoreActivation, fs.ErrPermission
 			default:
 				t.Fatalf("fixture name=%q, want declared refusal", name)
@@ -166,7 +170,7 @@ func TestOpenNamedPipeReadWriteNativeLayerTriad(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			defer root.Close()
+			defer closeTestHandle(t, root)
 			relative, err := core.ParseRelativePath(path)
 			if err != nil {
 				t.Fatal(err)
@@ -175,7 +179,7 @@ func TestOpenNamedPipeReadWriteNativeLayerTriad(t *testing.T) {
 			if err != nil {
 				t.Fatalf("OpenNamedPipeReadWrite = %v, want native handle", err)
 			}
-			defer file.Close()
+			defer closeTestHandle(t, file)
 			info, err := file.Stat()
 			if err != nil || info.Mode()&fs.ModeNamedPipe == 0 {
 				t.Fatalf("held mode=%v/%v, want FIFO", info, err)
@@ -202,7 +206,7 @@ func TestOpenNamedPipeReadWriteRefusalLayerTriad(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			defer root.Close()
+			defer closeTestHandle(t, root)
 			relative, err := core.ParseRelativePath("entry")
 			if err != nil {
 				t.Fatal(err)

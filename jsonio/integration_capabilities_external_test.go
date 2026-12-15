@@ -127,7 +127,7 @@ func TestJSONCursorSkipCaptureAndTypedArrayUseNativeFile(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			defer file.Close()
+			defer closeTestHandle(t, file)
 			encoder, err := jsonio.NewTokenEncoder(jsonio.ObjectDestinationRequest{Destination: file})
 			if err != nil {
 				t.Fatal(err)

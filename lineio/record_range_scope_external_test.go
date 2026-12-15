@@ -239,7 +239,7 @@ func TestRecordRangeScopeDrainsClosedNativeFileAfterConsumerRefusal(t *testing.T
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer file.Close()
+	defer closeTestHandle(t, file)
 	err = lineio.WithRecordRange(t.Context(), lineio.RecordRangeReadRequest{Range: rangeScopeRequest(t, file, 0, body, lineio.RecordFramingLF), Use: func(_ context.Context, r io.Reader) error {
 		var b [1]byte
 		if _, err := io.ReadFull(r, b[:]); err != nil {

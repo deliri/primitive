@@ -109,7 +109,7 @@ func TestTrimRecordWhitespaceConservesNativeRefusals(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			defer file.Close()
+			defer closeTestHandle(t, file)
 			const body = "  frame\n"
 			if _, err := io.WriteString(file, body); err != nil {
 				t.Fatal(err)
@@ -224,7 +224,7 @@ func BenchmarkTrimRecordWhitespaceNativeWorkingMemory(b *testing.B) {
 			if err != nil {
 				b.Fatal(err)
 			}
-			defer file.Close()
+			defer closeTestHandle(b, file)
 			const prefix = " \u2003"
 			written, err := io.Copy(file, io.MultiReader(strings.NewReader(prefix), &trimFillSource{remaining: extent}, strings.NewReader("\u0085\n")))
 			if err != nil {

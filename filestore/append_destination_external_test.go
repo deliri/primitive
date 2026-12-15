@@ -32,13 +32,13 @@ func proveAppendDestinationBytes(t *testing.T, payload []byte, suffix int) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer root.Close()
+	defer closeTestHandle(t, root)
 	first := filestore.AppendRequest{Location: filestore.Location{Root: root, Path: mustRelativePath(t, "first")}, Mode: 0o600, Append: filestore.AppendCreate}
 	d, err := filestore.OpenAppendDestination(t.Context(), first)
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer d.Close()
+	defer closeTestHandle(t, d)
 	inspection, err := d.Inspect(t.Context())
 	if err != nil {
 		t.Fatal(err)
@@ -96,7 +96,7 @@ func proveAppendDestinationBytes(t *testing.T, payload []byte, suffix int) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer root.Close()
+	defer closeTestHandle(t, root)
 	second := first
 	second.Location = filestore.Location{Root: root, Path: mustRelativePath(t, "second")}
 	if _, err := d.Write([]byte("tail")); err != nil {
@@ -134,12 +134,12 @@ func TestAppendDestinationObservesReplacedNamesAndNativeExtent(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer root.Close()
+	defer closeTestHandle(t, root)
 	d, err := filestore.OpenAppendDestination(t.Context(), filestore.AppendRequest{Location: filestore.Location{Root: root, Path: mustRelativePath(t, "subject")}, Mode: 0o600, Append: filestore.AppendCreate})
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer d.Close()
+	defer closeTestHandle(t, d)
 	if _, err := d.Write([]byte("owned")); err != nil {
 		t.Fatal(err)
 	}
@@ -196,13 +196,13 @@ func TestAppendDestinationRefusalPreservesOrSettlesTheCorrectOwner(t *testing.T)
 			if err != nil {
 				t.Fatal(err)
 			}
-			defer root.Close()
+			defer closeTestHandle(t, root)
 			request := filestore.AppendRequest{Location: filestore.Location{Root: root, Path: mustRelativePath(t, "out")}, Mode: 0o600, Append: filestore.AppendCreate}
 			d, err := filestore.OpenAppendDestination(t.Context(), request)
 			if err != nil {
 				t.Fatal(err)
 			}
-			defer d.Close()
+			defer closeTestHandle(t, d)
 			if _, err := d.Write([]byte("outgoing")); err != nil {
 				t.Fatal(err)
 			}
@@ -262,4 +262,13 @@ func FuzzAppendDestinationExactBytesAndSettlement(f *testing.F) {
 		f.Add(bytes.Repeat([]byte{37}, size), uint8(size%3))
 	}
 	f.Fuzz(func(t *testing.T, data []byte, suffix uint8) { proveAppendDestinationBytes(t, data, int(suffix)) })
+}
+
+// Some tests deliberately close a handle before observing a failed operation.
+// Cleanup must still report any other error.
+func closeTestHandle(t testing.TB, handle io.Closer) {
+	t.Helper()
+	if err := handle.Close(); err != nil && !errors.Is(err, os.ErrClosed) {
+		t.Errorf("Close(%T) = %v, want nil or already closed", handle, err)
+	}
 }

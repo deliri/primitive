@@ -27,23 +27,23 @@ func TestRecordFieldsRetainedMemoryDoesNotFollowTokenExtent(t *testing.T) {
 		for left := size; left > 0; {
 			n := min(left, int64(len(chunk)))
 			if _, err := file.Write(chunk[:n]); err != nil {
-				file.Close()
+				closeTestHandle(t, file)
 				t.Fatal(err)
 			}
 			left -= n
 		}
 		if _, err := file.Seek(0, io.SeekStart); err != nil {
-			file.Close()
+			closeTestHandle(t, file)
 			t.Fatal(err)
 		}
 		length, err := core.NewByteLength(uint64(size))
 		if err != nil {
-			file.Close()
+			closeTestHandle(t, file)
 			t.Fatal(err)
 		}
 		window, err := core.NewByteCount(4096)
 		if err != nil {
-			file.Close()
+			closeTestHandle(t, file)
 			t.Fatal(err)
 		}
 		runtime.GC()
@@ -53,21 +53,21 @@ func TestRecordFieldsRetainedMemoryDoesNotFollowTokenExtent(t *testing.T) {
 		var observed lineio.RecordRange
 		for got, err := range lineio.RecordFields(t.Context(), lineio.RecordFragmentRequest{Source: file, Record: lineio.RecordRange{Bytes: length, Framing: lineio.RecordFramingOpaque}, BufferBytes: window}) {
 			if err != nil {
-				file.Close()
+				closeTestHandle(t, file)
 				t.Fatal(err)
 			}
 			count++
 			observed = got
 		}
 		if count != 1 || observed.Offset != 0 || observed.Bytes != length {
-			file.Close()
+			closeTestHandle(t, file)
 			t.Fatalf("native fields=%d/%+v,wantoneexact%d-byte field", count, observed, size)
 		}
 		runtime.GC()
 		runtime.ReadMemStats(&after)
 		runtime.KeepAlive(observed)
 		if after.HeapAlloc > before.HeapAlloc+4*1024*1024 {
-			file.Close()
+			closeTestHandle(t, file)
 			t.Fatalf("source%d retained growth%d,wantfixedworkbelow4MiB", size, after.HeapAlloc-before.HeapAlloc)
 		}
 		if err := file.Close(); err != nil {

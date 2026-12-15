@@ -22,7 +22,7 @@ func TestContentPartitionUsesOperationContextAfterConstructionContextEnds(t *tes
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer file.Close()
+	defer closeTestHandle(t, file)
 	creation, cancel := context.WithCancel(t.Context())
 	source, err := filestore.NewContentPartitionSource(creation, filestore.ContentPartitionSourceRequest{Source: file})
 	if err != nil {

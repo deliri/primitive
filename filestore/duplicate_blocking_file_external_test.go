@@ -30,8 +30,8 @@ func TestDuplicateBlockingFileNativeLayerTriad(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			defer source.Close()
-			defer writer.Close()
+			defer closeTestHandle(t, source)
+			defer closeTestHandle(t, writer)
 			before := duplicateNativeFlags(t, source)
 			if before&syscall.O_NONBLOCK == 0 {
 				t.Fatalf("initial pipe flags=%#x, want Go nonblocking pipe", before)
@@ -40,7 +40,7 @@ func TestDuplicateBlockingFileNativeLayerTriad(t *testing.T) {
 			if err != nil || duplicate == nil {
 				t.Fatalf("DuplicateBlockingFile = %v/%v, want native duplicate", duplicate, err)
 			}
-			defer duplicate.Close()
+			defer closeTestHandle(t, duplicate)
 			if source == duplicate {
 				t.Fatalf("returned handle=%v, want independently owned duplicate", duplicate)
 			}
@@ -87,12 +87,12 @@ func TestDuplicateBlockingFileSharesNativeOffset(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer source.Close()
+	defer closeTestHandle(t, source)
 	duplicate, err := filestore.DuplicateBlockingFile(t.Context(), filestore.FileHandleRequest{File: source})
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer duplicate.Close()
+	defer closeTestHandle(t, duplicate)
 	first := make([]byte, 6)
 	if count, err := io.ReadFull(source, first); count != len(first) || err != nil || string(first) != "first-" {
 		t.Fatalf("source prefix=%q/%v, want first-", first, err)
@@ -112,8 +112,8 @@ func TestDuplicateBlockingFileRefusalLayerTriad(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			defer source.Close()
-			defer writer.Close()
+			defer closeTestHandle(t, source)
+			defer closeTestHandle(t, writer)
 			before := duplicateNativeFlags(t, source)
 			ctx := t.Context()
 			request := filestore.FileHandleRequest{File: source}

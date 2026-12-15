@@ -64,7 +64,7 @@ func TestEvictCacheTrimRecordSettlesVanishedAndRefusedEntries(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			defer root.Close()
+			defer closeTestHandle(t, root)
 			observation := CacheTrimObservation{AfterBytes: 10}
 			err = evictCacheTrimRecord(root, record, &observation)
 			if !errors.Is(err, row.want) || (row.wantCause != nil && !errors.Is(err, row.wantCause)) {

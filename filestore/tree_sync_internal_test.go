@@ -48,7 +48,7 @@ func TestConfirmTreeDurableNativeLayerTriad(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			defer root.Close()
+			defer closeTestHandle(t, root)
 			path, err := core.ParseRelativePath("private")
 			if err != nil {
 				t.Fatal(err)
@@ -86,7 +86,7 @@ func TestConfirmTreeDurableAdmissionAndNativeFailures(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			defer root.Close()
+			defer closeTestHandle(t, root)
 			ctx := t.Context()
 			name := "tree"
 			var want error
