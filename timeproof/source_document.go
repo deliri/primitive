@@ -10,8 +10,9 @@ import (
 // TimestampSource carries the exact RFC 3161 request and signed response.
 // Verify binds those bytes to the verifier's independently obtained digest.
 type TimestampSource struct {
-	Request  Request `json:"request"`
-	Response []byte  `json:"response"`
+	core.JSONMemberOrder `members:"Request,Response"`
+	Response             []byte  `json:"response"`
+	Request              Request `json:"request"`
 }
 
 func (s TimestampSource) Validate() error {
@@ -26,7 +27,7 @@ func (s TimestampSource) MarshalJSON() ([]byte, error) {
 		return nil, err
 	}
 	type wire TimestampSource
-	return json.Marshal(wire(s))
+	return json.Marshal(wire(s), json.WithMarshalers(core.JSONMemberOrderMarshalers()))
 }
 
 func (s *TimestampSource) UnmarshalJSON(data []byte) error {
