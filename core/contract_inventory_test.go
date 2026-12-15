@@ -52,6 +52,8 @@ type coreContractInventory struct {
 	strictJSONKeySpan        internalFlow[strictJSONKeySpan]
 	strictJSONScanState      internalFlow[strictJSONScanState]
 	jsonContractDiagnostic   internalFlow[jsonContractDiagnostic]
+	JSONMemberOrder          protocolFact[JSONMemberOrder]
+	jsonMemberOrderPlan      internalFlow[jsonMemberOrderPlan]
 	errorIdentityParentSet   internalFlow[errorIdentityParentSet]
 	errorIdentityDiagnostic  internalFlow[errorIdentityDiagnostic]
 	comparisonDiagnostic     internalFlow[comparisonDiagnostic]
@@ -91,6 +93,7 @@ var (
 	_ = coreContractInventory{}.strictJSONKeySpan
 	_ = coreContractInventory{}.strictJSONScanState
 	_ = coreContractInventory{}.jsonContractDiagnostic
+	_ = coreContractInventory{}.jsonMemberOrderPlan
 	_ = coreContractInventory{}.errorIdentityParentSet
 	_ = coreContractInventory{}.errorIdentityDiagnostic
 	_ = coreContractInventory{}.comparisonDiagnostic

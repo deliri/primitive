@@ -15,7 +15,7 @@ import (
 
 const (
 	coreExportDependencyMaximum     = 32
-	coreSpecialExportAdmissionCount = 111 // Includes the Firestore SDK package identity.
+	coreSpecialExportAdmissionCount = 113 // Includes the Firestore SDK package identity.
 	coreProviderExportContractCount = 248
 )
 
@@ -126,6 +126,11 @@ func coreSpecialExportAdmissions() [coreSpecialExportAdmissionCount]coreSpecialE
 		// telescope); no Primitive package converts uint64 to int today, and
 		// inventing one would couple an unrelated package to a census.
 		coherentDomainContractAdmission("CheckedIntFromUint64", CheckedIntFromUint64),
+		// Kernel declares the member order on its own wire structs and lends
+		// the hook to its direct Go encoders; inside Primitive only the JSON
+		// doors consume either, and a second consumer would be invented.
+		coherentDomainContractAdmission("JSONMemberOrder", JSONMemberOrder{}),
+		coherentDomainContractAdmission("JSONMemberOrderMarshalers", JSONMemberOrderMarshalers),
 		// Image observations cross provider and product boundaries in these units;
 		// another internal image implementation is not required to share them.
 		coherentDomainContractAdmission("PixelDimension", PixelDimension(0)),

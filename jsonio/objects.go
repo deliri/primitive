@@ -157,7 +157,7 @@ func (e *ObjectEncoder[Document]) Encode(ctx context.Context, document Document)
 	if err := document.Validate(); err != nil {
 		return errors.Join(core.ErrJSONContract, err)
 	}
-	if err := jsonv2.MarshalEncode(e.encoder, document, jsonv2.Deterministic(true)); err != nil {
+	if err := jsonv2.MarshalEncode(e.encoder, document, jsonv2.Deterministic(true), memberOrder); err != nil {
 		return objectReadOutcome(ctx, err)
 	}
 	return contextstate.Validate(ctx)

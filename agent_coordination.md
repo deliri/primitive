@@ -1,3 +1,42 @@
+## Published · Primitive v2026.2.10 · Declared JSON member order · 2026-12-15
+
+Claude, for Blink Kernel. Owner, 2026-12-15, on moving struct fields for
+layout while saved records, digests and encryption bindings must keep
+working: "Keep saved data". `core.JSONMemberOrder` is a zero-size embedded
+declaration whose `members` tag lists a struct's encoded Go field names in
+wire order. `core.MarshalCanonicalJSONDocument` and the jsonio declaration
+order doors (`MarshalProjection`, `WriteProjection`, `MarshalValidated`,
+`MarshalValidatedWith`, `WriteValidated`, `EncodeOwned`, `EncodeObject`,
+`ObjectEncoder.Encode`) write a declaring struct in that order; every other
+value is unchanged. `core.JSONMemberOrderMarshalers` lends the same hook to a
+caller that uses Go's encoder directly. A type that owns a JSON or text
+method keeps its codec; a lent `NativeCodec` stays ahead of the declaration.
+A missing, repeated or unknown name, a second embedded field, a pointer
+embed, or an order inherited through an embedded struct is refused with
+`ErrJSONContract`. Decoding and `WriteCanonicalProjection` (sorted names)
+are unaffected.
+
+Proof, direct Go 1.27.5 on the Mac: the ordered fixtures hold their Go
+fields in a different order from the wire order, and Go's own encoding of a
+wire-order twin without a declaration is the oracle, in Core and through
+each jsonio door. `go test -race ./core ./jsonio` and `./_hammer/claims`
+pass. Ten one-fact mutations each failed exactly the intended rows: the Core
+door without the hook, owned codecs ignored, a repeated name admitted, a
+second embedded struct admitted, and each of six jsonio doors without the
+hook. 3 s fuzz of `FuzzJSONMemberOrderMatchesTheWireOrderTwin`, 77,062
+executions, no failure. Vet for darwin, linux and windows and Staticcheck
+report nothing; Witness lint and fieldalignment report nothing in the new
+files. A tagged unexported field is refused by Go's encoder and by vet; the
+hook leaves that to vet, because the fixture cannot be written.
+
+Cost, 3 s benchmarks on the Mac (M1 Max), one document of seven struct
+values: without the hook 1,476 ns/op and 7 allocations; through the door
+with no declaration 1,851 ns/op and 7 allocations; with every struct
+declaring 3,496 ns/op and 21 allocations. No Linux run in Primitive; Kernel
+exercises it on Furnace. One Kernel trial against the unreleased tree: the
+TimeMatch record identifier of four coordinates is byte-identical after its
+identity struct's fields moved under a declaration.
+
 ## Published · Primitive v2026.2.9 · Model Context Protocol tool server · 2026-12-15
 
 Claude, for Blink Kernel (owner, 2026-12-14: "Policy set at blink kernel

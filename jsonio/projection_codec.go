@@ -21,7 +21,7 @@ func MarshalProjection[Document any](document Document, policy OwnedCodecPolicy)
 	if value.Kind() == reflect.Pointer && value.IsNil() {
 		return nil, core.ErrJSONContract
 	}
-	data, err := jsonv2.Marshal(document, jsonv2.Deterministic(true))
+	data, err := jsonv2.Marshal(document, jsonv2.Deterministic(true), memberOrder)
 	if err != nil {
 		return nil, jsonOperationError(err)
 	}

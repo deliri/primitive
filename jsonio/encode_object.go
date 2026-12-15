@@ -31,7 +31,7 @@ func EncodeObject[Document core.Validatable](ctx context.Context, encoder *Token
 	if err := document.Validate(); err != nil {
 		return errors.Join(core.ErrJSONContract, err)
 	}
-	return objectReadOutcome(ctx, jsonv2.MarshalEncode(encoder.encoder, document, jsonv2.Deterministic(true)))
+	return objectReadOutcome(ctx, jsonv2.MarshalEncode(encoder.encoder, document, jsonv2.Deterministic(true), memberOrder))
 }
 
 // EncodeMarshaledObject explicitly admits a type-owned MarshalJSON contract.

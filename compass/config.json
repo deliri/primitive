@@ -6,10 +6,10 @@
     "release": {
       "major": 2026,
       "minor": 2,
-      "patch": 9
+      "patch": 10
     },
     "release_notes": [
-      "Answer Model Context Protocol tool requests for revision 2026-07-28 and the 2025 handshake revisions without server state."
+      "Let a struct declare its JSON member order, so its Go fields can move without changing the bytes it writes."
     ]
   }
 }

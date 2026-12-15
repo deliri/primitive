@@ -81,15 +81,17 @@ func DecodeOwnedWith[Document core.Validatable](data []byte, policy OwnedCodecPo
 
 func nativeMarshalers(codecs []NativeCodec) ([]jsonv2.Options, error) {
 	if len(codecs) == 0 {
-		return nil, nil
+		return []jsonv2.Options{memberOrder}, nil
 	}
-	lent := make([]*jsonv2.Marshalers, 0, len(codecs))
+	lent := make([]*jsonv2.Marshalers, 0, len(codecs)+1)
 	for _, codec := range codecs {
 		if err := codec.Validate(); err != nil {
 			return nil, err
 		}
 		lent = append(lent, codec.marshal)
 	}
+	// A lent codec owns its type; declared member order covers the rest.
+	lent = append(lent, core.JSONMemberOrderMarshalers())
 	return []jsonv2.Options{jsonv2.WithMarshalers(jsonv2.JoinMarshalers(lent...))}, nil
 }
 

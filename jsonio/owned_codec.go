@@ -66,8 +66,13 @@ func refuseOwnedNullProjection(data []byte) error {
 	}
 }
 
+// memberOrder lends core's declared member order to a declaration order door.
+var memberOrder = jsonv2.WithMarshalers(core.JSONMemberOrderMarshalers())
+
+// ownedMarshalGuards checks the context before every value, then leaves the
+// value to its declared member order or to Go's field codec.
 func ownedMarshalGuards(ctx context.Context) *jsonv2.Marshalers {
-	return jsonv2.MarshalToFunc[any](func(_ *jsontext.Encoder, value any) error {
+	return jsonv2.JoinMarshalers(jsonv2.MarshalToFunc[any](func(_ *jsontext.Encoder, value any) error {
 		// The wildcard is Go's metadata hook, never a retained payload bag.
 		// Opaque method internals remain their owner's explicit agreement.
 		if ctx != nil {
@@ -76,7 +81,7 @@ func ownedMarshalGuards(ctx context.Context) *jsonv2.Marshalers {
 			}
 		}
 		return errors.ErrUnsupported
-	})
+	}), core.JSONMemberOrderMarshalers())
 }
 
 func validateOwnedEncoding[Document core.Validatable](document Document, policy OwnedCodecPolicy) error {

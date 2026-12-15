@@ -22,7 +22,8 @@ const (
 // MarshalCanonicalJSONDocument encodes one Go value as the repository's single
 // canonical JSON document. It uses encoding/json/v2's compact strict
 // projection, so invalid UTF-8 is rejected and direct and embedded values have
-// one spelling and one byte extent.
+// one spelling and one byte extent. A struct that embeds JSONMemberOrder writes
+// its members in its declared order; every other struct uses Go's field order.
 //
 // The caller owns the document invariant. This helper owns only the shared
 // encoder configuration; typed protocol values still validate before calling
@@ -32,7 +33,7 @@ const (
 // repository would let two owners disagree about the bytes a protocol carries,
 // which is why MarshalCanonicalJSONString is held byte-identical to it.
 func MarshalCanonicalJSONDocument[Document any](document Document) ([]byte, error) {
-	encoded, err := jsonv2.Marshal(document)
+	encoded, err := jsonv2.Marshal(document, jsonMemberOrderOption)
 	if err != nil {
 		return nil, errors.Join(ErrJSONContract, err)
 	}
