@@ -14,12 +14,12 @@ import (
 
 	"github.com/deliri/primitive/v2026/core"
 	"github.com/deliri/primitive/v2026/exchange"
+	"github.com/deliri/primitive/v2026/googleidentity"
 	"github.com/deliri/primitive/v2026/jsonio"
 	"github.com/deliri/primitive/v2026/temporal"
 )
 
 const (
-	tokenEndpoint          = "https://oauth2.googleapis.com/token"
 	credentialMaximumBytes = 4096
 	tokenResponseMaximum   = 16 * 1024
 	ReadOnlyScope          = "https://www.googleapis.com/auth/gmail.readonly"
@@ -238,7 +238,7 @@ func (c Client) refreshToken(ctx context.Context, r RefreshRequest) (Access, err
 
 func (c Client) exchangeGrant(ctx context.Context, policy exchange.OperationPolicy, form []byte) ([]byte, error) {
 	defer clear(form)
-	target, err := core.ParseHTTPEndpoint(tokenEndpoint)
+	target, err := core.ParseHTTPEndpoint(googleidentity.OAuthExchangeURL)
 	if err != nil {
 		return nil, errors.Join(core.ErrGmailContract, err)
 	}

@@ -14,8 +14,10 @@ import (
 	"google.golang.org/api/idtoken"
 )
 
+// OAuthExchangeURL is the public Google endpoint for exchanging OAuth grants.
+const OAuthExchangeURL = "https://oauth2.googleapis.com/token"
+
 const googleBrowserAuthorizeURL = "https://accounts.google.com/o/oauth2/v2/auth"
-const googleBrowserTokenURL = "https://oauth2.googleapis.com/token"
 
 // BrowserAuthorizationRequest carries exactly one server-flow authorization.
 // State custody, callback admission and account policy belong to the caller.
@@ -48,7 +50,7 @@ func BeginBrowserAuthorization(r BrowserAuthorizationRequest) (BrowserAuthorizat
 	if err := r.Validate(); err != nil {
 		return BrowserAuthorization{}, err
 	}
-	configuration := oauth2.Config{ClientID: r.ClientID.String(), RedirectURL: r.RedirectURI.String(), Endpoint: oauth2.Endpoint{AuthURL: googleBrowserAuthorizeURL, TokenURL: googleBrowserTokenURL, AuthStyle: oauth2.AuthStyleInParams}, Scopes: browserAuthorizationScopes(r.Profile)}
+	configuration := oauth2.Config{ClientID: r.ClientID.String(), RedirectURL: r.RedirectURI.String(), Endpoint: oauth2.Endpoint{AuthURL: googleBrowserAuthorizeURL, TokenURL: OAuthExchangeURL, AuthStyle: oauth2.AuthStyleInParams}, Scopes: browserAuthorizationScopes(r.Profile)}
 	endpoint, err := core.ParseHTTPEndpoint(configuration.AuthCodeURL(r.State.String(), oauth2.SetAuthURLParam("code_challenge", r.Challenge.String()), oauth2.SetAuthURLParam("code_challenge_method", "S256"), oauth2.SetAuthURLParam("nonce", r.Nonce.String())))
 	if err != nil {
 		return BrowserAuthorization{}, contractError(err)
@@ -209,7 +211,7 @@ func CompleteBrowserAuthorization(ctx context.Context, r BrowserAuthorizationCom
 		return BrowserVerifiedIdentity{}, contractError(err)
 	}
 	defer clear(secret)
-	configuration := oauth2.Config{ClientID: r.ClientID.String(), ClientSecret: string(secret), RedirectURL: r.RedirectURI.String(), Endpoint: oauth2.Endpoint{TokenURL: googleBrowserTokenURL, AuthStyle: oauth2.AuthStyleInParams}}
+	configuration := oauth2.Config{ClientID: r.ClientID.String(), ClientSecret: string(secret), RedirectURL: r.RedirectURI.String(), Endpoint: oauth2.Endpoint{TokenURL: OAuthExchangeURL, AuthStyle: oauth2.AuthStyleInParams}}
 	token, err := configuration.Exchange(context.WithValue(attempt, oauth2.HTTPClient, client), r.Code.String(), oauth2.VerifierOption(r.Verifier.String()))
 	if err != nil {
 		return BrowserVerifiedIdentity{}, contractError(exchange.SanitizeOAuthTokenError(err))

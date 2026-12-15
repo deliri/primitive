@@ -11,8 +11,6 @@ import (
 	"github.com/deliri/primitive/v2026/core"
 )
 
-// #nosec G101 -- Public Google OAuth endpoint, not a credential.
-const googleServiceAccountTokenURL = "https://oauth2.googleapis.com/token"
 const googleServiceAccountUniverse = "googleapis.com"
 
 // serviceAccountDocument owns the documented credential-file shape. Only
@@ -74,7 +72,7 @@ func serviceAccountToken(ctx context.Context, client *http.Client, audience Audi
 func serviceAccountOptions(wire serviceAccountDocument, audience Audience, client *http.Client) (auth.Options2LO, error) {
 	endpoint := wire.TokenURI
 	if endpoint == "" {
-		endpoint = googleServiceAccountTokenURL
+		endpoint = OAuthExchangeURL
 	}
 	options := auth.Options2LO{Email: wire.ClientEmail, PrivateKey: []byte(wire.PrivateKey), PrivateKeyID: wire.PrivateKeyID, TokenURL: endpoint, UseIDToken: true, Client: client}
 	claim := serviceAccountAudienceClaim{TargetAudience: audience}

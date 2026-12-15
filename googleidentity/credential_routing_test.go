@@ -38,8 +38,8 @@ func TestGoogleCredentialDocumentRoutingLayerTriad(t *testing.T) {
 		name         string
 		wantEndpoint string
 	}{
-		{name: "absent_token_uri_uses_sdk_documented_endpoint", wantEndpoint: googleServiceAccountTokenURL, wantErr: io.ErrClosedPipe},
-		{name: "explicit_default_universe_keeps_oauth_protocol", change: func(d *serviceAccountDocument) { d.UniverseDomain = googleServiceAccountUniverse }, wantEndpoint: googleServiceAccountTokenURL, wantErr: io.ErrClosedPipe},
+		{name: "absent_token_uri_uses_sdk_documented_endpoint", wantEndpoint: OAuthExchangeURL, wantErr: io.ErrClosedPipe},
+		{name: "explicit_default_universe_keeps_oauth_protocol", change: func(d *serviceAccountDocument) { d.UniverseDomain = googleServiceAccountUniverse }, wantEndpoint: OAuthExchangeURL, wantErr: io.ErrClosedPipe},
 		{name: "explicit_endpoint_is_not_silently_replaced", change: func(d *serviceAccountDocument) { d.TokenURI = "https://credential.invalid/token" }, wantEndpoint: "https://credential.invalid/token", wantErr: io.ErrClosedPipe},
 		{name: "nondefault_universe_keeps_sdk_iam_and_exchange_client", change: func(d *serviceAccountDocument) { d.UniverseDomain = googleTestUniverse }, wantEndpoint: "https://iamcredentials." + googleTestUniverse + "/v1/projects/-/serviceAccounts/" + serviceAccountFixtureEmail + ":generateIdToken", wantErr: io.ErrClosedPipe},
 		{name: "documented_metadata_fields_do_not_change_intent", change: func(d *serviceAccountDocument) {
@@ -49,7 +49,7 @@ func TestGoogleCredentialDocumentRoutingLayerTriad(t *testing.T) {
 			d.AuthProviderX509CertURL = "https://www.googleapis.com/oauth2/v1/certs"
 			d.ClientX509CertURL = "https://www.googleapis.com/robot/v1/metadata/x509/fixture"
 			d.QuotaProjectID = "quota"
-		}, wantEndpoint: googleServiceAccountTokenURL, wantErr: io.ErrClosedPipe},
+		}, wantEndpoint: OAuthExchangeURL, wantErr: io.ErrClosedPipe},
 		{name: "missing_email_cannot_issue", change: func(d *serviceAccountDocument) { d.ClientEmail = "" }, wantErr: core.ErrGoogleIdentityContract},
 		{name: "missing_key_cannot_issue", change: func(d *serviceAccountDocument) { d.PrivateKey = "" }, wantErr: core.ErrGoogleIdentityContract},
 		{name: "malformed_key_cannot_reach_provider", change: func(d *serviceAccountDocument) { d.PrivateKey = "not a private key" }, wantErr: core.ErrGoogleIdentityContract},
@@ -58,7 +58,7 @@ func TestGoogleCredentialDocumentRoutingLayerTriad(t *testing.T) {
 		{name: "unknown_credential_field_is_not_a_hidden_contract", changeJSON: func(b []byte) []byte { return append(b[:len(b)-1], []byte(",\"unowned\":true}")...) }, wantErr: core.ErrJSONContract},
 		{name: "duplicate_email_cannot_change_signing_identity", changeJSON: func(b []byte) []byte { return append(b[:len(b)-1], []byte(",\"client_email\":\"other@invalid\"}")...) }, wantErr: core.ErrJSONContract},
 		{name: "trailing_document_cannot_replace_credential", changeJSON: func(b []byte) []byte { return append(b, []byte("{}")...) }, wantErr: core.ErrJSONContract},
-		{name: "large_credential_whitespace_is_admitted", changeJSON: func(b []byte) []byte { return append([]byte(strings.Repeat(" ", 128<<10)), b...) }, wantEndpoint: googleServiceAccountTokenURL, wantErr: io.ErrClosedPipe},
+		{name: "large_credential_whitespace_is_admitted", changeJSON: func(b []byte) []byte { return append([]byte(strings.Repeat(" ", 128<<10)), b...) }, wantEndpoint: OAuthExchangeURL, wantErr: io.ErrClosedPipe},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()

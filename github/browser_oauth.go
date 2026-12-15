@@ -18,7 +18,7 @@ import (
 )
 
 const githubBrowserAuthorizeURL = "https://github.com/login/oauth/authorize"
-const githubBrowserTokenURL = "https://github.com/login/oauth/access_token"
+const githubBrowserExchangeURL = "https://github.com/login/oauth/access_token"
 const githubBrowserIssuer = "https://github.com"
 const githubBrowserEmailPath = "/user/emails"
 
@@ -48,7 +48,7 @@ func BeginBrowserAuthorization(r BrowserAuthorizationRequest) (BrowserAuthorizat
 	if err := r.Validate(); err != nil {
 		return BrowserAuthorization{}, err
 	}
-	configuration := oauth2.Config{ClientID: r.ClientID.String(), RedirectURL: r.RedirectURI.String(), Endpoint: oauth2.Endpoint{AuthURL: githubBrowserAuthorizeURL, TokenURL: githubBrowserTokenURL, AuthStyle: oauth2.AuthStyleInParams}, Scopes: []string{"user:email"}}
+	configuration := oauth2.Config{ClientID: r.ClientID.String(), RedirectURL: r.RedirectURI.String(), Endpoint: oauth2.Endpoint{AuthURL: githubBrowserAuthorizeURL, TokenURL: githubBrowserExchangeURL, AuthStyle: oauth2.AuthStyleInParams}, Scopes: []string{"user:email"}}
 	target, err := core.ParseHTTPEndpoint(configuration.AuthCodeURL(r.State.String(), oauth2.SetAuthURLParam("code_challenge", r.Challenge.String()), oauth2.SetAuthURLParam("code_challenge_method", "S256")))
 	if err != nil {
 		return BrowserAuthorization{}, contractError(err)
@@ -185,7 +185,7 @@ func CompleteBrowserAuthorization(ctx context.Context, r BrowserAuthorizationCom
 		return BrowserVerifiedIdentity{}, contractError(err)
 	}
 	defer clear(secret)
-	configuration := oauth2.Config{ClientID: r.ClientID.String(), ClientSecret: string(secret), RedirectURL: r.RedirectURI.String(), Endpoint: oauth2.Endpoint{TokenURL: githubBrowserTokenURL, AuthStyle: oauth2.AuthStyleInParams}}
+	configuration := oauth2.Config{ClientID: r.ClientID.String(), ClientSecret: string(secret), RedirectURL: r.RedirectURI.String(), Endpoint: oauth2.Endpoint{TokenURL: githubBrowserExchangeURL, AuthStyle: oauth2.AuthStyleInParams}}
 	tokenContext, tokenCancel, err := temporal.WithTimeout(temporal.TimeoutRequest{Parent: operation, Duration: r.Policy.AttemptTimeout})
 	if err != nil {
 		return BrowserVerifiedIdentity{}, contractError(err)

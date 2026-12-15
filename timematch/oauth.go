@@ -22,7 +22,6 @@ import (
 // web-server page does not mention them. This package always sends them.
 const (
 	googleAuthorizationURL = "https://accounts.google.com/o/oauth2/v2/auth"
-	googleTokenURL         = "https://oauth2.googleapis.com/token"
 	googleRevokeURL        = "https://oauth2.googleapis.com/revoke"
 	// "See the availability on Google calendars you have access to." Accepted by freeBusy.query.
 	googleScopeFreeBusy = "https://www.googleapis.com/auth/calendar.events.freebusy"
@@ -130,7 +129,7 @@ func tokenURL(application Application) string {
 	if application.Provider == ProviderMicrosoft {
 		return microsoftLoginURL + application.Tenant.String() + "/oauth2/v2.0/token"
 	}
-	return googleTokenURL
+	return googleidentity.OAuthExchangeURL
 }
 
 // ExchangeCode redeems one authorization code. A grant missing any requested

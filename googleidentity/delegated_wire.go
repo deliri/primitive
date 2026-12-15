@@ -243,7 +243,7 @@ func makeAssertionClaims(input assertionScope) (delegationClaims, error) {
 		subject = optionalDelegationText{value: input.Subject.Email().String(), present: true}
 	}
 	return delegationClaims{
-		Issuer: input.Signer.String(), Subject: subject, Audience: googleServiceAccountTokenURL,
+		Issuer: input.Signer.String(), Subject: subject, Audience: OAuthExchangeURL,
 		Scope: input.Scope, IssuedAtSeconds: issued, ExpiresAtSeconds: issued + delegationAssertionSeconds,
 	}, nil
 }
@@ -349,7 +349,7 @@ func exchangeDelegatedAssertion(ctx context.Context, network exchange.Client, re
 	body = append(body, assertion.bytes...)
 	defer clear(body)
 	reply, err := runDelegationPOST(ctx, network, request.Policy, delegationPOST{
-		path: googleServiceAccountTokenURL, media: core.HTTPMediaTypeFormURLEncoded(), body: body,
+		path: OAuthExchangeURL, media: core.HTTPMediaTypeFormURLEncoded(), body: body,
 	})
 	defer clear(reply)
 	if err != nil {
