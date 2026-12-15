@@ -322,7 +322,9 @@ func (r *ServerRuntime) publishReady(result error) {
 	default:
 	}
 	select {
-	case <-r.ready:
+	case _ = <-r.ready:
+		// Discard only the stale notification. Serve already returned that
+		// attempt's error, and Ready must describe the current attempt.
 	default:
 	}
 	select {

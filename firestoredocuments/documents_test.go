@@ -224,8 +224,12 @@ func TestDocumentsEmulatorCommitVisibilityAndReadCost(t *testing.T) {
 	before, err := Get[nativeRecord](ctx, GetRequest{Reference: ref})
 	if status.Code(err) != codes.NotFound || before != (Document[nativeRecord]{}) {
 		close(release)
-		<-done
-		t.Fatalf("queued visibility=(%+v,%v), want zero and native NotFound", before, err)
+		select {
+		case commitErr := <-done:
+			t.Fatalf("queued visibility=(%+v,%v), commit=%v, want zero and native NotFound", before, err, commitErr)
+		case <-ctx.Done():
+			t.Fatalf("queued visibility=(%+v,%v), commit wait=%v, want zero and native NotFound", before, err, ctx.Err())
+		}
 	}
 	close(release)
 	select {

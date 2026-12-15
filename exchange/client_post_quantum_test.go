@@ -61,7 +61,7 @@ func TestMLKEMNativeHandshake(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			defer client.CloseIdleConnections()
+			defer checkTransportClose(t, client.CloseIdleConnections)
 			transport := client.http.Transport.(*http.Transport)
 			ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 			defer cancel()
@@ -70,7 +70,7 @@ func TestMLKEMNativeHandshake(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			defer listener.Close()
+			defer checkTransportClose(t, listener.Close)
 			transport.Proxy = nil
 			transport.DialContext = func(ctx context.Context, _, _ string) (net.Conn, error) {
 				return (&net.Dialer{}).DialContext(ctx, "tcp4", listener.Addr().String())
@@ -119,10 +119,14 @@ func TestMLKEMNativeHandshake(t *testing.T) {
 					joined <- peerResult{err: err}
 					return
 				}
-				defer remote.Close()
+				var result peerResult
+				defer func() {
+					result.err = errors.Join(result.err, remote.Close())
+					joined <- result
+				}()
 				server := tls.Server(remote, serverConfig)
 				if err := server.HandshakeContext(ctx); err != nil {
-					joined <- peerResult{err: err}
+					result.err = err
 					return
 				}
 				request, err := http.ReadRequest(bufio.NewReader(server))
@@ -132,7 +136,7 @@ func TestMLKEMNativeHandshake(t *testing.T) {
 				if err == nil {
 					_, err = io.WriteString(server, "HTTP/1.1 200 OK\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")
 				}
-				joined <- peerResult{state: server.ConnectionState(), err: err}
+				result = peerResult{state: server.ConnectionState(), err: err}
 			}()
 			request, err := http.NewRequestWithContext(ctx, http.MethodGet, "https://example.test/", nil)
 			if err != nil {
@@ -144,7 +148,7 @@ func TestMLKEMNativeHandshake(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			listener.Close()
+			checkTransportClose(t, listener.Close)
 			cancel()
 			var peer peerResult
 			select {
@@ -191,12 +195,12 @@ func TestPostQuantumClientPrivatePolicy(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer got.CloseIdleConnections()
+	defer checkTransportClose(t, got.CloseIdleConnections)
 	second, err := NewPostQuantumKeyAgreementClient(postQuantumAttemptTimeout(t))
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer second.CloseIdleConnections()
+	defer checkTransportClose(t, second.CloseIdleConnections)
 	owned := got.http.Transport.(*http.Transport)
 	other := second.http.Transport.(*http.Transport)
 	want := []tls.CurveID{tls.X25519MLKEM768, tls.SecP256r1MLKEM768, tls.SecP384r1MLKEM1024}
@@ -246,7 +250,7 @@ func TestPostQuantumClientTimeoutPolicy(t *testing.T) {
 				}
 				return
 			}
-			defer got.CloseIdleConnections()
+			defer checkTransportClose(t, got.CloseIdleConnections)
 			native := got.http.Transport.(*http.Transport)
 			if int64(native.TLSHandshakeTimeout) != tc.nanoseconds || int64(native.ResponseHeaderTimeout) != tc.nanoseconds || got.http.Timeout != 0 {
 				t.Fatalf("native handshake/header/client timeouts = %v/%v/%v, want owning %d/%d/0ns", native.TLSHandshakeTimeout, native.ResponseHeaderTimeout, got.http.Timeout, tc.nanoseconds, tc.nanoseconds)
@@ -315,5 +319,12 @@ func TestHTTPPostQuantumCookieJar(t *testing.T) {
 		if got, err := tc.client.WithCookieJar(tc.jar); !errors.Is(err, core.ErrExchangeContract) || got.Validate() == nil {
 			t.Fatalf("invalid session = %v, want exchange refusal", err)
 		}
+	}
+}
+
+func checkTransportClose(t *testing.T, closeTransport func() error) {
+	t.Helper()
+	if err := closeTransport(); err != nil && !errors.Is(err, net.ErrClosed) {
+		t.Errorf("transport cleanup = %v, want nil or already closed", err)
 	}
 }

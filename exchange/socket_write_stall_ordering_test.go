@@ -85,8 +85,8 @@ func TestSocketWriteStallOpaqueSetterOrdering(t *testing.T) {
 				ctx, cancel := context.WithCancelCause(context.Background())
 				defer cancel(nil)
 				reader, writer := io.Pipe()
-				defer reader.Close()
-				defer writer.Close()
+				defer checkTransportClose(t, reader.Close)
+				defer checkTransportClose(t, writer.Close)
 				initial, err := socketWriteDeadline(temporal.Duration{})
 				if err != nil {
 					t.Fatal(err)

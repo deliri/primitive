@@ -43,7 +43,7 @@ func TestPostQuantumLoopback(t *testing.T) {
 			}
 			ln, anchor, openErr := ListenPostQuantumLoopback(addr, tc.life)
 			if ln != nil {
-				_ = ln.Close()
+				checkTransportClose(t, ln.Close)
 			}
 			if ln != nil || anchor != nil || !errors.Is(openErr, core.ErrExchangeContract) {
 				t.Fatalf("acquired = %t, anchor bytes = %d, error = %v, want no listener, no identity, contract refusal", ln != nil, len(anchor), openErr)
@@ -61,7 +61,7 @@ func TestPostQuantumLoopback(t *testing.T) {
 			if openErr != nil {
 				t.Fatal(openErr)
 			}
-			defer ln.Close()
+			defer checkTransportClose(t, ln.Close)
 			bound, boundErr := ln.Address()
 			if boundErr != nil || !bound.value.Addr().IsLoopback() || bound.value.Port() == 0 {
 				t.Fatalf("bound = %s, error = %v, want live loopback", bound.String(), boundErr)

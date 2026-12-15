@@ -102,7 +102,7 @@ func TestSocketWriteStallQuietNativeHTTP(t *testing.T) {
 	if response == nil || response.Body == nil {
 		t.Fatalf("HTTP response = %v, want a non-nil response and body", response)
 	}
-	defer response.Body.Close()
+	defer closeStallStream(t, response.Body)
 	reader := bufio.NewReader(response.Body)
 	first, err := reader.ReadString('\n')
 	if err != nil || first != "first\n" {
@@ -188,7 +188,7 @@ func TestSocketWriteStallQuietNativeHTTP2(t *testing.T) {
 	if response == nil || response.Body == nil {
 		t.Fatalf("HTTP response = %v, want a non-nil response and body", response)
 	}
-	defer response.Body.Close()
+	defer closeStallStream(t, response.Body)
 	if response.ProtoMajor != 2 {
 		t.Fatalf("native protocol major = %d, want 2", response.ProtoMajor)
 	}
@@ -241,8 +241,8 @@ func TestSocketWriteStallBlockedNativeWriter(t *testing.T) {
 			t.Parallel()
 			synctest.Test(t, func(t *testing.T) {
 				server, peer := net.Pipe()
-				defer server.Close()
-				defer peer.Close()
+				defer closeStallStream(t, server)
+				defer closeStallStream(t, peer)
 				ctx, cancel := context.WithCancelCause(t.Context())
 				defer cancel(nil)
 				writer := &stallPipeWriter{connection: server, header: make(http.Header), entered: make(chan struct{})}
@@ -383,4 +383,11 @@ func TestSocketWriteStallBufferedExpiryCannotRearm(t *testing.T) {
 			t.Fatalf("expired response=%v writes=%d deadline calls=%d, want no expired rearm", err, writer.writes, writer.deadlineCalls)
 		}
 	})
+}
+
+func closeStallStream(t *testing.T, stream io.Closer) {
+	t.Helper()
+	if err := stream.Close(); err != nil {
+		t.Errorf("Close(%T) = %v, want nil", stream, err)
+	}
 }
