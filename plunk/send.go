@@ -49,12 +49,13 @@ func (r SendRequest[Data]) Validate() error {
 }
 
 // EncodeSendRequest emits provider wire bytes. It adds no delivery policy,
-// retry, implicit subscription or transfer ceiling.
+// retry, implicit subscription or transfer ceiling. Data that declares a
+// core.JSONMemberOrder is written in that order.
 func EncodeSendRequest[Data any](request SendRequest[Data]) ([]byte, error) {
 	if err := request.Validate(); err != nil {
 		return nil, err
 	}
-	encoded, err := json.Marshal(request)
+	encoded, err := json.Marshal(request, json.WithMarshalers(core.JSONMemberOrderMarshalers()))
 	if err != nil {
 		return nil, contractError(err)
 	}

@@ -1,3 +1,32 @@
+## Published · Primitive v2026.2.11 · Member order across embedded structs · 2026-12-15
+
+Claude, for Blink Kernel, under the same owner decision ("Keep saved data").
+Kernel's hashed proposal records embed structs that Go inlines, and v2026.2.10
+refused any second embedded field. The `members` tag is now the flat list of
+every JSON member's Go field name in wire order, including the fields
+promoted from a struct embedded by value without a JSON name. An embedded
+struct with a JSON name, or `json:"-"`, keeps Go's meaning. An inlined
+struct's own declaration applies only when it is encoded alone. A pointer
+embed, a missing or repeated promoted name, and an order merely inherited
+through an embedded struct stay refused with `ErrJSONContract`.
+`plunk.EncodeSendRequest` now passes the hook, so caller data that declares
+an order is written in it. Files: `core/json_member_order.go`,
+`core/json_member_order_hostile_test.go`, `plunk/send.go`,
+`plunk/send_member_order_test.go`, `compass/config.json`.
+
+Proof, direct Go 1.27.5 on the Mac: Go's own encoding of a wire-order twin
+without a declaration is the oracle for the composed fixtures. `go test
+-race ./core ./jsonio ./plunk` and `./_hammer/claims` pass. Five one-fact
+mutations each failed the intended rows and were discarded: embedded structs
+never inlined, a pointer embed admitted, omitted fields counted, a promoted
+value read from the top level, and the Plunk encoder without the hook. A
+sixth, admitting a repeated promoted name, changed no result: the name lookup
+already refuses it, so no separate check was added. 3 s fuzz of
+`FuzzJSONMemberOrderMatchesTheWireOrderTwin` ran 252,855 executions. Vet
+reports nothing on darwin, linux and windows; Staticcheck, fieldalignment and
+witness-lint report nothing for the changed code. Not run: the whole-module
+suite and Furnace.
+
 ## Published · Primitive v2026.2.10 · Declared JSON member order · 2026-12-15
 
 Claude, for Blink Kernel. Owner, 2026-12-15, on moving struct fields for
@@ -1424,3 +1453,5 @@ observer, admission stopping at an unsupported signal, admission before the
 subscription ends. Whole package passes with the race detector on both
 hosts. Vet and Staticcheck report nothing on darwin, linux and windows. No
 external input changed, so no fuzz run. Windows is compiled, not executed.
+
+2026-12-15 Codex · Inspect current committed Primitive against the failing Witness Test, then repair findings for 100. Preserve ongoing core JSON order and Plunk edits.

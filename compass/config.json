@@ -6,10 +6,10 @@
     "release": {
       "major": 2026,
       "minor": 2,
-      "patch": 10
+      "patch": 11
     },
     "release_notes": [
-      "Let a struct declare its JSON member order, so its Go fields can move without changing the bytes it writes."
+      "A declared JSON member order also places the fields of an embedded struct, and Plunk send requests honour it."
     ]
   }
 }

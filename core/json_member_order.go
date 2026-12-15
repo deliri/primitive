@@ -18,7 +18,7 @@ const (
 	jsonMemberOrderTag                 = "members"
 	jsonMemberOrderSeparator           = ","
 	jsonMemberOrderEmbeddedErrorText   = "json member order must be embedded once, directly in the struct it orders"
-	jsonMemberOrderCompositionText     = "json member order admits named fields only; another embedded field is refused"
+	jsonMemberOrderCompositionText     = "json member order admits an embedded struct by value only"
 	jsonMemberOrderDeclarationText     = "json member order must name every encoded field exactly once"
 	jsonMemberOrderUnknownMemberPrefix = "json member order names an absent or repeated field "
 	jsonFieldTag                       = "json"
@@ -38,11 +38,14 @@ const (
 //		Kind     uint8  `json:"kind"`
 //	}
 //
-// The declaration covers exactly the fields Go's encoder would write: exported,
-// named, and not tagged `json:"-"`. A missing, repeated or unknown name, a
-// second embedded field, or an order inherited through an embedded struct is
-// refused with ErrJSONContract when the value is encoded; nothing is guessed.
-// Field tags keep their meaning, so names, omission and formats are unchanged.
+// The declaration covers exactly the fields Go's encoder would write: exported
+// and not tagged `json:"-"`. An embedded struct that Go inlines contributes its
+// promoted fields, each named like any other; its own declaration orders it
+// only where it is encoded alone. A missing, repeated or unknown name, a struct
+// embedded by pointer, two promoted fields of one name, or an order inherited
+// through an embedded struct is refused with ErrJSONContract when the value is
+// encoded; nothing is guessed. Field tags keep their meaning, so names,
+// omission and formats are unchanged.
 //
 // Go's own encoder does not read the declaration. It takes effect only at an
 // encoder configured with JSONMemberOrderMarshalers, which every declaration
@@ -59,7 +62,7 @@ type jsonMemberOrdered interface{ jsonMemberOrder() }
 type jsonMemberOrderPlan struct {
 	err        error
 	projection reflect.Type
-	fields     []int
+	fields     [][]int
 	owned      bool
 }
 
@@ -99,7 +102,7 @@ func marshalJSONMemberOrder(encoder *jsontext.Encoder, value jsonMemberOrdered) 
 	}
 	ordered := reflect.New(plan.projection)
 	for position, index := range plan.fields {
-		ordered.Elem().Field(position).Set(observed.Field(index))
+		ordered.Elem().Field(position).Set(observed.FieldByIndex(index))
 	}
 	return jsonv2.MarshalEncode(encoder, ordered.Interface())
 }
@@ -130,11 +133,12 @@ func newJSONMemberOrderPlan(owner reflect.Type) *jsonMemberOrderPlan {
 	if len(names) != len(encoded) {
 		return &jsonMemberOrderPlan{err: errors.Join(ErrJSONContract, errors.New(jsonMemberOrderDeclarationText))}
 	}
-	plan := &jsonMemberOrderPlan{fields: make([]int, 0, len(names))}
+	plan := &jsonMemberOrderPlan{fields: make([][]int, 0, len(names))}
 	projection := make([]reflect.StructField, 0, len(names))
 	taken := make([]bool, len(encoded))
 	for _, name := range names {
-		// A repeated name finds its field already taken.
+		// A repeated name finds its field already taken, so two promoted
+		// fields of one name can never both be placed.
 		position := slices.IndexFunc(encoded, func(field reflect.StructField) bool { return field.Name == name })
 		if position < 0 || taken[position] {
 			return &jsonMemberOrderPlan{err: errors.Join(ErrJSONContract, errors.New(jsonMemberOrderUnknownMemberPrefix+strconv.Quote(name)))}
@@ -142,34 +146,66 @@ func newJSONMemberOrderPlan(owner reflect.Type) *jsonMemberOrderPlan {
 		taken[position] = true
 		field := encoded[position]
 		projection = append(projection, reflect.StructField{Name: field.Name, Type: field.Type, Tag: field.Tag})
-		plan.fields = append(plan.fields, field.Index[0])
+		plan.fields = append(plan.fields, field.Index)
 	}
 	plan.projection = reflect.StructOf(projection)
 	return plan
 }
 
-// jsonMemberOrderFields returns the declaration and the fields Go would encode.
+// jsonMemberOrderFields returns the declaration and the fields Go would encode,
+// each with its index path from the declaring struct.
 func jsonMemberOrderFields(owner reflect.Type) (string, []reflect.StructField, error) {
 	declaration, declared := "", false
 	encoded := make([]reflect.StructField, 0, owner.NumField())
 	for index := range owner.NumField() {
 		field := owner.Field(index)
-		switch {
-		case field.Type == jsonMemberOrderType:
+		if field.Type == jsonMemberOrderType {
 			if declared || !field.Anonymous {
 				return "", nil, errors.New(jsonMemberOrderEmbeddedErrorText)
 			}
 			declaration, declared = field.Tag.Get(jsonMemberOrderTag), true
-		case field.Anonymous:
-			return "", nil, errors.New(jsonMemberOrderCompositionText)
-		case field.IsExported() && field.Tag.Get(jsonFieldTag) != jsonFieldOmitted:
-			encoded = append(encoded, field)
+			continue
+		}
+		var err error
+		if encoded, err = appendJSONMemberOrderFields(encoded, field, nil); err != nil {
+			return "", nil, err
 		}
 	}
 	if !declared {
 		return "", nil, errors.New(jsonMemberOrderEmbeddedErrorText)
 	}
 	return declaration, encoded, nil
+}
+
+// appendJSONMemberOrderFields appends what Go's encoder writes for one field:
+// the field itself, or the promoted fields of an embedded struct it inlines.
+func appendJSONMemberOrderFields(encoded []reflect.StructField, field reflect.StructField, embedding []int) ([]reflect.StructField, error) {
+	tag := field.Tag.Get(jsonFieldTag)
+	if tag == jsonFieldOmitted {
+		return encoded, nil
+	}
+	field.Index = append(slices.Clone(embedding), field.Index...)
+	// Go inlines an embedded struct unless its tag gives it a member name.
+	if name, _, _ := strings.Cut(tag, jsonMemberOrderSeparator); field.Anonymous && name == "" {
+		switch field.Type.Kind() {
+		case reflect.Pointer:
+			return nil, errors.New(jsonMemberOrderCompositionText)
+		case reflect.Struct:
+			for index := range field.Type.NumField() {
+				// An inlined struct's own declaration promotes nothing: it
+				// orders that struct only where it is encoded alone.
+				var err error
+				if encoded, err = appendJSONMemberOrderFields(encoded, field.Type.Field(index), field.Index); err != nil {
+					return nil, err
+				}
+			}
+			return encoded, nil
+		}
+	}
+	if field.IsExported() {
+		encoded = append(encoded, field)
+	}
+	return encoded, nil
 }
 
 // jsonMemberOrderOwnedCodec reports whether the type or its pointer owns an

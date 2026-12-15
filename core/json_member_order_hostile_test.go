@@ -96,6 +96,91 @@ type memberOrderOwnedText struct {
 
 func (v memberOrderOwnedText) MarshalText() ([]byte, error) { return []byte(v.Second), nil }
 
+// memberOrderPart is inlined by memberOrderComposed and also encodes alone.
+type memberOrderPart struct {
+	JSONMemberOrder `members:"Code,Area"`
+	Area            string `json:"area"`
+	Code            string `json:"code,omitempty"`
+}
+
+type memberOrderPartTwin struct {
+	Code string `json:"code,omitempty"`
+	Area string `json:"area"`
+}
+
+type memberOrderDeep struct {
+	Floor string `json:"floor"`
+}
+
+// memberOrderPlain declares nothing; its embedder orders its promoted fields.
+type memberOrderPlain struct {
+	memberOrderDeep
+	Street string `json:"street"`
+	City   string `json:"city"`
+}
+
+type memberOrderPlainTwin struct {
+	City string `json:"city"`
+	memberOrderDeep
+	Street string `json:"street"`
+}
+
+// MemberOrderNamed is embedded under a member name, so Go does not inline it.
+type MemberOrderNamed struct {
+	Zip string `json:"zip"`
+}
+
+type memberOrderUnwritten struct {
+	Secret string `json:"secret"`
+}
+
+// memberOrderComposed orders the fields its embedded structs promote: Code
+// and Area leave memberOrderPart's own order, and Floor lands between two
+// fields of the struct that embeds it.
+type memberOrderComposed struct {
+	JSONMemberOrder      `members:"Owner,Area,Code,MemberOrderNamed,City,Floor,Street,Total"`
+	memberOrderUnwritten `json:"-"`
+	MemberOrderNamed     `json:"named"`
+	memberOrderPlain
+	memberOrderPart
+	Owner string `json:"owner"`
+	Total int64  `json:"total"`
+}
+
+type memberOrderComposedPartTwin struct {
+	Area string `json:"area"`
+	Code string `json:"code,omitempty"`
+}
+
+type memberOrderComposedTwin struct {
+	Owner string `json:"owner"`
+	memberOrderComposedPartTwin
+	MemberOrderNamed `json:"named"`
+	memberOrderPlainTwin
+	memberOrderUnwritten `json:"-"`
+	Total                int64 `json:"total"`
+}
+
+func memberOrderComposedFixture(code string) (memberOrderComposed, memberOrderComposedTwin) {
+	composed := memberOrderComposed{
+		memberOrderUnwritten: memberOrderUnwritten{Secret: "never written"},
+		MemberOrderNamed:     MemberOrderNamed{Zip: "V5K"},
+		memberOrderPlain:     memberOrderPlain{memberOrderDeep: memberOrderDeep{Floor: "3"}, Street: "Main", City: "Vancouver"},
+		memberOrderPart:      memberOrderPart{Area: "604", Code: code},
+		Owner:                "owner-1",
+		Total:                12,
+	}
+	twin := memberOrderComposedTwin{
+		Owner:                       "owner-1",
+		memberOrderComposedPartTwin: memberOrderComposedPartTwin{Area: "604", Code: code},
+		MemberOrderNamed:            MemberOrderNamed{Zip: "V5K"},
+		memberOrderPlainTwin:        memberOrderPlainTwin{City: "Vancouver", memberOrderDeep: memberOrderDeep{Floor: "3"}, Street: "Main"},
+		memberOrderUnwritten:        memberOrderUnwritten{Secret: "never written"},
+		Total:                       12,
+	}
+	return composed, twin
+}
+
 func memberOrderRecordFixture() (memberOrderRecord, memberOrderRecordTwin) {
 	record := memberOrderRecord{
 		Opaque:  memberOrderLeaf{Label: "opaque", Weight: 9},
@@ -132,6 +217,8 @@ func TestJSONMemberOrderWritesTheDeclaredOrderLayerTriad(t *testing.T) {
 	absent.Next, absentTwin.Next = nil, nil
 	absent.Opaque, absentTwin.Opaque = nil, nil
 	absent.Note, absentTwin.Note = "kept when present", "kept when present"
+	composed, composedTwin := memberOrderComposedFixture("code-1")
+	uncoded, uncodedTwin := memberOrderComposedFixture("")
 
 	cases := []struct {
 		name    string
@@ -154,6 +241,25 @@ func TestJSONMemberOrderWritesTheDeclaredOrderLayerTriad(t *testing.T) {
 			name:    "nil pointer and nil interface members stay null and a present optional member keeps its place",
 			ordered: func() ([]byte, error) { return MarshalCanonicalJSONDocument(absent) },
 			oracle:  func() ([]byte, error) { return jsonv2.Marshal(absentTwin) },
+		},
+		{
+			name:    "fields promoted from embedded structs take their declared places and a named or unwritten embedded struct keeps its meaning",
+			ordered: func() ([]byte, error) { return MarshalCanonicalJSONDocument(composed) },
+			oracle:  func() ([]byte, error) { return jsonv2.Marshal(composedTwin) },
+			want:    `{"owner":"owner-1","area":"604","code":"code-1","named":{"zip":"V5K"},"city":"Vancouver","floor":"3","street":"Main","total":12}`,
+		},
+		{
+			name:    "an empty optional promoted field is omitted without moving its neighbours",
+			ordered: func() ([]byte, error) { return MarshalCanonicalJSONDocument(uncoded) },
+			oracle:  func() ([]byte, error) { return jsonv2.Marshal(uncodedTwin) },
+		},
+		{
+			name: "an embedded struct with its own declaration follows it when encoded alone",
+			ordered: func() ([]byte, error) {
+				return MarshalCanonicalJSONDocument(memberOrderPart{Area: "604", Code: "code-1"})
+			},
+			oracle: func() ([]byte, error) { return jsonv2.Marshal(memberOrderPartTwin{Code: "code-1", Area: "604"}) },
+			want:   `{"code":"code-1","area":"604"}`,
 		},
 		{
 			name: "a scalar is written first and untagged fields keep their Go names",
@@ -299,10 +405,33 @@ type memberOrderUndeclared struct {
 	First uint64
 }
 
-type memberOrderSecondEmbedded struct {
-	JSONMemberOrder `members:"First"`
+type memberOrderPromotedMissing struct {
+	JSONMemberOrder `members:"First,Label,Unit"`
 	memberOrderLeafTwin
 	First uint64
+}
+
+type memberOrderNamesEmbedded struct {
+	JSONMemberOrder `members:"First,memberOrderDeep"`
+	memberOrderDeep
+	First uint64
+}
+
+type memberOrderEmbeddedPointer struct {
+	JSONMemberOrder `members:"First,MemberOrderNamed"`
+	*MemberOrderNamed
+	First uint64
+}
+
+type memberOrderPromotedTwice struct {
+	JSONMemberOrder `members:"First,Zip,Zip"`
+	MemberOrderNamed
+	memberOrderZip
+	First uint64
+}
+
+type memberOrderZip struct {
+	Zip string `json:"other_zip"`
 }
 
 type memberOrderInherited struct {
@@ -335,7 +464,10 @@ func TestJSONMemberOrderRefusesEveryIncompleteDeclaration(t *testing.T) {
 		{name: "a field tagged out of the encoding is named", document: memberOrderNamesOmitted{Second: "two", Third: "three", First: 1}},
 		{name: "an unexported field is named", document: memberOrderNamesUnexported{second: "two", Third: "three", First: 1}},
 		{name: "encoded fields without any declared order", document: memberOrderUndeclared{First: 1}},
-		{name: "a second embedded struct would be inlined", document: memberOrderSecondEmbedded{First: 1}},
+		{name: "one promoted field of an embedded struct is left out", document: memberOrderPromotedMissing{First: 1}},
+		{name: "the embedded struct is named in place of its promoted field", document: memberOrderNamesEmbedded{First: 1}},
+		{name: "a struct is embedded by pointer", document: memberOrderEmbeddedPointer{MemberOrderNamed: &MemberOrderNamed{Zip: "V5K"}, First: 1}},
+		{name: "two embedded structs promote one field name", document: memberOrderPromotedTwice{First: 1}},
 		{name: "the order is inherited through an embedded struct", document: memberOrderInherited{First: 1}},
 		{name: "the declaration is embedded by pointer", document: memberOrderPointerEmbedded{JSONMemberOrder: &JSONMemberOrder{}, First: 1}},
 		{name: "a named declaration field beside the embedded one", document: memberOrderNamedBeside{First: 1}},
