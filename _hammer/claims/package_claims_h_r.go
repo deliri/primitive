@@ -3,13 +3,13 @@ package claims
 func emitPackageClaimSpecsHThroughR(emit func(packageClaimSpec) bool) bool {
 	specs := [...]packageClaimSpec{
 		{
-			path: "hashio", title: "Byte and text fingerprints",
-			problem:  "Repeated hashing implementations can disagree about how ordered text parts reach a digest.",
-			solution: "Apply native hash functions to borrowed bytes or ordered text without choosing product framing.",
-			benefit:  "Callers can reproduce a fingerprint from the same input sequence.",
-			removal:  "Retire when no caller needs the shared fingerprint operations.",
-			owns:     "Native hash execution and byte comparison.",
-			excludes: "Input selection, field separation and trust decisions.",
+			path: "hashio", title: "Byte and text fingerprints and keyed codes",
+			problem:  "Repeated hashing and keyed-code implementations can disagree about how ordered parts reach a digest, and each copy is another place for a comparison to leak timing.",
+			solution: "Apply native hash, HMAC-SHA-256, RFC 4226 truncation and BLAKE3 functions to borrowed bytes or ordered text without choosing product framing.",
+			benefit:  "Callers can reproduce a fingerprint or authentication code from the same key and input sequence.",
+			removal:  "Retire when no caller needs the shared fingerprint and keyed-code operations.",
+			owns:     "Native hash and keyed-code execution and constant-time byte comparison.",
+			excludes: "Input selection, field separation, key strength, one-time-code digits and windows, and trust decisions.",
 		},
 		{
 			path: "hostfacts", title: "Bounded host observations and ambient process effects",

@@ -1,3 +1,35 @@
+## Published · Primitive v2026.2.12 · Keyed codes and BLAKE3 in hashio · 2026-12-15
+
+Claude, for Blink Kernel. Owner, 2026-12-15, on Kernel's `professor` still
+executing crypto itself: "seems like a place to fix things", then "clean that
+up". `hashio` gains three doors so a caller keeps policy and runs nothing
+itself: `NewHMACSHA256(key)` with `Sum(parts...)` and `SumText(parts...)`, a
+reusable state that is not safe for concurrent use (the caller pools it) and
+whose zero value is refused with `ErrPrimitiveContract`; `HOTPSHA1(key,
+counter)`, the RFC 4226 31-bit value (the caller owns digits, period and
+skew); and `BLAKE3Sum256(data)`. No new package and no new catalog identity.
+Files: `hashio/hmac.go`, `hashio/hotp.go`, `hashio/blake3.go`, their four
+test files, `hashio/doc.go`, the hashio claim in
+`_hammer/claims/package_claims_h_r.go`, the `PackageHashIO` comment and
+`compass/config.json`.
+
+Proof, direct Go 1.27.5 on the Mac: RFC 4231 cases 1, 2, 3, 4, 6 and 7, RFC
+4226 appendix D, five RFC 6238 multi-byte counters and seven BLAKE3 reference
+lengths match. Every split of eight block-boundary widths equals Go's own
+HMAC. `go test -race ./hashio`, `./_hammer/claims` and `./compass` pass. Nine
+one-fact mutations each failed tests and were discarded: `Sum` and `SumText`
+without a reset, a separator added between text parts, the key ignored, the
+31-bit mask dropped, the counter cut to one byte, the counter little endian,
+the offset read from the first byte, and BLAKE3 input cut to one chunk. 3 s
+fuzz: HMAC 227,553 executions, HOTP 298,132, BLAKE3 10,740, none failing.
+3 s benchmarks: `Sum` 445 ns and one allocation, `SumText` 761 ns, HOTP 864
+ns, BLAKE3 2,385 ns and no allocation for 1 KiB. Vet reports nothing on
+darwin, linux and windows; Staticcheck, fieldalignment, errcheck, gofmt and
+the Witness-pinned Gosec report nothing for the package (the SHA-1 import
+carries Gosec's own waiver naming the RFC). witness-lint still notes the
+SHA-1 import, as it does for `twilio/webhook_signature.go`. Not run: the
+whole-module suite and Furnace.
+
 ## Published · Primitive v2026.2.11 · Member order across embedded structs · 2026-12-15
 
 Claude, for Blink Kernel, under the same owner decision ("Keep saved data").

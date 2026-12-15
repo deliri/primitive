@@ -182,7 +182,7 @@ const (
 	PackageFirestoreDocuments
 	// PackageCloudBilling owns Cloud Billing catalog and credential wire contracts.
 	PackageCloudBilling
-	// PackageHashIO owns native fingerprint and constant-time equality execution.
+	// PackageHashIO owns native fingerprint, keyed-code and constant-time equality execution.
 	PackageHashIO
 	// PackageGoogleCompute owns single-attempt zonal Compute wire contracts.
 	PackageGoogleCompute
