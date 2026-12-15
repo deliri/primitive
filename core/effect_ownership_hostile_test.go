@@ -453,8 +453,9 @@ func declaredRealWorldImports() (realWorldImportInventory, error) {
 		// Cloudbilling and Googlecompute name only the official SDK's native client
 		// shape and status constants; their requests cross Exchange boundaries.
 		// TimeMatch, Gmail and Search Console name only HTTP status constants;
-		// every request crosses Exchange.
-		realWorldImportOwners(realWorldSubstrateHTTP, PackageExchange, PackageGoogleIdentity, PackageGCSObjects, PackageTailnet, PackageCloudBilling, PackageGoogleCompute, PackageTimeMatch, PackageGmail, PackageSearchConsole),
+		// every request crosses Exchange. MCP server names only the native
+		// header shape and status constants; its caller owns the HTTP exchange.
+		realWorldImportOwners(realWorldSubstrateHTTP, PackageExchange, PackageGoogleIdentity, PackageGCSObjects, PackageTailnet, PackageCloudBilling, PackageGoogleCompute, PackageTimeMatch, PackageGmail, PackageSearchConsole, PackageMCPServer),
 		// Hostfacts reads the zone database; Temporal alone owns wall-clock observation.
 		// Exchange, GCS objects, Runnercontrol and Background carry time.Time
 		// values only; the call inventory keeps observation with Temporal.

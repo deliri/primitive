@@ -1,3 +1,30 @@
+## Published · Primitive v2026.2.9 · Model Context Protocol tool server · 2026-12-15
+
+Claude, for Blink Kernel (owner, 2026-12-14: "Policy set at blink kernel
+executed on primitive"). New package `mcpserver`: `NewServer(Definition)`
+and `Server.Serve(ctx, http.Header, body) Reply` answer one posted JSON-RPC
+message for a tools-only server. It serves revision 2026-07-28 (stateless:
+per-request `_meta` version and capabilities, `server/discover`, mirrored
+`MCP-Protocol-Version`/`Mcp-Method`/`Mcp-Name` headers) and answers the
+2025-06-18 and 2025-11-25 handshakes, keeping no session. The caller owns
+the HTTP read within its byte budget, authentication, the Origin check, the
+tools and the reply write. Core gains `PackageMCPServer` and
+`ErrMCPServerContract`; the HTTP import table admits the package for the
+native header shape and status constants only.
+
+Proof, direct Go 1.27.5 on the Mac: `go test ./mcpserver` (104 table rows
+over handshake, self-described and malformed requests, each asserting exact
+status, outcome, whole body, tool calls and fault), `-race` pass,
+`go test ./core ./_hammer/claims` pass, vet for darwin/linux/windows and
+staticcheck clean, 3 s fuzz of `FuzzServeAnswersEveryPostInProtocolTerms`
+22,739 executions with no failure. Twelve one-fact mutations of `serve.go`
+each failed at least one row; two findings from that run removed redundant
+code (two byte clones, one repeated-header condition). Witness lint leaves
+ten `jsontext.Value` findings: the request identifier, deferred parameters,
+opaque tool arguments and pre-encoded schema members are carried as raw
+JSON by design, as `lease` and `controlplane` already do. No Linux run and
+no live client connection yet; Kernel adoption is the next phase.
+
 ## Primitive 512 · typed Workspace Gmail send and reconnect · 2026-11-27
 
 Deliri owner mail provider source is exact `4d46b149` under Core, Gmail and

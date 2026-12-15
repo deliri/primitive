@@ -198,6 +198,8 @@ const (
 	PackageGmail
 	// PackageSearchConsole owns bounded Search Console read wire contracts.
 	PackageSearchConsole
+	// PackageMCPServer owns server-side Model Context Protocol message mechanics.
+	PackageMCPServer
 	packageIdentityLimit
 )
 
@@ -325,6 +327,7 @@ func PrimitiveArchitecture() ArchitectureCatalog {
 			{Identity: PackageFontCmap, Kind: PackageKindProduction, Role: PackageRoleValueContract},
 			{Identity: PackageGmail, Kind: PackageKindProduction, Role: PackageRoleWireProtocol},
 			{Identity: PackageSearchConsole, Kind: PackageKindProduction, Role: PackageRoleWireProtocol},
+			{Identity: PackageMCPServer, Kind: PackageKindProduction, Role: PackageRoleWireProtocol},
 		},
 	}
 }
@@ -592,6 +595,7 @@ func packageIdentityTexts() [packageIdentityLimit]string {
 		"fontcmap",
 		"gmail",
 		"searchconsole",
+		"mcpserver",
 	}
 }
 

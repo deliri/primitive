@@ -740,6 +740,10 @@ const (
 	// ErrFontCmapUnsupported means a font has no supported Unicode cmap subtable.
 	ErrFontCmapUnsupported
 
+	// ErrMCPServerContract identifies an invalid Model Context Protocol server
+	// definition, tool definition or tool result.
+	ErrMCPServerContract
+
 	errorIdentityLimit
 )
 
@@ -1072,6 +1076,7 @@ func errorIdentityDiagnostics() [errorIdentityLimit]errorIdentityDiagnostic {
 		{identity: ErrLocalTimeFold, text: "local wall clock falls in a timezone fold"},
 		{identity: ErrFontContract, text: "font contract violation"},
 		{identity: ErrFontCmapUnsupported, text: "font has no supported Unicode character map"},
+		{identity: ErrMCPServerContract, text: "MCP server contract violation"},
 	}
 }
 
@@ -1224,7 +1229,7 @@ func errorIdentityParents(identity ErrorIdentity) errorIdentityParentSet {
 		ErrControlPlaneContract, ErrIDContract, ErrSecretStoreContract,
 		ErrStripeContract, ErrPayPalContract, ErrTwilioContract, ErrPlunkContract, ErrLoopsContract, ErrCloudflareContract, ErrGitHubContract, ErrCloudBillingContract, ErrGoogleComputeContract, ErrGmailContract, ErrInstagramContract, ErrTimeMatchContract,
 		ErrCapabilitiesContract, ErrGoModuleContract, ErrGoToolchainContract, ErrGitRepositoryContract,
-		ErrProofLedgerContract, ErrTailnetContract, ErrAccessPermitContract, ErrPermitContract, ErrReportContract, ErrFontContract) {
+		ErrProofLedgerContract, ErrTailnetContract, ErrAccessPermitContract, ErrPermitContract, ErrReportContract, ErrFontContract, ErrMCPServerContract) {
 		return oneErrorIdentityParent(ErrPrimitiveContract)
 	}
 	if identity == ErrFontCmapUnsupported {

@@ -6,10 +6,10 @@
     "release": {
       "major": 2026,
       "minor": 2,
-      "patch": 7
+      "patch": 9
     },
     "release_notes": [
-      "Distinguish Go fuzz mutations from completed seed baselines in native progress output."
+      "Answer Model Context Protocol tool requests for revision 2026-07-28 and the 2025 handshake revisions without server state."
     ]
   }
 }

@@ -102,6 +102,15 @@ func emitPackageClaimSpecsHThroughR(emit func(packageClaimSpec) bool) bool {
 			excludes: "It does not author product commands, decide UX policy, route web pages, or execute the documented operations.",
 		},
 		{
+			path: "mcpserver", title: "Model Context Protocol tool server",
+			problem:  "Agent applications reach a product through a wire protocol whose revisions, mirrored headers and refusals each consumer would otherwise reimplement.",
+			solution: "Admit one posted message and its headers, answer discovery, tool listing and every refusal, and call the application only to run a named tool.",
+			benefit:  "Applications declare typed tools once and stay correct across the handshake and self-described revisions.",
+			removal:  "Retire when no consumer serves Model Context Protocol tools.",
+			owns:     "Message admission, revision selection, header agreement, tool definitions and reply encoding.",
+			excludes: "HTTP reading and writing, authentication, origin checks, tool meaning, resources, prompts, subscriptions and tasks.",
+		},
+		{
 			path: "objectstore", title: "Exact capability-bound object transfer",
 			problem:  "Possession URLs can be spent with wrong bytes, unbounded streams, ambiguous write intent, or no independent integrity result.",
 			solution: "Objectstore performs exact bounded upload and download through already-issued HTTPS capabilities with streaming digest proof.",
