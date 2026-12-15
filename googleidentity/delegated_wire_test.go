@@ -123,7 +123,7 @@ func TestDelegatedTokenReplyBoundaries(t *testing.T) {
 				}
 				return
 			}
-			defer got.Close()
+			defer checkBearerClose(t, got.Close)
 			gotExpiry, expErr := got.ExpiresAt().Nanoseconds()
 			wantExpiry := wireFixtureTime + int64(row.wantSeconds)*1000000000
 			if got.Validate() != nil || expErr != nil || gotExpiry != wantExpiry {
@@ -287,7 +287,7 @@ func FuzzDelegatedProviderDocuments(f *testing.F) {
 				}
 				return
 			}
-			defer got.Close()
+			defer checkBearerClose(t, got.Close)
 			var raw tokenReplyFixture
 			if json.Unmarshal(data, &raw) != nil || raw.Type != "Bearer" || raw.Expires < 1 || raw.Expires > 3600 || raw.Scope != "" && raw.Scope != want.Scope || got.Validate() != nil {
 				t.Fatalf("provider expiry = %d, type %q, want bounded bearer bound to the request", raw.Expires, raw.Type)
@@ -295,7 +295,7 @@ func FuzzDelegatedProviderDocuments(f *testing.F) {
 			bearer, copyErr := got.CopyBearer()
 			gotBytes, readErr := bearer.CopyBytes()
 			defer clear(gotBytes)
-			defer bearer.Close()
+			defer checkBearerClose(t, bearer.Close)
 			expires, expiryErr := got.ExpiresAt().Nanoseconds()
 			if errors.Join(copyErr, readErr, expiryErr) != nil || !bytes.Equal(gotBytes, []byte(raw.Token)) || expires != wireFixtureTime+int64(raw.Expires)*1000000000 {
 				t.Fatalf("provider bearer match = %t, expiry %d, want exact bearer and expiry", bytes.Equal(gotBytes, []byte(raw.Token)), expires)
@@ -391,7 +391,7 @@ func TestDelegatedAccessBearerCopySurvivesSourceClose(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer bearer.Close()
+	defer checkBearerClose(t, bearer.Close)
 	if err := token.Close(); err != nil {
 		t.Fatal(err)
 	}
@@ -450,5 +450,12 @@ func TestDelegationResponseBufferStopsBeforeRetainingExcess(t *testing.T) {
 	n, err = buffer.Write([]byte{'b'})
 	if n != 0 || !errors.Is(err, core.ErrExchangeBodyLimit) || len(buffer.bytes) != delegationWireMaximum {
 		t.Fatalf("overflow retained %d bytes, write %d/%v, want unchanged extent and typed refusal", len(buffer.bytes), n, err)
+	}
+}
+
+func checkBearerClose(t *testing.T, closeBearer func() error) {
+	t.Helper()
+	if err := closeBearer(); err != nil {
+		t.Errorf("bearer Close() error = %v, want nil", err)
 	}
 }

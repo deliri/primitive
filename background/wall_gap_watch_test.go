@@ -25,17 +25,13 @@ func TestWallGapWatchCloseJoinsItsNativeTaskLoan(t *testing.T) {
 		closed := make(chan error, 1)
 		go func() { _, err := watch.Close(); closed <- err }()
 		synctest.Wait()
-		premature := false
-		select {
-		case <-closed:
-			premature = true
-		default:
+		// All other goroutines in the bubble are blocked at this point. Leave
+		// any premature result in the channel so its error is still checked.
+		if pending := len(closed); pending != 0 {
+			t.Errorf("Close results before releasing the task loan = %d, want 0", pending)
 		}
 		close(release)
 		synctest.Wait()
-		if premature {
-			t.Fatal("Close returned while its native task loan remained active")
-		}
 		if err := <-closed; err != nil {
 			t.Fatalf("Close() = %v, want joined native task", err)
 		}

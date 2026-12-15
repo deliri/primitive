@@ -52,7 +52,7 @@ func TestSearchIAMTokenReplyBoundaries(t *testing.T) {
 				}
 				return
 			}
-			defer got.Close()
+			defer checkBearerClose(t, got.Close)
 			if err != nil || got.Validate() != nil || got.Lifetime().Nanoseconds() != tc.wantNanos {
 				t.Fatalf("decoded lifetime = %d/%v, want %d/nil", got.Lifetime().Nanoseconds(), err, tc.wantNanos)
 			}
@@ -86,7 +86,7 @@ func FuzzSearchIAMAccessTokenReply(f *testing.F) {
 			}
 			return
 		}
-		defer token.Close()
+		defer checkBearerClose(t, token.Close)
 		var wire searchAccessReplyFixture
 		if len(raw) > delegationWireMaximum || json.Unmarshal(raw, &wire, json.RejectUnknownMembers(true)) != nil ||
 			(exchange.BearerAuthorization{Token: []byte(wire.Token)}).Validate() != nil || token.Validate() != nil {
@@ -103,7 +103,7 @@ func FuzzSearchIAMAccessTokenReply(f *testing.F) {
 		if copyErr != nil {
 			t.Fatalf("CopyBearer() = %v, want nil", copyErr)
 		}
-		defer bearer.Close()
+		defer checkBearerClose(t, bearer.Close)
 		got, readErr := bearer.CopyBytes()
 		defer clear(got)
 		if errors.Join(copyErr, readErr) != nil || !bytes.Equal(got, []byte(wire.Token)) {

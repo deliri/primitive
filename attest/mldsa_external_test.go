@@ -25,7 +25,11 @@ func TestMLDSA87CanonicalAttestation(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer key.Destroy()
+	defer func() {
+		if err := key.Destroy(); err != nil {
+			t.Errorf("key.Destroy() error = %v, want nil", err)
+		}
+	}()
 	public, err := key.PublicKey()
 	if err != nil {
 		t.Fatal(err)
@@ -63,7 +67,11 @@ func TestMLDSA87CanonicalAttestation(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer other.Destroy()
+	defer func() {
+		if err := other.Destroy(); err != nil {
+			t.Errorf("other.Destroy() error = %v, want nil", err)
+		}
+	}()
 	foreign, err := other.PublicKey()
 	if err != nil {
 		t.Fatal(err)

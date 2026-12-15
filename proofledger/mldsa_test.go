@@ -17,7 +17,11 @@ func TestMLDSA87AppendContinuity(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer key.Destroy()
+	defer func() {
+		if err := key.Destroy(); err != nil {
+			t.Errorf("key.Destroy() error = %v, want nil", err)
+		}
+	}()
 	trusted, err := key.PublicKey()
 	if err != nil {
 		t.Fatal(err)
