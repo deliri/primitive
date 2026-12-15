@@ -79,10 +79,10 @@ func TestAESGCMTextCanonicalAndAuthenticationRefusals(t *testing.T) {
 	last := strings.IndexByte(alphabet, seed.String()[len(seed.String())-1])
 	noncanonical := seed.String()[:len(seed.String())-1] + string(alphabet[last|1])
 	for _, row := range []struct {
+		want error
 		name string
 		text string
 		aad  []byte
-		want error
 	}{
 		{name: "empty text is no envelope", want: core.ErrAESGCMContract},
 		{name: "padding is forbidden", text: seed.String() + "==", aad: []byte("owner/provider"), want: core.ErrAESGCMContract},

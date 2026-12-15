@@ -19,8 +19,9 @@ func TestResolveIPRequestHostLayerTriad(t *testing.T) {
 	label63 := strings.Repeat("a", 63)
 	host253 := strings.Join([]string{label63, label63, label63, strings.Repeat("b", 61)}, ".")
 	for _, row := range []struct {
-		name, host string
-		wantErr    error
+		wantErr error
+		name    string
+		host    string
 	}{
 		{name: "positive single label", host: "localhost"},
 		{name: "positive mixed case hyphen and digits", host: "Shop-2.Example.COM"},
@@ -97,9 +98,9 @@ func TestResolveIPNativeLookupLayerTriad(t *testing.T) {
 func TestResolveIPStoppedContextReturnsNoAddress(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
-		name    string
-		context func(context.Context) (context.Context, context.CancelFunc)
 		wantErr error
+		context func(context.Context) (context.Context, context.CancelFunc)
+		name    string
 	}{
 		{name: "nil context is a typed refusal", context: func(context.Context) (context.Context, context.CancelFunc) { return nil, func() {} }, wantErr: core.ErrNilContext},
 		{name: "canceled context cannot resolve", context: func(parent context.Context) (context.Context, context.CancelFunc) {

@@ -24,8 +24,9 @@ func TestGoogleCloudVerificationRequestGrammarAndRedaction(t *testing.T) {
 		t.Fatalf("large signed credential = %d bytes, want above outbound-header quota", len(large))
 	}
 	for _, tc := range []struct {
-		name, authorization string
-		want                error
+		want          error
+		name          string
+		authorization string
 	}{
 		{name: "genuine typed signed document admits grammar", authorization: canonical},
 		{name: "genuine 8192-byte subject has no inbound quota", authorization: large},
@@ -62,9 +63,9 @@ type nilVerificationContext struct{ context.Context }
 func TestGoogleCloudVerificationRequestContextRefusalZeroFacts(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name    string
-		context func(*testing.T) context.Context
 		want    error
+		context func(*testing.T) context.Context
+		name    string
 	}{
 		{name: "nil context cannot start certificate discovery", context: func(*testing.T) context.Context { return nil }, want: core.ErrNilContext},
 		{name: "typed nil context cannot start certificate discovery", context: func(*testing.T) context.Context { var ctx *nilVerificationContext; return ctx }, want: core.ErrContextObservation},
@@ -124,9 +125,10 @@ func TestGoogleCloudVerificationRequestInvalidVerbPrivacy(t *testing.T) {
 func TestGoogleCloudVerificationRequestConstructorNativeBinding(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name           string
-		large, foreign bool
-		want           error
+		want    error
+		name    string
+		large   bool
+		foreign bool
 	}{
 		{name: "opaque ordinary request retains exact signed principal"},
 		{name: "opaque large request preserves genuine 8192-byte subject", large: true},

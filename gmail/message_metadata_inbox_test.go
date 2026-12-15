@@ -14,14 +14,14 @@ import (
 func TestInboxCandidateMetadataThroughServer(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
+		wantErr    error
 		name       string
 		from       headerValueWire
+		senderName RecipientName
 		headers    []headerWire
 		labels     []labelWire
 		foreign    bool
 		want       bool
-		senderName RecipientName
-		wantErr    error
 	}{
 		{name: "incoming named sender", want: true, senderName: "Élodie Example"},
 		{name: "unnamed sender", from: "buyer@example.invalid", want: true},

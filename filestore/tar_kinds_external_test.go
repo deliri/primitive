@@ -46,12 +46,12 @@ func TestTAREntryKindLayerTriad(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, row := range []struct {
-		name       string
-		change     func(*filestore.TAREntry)
 		wantErr    error
-		wantKind   byte
+		change     func(*filestore.TAREntry)
+		name       string
 		wantTarget string
 		wantBody   string
+		wantKind   byte
 	}{
 		{name: "regular source retains its declared body", wantKind: tar.TypeReg, wantBody: "abc"},
 		{name: "empty regular file remains a regular member", change: func(e *filestore.TAREntry) { e.Source = bytes.NewReader(nil); e.Bytes = core.ByteLength{} }, wantKind: tar.TypeReg},

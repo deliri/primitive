@@ -109,10 +109,10 @@ func TestR2MultipartCompletionSourceAndDestinationFailures(t *testing.T) {
 	sourceFailure := errors.New("receipt source failed")
 	destinationFailure := errors.New("completion sink failed")
 	for _, tc := range []struct {
-		name        string
-		source      R2CompletedParts
 		destination io.Writer
 		wantErr     error
+		source      R2CompletedParts
+		name        string
 	}{
 		{name: "source failure before any receipt", source: func(context.Context, func(R2CompletedPart) error) error { return sourceFailure }, destination: io.Discard, wantErr: sourceFailure},
 		{name: "source failure after a valid receipt", source: func(_ context.Context, yield func(R2CompletedPart) error) error {

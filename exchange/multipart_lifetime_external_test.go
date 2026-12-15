@@ -279,9 +279,9 @@ func TestMultipartCancellationClosesNativeBlockedSourceAndPreservesFutureCustody
 func TestMultipartSourceAndConsumerFailuresRetainTypedCausesLayerTriad(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
+		want error
 		name string
 		kind uint8
-		want error
 	}{
 		{name: "source read-failure seam preserves IO cause", kind: 1, want: io.ErrUnexpectedEOF},
 		{name: "source acknowledged partial failure", kind: 2, want: io.ErrUnexpectedEOF},

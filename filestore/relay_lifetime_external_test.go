@@ -54,8 +54,8 @@ func TestRelayClosesDownwardBeforeJoiningDependentUpward(t *testing.T) {
 func TestRelayRefusesTypedNilBeforeAnyCopyOrClose(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
-		name  string
 		clear func(*filestore.RelayRequest)
+		name  string
 	}{
 		{name: "near input", clear: func(r *filestore.RelayRequest) { var absent *bytes.Reader; r.NearInput = absent }},
 		{name: "near output", clear: func(r *filestore.RelayRequest) { var absent *closeRecorder; r.NearOutput = absent }},

@@ -48,9 +48,9 @@ func TestCloudflareRefusalRequiresCompleteBodyLayerTriad(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, tc := range []struct {
-		name     string
 		readErr  error
 		closeErr error
+		name     string
 	}{
 		{name: "complete body preserves provider refusal"},
 		{name: "read failure after complete JSON cannot issue a receipt", readErr: io.ErrUnexpectedEOF},

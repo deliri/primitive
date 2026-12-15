@@ -285,11 +285,14 @@ func (s *googleOwnedProviderState) emit(t *testing.T, w http.ResponseWriter) {
 func TestGoogleOwnedMutationStatefulLayerTriad(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name                            string
-		marker                          string
-		remove, recover, paginate, race bool
-		want                            error
-		wantEffects                     int
+		want        error
+		name        string
+		marker      string
+		wantEffects int
+		remove      bool
+		recover     bool
+		paginate    bool
+		race        bool
 	}{
 		{name: "owned event is conditionally removed", marker: eventIDFixture, remove: true, wantEffects: 1},
 		{name: "owned update preserves owner notes and private metadata", marker: eventIDFixture, wantEffects: 1},
@@ -372,9 +375,11 @@ func TestGoogleOwnedMutationStatefulLayerTriad(t *testing.T) {
 func TestGoogleOwnedMetadataHostileRefusals(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name, body, etag string
-		status           int
-		want             error
+		want   error
+		name   string
+		body   string
+		etag   string
+		status int
 	}{
 		{name: "missing items are unknown", body: `{}`, want: core.ErrTimeMatchIndeterminate},
 		{name: "null items are unknown", body: `{"items":null}`, want: core.ErrTimeMatchIndeterminate},
@@ -435,9 +440,10 @@ func TestGoogleOwnedReferenceBindingBeforeHTTP(t *testing.T) {
 func TestGoogleOwnedReceiptRejectsUnboundReadback(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name                         string
-		missingMarker, wrongRevision bool
-		want                         error
+		want          error
+		name          string
+		missingMarker bool
+		wrongRevision bool
 	}{
 		{name: "same content without private marker cannot be a receipt", missingMarker: true, want: core.ErrTimeMatchConflict},
 		{name: "different readback revision cannot certify prior ownership", wrongRevision: true, want: core.ErrTimeMatchIndeterminate},

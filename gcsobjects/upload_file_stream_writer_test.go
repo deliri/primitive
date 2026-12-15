@@ -28,13 +28,13 @@ func (w *streamFailureWriter) Write(data []byte) (int, error) {
 func TestGCSStreamDestinationWriteFailureLayerTriad(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name          string
-		count         int
 		cause         error
-		wantN         int
-		wantBytes     string
-		wantRemaining uint64
 		wantErr       error
+		name          string
+		wantBytes     string
+		count         int
+		wantN         int
+		wantRemaining uint64
 	}{
 		{name: "complete write consumes its exact extent", count: 2, wantN: 2, wantBytes: "xy"},
 		{name: "negative count refuses without underflow", count: -1, wantRemaining: 2, wantErr: core.ErrObjectStoreDestination},

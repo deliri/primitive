@@ -23,10 +23,10 @@ func TestExchangeTerminalObservationPreservesNativeCause(t *testing.T) {
 	expired, cancelDeadline := context.WithDeadlineCause(t.Context(), time.Unix(0, 0), io.ErrNoProgress)
 	defer cancelDeadline()
 	for _, tc := range []struct {
-		name     string
 		ctx      context.Context
 		terminal error
 		cause    error
+		name     string
 	}{
 		{name: "active context remains neutral", ctx: t.Context()},
 		{name: "native cancel identity", ctx: canceled, terminal: context.Canceled, cause: context.Canceled},

@@ -234,9 +234,9 @@ func TestExecutableMetadataOwnsOnlyBorrowedReads(t *testing.T) {
 func TestExecutableMetadataRefusesMissingAndNativeInputs(t *testing.T) {
 	t.Parallel()
 	for _, fixture := range []struct {
+		want error
 		name string
 		kind uint8
-		want error
 	}{
 		{name: "nil descriptor", kind: 0, want: core.ErrGoToolchainContract},
 		{name: "nil header visitor", kind: 1, want: core.ErrGoToolchainContract},
@@ -318,9 +318,9 @@ func TestExecutableMetadataRefusesMissingAndNativeInputs(t *testing.T) {
 func TestExecutableMetadataVisitorFailuresWithholdContent(t *testing.T) {
 	t.Parallel()
 	for _, fixture := range []struct {
+		want error
 		name string
 		kind uint8
-		want error
 	}{
 		{name: "header consumer refusal retains cause", kind: 0, want: io.ErrClosedPipe},
 		{name: "dependency consumer refusal retains cause", kind: 1, want: io.ErrClosedPipe},

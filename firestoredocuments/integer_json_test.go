@@ -107,9 +107,9 @@ func (r integerJSONNestedRecord) Validate() error {
 func TestGetIntegerJSONEmulatorNestedKindLayerTriad(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
+		value   any
 		name    string
 		field   string
-		value   any
 		wantErr bool
 	}{
 		{name: "nested map retains submicrosecond integer", field: "nested", value: map[string]any{"value": int64(1)}},
@@ -197,8 +197,8 @@ func TestGetIntegerJSONEmulatorTransactionAndTypedRefusal(t *testing.T) {
 func TestIntegerJSONNativeProjectionGuardExhaustsSDKKinds(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name    string
 		value   any
+		name    string
 		wantErr bool
 	}{
 		{name: "native null"}, {name: "native true", value: true}, {name: "native false", value: false},
@@ -297,9 +297,9 @@ func FuzzGetIntegerJSONEmulatorNativeKindConservation(f *testing.F) {
 func TestGetIntegerJSONEmulatorCallerSchemaAndValidation(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name         string
-		source       map[string]any
 		wantErr      error
+		source       map[string]any
+		name         string
 		wantSemantic bool
 	}{
 		{name: "missing integer retains caller zero semantics", source: map[string]any{"owner": "schema-owner"}},
@@ -339,9 +339,9 @@ func TestGetIntegerJSONEmulatorCallerSchemaAndValidation(t *testing.T) {
 func TestGetIntegerJSONAdmissionRetainsNoRead(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name      string
 		ctx       context.Context
 		wantCause error
+		name      string
 	}{
 		{name: "missing reference", ctx: t.Context()},
 		{name: "nil context", wantCause: core.ErrNilContext},

@@ -41,12 +41,15 @@ func TestGoBenchmarkRecordConsumesActualGoFormatter(t *testing.T) {
 func TestGoBenchmarkRecordNativeBoundaries(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name, source                   string
-		presence                       runprotocol.GoBenchmarkRecordPresence
-		fields                         runprotocol.GoBenchmarkMetricFields
-		iterations, bytes, allocations int64
-		nanoseconds                    float64
-		refused                        bool
+		name        string
+		source      string
+		iterations  int64
+		bytes       int64
+		allocations int64
+		nanoseconds float64
+		presence    runprotocol.GoBenchmarkRecordPresence
+		fields      runprotocol.GoBenchmarkMetricFields
+		refused     bool
 	}{
 		{name: "Go platform metadata", source: "goos: linux", presence: runprotocol.GoBenchmarkRecordAbsent},
 		{name: "Go successful exit", source: "PASS", presence: runprotocol.GoBenchmarkRecordAbsent},

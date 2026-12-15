@@ -15,9 +15,10 @@ import (
 func TestErrorFormatOperandsUseNativeWrapIdentity(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name, format string
-		count        int
-		want         []int
+		name   string
+		format string
+		want   []int
+		count  int
 	}{
 		{name: "empty format", format: "", count: 3},
 		{name: "ordinary text", format: "literal", count: 3},

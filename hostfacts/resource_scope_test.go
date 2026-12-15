@@ -15,9 +15,10 @@ import (
 func TestCPUStatFoldLayerTriad(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name, text string
-		want       uint64
-		wantErr    error
+		wantErr error
+		name    string
+		text    string
+		want    uint64
 	}{
 		{name: "kernel layout", text: "usage_usec 1234\nuser_usec 1000\nsystem_usec 234\nnice_usec 0\n", want: 1234},
 		{name: "usage last", text: "user_usec 1\nsystem_usec 2\nusage_usec 3\n", want: 3},
@@ -61,8 +62,10 @@ func TestCPUStatFoldLayerTriad(t *testing.T) {
 func TestParseSystemdControlGroupLayerTriad(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name, text, want string
-		wantErr          error
+		wantErr error
+		name    string
+		text    string
+		want    string
 	}{
 		{name: "user scope", text: "/user.slice/user-1000.slice/user@1000.service/proof.slice/a.scope\n", want: "/user.slice/user-1000.slice/user@1000.service/proof.slice/a.scope"},
 		{name: "without newline", text: "/system.slice/a.scope", want: "/system.slice/a.scope"},
@@ -90,12 +93,13 @@ func TestScopeBusyMilliLayerTriad(t *testing.T) {
 	t.Parallel()
 	const second = int64(1_000_000_000)
 	for _, tc := range []struct {
-		name          string
-		before, after uint64
-		window        int64
-		want          uint64
-		present       bool
-		wantErr       error
+		wantErr error
+		name    string
+		before  uint64
+		after   uint64
+		window  int64
+		want    uint64
+		present bool
 	}{
 		{name: "one full CPU", after: 1_000_000, window: second, want: 1000, present: true},
 		{name: "two CPUs over two seconds", before: 5, after: 4_000_005, window: 2 * second, want: 2000, present: true},
@@ -145,9 +149,9 @@ func TestResourceUsageScopeContracts(t *testing.T) {
 	a, b := scopeRequest(t, "a.scope"), scopeRequest(t, "b.scope")
 	userA := SystemdScopeRequest{Unit: a.Unit, UserManager: true}
 	for _, tc := range []struct {
+		wantErr error
 		name    string
 		scopes  []SystemdScopeRequest
-		wantErr error
 	}{
 		{name: "no scopes"},
 		{name: "distinct scopes", scopes: []SystemdScopeRequest{a, b}},

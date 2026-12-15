@@ -31,8 +31,8 @@ func TestBrowserOAuthAuthorizationURLLayerTriad(t *testing.T) {
 		t.Fatalf("GitHub begin URL = %q, want exact code/S256/email bindings", got.URL.String())
 	}
 	for _, row := range []struct {
-		name  string
 		clear func(*BrowserAuthorizationRequest)
+		name  string
 	}{
 		{name: "neutral/unissued request refuses", clear: func(r *BrowserAuthorizationRequest) { *r = BrowserAuthorizationRequest{} }},
 		{name: "negative/missing anti-forgery state", clear: func(r *BrowserAuthorizationRequest) { r.State = core.OAuthState{} }},

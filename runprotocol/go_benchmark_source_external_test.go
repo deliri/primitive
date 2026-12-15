@@ -198,10 +198,15 @@ func TestGoBenchmarkSourcePartialReadsCancellationAndCauses(t *testing.T) {
 	t.Parallel()
 	cause := io.ErrUnexpectedEOF
 	for _, tc := range []struct {
-		name                                                          string
-		chunk                                                         int
-		reader, rangeError                                            error
-		preCancel, duringCancel, empty, unitRangeOnly, valueRangeOnly bool
+		reader         error
+		rangeError     error
+		name           string
+		chunk          int
+		preCancel      bool
+		duringCancel   bool
+		empty          bool
+		unitRangeOnly  bool
+		valueRangeOnly bool
 	}{
 		{name: "single byte reads", chunk: 1}, {name: "three byte reads", chunk: 3}, {name: "native empty source", empty: true},
 		{name: "source failure before row end", reader: cause, chunk: 5}, {name: "wrapped EOF is source failure", reader: errors.Join(core.ErrLineIOScan, io.EOF), chunk: 5},

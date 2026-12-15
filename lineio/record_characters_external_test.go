@@ -82,9 +82,11 @@ func checkRecordCharactersAgainstUTF8(t *testing.T, source lineio.RecordSource, 
 func TestRecordCharactersPreserveReadCausesAndCancellation(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name                 string
-		cause                error
-		before, during, stop bool
+		cause  error
+		name   string
+		before bool
+		during bool
+		stop   bool
 	}{
 		{name: "full-count source cause", cause: io.ErrUnexpectedEOF},
 		{name: "wrapped EOF remains a cause", cause: errors.Join(core.ErrPrimitiveContract, io.EOF)},

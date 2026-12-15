@@ -91,9 +91,10 @@ func TestWorkloadMemoryHeadroomSelectsRemainingAncestor(t *testing.T) {
 func TestWorkloadMemoryHeadroomRefusesMissingOrMalformedCharge(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
-		name, value string
-		missing     bool
-		want        error
+		want    error
+		name    string
+		value   string
+		missing bool
 	}{
 		{name: "finite charge missing", missing: true, want: fs.ErrNotExist},
 		{name: "unlimited token is not charge", value: "max\n", want: core.ErrHostFactsObservation},

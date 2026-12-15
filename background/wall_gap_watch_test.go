@@ -41,11 +41,13 @@ func TestWallGapWatchCloseJoinsItsNativeTaskLoan(t *testing.T) {
 func TestWallGapObservationsKeepExactMaximumAndCorrectionBaseline(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name                        string
-		start                       int64
-		steps                       []int64
-		wantStart, wantEnd, wantGap int64
-		wantErr                     error
+		wantErr   error
+		name      string
+		steps     []int64
+		start     int64
+		wantStart int64
+		wantEnd   int64
+		wantGap   int64
 	}{
 		{name: "positive observations retain largest interval", start: 1, steps: []int64{5, 11, 13}, wantStart: 5, wantEnd: 11, wantGap: 6},
 		{name: "equal gap keeps original coordinate", start: 1, steps: []int64{5, 9}, wantStart: 1, wantEnd: 5, wantGap: 4},

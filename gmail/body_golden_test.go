@@ -15,10 +15,10 @@ func TestGmailBodyProjectionGolden(t *testing.T) {
 	named := mimePartWire{Type: "text/plain", Filename: "addendum.txt", Body: mimeBodyWire{Data: b64("not the body")}}
 	for _, tc := range []struct {
 		name string
-		part mimePartWire
-		kind BodyKind
 		text PlainText
 		html HTMLText
+		part mimePartWire
+		kind BodyKind
 	}{
 		{name: "existing fixture", part: fixtureMessageWire().Payload, kind: BodyPlainText, text: "Hello ✓\n", html: "<p>Hello</p>"},
 		{name: "plain only", part: text, kind: BodyPlainText, text: "Bid ✓\n"},

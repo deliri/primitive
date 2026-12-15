@@ -17,10 +17,11 @@ func TestEntryInspectionNativeExtentAndKindMatrix(t *testing.T) {
 	t.Parallel()
 	for _, extent := range []int64{0, 1, 4095, 4096, 4097, 6<<20 - 1, 6 << 20, 6<<20 + 1, 1 << 32, 1 << 40} {
 		for _, shape := range []struct {
-			name, path string
-			kind       filestore.PathKind
-			want       error
-			prepare    func(*testing.T, string, *os.Root)
+			want    error
+			prepare func(*testing.T, string, *os.Root)
+			name    string
+			path    string
+			kind    filestore.PathKind
 		}{
 			{name: "regular", path: "target", kind: filestore.PathKindRegularFile},
 			{name: "directory", path: "directory", kind: filestore.PathKindDirectory, prepare: func(t *testing.T, directory string, _ *os.Root) {
@@ -202,9 +203,11 @@ func TestEntryInspectionPreservesNativeCancellationCauseAndRootLifetime(t *testi
 func TestEntryInspectionAdmissionReturnsNoNativeProof(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name                       string
-		nilContext, noRoot, noPath bool
-		want                       error
+		want       error
+		name       string
+		nilContext bool
+		noRoot     bool
+		noPath     bool
 	}{
 		{name: "nil_context", nilContext: true, want: core.ErrNilContext},
 		{name: "no_root", noRoot: true, want: core.ErrFilestoreContract},

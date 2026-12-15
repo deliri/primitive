@@ -18,9 +18,14 @@ func TestFileScopesRefuseInvalidIngressAndAcquisitionWithoutCallingConsumer(t *t
 	t.Parallel()
 	for _, write := range []bool{false, true} {
 		for _, tc := range []struct {
-			name                                                                string
-			nilContext, canceled, nilUse, nilRoot, zeroPath, acquisitionFailure bool
-			want                                                                error
+			want               error
+			name               string
+			nilContext         bool
+			canceled           bool
+			nilUse             bool
+			nilRoot            bool
+			zeroPath           bool
+			acquisitionFailure bool
 		}{
 			{name: "nil context", nilContext: true, want: core.ErrNilContext},
 			{name: "canceled context", canceled: true, want: context.Canceled},

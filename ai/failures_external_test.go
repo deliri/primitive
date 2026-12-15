@@ -127,10 +127,10 @@ func TestOptionalProviderHeadersBindNativeAuthority(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
 		name     string
-		provider ai.Provider
-		kind     ai.OptionalHeaderName
 		field    string
 		value    string
+		provider ai.Provider
+		kind     ai.OptionalHeaderName
 	}{
 		{name: "OpenAI organization", provider: ai.OpenAI, kind: ai.OpenAIOrganization, field: core.AIOpenAIOrganizationHeader, value: "org-owned"},
 		{name: "OpenAI project", provider: ai.OpenAI, kind: ai.OpenAIProject, field: core.AIOpenAIProjectHeader, value: "proj-owned"},

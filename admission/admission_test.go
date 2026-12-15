@@ -29,9 +29,9 @@ func admissionFixture(t testing.TB, maximum uint64) *Gate {
 func TestAdmissionNativeRepresentationLayerTriad(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
+		wantErr error
 		name    string
 		maximum uint64
-		wantErr error
 	}{
 		{name: "absent policy refused", wantErr: core.ErrAdmissionContract},
 		{name: "minimum capacity", maximum: 1},
@@ -74,11 +74,11 @@ func TestAdmissionNativeTerminalAndCallbackCausesLayerTriad(t *testing.T) {
 	t.Parallel()
 	callbackCause := errors.New("owned callback failure")
 	for _, tc := range []struct {
+		wantErr      error
 		name         string
+		wantCalls    int
 		terminal     uint8
 		nilOperation bool
-		wantErr      error
-		wantCalls    int
 	}{
 		{name: "callback cause returned exactly", wantErr: callbackCause, wantCalls: 1},
 		{name: "cancelled scope performs no operation", terminal: 1, wantErr: context.Canceled},

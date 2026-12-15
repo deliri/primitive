@@ -213,10 +213,11 @@ func TestGCSUsageRequestExtentBoundary(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, tc := range []struct {
-		name             string
-		length, maximum  uint64
-		wantZeroMetadata bool
 		wantErr          error
+		name             string
+		length           uint64
+		maximum          uint64
+		wantZeroMetadata bool
 	}{
 		{name: "zero metadata cannot authorize read", length: 1, maximum: 1, wantZeroMetadata: true, wantErr: core.ErrObjectStoreContract},
 		{name: "unset maximum cannot authorize read", length: 1, wantErr: core.ErrObjectStoreSize},

@@ -54,8 +54,8 @@ func TestMethodFieldErrorPropagationBindsConstructedRecordSlots(t *testing.T) {
 func TestConstructedRecordFieldProofRefusesDamagedCompilerBindings(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
-		name   string
 		mutate func(*ast.CompositeLit, *types.Info, *types.Struct)
+		name   string
 	}{
 		{name: "missing selected key", mutate: func(literal *ast.CompositeLit, facts *types.Info, _ *types.Struct) {
 			delete(facts.Uses, literal.Elts[0].(*ast.KeyValueExpr).Key.(*ast.Ident))

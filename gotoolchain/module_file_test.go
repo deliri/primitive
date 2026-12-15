@@ -24,10 +24,12 @@ import (
 func TestObserveModuleFileUsesNativeGoWithoutEditingOrResolvingDependencies(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
-		name, body, version string
-		presence            ModuleGoDeclaration
-		replacements        uint64
-		refusal             bool
+		name         string
+		body         string
+		version      string
+		replacements uint64
+		presence     ModuleGoDeclaration
+		refusal      bool
 	}{
 		{name: "pinned release", body: "go 1.27.2\n", version: "go1.27.2", presence: ModuleGoDeclarationPresent},
 		{name: "language version", body: "go 1.27\n", version: "go1.27", presence: ModuleGoDeclarationPresent},

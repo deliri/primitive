@@ -66,9 +66,9 @@ func TestCompareContentObservesExactBytesAcrossNativeWindows(t *testing.T) {
 func TestCompareContentPreservesNativeFailuresWithoutPartialProof(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name   string
-		source func() io.Reader
 		want   error
+		source func() io.Reader
+		name   string
 	}{
 		{name: "source refusal before progress", source: func() io.Reader { return iotest.ErrReader(io.ErrClosedPipe) }, want: io.ErrClosedPipe},
 		{name: "source refusal after expected bytes", source: func() io.Reader {
@@ -183,9 +183,9 @@ func TestCompareContentContextAdmissionAndNativeEOF(t *testing.T) {
 	ctx, cancel := context.WithCancel(t.Context())
 	cancel()
 	for _, tc := range []struct {
-		name string
 		ctx  context.Context
 		want error
+		name string
 	}{
 		{name: "nil context", want: core.ErrNilContext},
 		{name: "cancelled context", ctx: ctx, want: context.Canceled},

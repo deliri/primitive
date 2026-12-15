@@ -182,11 +182,11 @@ func TestQueryObservedReferenceMustLieInsideBoundParent(t *testing.T) {
 	const project, foreignProject = "projects/primitive-documents-proof/", "projects/primitive-foreign-proof/"
 	cancelCause := errors.New("caller cancellation while a foreign row arrives")
 	for _, row := range []struct {
-		name       string
-		rewrite    func(name, parentID string) string
-		cancel     bool
-		wantSuffix string
 		wantErr    error
+		rewrite    func(name, parentID string) string
+		name       string
+		wantSuffix string
+		cancel     bool
 	}{
 		{name: "unchanged native row is admitted with its exact reference", rewrite: func(name, _ string) string { return name }, wantSuffix: "/items/row"},
 		{name: "descendant inside the bound parent is admitted exactly as returned", rewrite: func(name, _ string) string { return name + "/nested/deeper" }, wantSuffix: "/items/row/nested/deeper"},

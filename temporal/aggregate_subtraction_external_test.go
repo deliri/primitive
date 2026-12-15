@@ -12,8 +12,11 @@ import (
 func TestAggregateDurationSubtractionLayerTriad(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name, left, right, want string
-		wantErr                 error
+		wantErr error
+		name    string
+		left    string
+		right   string
+		want    string
 	}{
 		{name: "empty time remains neutral", left: "0", right: "0", want: "0"},
 		{name: "minimum positive time is removed exactly", left: "1", right: "1", want: "0"},

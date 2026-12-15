@@ -263,9 +263,9 @@ func TestReadTARPreservesNativeSourceFailures(t *testing.T) {
 	brokenHeader := nativeReadTARFixture(t, false, 1, 1)
 	brokenHeader[0] ^= 1
 	for _, row := range []struct {
-		name   string
 		source io.Reader
 		want   error
+		name   string
 	}{
 		{name: "header checksum refusal", source: bytes.NewReader(brokenHeader), want: tar.ErrHeader},
 		{name: "short header refusal", source: bytes.NewReader([]byte{1}), want: io.ErrUnexpectedEOF},

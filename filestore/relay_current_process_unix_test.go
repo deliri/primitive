@@ -361,9 +361,10 @@ func TestRelayCurrentProcessNativeLifetime(t *testing.T) {
 func TestRelayCurrentProcessNativeFailures(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
-		name, mode string
-		broken     bool
-		causes     []string
+		name   string
+		mode   string
+		causes []string
+		broken bool
 	}{
 		{name: "known native upward copy cause", mode: "known-copy", causes: []string{os.ErrClosed.Error()}},
 		{name: "known copy and close causes survive together", mode: "known-close", causes: []string{syscall.EISDIR.Error(), os.ErrClosed.Error()}},

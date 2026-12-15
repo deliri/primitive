@@ -17,9 +17,9 @@ func TestAppointmentPermissionKeepsVisitorScopesAndRefresh(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
 		name     string
+		want     []string
 		provider Provider
 		tenant   MicrosoftTenant
-		want     []string
 	}{
 		{name: "Google appointment preserves visitor profile without calendar discovery", provider: ProviderGoogle, want: []string{googleScopeFreeBusy, googleScopeOwnedEvents, googleScopeOpenID, googleScopeEmail, googleScopeProfile, googleidentity.BrowserPhoneScope}},
 		{name: "Microsoft common accepts personal and corporate appointment grants", provider: ProviderMicrosoft, tenant: MicrosoftTenantCommon, want: []string{microsoftScopeReadWrite, microsoftScopeUserRead, microsoftScopeOffline}},

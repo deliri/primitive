@@ -49,9 +49,9 @@ func TestFuzzEffortEvidenceLayerTriad(t *testing.T) {
 	}
 
 	for _, row := range []struct {
-		name string
-		edit func(*FuzzEffortEvidence)
 		want error
+		edit func(*FuzzEffortEvidence)
+		name string
 	}{
 		{name: "unknown executions preserve absence", edit: func(e *FuzzEffortEvidence) { e.Executions = -1 }},
 		{name: "zero observed executions are exact", edit: func(e *FuzzEffortEvidence) { e.Executions = 0 }},

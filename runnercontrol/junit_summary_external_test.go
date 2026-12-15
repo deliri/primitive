@@ -16,10 +16,11 @@ import (
 func TestJUnitSummaryCompilerLayerTriad(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name, document string
-		want           runnercontrol.JUnitSummary
-		executionErr   error
-		wantErr        bool
+		executionErr error
+		name         string
+		document     string
+		want         runnercontrol.JUnitSummary
+		wantErr      bool
 	}{
 		{name: "passing case is observed without a plan", document: `<testsuite><testcase/></testsuite>`, want: runnercontrol.JUnitSummary{Passed: 1}},
 		{name: "failed case agrees with failed process", document: `<testsuite><testcase><failure/></testcase></testsuite>`, executionErr: context.Canceled, want: runnercontrol.JUnitSummary{Failed: 1}},

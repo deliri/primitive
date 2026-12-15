@@ -178,13 +178,13 @@ func browserOAuthClient(t testing.TB, f browserProviderFixture, calls *atomic.Ui
 func TestBrowserOAuthNativeProviderAndPageBoundaries(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
+		wantErr      error
 		name         string
 		fixture      browserProviderFixture
-		wantErr      error
+		wantCalls    uint64
 		cancel       bool
 		wantEmail    bool
 		wantVerified bool
-		wantCalls    uint64
 	}{
 		{name: "positive/stable subject with verified primary", wantEmail: true, wantVerified: true, wantCalls: 3},
 		{name: "neutral/no emails retains authenticated subject", fixture: browserProviderFixture{empty: true}, wantCalls: 3},

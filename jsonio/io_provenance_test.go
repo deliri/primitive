@@ -23,8 +23,8 @@ func TestJSONReadRefusalKeepsNativeIOProvenance(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, door := range []struct {
-		name string
 		read func(*testing.T, io.Reader) error
+		name string
 	}{
 		{name: "tokens", read: func(t *testing.T, source io.Reader) error {
 			for _, err := range Tokens(t.Context(), TokenRequest{Source: source, NestingDepthMaximum: core.JSONNestingDepthMaximum}) {
@@ -45,8 +45,8 @@ func TestJSONReadRefusalKeepsNativeIOProvenance(t *testing.T) {
 		t.Run(door.name, func(t *testing.T) {
 			t.Parallel()
 			for _, row := range []struct {
-				name  string
 				cause error
+				name  string
 			}{
 				{name: "ordinary native I/O", cause: io.ErrClosedPipe},
 				{name: "syntactic-shaped native I/O", cause: &jsontext.SyntacticError{Err: io.ErrClosedPipe}},
@@ -203,8 +203,8 @@ func BenchmarkJSONNativeIOProvenance(b *testing.B) {
 func TestJSONCursorDoorsConserveReadAheadRefusal(t *testing.T) {
 	t.Parallel()
 	for _, door := range []struct {
-		name string
 		read func(*testing.T, io.Reader) error
+		name string
 	}{
 		{name: "token", read: func(t *testing.T, r io.Reader) error {
 			d, e := NewTokenDecoder(TokenRequest{Source: r, NestingDepthMaximum: core.JSONNestingDepthMaximum})

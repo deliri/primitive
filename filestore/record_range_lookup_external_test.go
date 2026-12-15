@@ -207,10 +207,10 @@ func TestRecordRangeLookupRefusesMalformedAndUnavailableNativeObjects(t *testing
 func TestRecordRangeLookupPreservesNativeReaderAtOutcomes(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		Name string
-		N    int
 		Err  error
 		Want error
+		Name string
+		N    int
 	}{
 		{Name: "negative count", N: -1, Err: io.ErrClosedPipe, Want: core.ErrFilestoreContract},
 		{Name: "impossible count", N: 18, Err: io.ErrClosedPipe, Want: core.ErrFilestoreContract},

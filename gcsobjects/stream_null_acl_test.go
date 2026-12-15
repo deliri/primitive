@@ -60,9 +60,9 @@ func (r streamRefusalAfterProgress) Read([]byte) (int, error) {
 func TestGCSFileStreamProducerRefusalCannotSealPrefixLayerTriad(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
+		wantErr error
 		name    string
 		panics  bool
-		wantErr error
 	}{
 		{name: "native source failure after provider progress", wantErr: io.ErrUnexpectedEOF},
 		{name: "panicking source after provider progress", panics: true, wantErr: core.ErrFilestoreCallbackPanic},

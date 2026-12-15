@@ -14,9 +14,9 @@ func TestVisitorBookingPermissionRequestsProfileAndCalendarTogether(t *testing.T
 	t.Parallel()
 	for _, tc := range []struct {
 		name     string
+		want     []string
 		provider Provider
 		tenant   MicrosoftTenant
-		want     []string
 	}{
 		{name: "Google visitor can match and book with one permission", provider: ProviderGoogle, want: []string{googleScopeFreeBusy, googleScopeOwnedEvents, "openid", "https://www.googleapis.com/auth/userinfo.email", "https://www.googleapis.com/auth/userinfo.profile", "https://www.googleapis.com/auth/user.phonenumbers.read"}},
 		{name: "Outlook personal visitor can match and book with one permission", provider: ProviderMicrosoft, tenant: MicrosoftTenantConsumers, want: []string{microsoftScopeReadWrite, "https://graph.microsoft.com/User.Read"}},

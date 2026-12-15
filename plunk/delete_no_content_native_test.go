@@ -20,12 +20,12 @@ import (
 func TestDeleteNoContentNativeLayerTriad(t *testing.T) {
 	t.Parallel()
 	for _, test := range []struct {
-		name      string
+		wantErr   error
 		route     Route
-		method    exchange.Method
+		name      string
 		status    int
 		wantCalls int64
-		wantErr   error
+		method    exchange.Method
 	}{
 		{name: "contact204 with no representation reaches actual peer", route: Route{Operation: DeleteContact, ResourceID: "contact_1"}, method: exchange.MethodDelete, status: http.StatusNoContent, wantCalls: 1},
 		{name: "campaign204 shares no representation agreement", route: Route{Operation: DeleteCampaign, ResourceID: "campaign_1"}, method: exchange.MethodDelete, status: http.StatusNoContent, wantCalls: 1},

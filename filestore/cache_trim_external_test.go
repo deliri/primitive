@@ -131,13 +131,13 @@ func TestTrimCacheNativeLayerTriad(t *testing.T) {
 	}
 	two := []cacheTrimFile{{path: "a", size: 10, age: 3}, {path: "b", size: 10, age: 1}}
 	for _, row := range []struct {
+		keepAge *int
 		name    string
 		files   []cacheTrimFile
-		limit   uint64
-		link    bool
-		keepAge *int
 		removed []string
 		want    filestore.CacheTrimObservation
+		limit   uint64
+		link    bool
 	}{
 		{name: "neutral empty cache removes nothing", limit: 1},
 		{name: "neutral under limit removes nothing", files: two, limit: 100, want: filestore.CacheTrimObservation{BeforeBytes: 20, AfterBytes: 20}},
@@ -228,10 +228,10 @@ func TestTrimCacheRefusalsRemoveNothing(t *testing.T) {
 	t.Parallel()
 	files := []cacheTrimFile{{path: "a", size: 10, age: 2}, {path: "b", size: 10, age: 1}}
 	for _, row := range []struct {
-		name    string
-		mutate  func(*testing.T, *filestore.CacheTrimRequest, *os.Root) context.Context
 		want    error
 		wantErr error
+		mutate  func(*testing.T, *filestore.CacheTrimRequest, *os.Root) context.Context
+		name    string
 	}{
 		{name: "negative nil context", want: core.ErrNilContext, mutate: func(*testing.T, *filestore.CacheTrimRequest, *os.Root) context.Context { return nil }},
 		{name: "negative cancelled context", want: context.Canceled, mutate: func(t *testing.T, _ *filestore.CacheTrimRequest, _ *os.Root) context.Context {

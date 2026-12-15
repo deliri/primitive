@@ -243,8 +243,8 @@ func FuzzSyntaxWalkNativeNodeAndAncestryConservation(f *testing.F) {
 func TestSyntaxWalkKeepsNativeMalformedTreePanic(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name string
 		walk func(ast.Node)
+		name string
 	}{
 		{name: "native_standard_walker", walk: func(root ast.Node) { ast.PreorderStack(root, nil, func(ast.Node, []ast.Node) bool { return true }) }},
 		{name: "primitive_native_observations", walk: func(root ast.Node) {

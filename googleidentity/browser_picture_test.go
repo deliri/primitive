@@ -12,8 +12,8 @@ import (
 func TestBrowserOAuthOptionalPicturePreservesPrincipal(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
-		name      string
 		text      *string
+		name      string
 		wrongType bool
 		want      core.OAuthProfileOutcome
 	}{

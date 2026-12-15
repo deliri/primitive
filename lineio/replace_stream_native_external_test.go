@@ -79,10 +79,10 @@ func (w *replacementFaultWriter) Write(p []byte) (int, error) {
 func TestReplacementNativeFailuresWithholdReceipt(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name        string
 		source      io.Reader
 		destination io.Writer
 		native      error
+		name        string
 	}{
 		{name: "source", source: io.MultiReader(bytes.NewReader([]byte("home")), iotest.ErrReader(io.ErrUnexpectedEOF)), destination: io.Discard, native: io.ErrUnexpectedEOF},
 		{name: "joined EOF", source: io.MultiReader(bytes.NewReader([]byte("home")), iotest.ErrReader(errors.Join(io.EOF, io.ErrClosedPipe))), destination: io.Discard, native: io.ErrClosedPipe},

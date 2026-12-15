@@ -96,10 +96,11 @@ func TestPullScopeRefusesIngressWithoutBorrowingSource(t *testing.T) {
 	canceled, cancel := context.WithCancelCause(t.Context())
 	cancel(io.ErrNoProgress)
 	for _, tc := range []struct {
-		name            string
-		ctx             context.Context
-		noSource, noUse bool
-		want            error
+		ctx      context.Context
+		want     error
+		name     string
+		noSource bool
+		noUse    bool
 	}{
 		{name: "nil source", ctx: t.Context(), noSource: true, want: core.ErrBackgroundContract},
 		{name: "nil consumer", ctx: t.Context(), noUse: true, want: core.ErrBackgroundContract},

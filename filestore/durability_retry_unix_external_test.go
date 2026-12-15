@@ -23,11 +23,11 @@ func TestDurableRetriesCannotTurnUnsynchronizedNamespaceIntoSuccess(t *testing.T
 		t.Skip("root bypasses the native parent read-permission refusal")
 	}
 	for _, tc := range []struct {
+		execute       func(context.Context, filestore.Location) error
 		name          string
+		wantErr       core.ErrorIdentity
 		makeDirectory bool
 		startAbsent   bool
-		execute       func(context.Context, filestore.Location) error
-		wantErr       core.ErrorIdentity
 	}{
 		{name: "leaf removal retry still needs parent fsync", execute: func(ctx context.Context, location filestore.Location) error {
 			return filestore.Remove(ctx, filestore.RemovalRequest{Location: location, Durability: filestore.RemovalDurabilityDurable})

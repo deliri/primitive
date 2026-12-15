@@ -67,11 +67,11 @@ func TestMethodFieldReadRefusesInvalidCapabilityWithoutObservation(t *testing.T)
 		canceled, cancel := context.WithCancel(ctx)
 		cancel()
 		for _, row := range []struct {
-			name    string
-			ctx     context.Context
 			view    gotoolchain.SSAUnitView
-			request gotoolchain.MethodFieldReadRequest
+			ctx     context.Context
 			want    error
+			request gotoolchain.MethodFieldReadRequest
+			name    string
 		}{
 			{name: "nil method", ctx: ctx, view: view, request: gotoolchain.MethodFieldReadRequest{Analysis: analysis}, want: core.ErrGoToolchainContract},
 			{name: "field exactly beyond record", ctx: ctx, view: view, request: gotoolchain.MethodFieldReadRequest{Analysis: analysis, Method: method, Field: 1}, want: core.ErrGoToolchainContract},

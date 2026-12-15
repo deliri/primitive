@@ -30,13 +30,13 @@ func TestGmailMessageHTMLThroughServer(t *testing.T) {
 	attachment := html
 	attachment.Filename = "attachment.html"
 	for _, tc := range []struct {
+		wantErr error
 		name    string
-		part    mimePartWire
-		kind    BodyKind
 		text    PlainText
 		html    HTMLText
+		part    mimePartWire
 		files   []Attachment
-		wantErr error
+		kind    BodyKind
 	}{
 		{name: "HTML only verbatim", part: html, kind: BodyHTML, html: markup},
 		{name: "plain text only", part: text, kind: BodyPlainText, text: plain},

@@ -230,11 +230,12 @@ func TestAppleMutationStrongETagHostileBoundaryTable(t *testing.T) {
 func TestAppleDeleteHTTPOutcomeAndNoRecreation(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name                     string
-		readStatus, deleteStatus int
-		want                     DeleteOutcome
-		wantErr                  error
-		wantCalls                int
+		wantErr      error
+		name         string
+		readStatus   int
+		deleteStatus int
+		wantCalls    int
+		want         DeleteOutcome
 	}{
 		{name: "200 confirms enacted deletion", readStatus: 200, deleteStatus: 200, want: Deleted, wantCalls: 2},
 		{name: "204 confirms enacted deletion", readStatus: 200, deleteStatus: 204, want: Deleted, wantCalls: 2},
@@ -277,10 +278,11 @@ func TestAppleDeleteHTTPOutcomeAndNoRecreation(t *testing.T) {
 func TestAppleUpdateMissingAndChangedResourceNeverCreates(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name                  string
-		readStatus, putStatus int
-		wantErr               error
-		wantCalls             int
+		wantErr    error
+		name       string
+		readStatus int
+		putStatus  int
+		wantCalls  int
 	}{
 		{name: "missing resource refuses without PUT", readStatus: 404, wantErr: core.ErrTimeMatchIndeterminate, wantCalls: 1},
 		{name: "gone resource refuses without PUT", readStatus: 410, wantErr: core.ErrTimeMatchIndeterminate, wantCalls: 1},
@@ -316,10 +318,10 @@ func TestAppleUpdateMissingAndChangedResourceNeverCreates(t *testing.T) {
 func TestAppleMutationReadbackMustIdentifyOnlyOwnedEvent(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name  string
-		body  func(*testing.T) []byte
-		media string
 		want  error
+		body  func(*testing.T) []byte
+		name  string
+		media string
 	}{
 		{name: "different UID supplies no mutation authority", media: "text/calendar", body: func(t *testing.T) []byte {
 			return []byte(strings.Replace(string(appleMutationBody(t)), "UID:"+eventIDFixture, "UID:aaaaa", 1))

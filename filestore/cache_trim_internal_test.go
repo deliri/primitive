@@ -16,12 +16,13 @@ import (
 func TestEvictCacheTrimRecordSettlesVanishedAndRefusedEntries(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
-		name         string
-		vanish, busy bool
-		malformed    bool
 		want         error
 		wantCause    error
+		name         string
 		wantObserved CacheTrimObservation
+		vanish       bool
+		busy         bool
+		malformed    bool
 	}{
 		{name: "positive present entry is removed", wantObserved: CacheTrimObservation{AfterBytes: 3, RemovedFiles: 1}},
 		{name: "neutral vanished entry is evicted without a removal claim", vanish: true, wantObserved: CacheTrimObservation{AfterBytes: 3}},

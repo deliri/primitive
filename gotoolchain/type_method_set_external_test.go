@@ -89,10 +89,10 @@ func TestTypeMethodSetRefusesInvalidTypesAndContextsWithoutFacts(t *testing.T) {
 	cancel(core.ErrGoToolchainOutput)
 	var absentNamed *types.Named
 	for _, tc := range []struct {
-		name string
 		ctx  context.Context
 		kind types.Type
 		want error
+		name string
 	}{
 		{name: "absent type", ctx: t.Context(), want: core.ErrGoToolchainContract},
 		{name: "typed nil native type", ctx: t.Context(), kind: absentNamed, want: core.ErrGoToolchainContract},

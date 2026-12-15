@@ -12,11 +12,11 @@ import (
 func TestExistingCurrenciesGolden(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		code      currency.Code
 		raw       string
-		minor     int64
 		canonical string
 		wire      string
+		minor     int64
+		code      currency.Code
 	}{
 		{code: currency.CodeUSD, raw: "0.01", minor: 1, canonical: "0.01", wire: `{"currency":"USD","minor_units":"1"}`},
 		{code: currency.CodeUSD, raw: "14000.5", minor: 1400050, canonical: "14000.50", wire: `{"currency":"USD","minor_units":"1400050"}`},

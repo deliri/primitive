@@ -55,8 +55,8 @@ func TestScratchRestoreRefusalAndPartialMutationBoundaries(t *testing.T) {
 	for _, tc := range []struct {
 		want    error
 		name    string
-		failure scratchRestoreFailure
 		prefix  uint64
+		failure scratchRestoreFailure
 		changed bool
 	}{
 		{name: "native initial stat", failure: scratchRestoreStat, prefix: 2, want: os.ErrPermission},

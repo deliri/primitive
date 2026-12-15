@@ -25,10 +25,10 @@ func TestDiskActivityCounterIngressLayerTriad(t *testing.T) {
 	t.Parallel()
 	ordinary := diskActivityCounters{readSectors: 3, writtenSectors: 7, inFlight: 9, busyMillis: 10}
 	for _, row := range []struct {
+		wantErr error
 		name    string
 		input   string
 		want    diskActivityCounters
-		wantErr error
 	}{
 		{name: "documented current kernel fields", input: diskStatFixture(ordinary), want: ordinary},
 		{name: "measured zero counters are present", input: diskStatFixture(diskActivityCounters{})},
@@ -101,12 +101,14 @@ func TestDiskActivityArithmeticLayerTriad(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, row := range []struct {
-		name                  string
-		before, after         diskActivityCounters
-		window                temporal.Duration
-		wantRead, wantWritten uint64
-		wantBusy              uint32
-		wantErr               error
+		wantErr     error
+		name        string
+		before      diskActivityCounters
+		after       diskActivityCounters
+		window      temporal.Duration
+		wantRead    uint64
+		wantWritten uint64
+		wantBusy    uint32
 	}{
 		{name: "idle device is measured zero", window: window},
 		{name: "512-byte sectors are not hardware block size", after: diskActivityCounters{readSectors: 1, writtenSectors: 2}, window: window, wantRead: 512, wantWritten: 1024},

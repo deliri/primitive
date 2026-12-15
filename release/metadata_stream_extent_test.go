@@ -111,11 +111,11 @@ func TestMetadataDigestContinuesBeyondFormerExtentCeiling(t *testing.T) {
 func TestMetadataDigestRequiresExactExtentAndStandaloneEOF(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
+		terminal    error
+		cause       error
 		name        string
 		sourceBytes int64
 		claimed     uint64
-		terminal    error
-		cause       error
 	}{
 		{name: "short source retains read refusal", sourceBytes: 65536, claimed: 65537},
 		{name: "extra source byte prevents proof", sourceBytes: 65537, claimed: 65536},

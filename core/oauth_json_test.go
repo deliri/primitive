@@ -12,8 +12,8 @@ func TestOAuthNominalJSONAtomicityAndSecretCustody(t *testing.T) {
 	t.Parallel()
 	fixtures := coreFixturesForFuzz(t)
 	for _, row := range []struct {
-		name string
 		make func() (coreJSONReceiver, coreJSONReceiver)
+		name string
 	}{
 		{name: "client identity", make: func() (coreJSONReceiver, coreJSONReceiver) { return coreJSONReceivers(fixtures.oauthClientID) }},
 		{name: "grant code", make: func() (coreJSONReceiver, coreJSONReceiver) { return coreJSONReceivers(fixtures.oauthAuthorizationCode) }},

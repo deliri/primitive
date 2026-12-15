@@ -15,12 +15,12 @@ import (
 func TestGmailSentEvidenceThroughServer(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name     string
+		want     error
 		editPage func(*messageListWire)
 		editHead func(*messageHeaderWire)
-		want     error
-		failure  SentEvidenceFailure
+		name     string
 		headers  SentHeaders
+		failure  SentEvidenceFailure
 		exact    bool
 		empty    bool
 	}{
@@ -236,6 +236,7 @@ func TestGmailHistoryAndReplyThroughServer(t *testing.T) {
 func TestGmailSearchRecentReplyThroughServer(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
+		wantErr  error
 		name     string
 		thread   ThreadID
 		sender   headerValueWire
@@ -244,7 +245,6 @@ func TestGmailSearchRecentReplyThroughServer(t *testing.T) {
 		next     PageToken
 		mismatch bool
 		want     RecentReply
-		wantErr  error
 	}{
 		{name: "exact unlinked reply", want: RecentReplyFound},
 		{name: "already linked", thread: fixtureThread, want: RecentReplyNone},

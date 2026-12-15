@@ -95,9 +95,10 @@ func TestGoFuzzCompletionRecordBoundaryLayerTriad(t *testing.T) {
 	t.Parallel()
 	const frame = "--- PASS: FuzzChosen (0.00s)\n"
 	for _, tc := range []struct {
-		name, source string
-		want         runprotocol.GoFuzzCompletion
-		wantErr      error
+		wantErr error
+		name    string
+		source  string
+		want    runprotocol.GoFuzzCompletion
 	}{
 		{name: "selected complete frame", source: frame, want: runprotocol.GoFuzzCompletionPassed},
 		{name: "package PASS has no selected target", source: "PASS\nok\texample.invalid/pkg\t0.01s\n", want: runprotocol.GoFuzzCompletionAbsent},
@@ -176,8 +177,9 @@ func (s fuzzCompletionRefusingSource) ReadAt(p []byte, offset int64) (int, error
 func TestGoFuzzCompletionNeverExposesPartialAuthorityOnNativeSourceFailure(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name                       string
-		readCause, positionalCause error
+		readCause       error
+		positionalCause error
+		name            string
 	}{
 		{name: "sequential bytes plus closed-pipe refusal", readCause: io.ErrClosedPipe},
 		{name: "positional bytes plus closed-pipe refusal", positionalCause: io.ErrClosedPipe},

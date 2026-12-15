@@ -97,11 +97,11 @@ func TestRootScopeRejectsInvalidIngressWithoutCallingPolicy(t *testing.T) {
 	}
 	cancel(nil)
 	for _, tc := range []struct {
-		name        string
 		ctx         context.Context
+		want        error
+		name        string
 		directory   core.AbsolutePath
 		nilCallback bool
-		want        error
 	}{
 		{name: "missing context", directory: parent, want: core.ErrNilContext},
 		{name: "missing directory", ctx: t.Context(), want: core.ErrFilestoreContract},

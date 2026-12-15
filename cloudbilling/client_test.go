@@ -154,10 +154,10 @@ func TestADCAdmissionRefusesBeforeDiscovery(t *testing.T) {
 	canceled, cancel := context.WithCancel(t.Context())
 	cancel()
 	for _, tc := range []struct {
-		name    string
 		ctx     context.Context
-		request ADCClientRequest
 		wantErr error
+		request ADCClientRequest
+		name    string
 	}{
 		{name: "cancellation before credentials", ctx: canceled, request: ADCClientRequest{QuotaProject: quota, CredentialTimeout: timeout, Credentials: CredentialSource{Kind: CredentialApplicationDefault}}, wantErr: context.Canceled},
 		{name: "nil context before credentials", request: ADCClientRequest{QuotaProject: quota, CredentialTimeout: timeout, Credentials: CredentialSource{Kind: CredentialApplicationDefault}}, wantErr: core.ErrCloudBillingContract},

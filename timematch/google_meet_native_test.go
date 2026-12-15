@@ -49,10 +49,10 @@ func TestGoogleMeetNativeAsyncLifecycle(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
 		name      string
+		reads     int
 		lost      bool
 		collision bool
 		failed    bool
-		reads     int
 		want      EventVenueStatus
 	}{
 		{name: "pending creation becomes ready through read-only owned recovery", reads: 1, want: EventVenueReady},
@@ -178,9 +178,9 @@ func TestGoogleMeetNativeAsyncLifecycle(t *testing.T) {
 func TestGoogleMeetOwnedConferenceHostileReadback(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name   string
-		mutate func(*googleMeetTestEvent)
 		want   error
+		mutate func(*googleMeetTestEvent)
+		name   string
 	}{
 		{name: "missing conference stays indeterminate", mutate: func(e *googleMeetTestEvent) { e.ConferenceData = nil }, want: core.ErrTimeMatchIndeterminate},
 		{name: "missing creation request stays indeterminate", mutate: func(e *googleMeetTestEvent) { e.ConferenceData.CreateRequest = nil }, want: core.ErrTimeMatchIndeterminate},

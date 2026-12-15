@@ -15,9 +15,10 @@ import (
 func TestLockScopeExcludesContendersAndReleasesEveryConsumerOutcome(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name                          string
-		failure                       error
-		panicConsumer, cancelConsumer bool
+		failure        error
+		name           string
+		panicConsumer  bool
+		cancelConsumer bool
 	}{
 		{name: "successful operation"},
 		{name: "refused operation", failure: context.DeadlineExceeded},
@@ -105,9 +106,12 @@ func FuzzLockScopeExclusionAndCleanup(f *testing.F) {
 func TestLockScopeRefusesInvalidIntentBeforeCreatingCarrier(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name                                                      string
-		missingUse, unknownExclusivity, unknownPatience, canceled bool
-		want                                                      error
+		want               error
+		name               string
+		missingUse         bool
+		unknownExclusivity bool
+		unknownPatience    bool
+		canceled           bool
 	}{
 		{name: "missing operation", missingUse: true, want: core.ErrPrimitiveContract},
 		{name: "unknown exclusivity", unknownExclusivity: true, want: core.ErrPrimitiveContract},

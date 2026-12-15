@@ -50,9 +50,9 @@ func TestDocumentsRefuseAbsentCapabilitiesAndCancellation(t *testing.T) {
 	custom, cancelCause := context.WithCancelCause(t.Context())
 	cancelCause(cause)
 	for _, tc := range []struct {
-		name      string
 		ctx       context.Context
 		wantCause error
+		name      string
 	}{
 		{name: "missing_native_capability_is_a_contract_refusal", ctx: t.Context()},
 		{name: "nil_context_retains_native_boundary_identity", wantCause: core.ErrNilContext},
@@ -365,9 +365,9 @@ func TestDocumentsEmulatorNativeRetryUsesFreshRead(t *testing.T) {
 func TestDocumentsEmulatorTypedRecordAdmission(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
+		wantErr error
 		name    string
 		record  nativeRecord
-		wantErr error
 	}{
 		{name: "minimum_native_integer_preserved", record: nativeRecord{Owner: "minimum", Value: math.MinInt64}},
 		{name: "maximum_native_integer_preserved", record: nativeRecord{Owner: "maximum", Value: math.MaxInt64}},

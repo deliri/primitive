@@ -78,9 +78,9 @@ func TestMapIterationObservationCoordinateContract(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, row := range []struct {
+		want        error
 		name        string
 		observation gotoolchain.MapIterationObservation
-		want        error
 	}{
 		{name: "physical coordinate", observation: gotoolchain.MapIterationObservation{File: file, Line: 1, Column: 1}},
 		{name: "absent physical file", observation: gotoolchain.MapIterationObservation{Line: 1, Column: 1}, want: core.ErrGoToolchainContract},
@@ -99,9 +99,10 @@ func TestMapIterationObservationCoordinateContract(t *testing.T) {
 func TestMapIterationInvalidLoanAndNilContextRefuseOnce(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
-		name             string
-		view, nilContext bool
-		want             error
+		want       error
+		name       string
+		view       bool
+		nilContext bool
 	}{
 		{name: "analysis has no owner", want: core.ErrGoToolchainContract},
 		{name: "analysis nil context", nilContext: true, want: core.ErrNilContext},

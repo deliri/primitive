@@ -67,12 +67,12 @@ func TestRewindRestoresNativeReadCoordinateWithoutChangingBytes(t *testing.T) {
 func TestRewindRefusesInvalidLifetimeAndPreservesNativeFailure(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
+		want       error
 		name       string
 		nilContext bool
 		nilSource  bool
 		canceled   bool
 		closed     bool
-		want       error
 	}{
 		{name: "nil context refuses before moving source", nilContext: true, want: core.ErrNilContext},
 		{name: "missing source refuses", nilSource: true, want: core.ErrFilestoreContract},
@@ -180,10 +180,10 @@ var _ io.Seeker = observedSeekSource{}
 func TestRewindRefusesCorruptObservationAndPreservesPostEffectCancellation(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
+		want        error
 		name        string
 		cancelAfter bool
 		corrupt     bool
-		want        error
 	}{
 		{name: "native observation proves rewind"},
 		{name: "corrupt observation cannot prove completion", corrupt: true, want: core.ErrFilestoreContract},

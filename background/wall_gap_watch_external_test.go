@@ -124,9 +124,9 @@ func TestWallGapWatchRefusesInvalidIngressAndPreservesParentCause(t *testing.T) 
 	parent, cancel := context.WithCancelCause(t.Context())
 	cancel(io.ErrNoProgress)
 	for _, tc := range []struct {
+		want    error
 		name    string
 		request background.WallGapWatchRequest
-		want    error
 	}{
 		{name: "absent parent", request: background.WallGapWatchRequest{Start: start, Interval: interval}, want: core.ErrNilContext},
 		{name: "terminal parent", request: background.WallGapWatchRequest{Parent: parent, Start: start, Interval: interval}, want: io.ErrNoProgress},

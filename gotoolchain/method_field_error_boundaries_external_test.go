@@ -14,9 +14,9 @@ import (
 func TestMethodFieldErrorPropagationRefusesInvalidNativeCapabilities(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
-		name   string
-		mutate func(*gotoolchain.MethodFieldErrorPropagationRequest, *gotoolchain.SSAUnitView)
 		want   error
+		mutate func(*gotoolchain.MethodFieldErrorPropagationRequest, *gotoolchain.SSAUnitView)
+		name   string
 	}{
 		{name: "missing method", mutate: func(r *gotoolchain.MethodFieldErrorPropagationRequest, _ *gotoolchain.SSAUnitView) { r.Method = nil }, want: core.ErrGoToolchainContract},
 		{name: "missing target", mutate: func(r *gotoolchain.MethodFieldErrorPropagationRequest, _ *gotoolchain.SSAUnitView) { r.Target = nil }, want: core.ErrGoToolchainContract},

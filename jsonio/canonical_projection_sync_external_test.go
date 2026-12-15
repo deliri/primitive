@@ -70,9 +70,10 @@ func TestCanonicalProjectionContextRefusesInvalidContextWithoutBytes(t *testing.
 	expired, stop := context.WithDeadlineCause(t.Context(), time.Unix(0, 1), io.ErrClosedPipe)
 	t.Cleanup(stop)
 	for _, row := range []struct {
-		name        string
-		ctx         context.Context
-		want, cause error
+		ctx   context.Context
+		want  error
+		cause error
+		name  string
 	}{
 		{name: "nil context", ctx: missing, want: core.ErrNilContext},
 		{name: "expired caller deadline", ctx: expired, want: context.DeadlineExceeded, cause: io.ErrClosedPipe},

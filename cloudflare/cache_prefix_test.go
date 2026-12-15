@@ -19,8 +19,10 @@ func TestCachePrefixRepresentationBoundaries(t *testing.T) {
 		t.Fatalf("zero endpoint = %+v/%v, want zero prefix and binding refusal", got, err)
 	}
 	for _, tc := range []struct {
-		name, source, want string
-		wantErr            error
+		wantErr error
+		name    string
+		source  string
+		want    string
 	}{
 		{name: "root scope is explicit", source: "https://media.example.test", want: "media.example.test"},
 		{name: "full object path retains filename", source: "https://media.example.test/owned/document.pdf", want: "media.example.test/owned/document.pdf"},
@@ -56,10 +58,12 @@ func TestCachePrefixRepresentationBoundaries(t *testing.T) {
 func TestCachePrefixPurgeProviderLayerTriad(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name                 string
-		cancel, zero, refuse bool
-		wantCalls            int64
-		wantErr              error
+		wantErr   error
+		name      string
+		wantCalls int64
+		cancel    bool
+		zero      bool
+		refuse    bool
 	}{
 		{name: "full object prefix binds all cache variants", wantCalls: 1},
 		{name: "zero prefix performs no effect", zero: true, wantErr: core.ErrCloudflareContract},

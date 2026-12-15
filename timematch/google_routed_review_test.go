@@ -15,10 +15,10 @@ import (
 func TestGoogleReviewDuplicateAndReadOnlyAbsenceDiffer(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name    string
-		attempt EventCreationAttempt
 		want    error
+		name    string
 		writes  int64
+		attempt EventCreationAttempt
 	}{
 		{name: "definitive duplicate without owned identity is conflict", attempt: EventCreateGuardedRecovery, want: core.ErrTimeMatchConflict, writes: 1},
 		{name: "read only absence remains unknown", attempt: EventCreateRecoverOnly, want: core.ErrTimeMatchIndeterminate},
@@ -51,12 +51,12 @@ func TestGoogleReviewDuplicateAndReadOnlyAbsenceDiffer(t *testing.T) {
 func TestGoogleReviewCancelledIdentityRequiresMinimalObservation(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
+		err    error
 		name   string
 		status string
 		id     string
 		http   int
 		want   DeleteOutcome
-		err    error
 	}{
 		{name: "matching cancelled identity is already absent", status: "cancelled", want: DeleteAlreadyAbsent},
 		{name: "active foreign held identity stays unknown", status: "confirmed", want: DeleteInvalid, err: core.ErrTimeMatchIndeterminate},

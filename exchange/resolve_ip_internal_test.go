@@ -26,10 +26,10 @@ func TestAdmitResolvedAddressesNormalizesAndBoundsLayerTriad(t *testing.T) {
 		return addresses
 	}
 	for _, row := range []struct {
+		wantErr error
 		name    string
 		input   []netip.Addr
 		want    []netip.Addr
-		wantErr error
 	}{
 		{name: "positive mapped IPv4 is unmapped", input: parse("::ffff:203.0.113.7"), want: parse("203.0.113.7")},
 		{name: "positive zone is removed", input: parse("fe80::1%en0"), want: parse("fe80::1")},

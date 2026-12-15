@@ -15,10 +15,10 @@ import (
 func TestDiskActivityWholeDeviceMarkerLayerTriad(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
+		wantErr error
 		name    string
 		marker  bool
 		absent  bool
-		wantErr error
 	}{
 		{name: "no partition marker preserves whole device"},
 		{name: "directory cannot impersonate partition marker", marker: true, wantErr: core.ErrHostFactsObservation},

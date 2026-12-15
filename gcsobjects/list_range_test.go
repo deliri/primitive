@@ -21,11 +21,16 @@ func TestGCSListRangeNativeQueryLayerTriad(t *testing.T) {
 	after := "brand/_usage_2026_10_28_21_00_00_neighbor_v0"
 	source := []string{before, first, middle, after}
 	for _, tc := range []struct {
-		name, start, end                     string
-		want                                 []string
-		wantErr                              error
-		ignore, cancel, refuse, unauthorized bool
-		wantCalls                            int
+		wantErr      error
+		name         string
+		start        string
+		end          string
+		want         []string
+		wantCalls    int
+		ignore       bool
+		cancel       bool
+		refuse       bool
+		unauthorized bool
 	}{
 		{name: "positive exact closed-open native range", start: first, end: after, want: []string{first, middle}, wantCalls: 1},
 		{name: "positive flat hour filename bounds", start: "brand/_usage_2026_10_28_20", end: "brand/_usage_2026_10_28_21", want: []string{first, middle}, wantCalls: 1},
@@ -112,9 +117,9 @@ func TestGCSListRangeNativeQueryLayerTriad(t *testing.T) {
 func TestGCSListRangeAdmissionBoundaries(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name       string
-		rangeValue GCSListRange
 		wantErr    error
+		rangeValue GCSListRange
+		name       string
 	}{
 		{name: "zero range is unbounded"},
 		{name: "valid lower bound has native open end", rangeValue: GCSListRange{Start: parsedGCSObjectName(t, "brand/a")}},

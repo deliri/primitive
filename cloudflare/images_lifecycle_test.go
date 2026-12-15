@@ -16,10 +16,10 @@ func imageDetailsFixture() imageDetailsWire {
 func TestImagesDetailsAdmissionLayerTriad(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name      string
-		change    func(*imageDetailsWire)
-		wantReady bool
 		wantErr   error
+		change    func(*imageDetailsWire)
+		name      string
+		wantReady bool
 	}{
 		{name: "uploaded image admits exact identity and delivery URL", wantReady: true},
 		{name: "draft exists but cannot count as uploaded", change: func(w *imageDetailsWire) { w.Draft = true }},
@@ -106,10 +106,10 @@ func TestImagesDetailsAdmissionLayerTriad(t *testing.T) {
 func TestImagesDeleteRequiresTypedAcceptanceLayerTriad(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name    string
-		success *bool
-		issues  []APIIssue
 		wantErr error
+		success *bool
+		name    string
+		issues  []APIIssue
 	}{
 		{name: "explicit acceptance closes deletion", success: new(true)},
 		{name: "missing acceptance cannot close deletion", wantErr: core.ErrCloudflareResponse},

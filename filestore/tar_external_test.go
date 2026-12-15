@@ -183,9 +183,9 @@ func TestTARClosedCompressionAndStoppedIngress(t *testing.T) {
 	ctx, cancel := context.WithCancelCause(t.Context())
 	cancel(io.ErrNoProgress)
 	for _, row := range []struct {
-		name string
 		ctx  context.Context
 		want error
+		name string
 	}{{name: "cancelled", ctx: ctx, want: io.ErrNoProgress}, {name: "absent", want: core.ErrNilContext}} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()

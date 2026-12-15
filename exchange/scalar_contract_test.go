@@ -56,10 +56,10 @@ func TestOfficialSDKNativeJSONValueGrammarBoundary(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, tc := range []struct {
+		wantErr        error
 		name           string
 		payload        []byte
 		representation OfficialSDKResponseRepresentation
-		wantErr        error
 	}{
 		{name: "typed native encoder output is accepted", representation: OfficialSDKResponseRepresentationJSON, payload: canonical},
 		{name: "empty response is neutral before JSON grammar", representation: OfficialSDKResponseRepresentationJSON},

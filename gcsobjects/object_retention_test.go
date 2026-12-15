@@ -18,9 +18,9 @@ import (
 func TestLockedGCSRetentionBindsObservedGenerationAndNeverShortens(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name        string
 		before      *storageapi.ObjectRetention
 		after       *storageapi.ObjectRetention
+		name        string
 		patchStatus int
 		wantUpdates int64
 		refuse      bool

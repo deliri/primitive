@@ -20,9 +20,9 @@ func TestRemovalDurabilityControlsNativeParentSynchronization(t *testing.T) {
 		t.Skip("root bypasses the native directory read-permission refusal")
 	}
 	for _, tc := range []struct {
+		want       error
 		name       string
 		durability filestore.RemovalDurability
-		want       error
 		removed    bool
 	}{
 		{name: "ephemeral removal needs no parent read permission", durability: filestore.RemovalDurabilityEphemeral, removed: true},

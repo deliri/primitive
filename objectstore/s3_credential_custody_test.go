@@ -29,11 +29,13 @@ func s3CredentialBudget(t testing.TB, value uint64) core.ByteCount {
 func TestS3CredentialFileCustodyLayerTriad(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name                      string
-		mode                      os.FileMode
-		budgetDelta               int
-		zero, directory, overflow bool
-		want                      error
+		want        error
+		name        string
+		budgetDelta int
+		mode        os.FileMode
+		zero        bool
+		directory   bool
+		overflow    bool
 	}{
 		{name: "owner writable exact budget", mode: 0600},
 		{name: "owner read only exact budget", mode: 0400},
@@ -96,10 +98,10 @@ func TestS3CredentialFileCustodyLayerTriad(t *testing.T) {
 func TestS3CredentialBudgetNativeCounterLayerTriad(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
+		want      error
 		name      string
 		budget    uint64
 		wantLimit int64
-		want      error
 	}{
 		{name: "minimum budget reserves sentinel", budget: 1, wantLimit: 2},
 		{name: "last representable sentinel", budget: math.MaxInt64 - 1, wantLimit: math.MaxInt64},
@@ -178,12 +180,14 @@ func (r *s3CredentialProbe) Read(p []byte) (int, error) {
 func TestS3CredentialBoundedDecodeLayerTriad(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name                   string
-		extra                  int
-		budgetDelta            int
-		empty, zero, nilSource bool
-		tail                   error
-		want                   error
+		tail        error
+		want        error
+		name        string
+		extra       int
+		budgetDelta int
+		empty       bool
+		zero        bool
+		nilSource   bool
 	}{
 		{name: "exact budget ends at native EOF"},
 		{name: "budget above extent preserves exact pair", budgetDelta: 1},

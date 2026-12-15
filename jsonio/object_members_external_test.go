@@ -93,10 +93,10 @@ func TestObjectMembersNativeFramingCanonicalRowsAndBorrowLifetime(t *testing.T) 
 func TestObjectMembersPreservesPartialWriterAndCancellationCauses(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name  string
-		delta int
 		cause error
 		want  error
+		name  string
+		delta int
 	}{
 		{name: "short native count", delta: -1, want: io.ErrShortWrite},
 		{name: "complete bytes and refusal", cause: io.ErrClosedPipe, want: io.ErrClosedPipe},
@@ -188,8 +188,8 @@ func TestObjectMembersNativeGrammarAndRefusalBoundaries(t *testing.T) {
 func TestObjectMembersAdmissionAndCanonicalValueRefusalPrecedeEffects(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name    string
 		request jsonio.ObjectMemberRequest
+		name    string
 	}{
 		{name: "missing destination", request: jsonio.ObjectMemberRequest{Members: func(context.Context, *jsonio.TokenEncoder) error { return io.ErrClosedPipe }}},
 		{name: "missing member producer", request: jsonio.ObjectMemberRequest{Destination: io.Discard}},

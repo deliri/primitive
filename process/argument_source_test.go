@@ -16,10 +16,15 @@ import (
 func TestArgumentSourceConservesExactInvocationOrReturnsNoProjection(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name                                                                       string
-		extent                                                                     int
-		refuse, invalid, lateCancel, factoryCancel, missingIterator, missingSource bool
-		want                                                                       error
+		want            error
+		name            string
+		extent          int
+		refuse          bool
+		invalid         bool
+		lateCancel      bool
+		factoryCancel   bool
+		missingIterator bool
+		missingSource   bool
 	}{
 		{name: "empty source"},
 		{name: "exact arguments preserve boundaries", extent: 7},

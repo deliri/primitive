@@ -225,9 +225,9 @@ func postQuantumAttemptTimeout(t testing.TB) temporal.Duration {
 func TestPostQuantumClientTimeoutPolicy(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
+		wantErr     error
 		name        string
 		nanoseconds int64
-		wantErr     error
 	}{
 		{name: "zero deadline refuses capability", wantErr: core.ErrExchangeContract},
 		{name: "smallest positive native deadline", nanoseconds: 1},

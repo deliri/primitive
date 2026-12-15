@@ -41,9 +41,9 @@ func TestGroupMemoryRequestRefusesBeforeObservation(t *testing.T) {
 	ctx, cancel := context.WithCancel(t.Context())
 	cancel()
 	for _, tc := range []struct {
-		name    string
 		ctx     context.Context
 		wantErr error
+		name    string
 	}{
 		{name: "absent context", wantErr: core.ErrNilContext},
 		{name: "cancelled context", ctx: ctx, wantErr: context.Canceled},

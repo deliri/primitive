@@ -179,11 +179,11 @@ func TestUploadR2FileLocalProviderLayerTriad(t *testing.T) {
 		}
 	})
 	for _, hostile := range []struct {
+		want        error
+		source      func(sealed []byte) []byte
 		name        string
 		disposition r2FileDisposition
-		source      func(sealed []byte) []byte
 		preexisting bool
-		want        error
 	}{
 		{name: "a refused PUT", disposition: r2FileRefusePut, want: core.ErrExchangeAuthentication},
 		{name: "a create-only conflict", disposition: r2FileStore, preexisting: true, want: core.ErrExchangeRejected},

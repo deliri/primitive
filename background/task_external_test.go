@@ -18,14 +18,14 @@ import (
 func TestParentTaskCompletionAndNativeCallbackFailures(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name            string
 		actionError     error
+		wantAction      error
+		wantCompletion  error
+		name            string
 		actionPanic     bool
 		actionExit      bool
 		completionPanic bool
 		completionExit  bool
-		wantAction      error
-		wantCompletion  error
 	}{
 		{name: "natural completion without an invented deadline"},
 		{name: "native action refusal", actionError: io.ErrClosedPipe, wantAction: io.ErrClosedPipe},
@@ -170,10 +170,12 @@ func TestParentTaskRefusesInvalidOrTerminalIngressBeforeBorrowingCallbacks(t *te
 	expired, cancelDeadline := context.WithDeadlineCause(t.Context(), time.Unix(0, 0), io.ErrNoProgress)
 	defer cancelDeadline()
 	for _, tc := range []struct {
-		name                   string
-		parent                 context.Context
-		noAction, noCompletion bool
-		want, cause            error
+		parent       context.Context
+		want         error
+		cause        error
+		name         string
+		noAction     bool
+		noCompletion bool
 	}{
 		{name: "nil parent", want: core.ErrBackgroundContract},
 		{name: "missing action", parent: t.Context(), noAction: true, want: core.ErrBackgroundContract},

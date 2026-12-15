@@ -39,10 +39,10 @@ func TestReviewRateLimitKeepsNativeDelayAcrossProviders(t *testing.T) {
 func TestReviewInvitationDisclosurePrecedesEveryOutputByte(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
+		wantErr  error
 		name     string
 		count    int
 		disclose bool
-		wantErr  error
 	}{
 		{name: "one recipient requires no disclosure", count: 1},
 		{name: "multiple recipients require approval", count: 2, wantErr: core.ErrTimeMatchContract},
@@ -75,11 +75,11 @@ func TestReviewInvitationDisclosurePrecedesEveryOutputByte(t *testing.T) {
 func TestAppleReviewSequenceArithmeticRefusesContradictoryProperty(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
+		wantErr error
 		name    string
 		values  []string
-		changed bool
 		want    uint32
-		wantErr error
+		changed bool
 	}{
 		{name: "absent sequence defaults to zero"},
 		{name: "first significant revision increments", changed: true, want: 1},

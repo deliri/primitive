@@ -49,10 +49,10 @@ func TestGoMemoryLimitRefusesInvalidIntentAndTerminalContextBeforeMutation(t *te
 	}
 	cancel(context.Canceled)
 	for _, tc := range []struct {
-		name  string
 		ctx   context.Context
-		limit core.ByteLength
 		want  error
+		name  string
+		limit core.ByteLength
 	}{
 		{name: "absent context", ctx: nil, limit: limit, want: core.ErrNilContext},
 		{name: "cancelled context", ctx: ctx, limit: limit, want: context.Canceled},

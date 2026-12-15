@@ -180,11 +180,12 @@ func TestGoogleListEventsPaginationBoundaries(t *testing.T) {
 		return out
 	}
 	for _, tc := range []struct {
-		name          string
-		count, pages  int
-		pageItems     int
-		next          func(int) string
 		want          error
+		next          func(int) string
+		name          string
+		count         int
+		pages         int
+		pageItems     int
 		wantRequested int
 	}{
 		{name: "empty window", count: 0, wantRequested: 1},

@@ -23,8 +23,8 @@ func (e ownedAtomicError) Unwrap() error { return e.cause }
 func TestErrorBranchesRequireEveryNativeCause(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
-		name   string
 		cause  error
+		name   string
 		atomic bool
 		want   bool
 	}{

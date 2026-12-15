@@ -15,9 +15,9 @@ import (
 func TestR2SignedCreateOnlyUploadLayerTriad(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
+		wantErr    error
 		name       string
 		conditions R2WriteConditions
-		wantErr    error
 	}{
 		{name: "content checksum and create-only survive server client handoff", conditions: R2WriteConditions{ContentMD5: "XUFAKrxLKna5cZ2REBfFkg==", CreateOnly: true}},
 		{name: "checksum alone is signed", conditions: R2WriteConditions{ContentMD5: "XUFAKrxLKna5cZ2REBfFkg=="}},
@@ -95,9 +95,12 @@ func TestR2SignedCreateOnlyUploadLayerTriad(t *testing.T) {
 func TestR2HeadMetadataLayerTriad(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name, length, media, etag string
-		wantBytes                 uint64
-		wantErr                   error
+		wantErr   error
+		name      string
+		length    string
+		media     string
+		etag      string
+		wantBytes uint64
 	}{
 		{name: "PDF metadata without media-body delivery", length: "5", media: "application/pdf", etag: "\"abc\"", wantBytes: 5},
 		{name: "empty object remains exact zero", length: "0", media: "application/octet-stream", etag: "\"empty\""},

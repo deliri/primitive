@@ -19,10 +19,13 @@ import (
 func TestIdleCgroupCacheReclaimNativeFiles(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
-		name, events, stat        string
-		maximum                   uint64
-		wantWrite, missingControl bool
-		want                      error
+		want           error
+		name           string
+		events         string
+		stat           string
+		maximum        uint64
+		wantWrite      bool
+		missingControl bool
 	}{
 		{name: "empty exact inactive boundary", maximum: 64, wantWrite: true},
 		{name: "empty ample inactive cache", maximum: 32, wantWrite: true},

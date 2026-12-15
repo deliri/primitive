@@ -19,10 +19,10 @@ type nilGoogleContext struct{ context.Context }
 func TestGoogleConnectionConstructorRefusalPreservesCallerOwnership(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name              string
-		context           func(*testing.T) context.Context
-		missingConnection bool
 		want              error
+		context           func(*testing.T) context.Context
+		name              string
+		missingConnection bool
 	}{
 		{name: "missing connection refuses before SDK setup", context: func(t *testing.T) context.Context { return t.Context() }, missingConnection: true, want: core.ErrSecretStoreContract},
 		{name: "nil context retains native connection", context: func(*testing.T) context.Context { return nil }, want: core.ErrNilContext},

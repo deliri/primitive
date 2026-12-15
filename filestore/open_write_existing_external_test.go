@@ -34,10 +34,11 @@ func writeOnlyTestLocation(t *testing.T, directory, name string) filestore.Locat
 func TestOpenWriteExistingPreservesNativeFileAndNamespace(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
-		name               string
-		mode               fs.FileMode
-		missing, directory bool
-		want               error
+		want      error
+		name      string
+		mode      fs.FileMode
+		missing   bool
+		directory bool
 	}{
 		{name: "write-only file needs no read access", mode: 0o200},
 		{name: "ordinary file is neither truncated nor appended", mode: 0o600},

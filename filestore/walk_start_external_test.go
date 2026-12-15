@@ -17,12 +17,12 @@ func TestWalkIncludingStartUsesHeldDirectoryAndHonorsFirstDecision(t *testing.T)
 	const child = "child"
 	refused := errors.New("refused starting directory")
 	for _, row := range []struct {
-		name      string
-		include   bool
-		directive filestore.WalkDirective
 		visitErr  error
 		wantErr   error
+		name      string
 		wantPaths []string
+		include   bool
+		directive filestore.WalkDirective
 	}{
 		{name: "old walk visits only descendants", wantPaths: []string{filepath.Join(start, child)}},
 		{name: "start precedes descendants", include: true, directive: filestore.WalkContinue, wantPaths: []string{start, filepath.Join(start, child)}},

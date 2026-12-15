@@ -92,9 +92,11 @@ func TestRecordRangeScopeConservesNativeBytesAndExpiresEveryExit(t *testing.T) {
 func TestRecordRangeScopeRejectsFalsePhysicalClaimsAndIgnoredFailures(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name, source, claimed string
-		framing               lineio.RecordFraming
-		want                  error
+		want    error
+		name    string
+		source  string
+		claimed string
+		framing lineio.RecordFraming
 	}{
 		{name: "range extends past native EOF", source: "{}", claimed: "{} ", framing: lineio.RecordFramingEOF, want: io.ErrUnexpectedEOF},
 		{name: "LF missing", source: "{}", claimed: "{}", framing: lineio.RecordFramingLF, want: core.ErrLineIOScan},
@@ -126,11 +128,11 @@ func TestRecordRangeScopeRefusesInvalidAdmissionAndPreservesCancellation(t *test
 	canceled, cancel := context.WithCancelCause(t.Context())
 	cancel(fs.ErrPermission)
 	for _, tc := range []struct {
-		name    string
 		ctx     context.Context
+		want    error
+		name    string
 		request lineio.RecordFragmentRequest
 		use     bool
-		want    error
 	}{
 		{name: "nil context", ctx: nil, request: valid, use: true, want: core.ErrNilContext},
 		{name: "cancelled context", ctx: canceled, request: valid, use: true, want: context.Canceled},

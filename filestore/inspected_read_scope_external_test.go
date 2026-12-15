@@ -121,9 +121,10 @@ func TestInspectedReadScopeBindsMetadataAndBytesToHeldNativeObject(t *testing.T)
 func TestInspectedReadScopeWithdrawsAuthorityAcrossConsumerFailures(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		Name          string
-		Failure       error
-		Panic, Cancel bool
+		Failure error
+		Name    string
+		Panic   bool
+		Cancel  bool
 	}{
 		{Name: "ordinary source refusal", Failure: io.ErrUnexpectedEOF},
 		{Name: "contract refusal", Failure: core.ErrFilestoreContract},
@@ -169,9 +170,14 @@ func TestInspectedReadScopeWithdrawsAuthorityAcrossConsumerFailures(t *testing.T
 func TestInspectedReadScopeRefusesBeforeLoanWithoutInventingCompletion(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		Name                                                           string
-		NilContext, Cancel, NoConsumer, NoLocation, Missing, Directory bool
-		Want                                                           error
+		Want       error
+		Name       string
+		NilContext bool
+		Cancel     bool
+		NoConsumer bool
+		NoLocation bool
+		Missing    bool
+		Directory  bool
 	}{
 		{Name: "nil context", NilContext: true, Want: core.ErrNilContext},
 		{Name: "cancelled context", Cancel: true, Want: context.Canceled},

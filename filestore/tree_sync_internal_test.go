@@ -17,10 +17,10 @@ import (
 func TestConfirmTreeDurableNativeLayerTriad(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
+		want  error
 		name  string
 		files int
 		link  bool
-		want  error
 	}{
 		{name: "empty private tree"},
 		{name: "single file", files: 1},

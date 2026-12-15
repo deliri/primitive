@@ -15,9 +15,9 @@ import (
 func TestCreatedDirectoryScopeRefusesBeforeBorrowing(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name       string
 		want       error
 		wantNative error
+		name       string
 		fault      scratchFault
 		missingUse bool
 	}{

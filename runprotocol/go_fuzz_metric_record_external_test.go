@@ -95,11 +95,13 @@ func TestGoFuzzMetricRecordNativeProducerLayerTriad(t *testing.T) {
 func TestGoFuzzMetricRecordGrammarLayerTriad(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name, body          string
-		kind                runprotocol.GoFuzzMetricKind
-		presence            runprotocol.GoFuzzMetricPresence
-		value               int64
-		cumulative, failing bool
+		name       string
+		body       string
+		value      int64
+		kind       runprotocol.GoFuzzMetricKind
+		presence   runprotocol.GoFuzzMetricPresence
+		cumulative bool
+		failing    bool
 	}{
 		{name: "ordinary executions", body: "executions: 37", kind: runprotocol.GoFuzzMetricExecutions, presence: runprotocol.GoFuzzMetricPresent, value: 37},
 		{name: "coordinator comma space", body: "fuzz: elapsed: 3s, execs: 71 (23/sec)", kind: runprotocol.GoFuzzMetricExecs, presence: runprotocol.GoFuzzMetricPresent, value: 71},
@@ -263,8 +265,9 @@ func TestGoFuzzMetricClosedDomainsAndSourceRefusal(t *testing.T) {
 		})
 	}
 	for _, tc := range []struct {
-		name             string
-		read, positional error
+		read       error
+		positional error
+		name       string
 	}{
 		{name: "sequential bytes plus permission refusal", read: os.ErrPermission},
 		{name: "positional bytes plus permission refusal", positional: os.ErrPermission},

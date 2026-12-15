@@ -94,9 +94,9 @@ func TestExpressionRequestAndProducerObservationBoundaries(t *testing.T) {
 	signature := types.NewSignatureType(nil, nil, nil, nil, types.NewTuple(types.NewVar(0, pkg, "", types.Typ[types.Int])), false)
 	function := types.NewFunc(0, pkg, "produce", signature)
 	for _, row := range []struct {
+		want        error
 		name        string
 		observation gotoolchain.ExpressionProducerObservation
-		want        error
 	}{
 		{name: "opaque observation"},
 		{name: "native scalar result", observation: gotoolchain.ExpressionProducerObservation{Function: function}},

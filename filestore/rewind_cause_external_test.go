@@ -29,11 +29,11 @@ func (s *cancelingRewindSource) Seek(offset int64, whence int) (int64, error) {
 func TestRewindRetainsNativeCustomCancellationCause(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
-		name        string
-		preCanceled bool
 		failure     error
+		name        string
 		seeks       int
 		remaining   int
+		preCanceled bool
 	}{
 		{name: "canceled ingress retains cause without seek", preCanceled: true, remaining: 3},
 		{name: "cancellation after native seek retains moved coordinate", seeks: 1, remaining: 4},

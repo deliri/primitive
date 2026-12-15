@@ -89,10 +89,10 @@ func TestObserveVetNativeProducerLayerTriad(t *testing.T) {
 func TestObserveVetNativeRefusals(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name   string
-		kind   uint8
 		want   error
+		name   string
 		events int
+		kind   uint8
 	}{
 		{name: "absent callback refuses before execution", kind: 0, want: core.ErrGoToolchainContract},
 		{name: "unknown analyzer refuses before execution", kind: 1, want: core.ErrGoToolchainContract},

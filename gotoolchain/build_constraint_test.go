@@ -137,10 +137,10 @@ func TestGoBuildConstraintRefusesContradictoryAndCancelledFacts(t *testing.T) {
 	ctx, cancel := context.WithCancelCause(t.Context())
 	cancel(io.ErrClosedPipe)
 	for _, row := range []struct {
-		name    string
 		ctx     context.Context
-		request GoBuildConstraintRequest
 		want    error
+		request GoBuildConstraintRequest
+		name    string
 	}{
 		{name: "missing native comment", ctx: t.Context(), want: core.ErrGoToolchainContract},
 		{name: "missing context", request: GoBuildConstraintRequest{Comment: comment}, want: core.ErrGoToolchainContract},
@@ -222,8 +222,8 @@ type goBuildConstraintForeignExpression struct{ constraint.Expr }
 func TestGoBuildConstraintRefusesForeignExpressionCarriers(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
-		name       string
 		expression constraint.Expr
+		name       string
 	}{
 		{name: "value carrier", expression: goBuildConstraintForeignExpression{Expr: &constraint.TagExpr{Tag: "ignore"}}},
 		{name: "pointer carrier", expression: &goBuildConstraintForeignExpression{Expr: &constraint.TagExpr{Tag: "ignore"}}},

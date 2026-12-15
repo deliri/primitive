@@ -158,8 +158,9 @@ func TestGoModuleDownloadUsesRealCacheAndWithholdsMissingVersion(t *testing.T) {
 func TestModuleVersionCanonicalAdmissionLayerTriad(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
-		name, value string
-		wantErr     error
+		wantErr error
+		name    string
+		value   string
 	}{
 		{name: "canonical tagged version", value: "v1.2.3"},
 		{name: "canonical zero major", value: "v0.0.0"},

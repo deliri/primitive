@@ -20,9 +20,11 @@ import (
 func TestErrorPropagationNativeCallAndIdentityLayerTriad(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
-		name, declarations, body string
-		carry                    func(error, bool) error
-		want                     bool
+		carry        func(error, bool) error
+		name         string
+		declarations string
+		body         string
+		want         bool
 	}{
 		{name: "direct call", body: "return validate()", want: true},
 		{name: "parenthesized call", body: "return ((validate()))", want: true},
@@ -237,11 +239,11 @@ func TestErrorPropagationRefusalsKeepNativeCauseAndZeroObservation(t *testing.T)
 		fn := unit.Syntax[0].Decls[1].(*ast.FuncDecl)
 		call := fn.Body.List[0].(*ast.ReturnStmt).Results[0].(*ast.CallExpr)
 		for _, row := range []struct {
-			name    string
-			view    gotoolchain.SSAUnitView
 			request gotoolchain.ErrorPropagationRequest
-			cancel  bool
+			view    gotoolchain.SSAUnitView
 			want    error
+			name    string
+			cancel  bool
 		}{
 			{name: "empty view", request: gotoolchain.ErrorPropagationRequest{Analysis: analysis, Call: call}, want: core.ErrGoToolchainContract},
 			{name: "missing call", view: view, request: gotoolchain.ErrorPropagationRequest{Analysis: analysis}, want: core.ErrGoToolchainContract},
@@ -525,11 +527,11 @@ func TestErrorIdentityRefusesForeignBindingsAndPreservesCauses(t *testing.T) {
 		call := fn.Body.List[0].(*ast.ReturnStmt).Results[0].(*ast.CallExpr)
 		foreign := types.NewVar(parameter.Pos(), parameter.Pkg(), parameter.Name(), parameter.Type())
 		for _, row := range []struct {
-			name    string
-			view    gotoolchain.SSAUnitView
 			request gotoolchain.ErrorIdentityRequest
-			cancel  bool
+			view    gotoolchain.SSAUnitView
 			want    error
+			name    string
+			cancel  bool
 		}{
 			{name: "empty view", request: gotoolchain.ErrorIdentityRequest{Analysis: analysis, Function: object, Parameter: parameter, Expression: call}, want: core.ErrGoToolchainContract},
 			{name: "missing source owner", view: view, request: gotoolchain.ErrorIdentityRequest{Function: object, Parameter: parameter, Expression: call}, want: core.ErrGoToolchainContract},
@@ -566,9 +568,11 @@ func TestErrorIdentityRefusesForeignBindingsAndPreservesCauses(t *testing.T) {
 func TestErrorIdentityMissingSourceValuesRemainTypedRefusals(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
-		name                  string
-		debug, copy, constant bool
-		want                  error
+		want     error
+		name     string
+		debug    bool
+		copy     bool
+		constant bool
 	}{
 		{name: "copied native expression", debug: true, copy: true, want: core.ErrGoToolchainOutput},
 		{name: "missing native expression values", want: core.ErrGoToolchainOutput},

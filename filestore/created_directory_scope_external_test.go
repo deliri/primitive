@@ -18,8 +18,8 @@ import (
 func TestCreatedDirectoryScopeNativeLifetimeLayerTriad(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name       string
 		want       error
+		name       string
 		files      int
 		cancel     bool
 		closeRoot  bool

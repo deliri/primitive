@@ -35,8 +35,8 @@ func TestBrowserOAuthAuthorizationURLLayerTriad(t *testing.T) {
 		t.Fatalf("Google begin URL = %q, want exact server OAuth/S256 bindings", got.URL.String())
 	}
 	for _, row := range []struct {
-		name  string
 		clear func(*BrowserAuthorizationRequest)
+		name  string
 	}{
 		{name: "neutral/unissued request refuses", clear: func(r *BrowserAuthorizationRequest) { *r = BrowserAuthorizationRequest{} }},
 		{name: "negative/missing anti-forgery state", clear: func(r *BrowserAuthorizationRequest) { r.State = core.OAuthState{} }},
@@ -58,10 +58,10 @@ func TestBrowserOAuthAuthorizationURLLayerTriad(t *testing.T) {
 func TestBrowserOAuthReusableVerifierAndClockSkew(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
+		wantErr   error
 		name      string
 		issued    int64
 		skew      int64
-		wantErr   error
 		wantCalls uint32
 	}{
 		{name: "positive/RSA guard admits authenticated boundary", issued: 946684800, wantCalls: 2},

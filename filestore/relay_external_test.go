@@ -171,8 +171,8 @@ func TestRelayRequestRefusesMissingStreams(t *testing.T) {
 		return filestore.RelayRequest{NearInput: bytes.NewReader(nil), NearOutput: &closeRecorder{}, FarInput: bytes.NewReader(nil), FarOutput: &closeRecorder{}}
 	}
 	for _, row := range []struct {
-		name  string
 		clear func(*filestore.RelayRequest)
+		name  string
 	}{
 		{name: "missing near input", clear: func(r *filestore.RelayRequest) { r.NearInput = nil }},
 		{name: "missing near output", clear: func(r *filestore.RelayRequest) { r.NearOutput = nil }},

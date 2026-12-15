@@ -13,11 +13,11 @@ import (
 func TestTARStreamCounterPreservesOutputDomainAndNativeFailures(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
-		name     string
-		count    uint64
-		data     []byte
 		writer   io.Writer
 		want     error
+		name     string
+		data     []byte
+		count    uint64
 		accepted uint64
 	}{
 		{name: "exact-signed-boundary", count: math.MaxInt64 - 1, data: []byte{1}, writer: io.Discard, accepted: math.MaxInt64},

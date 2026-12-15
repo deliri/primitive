@@ -30,9 +30,12 @@ func (w *causeObjectDestination) Write(data []byte) (int, error) {
 func TestJSONObjectEncoderCancellationKeepsNativeCause(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name                     string
-		before, during, deadline bool
-		cause, writeErr          error
+		cause    error
+		writeErr error
+		name     string
+		before   bool
+		during   bool
+		deadline bool
 	}{
 		{name: "neutral active encoder"},
 		{name: "before append", before: true, cause: io.ErrClosedPipe},

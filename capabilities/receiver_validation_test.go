@@ -69,8 +69,8 @@ func TestReceiverValidationDoesNotGrantLookalikeContracts(t *testing.T) {
 	typ := reflect.TypeFor[temporal.NumericInstant]()
 	baseline := ownershipSymbol(t, typ.PkgPath(), typ.Name(), "Instant")
 	for _, row := range [...]struct {
-		name    string
 		change  func(*StandardSymbol)
+		name    string
 		refused bool
 	}{
 		{name: "package function", change: func(s *StandardSymbol) { s.Receiver = nil }},

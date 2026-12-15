@@ -139,8 +139,8 @@ func TestGmailInboxMessagesInvalidRequestNeverLists(t *testing.T) {
 	})
 	request := inboxListFixture(t, server)
 	for _, row := range []struct {
-		name string
 		edit func(*InboxMessageListRequest)
+		name string
 	}{
 		{name: "missing from", edit: func(r *InboxMessageListRequest) { r.From = temporal.Instant{} }},
 		{name: "missing before", edit: func(r *InboxMessageListRequest) { r.Before = temporal.Instant{} }},

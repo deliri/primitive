@@ -71,8 +71,8 @@ func TestCancellationLifetimeUsesGoFirstCauseAndParentPropagation(t *testing.T) 
 func TestCancellationConstructionRefusesBrokenParents(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name   string
 		parent context.Context
+		name   string
 	}{
 		{name: "nil parent"},
 		{name: "Err panic", parent: &temporalParentProbe{Context: t.Context(), panicErr: true}},

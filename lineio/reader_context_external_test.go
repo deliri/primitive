@@ -35,10 +35,10 @@ func TestFragmentContextAdmissionDoesNotReadOrPoisonTheSource(t *testing.T) {
 	deadline, stopDeadline := context.WithDeadlineCause(t.Context(), time.Time{}, errors.ErrUnsupported)
 	defer stopDeadline()
 	for _, tc := range []struct {
-		name      string
 		ctx       context.Context
 		wantErr   error
 		wantCause error
+		name      string
 	}{
 		{name: "nil context refuses native read", wantErr: core.ErrNilContext},
 		{name: "canceled context refuses native read", ctx: canceled, wantErr: context.Canceled},
@@ -70,9 +70,9 @@ func TestFragmentContextAdmissionDoesNotReadOrPoisonTheSource(t *testing.T) {
 func TestFragmentCancellationDuringNativeReadRetainsBytesAndRefusal(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
+		cause    error
 		name     string
 		data     string
-		cause    error
 		wantMore bool
 	}{
 		{name: "complete LF cannot hide cancellation", data: "line\n"},

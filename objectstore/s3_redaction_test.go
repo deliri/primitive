@@ -23,8 +23,8 @@ func TestS3PrivateCredentialRedactionLayerTriad(t *testing.T) {
 		}
 		defer credentials.destroy()
 		for _, owner := range []struct {
-			name  string
 			value fmt.Formatter
+			name  string
 		}{
 			{name: "request", value: request},
 			{name: "credential pair", value: credentials},

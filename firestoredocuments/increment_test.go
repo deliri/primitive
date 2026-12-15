@@ -212,9 +212,9 @@ func TestIncrementRefusesBeforeNativeEffects(t *testing.T) {
 	canceled, stop := context.WithCancel(t.Context())
 	stop()
 	for _, row := range []struct {
-		name string
 		ctx  context.Context
 		want error
+		name string
 	}{
 		{name: "absent context is a typed refusal", ctx: nil, want: core.ErrNilContext},
 		{name: "canceled context retains cancellation", ctx: canceled, want: context.Canceled},

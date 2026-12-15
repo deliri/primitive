@@ -17,9 +17,9 @@ func TestOAuthPKCENativeChallengeAndTypedRefusals(t *testing.T) {
 		t.Fatalf("RFC7636 challenge = (%q,%v), want canonical S256", challenge.String(), err)
 	}
 	for _, row := range []struct {
+		wantErr error
 		name    string
 		value   string
-		wantErr error
 	}{
 		{name: "neutral/unset verifier refuses", wantErr: ErrOAuthContract},
 		{name: "negative/one below RFC minimum", value: strings.Repeat("a", 42), wantErr: ErrOAuthContract},

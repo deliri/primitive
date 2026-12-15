@@ -20,9 +20,9 @@ var (
 func TestBrowserAuthorizationOperationsAreCompilerBound(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
+		function  reflect.Value
 		name      string
 		operation Operation
-		function  reflect.Value
 	}{
 		{name: "Google subject verification owns declared operation", operation: OperationGoogleBrowserAuthorization, function: reflect.ValueOf(googleidentity.CompleteBrowserAuthorization)},
 		{name: "GitHub subject verification owns declared operation", operation: OperationGitHubBrowserAuthorization, function: reflect.ValueOf(github.CompleteBrowserAuthorization)},

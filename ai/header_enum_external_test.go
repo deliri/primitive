@@ -37,8 +37,8 @@ func TestAIHeaderAndVersionEnumsExhaustTypedByteDomains(t *testing.T) {
 		})
 	}
 	for _, row := range []struct {
-		header ai.OptionalHeaderName
 		want   string
+		header ai.OptionalHeaderName
 	}{
 		{header: ai.OpenAIOrganization, want: core.AIOpenAIOrganizationHeader},
 		{header: ai.OpenAIProject, want: core.AIOpenAIProjectHeader},

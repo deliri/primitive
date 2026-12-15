@@ -76,9 +76,9 @@ func TestRecordCaptureNativeWriteFailureRetainsSourceCause(t *testing.T) {
 	t.Parallel()
 	for causeIndex, sourceCause := range []error{nil, io.ErrUnexpectedEOF, errors.Join(io.EOF, io.ErrClosedPipe)} {
 		for _, tc := range []struct {
-			name   string
 			writer io.Writer
 			cause  error
+			name   string
 		}{
 			{name: "short", writer: recordCaptureFaultWriter{}, cause: io.ErrShortWrite},
 			{name: "native", writer: recordCaptureFaultWriter{cause: io.ErrClosedPipe}, cause: io.ErrClosedPipe},

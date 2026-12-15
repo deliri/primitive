@@ -35,9 +35,9 @@ func TestSetRefusesUnboundCapabilitiesAndContext(t *testing.T) {
 	cancelled, cancel := context.WithCancelCause(t.Context())
 	cancel(cause)
 	for _, tc := range []struct {
-		name      string
 		ctx       context.Context
 		wantCause error
+		name      string
 	}{
 		{name: "missing transaction and document are refused", ctx: t.Context()},
 		{name: "nil context retains its SDK identity", wantCause: core.ErrNilContext},
@@ -56,15 +56,15 @@ func TestSetEmulatorTransactionLayerTriad(t *testing.T) {
 	t.Parallel()
 	cause := errors.New("Set caller admission fixture")
 	for _, tc := range []struct {
+		wantCause error
 		name      string
+		wantWrite int64
 		existing  bool
 		refuse    bool
 		cancel    bool
 		invalid   bool
 		encoding  bool
 		nonStruct bool
-		wantCause error
-		wantWrite int64
 	}{
 		{name: "new document is created at transaction commit", wantWrite: 1},
 		{name: "replacement removes every omitted old field", existing: true, wantWrite: 1},

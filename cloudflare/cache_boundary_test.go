@@ -14,9 +14,9 @@ import (
 func TestCachePurgeOperationBounds(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
+		wantErr error
 		name    string
 		id      CachePurgeOperationID
-		wantErr error
 	}{
 		{name: "absent operation is optional metadata"},
 		{name: "one character operation survives", id: "x"},
@@ -39,11 +39,11 @@ func TestCachePurgeOperationBounds(t *testing.T) {
 func TestCachePurgeHTTPRefusalLayerTriad(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
+		wantErr   error
 		name      string
 		malformed string
-		status    int
 		media     core.HTTPMediaType
-		wantErr   error
+		status    int
 	}{
 		{name: "HTTP success retains acceptance", status: http.StatusOK, media: core.HTTPMediaTypeJSON()},
 		{name: "empty body cannot imply acceptance", status: http.StatusOK, media: core.HTTPMediaTypeJSON(), malformed: " ", wantErr: core.ErrCloudflareResponse},
@@ -99,9 +99,9 @@ func TestCachePurgeHTTPRefusalLayerTriad(t *testing.T) {
 func TestCachePurgeResponseByteCeiling(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
+		wantErr error
 		name    string
 		spare   int
-		wantErr error
 	}{
 		{name: "one byte over limit yields no receipt", spare: -1, wantErr: core.ErrCloudflareResponse},
 		{name: "exact limit retains acceptance"},

@@ -19,9 +19,9 @@ func TestGCSUploadDeadlineNeverWidensCallerAuthority(t *testing.T) {
 		name    string
 		date    string
 		expiry  string
+		extra   string
 		ceiling int64
 		want    int64
-		extra   string
 		wantErr bool
 	}{
 		{name: "exact one second deadline", date: "20300101T000000Z", expiry: "1", ceiling: 1, want: 1},

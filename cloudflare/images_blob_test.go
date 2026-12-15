@@ -16,14 +16,18 @@ import (
 func TestImagesOriginalRealTLSBoundedTransfer(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name                                                                           string
-		body                                                                           string
-		maximum                                                                        uint64
-		media                                                                          string
-		status                                                                         int
-		invalidID, nilDestination, typedNilDestination, zeroMaximum, wrongRequestMedia bool
-		wantErr                                                                        error
-		wantCalls                                                                      int64
+		wantErr             error
+		name                string
+		body                string
+		media               string
+		maximum             uint64
+		status              int
+		wantCalls           int64
+		invalidID           bool
+		nilDestination      bool
+		typedNilDestination bool
+		zeroMaximum         bool
+		wrongRequestMedia   bool
 	}{
 		{name: "ordinary original preserves exact bytes", body: "original", maximum: 8, media: "image/png", status: 200, wantCalls: 1},
 		{name: "one below export ceiling preserves exact bytes", body: "seven77", maximum: 8, media: "image/png", status: 200, wantCalls: 1},

@@ -35,11 +35,11 @@ func TestGmailExactMetadataProjectsBoundedReplyTo(t *testing.T) {
 		addresses[i] = fmt.Sprintf("reply-%02d@example.invalid", i)
 	}
 	for _, row := range []struct {
+		wantErr error
 		name    string
-		present bool
 		value   string
 		want    []string
-		wantErr error
+		present bool
 	}{
 		{name: "absent"},
 		{name: "single", present: true, value: target, want: []string{target}},

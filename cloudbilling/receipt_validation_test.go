@@ -13,10 +13,10 @@ import (
 func TestListSKUsRequestValidatePreservesOpaqueTokenGrammar(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name    string
-		token   PageToken
 		proof   io.Writer
 		wantErr error
+		name    string
+		token   PageToken
 	}{
 		{name: "empty cursor starts first page", proof: io.Discard},
 		{name: "provider punctuation remains opaque", token: "/+=?&", proof: io.Discard},
@@ -49,11 +49,11 @@ func TestPageReceiptValidateSourceLayerTriad(t *testing.T) {
 	}
 	source := SourceReceipt{URL: endpoint, SHA256: core.SHA256Of([]byte("{}")), Bytes: extent}
 	for _, tc := range []struct {
-		name          string
-		change        func(*PageReceipt)
 		wantSourceErr error
 		wantPageErr   error
 		wantCause     error
+		change        func(*PageReceipt)
+		name          string
 	}{
 		{name: "empty provider page retains actual queried source", change: func(*PageReceipt) {}},
 		{name: "provider continuation needs no SKU eligibility", change: func(r *PageReceipt) { r.Page.Next = "next /+" }},

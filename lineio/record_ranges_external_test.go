@@ -125,10 +125,13 @@ func (s *recordRangeSourcePressure) Seek(off int64, whence int) (int64, error) {
 func TestRecordRangesNativeReadFailureCancellationAndConsumerStop(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name                             string
-		chunk                            int
-		readErr, seekErr                 error
-		cancelBefore, cancelDuring, stop bool
+		readErr      error
+		seekErr      error
+		name         string
+		chunk        int
+		cancelBefore bool
+		cancelDuring bool
+		stop         bool
 	}{
 		{name: "single byte source", chunk: 1}, {name: "three byte source", chunk: 3}, {name: "full count with source error", readErr: io.ErrUnexpectedEOF},
 		{name: "partial count with source error", readErr: io.ErrUnexpectedEOF, chunk: 2}, {name: "wrapped EOF is failure", readErr: errors.Join(core.ErrPrimitiveContract, io.EOF)},
@@ -193,9 +196,11 @@ func TestRecordRangesNativeReadFailureCancellationAndConsumerStop(t *testing.T) 
 func TestRecordRangeFragmentsPreserveFullCountCauseAndStop(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name                             string
-		cause                            error
-		cancelBefore, cancelDuring, stop bool
+		cause        error
+		name         string
+		cancelBefore bool
+		cancelDuring bool
+		stop         bool
 	}{
 		{name: "exact source"}, {name: "full source error", cause: io.ErrUnexpectedEOF}, {name: "wrapped source EOF", cause: errors.Join(core.ErrPrimitiveContract, io.EOF)},
 		{name: "cancel before fragment", cancelBefore: true}, {name: "cancel during range read", cancelDuring: true}, {name: "stop after first fragment", stop: true},

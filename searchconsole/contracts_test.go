@@ -14,9 +14,9 @@ func TestSearchConsolePropertyAdmission(t *testing.T) {
 	label := strings.Repeat("a", 63)
 	domainMaximum := label + "." + label + "." + label + "." + strings.Repeat("a", 61)
 	for _, tc := range []struct {
+		wantErr  error
 		name     string
 		property string
-		wantErr  error
 	}{
 		{name: "Deliri-shaped domain property", property: "sc-domain:fixture.example"},
 		{name: "three-label property", property: "sc-domain:branch.fixture.example"},
@@ -51,9 +51,9 @@ func TestSearchConsolePropertyAdmission(t *testing.T) {
 func TestSearchConsoleRequestAdmission(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name    string
-		change  func(*QueryRequest)
 		wantErr error
+		change  func(*QueryRequest)
+		name    string
 	}{
 		{name: "final dates and default grouping", change: func(_ *QueryRequest) {}},
 		{name: "explicit by page without page context", change: func(r *QueryRequest) { r.Aggregation = AggregationPage }},

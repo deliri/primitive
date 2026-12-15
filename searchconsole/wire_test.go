@@ -16,11 +16,11 @@ import (
 func TestSearchConsolePaginationBoundaries(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name     string
-		window   PageWindow
-		rows     int
-		wantNext uint32
 		wantErr  error
+		name     string
+		rows     int
+		window   PageWindow
+		wantNext uint32
 	}{
 		{name: "first page returns requested row count", window: PageWindow{Limit: 2}, rows: 2, wantNext: 2},
 		{name: "short page still proposes next observed row", window: PageWindow{Limit: 2, Offset: 10}, rows: 1, wantNext: 11},
@@ -74,8 +74,8 @@ func TestSearchConsoleDateCoverageAcrossDelay(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, tc := range []struct {
-		date    string
 		wantErr error
+		date    string
 	}{
 		{date: "2026-10-31", wantErr: core.ErrSearchConsoleCoverageUnknown},
 		{date: "2026-11-01"},
@@ -100,10 +100,10 @@ func TestSearchConsoleDateCoverageAcrossDelay(t *testing.T) {
 func TestSearchConsoleHostilePageProjection(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name     string
-		makeWire func(*QueryRequest, *pageWire)
-		raw      []byte
 		wantErr  error
+		makeWire func(*QueryRequest, *pageWire)
+		name     string
+		raw      []byte
 	}{
 		{name: "valid query row with all four metrics"},
 		{name: "response total lacks aggregation", makeWire: func(_ *QueryRequest, w *pageWire) { w.Aggregation = "" }, wantErr: core.ErrSearchConsoleResponse},
@@ -226,10 +226,10 @@ func TestSearchConsoleProviderByteBoundaries(t *testing.T) {
 	validSite := fixtureJSON(t, siteWire{Property: propertyFixture, Permission: PermissionFull.String()})
 	validPage := fixtureJSON(t, pageWire{Rows: []rowWire{rowFixture()}, Aggregation: "byProperty"})
 	for _, tc := range []struct {
-		name  string
-		max   int
-		raw   []byte
 		check func([]byte) error
+		name  string
+		raw   []byte
+		max   int
 	}{
 		{name: "analytics", max: responseMaximum, raw: validPage, check: func(b []byte) error { _, err := decodePage(b, r); return err }},
 		{name: "sites", max: siteMaximum, raw: validSite, check: func(b []byte) error { _, err := decodeSite(b, r.Property); return err }},

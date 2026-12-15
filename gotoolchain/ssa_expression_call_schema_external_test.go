@@ -14,9 +14,9 @@ func TestSSAExpressionCallCompilerVisibleSchema(t *testing.T) {
 	t.Parallel()
 	var typedNil *ast.Ident
 	for _, row := range []struct {
-		name    string
 		request gotoolchain.SSAExpressionCallRequest
 		want    error
+		name    string
 	}{
 		{name: "zero request", want: core.ErrGoToolchainContract},
 		{name: "missing frame", request: gotoolchain.SSAExpressionCallRequest{Expression: &ast.Ident{Name: "value"}}, want: core.ErrGoToolchainContract},
@@ -32,9 +32,9 @@ func TestSSAExpressionCallCompilerVisibleSchema(t *testing.T) {
 		})
 	}
 	for _, row := range []struct {
+		want        error
 		name        string
 		observation gotoolchain.SSAExpressionCallObservation
-		want        error
 	}{
 		{name: "opaque origin"},
 		{name: "ordinal without producer", observation: gotoolchain.SSAExpressionCallObservation{ResultIndex: 1}, want: core.ErrGoToolchainContract},

@@ -16,9 +16,15 @@ import (
 func TestCreateHardLinkNativeNamespaceLayerTriad(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
-		name, source, target, occupied string
-		wantErr, wantCause             error
-		closed, nilRoot, stopped       bool
+		wantErr   error
+		wantCause error
+		name      string
+		source    string
+		target    string
+		occupied  string
+		closed    bool
+		nilRoot   bool
+		stopped   bool
 	}{
 		{name: "positive regular file shares its native inode", source: "file", target: "copy"},
 		{name: "positive empty file remains a hard link", source: "empty", target: "copy"},

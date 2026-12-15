@@ -117,8 +117,8 @@ func TestGoEventGrammarRejectsBorrowedCodecCause(t *testing.T) {
 		t.Fatalf("native grammar setup error=%v, want actual owned parser refusal", grammar)
 	}
 	for _, row := range []struct {
-		name  string
 		cause error
+		name  string
 	}{
 		{name: "syntactic wrapper cannot lend source ownership", cause: &jsontext.SyntacticError{Err: io.ErrClosedPipe}},
 		{name: "semantic wrapper cannot lend source ownership", cause: &json.SemanticError{Err: io.ErrClosedPipe}},

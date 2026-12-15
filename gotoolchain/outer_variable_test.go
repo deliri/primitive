@@ -98,9 +98,9 @@ func TestOuterVariableNativeVisibilityBoundary(t *testing.T) {
 		}
 	}
 	for _, tc := range []struct {
+		want     *types.Var
 		name     string
 		position token.Pos
-		want     *types.Var
 	}{
 		{name: "before outer declaration", position: want.Pos() - 1},
 		{name: "at outer declaration before scope begins", position: want.Pos()},
@@ -161,10 +161,10 @@ func TestOuterVariableNativeRefusalsAndUnparentedNeutral(t *testing.T) {
 	ctx, cancel := context.WithCancelCause(t.Context())
 	cancel(io.ErrClosedPipe)
 	for _, tc := range []struct {
-		name    string
 		ctx     context.Context
-		request OuterVariableRequest
 		want    error
+		name    string
+		request OuterVariableRequest
 	}{
 		{name: "nil context", request: OuterVariableRequest{Variable: variable, Position: 1}, want: core.ErrNilContext},
 		{name: "cancelled context retains owner cause", ctx: ctx, request: OuterVariableRequest{Variable: variable, Position: 1}, want: context.Canceled},

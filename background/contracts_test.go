@@ -22,9 +22,9 @@ func TestBackgroundContractsLayerTriad(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, tc := range []struct {
+		want   error
 		name   string
 		policy Policy
-		want   error
 	}{
 		{name: "one worker and one waiting callback", policy: Policy{1, 1, duration}},
 		{name: "four workers and bounded waiting callbacks", policy: Policy{4, 256, duration}},
@@ -41,9 +41,9 @@ func TestBackgroundContractsLayerTriad(t *testing.T) {
 		})
 	}
 	for _, tc := range []struct {
-		name string
 		work Work
 		want error
+		name string
 	}{
 		{name: "both borrowed callbacks", work: Work{Run: func(context.Context) error { return nil }, Complete: func(error) {}}},
 		{name: "missing action", work: Work{Complete: func(error) {}}, want: core.ErrBackgroundContract},

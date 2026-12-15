@@ -21,8 +21,8 @@ func TestAttachmentHostileTable(t *testing.T) {
 		t.Fatalf("fixture error = %v, want nil", err)
 	}
 	for _, tc := range []struct {
-		name   string
 		change func(*Attachment)
+		name   string
 	}{
 		{name: "empty name", change: func(a *Attachment) { a.Filename = "" }},
 		{name: "path separator", change: func(a *Attachment) { a.Filename = "../appointment.ics" }},

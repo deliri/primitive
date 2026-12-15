@@ -20,11 +20,11 @@ const fixtureSearchScope = "https://www.googleapis.com/auth/webmasters.readonly"
 func TestSearchConsoleServiceAccountScopeBinding(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
+		wantErr   error
 		name      string
 		status    int
-		malformed bool
-		wantErr   error
 		wantRead  int32
+		malformed bool
 	}{
 		{name: "token-only reader uses one fixed read scope", status: http.StatusOK, wantRead: 1},
 		{name: "denied token stops before Search Console", status: http.StatusForbidden, wantErr: core.ErrGoogleDelegationDenied},

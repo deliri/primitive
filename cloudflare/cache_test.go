@@ -102,9 +102,9 @@ func TestCachePurgeProviderLayerTriad(t *testing.T) {
 func TestCachePurgeRefusesUnownedAndCancelledWork(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
+		wantErr  error
 		name     string
 		canceled bool
-		wantErr  error
 	}{
 		{name: "empty target never reaches provider", wantErr: core.ErrCloudflareContract},
 		{name: "cancelled operation retains cancellation", canceled: true, wantErr: context.Canceled},

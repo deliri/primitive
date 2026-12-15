@@ -12,8 +12,8 @@ func TestAppointmentLifetimeJSONPreservesClosedDomain(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
 		name  string
-		value Lifetime
 		want  string
+		value Lifetime
 	}{
 		{name: "one-shot visitor keeps its original wire identity", value: LifetimeVisitor, want: "visitor"},
 		{name: "ongoing business keeps its original wire identity", value: LifetimeBusiness, want: "business"},

@@ -293,9 +293,9 @@ func TestOffWireObservationEnumsHaveClosedMethodContracts(t *testing.T) {
 	for value := range 256 {
 		for _, row := range []struct {
 			domain string
-			valid  bool
 			label  string
 			labels []string
+			valid  bool
 		}{
 			{domain: "benchmark record presence", valid: GoBenchmarkRecordPresence(value).IsValid(), label: GoBenchmarkRecordPresence(value).String(), labels: []string{"unknown", "absent", "present", "refused"}},
 			{domain: "benchmark metric fields", valid: GoBenchmarkMetricFields(value).IsValid(), label: GoBenchmarkMetricFields(value).String(), labels: []string{"none", "time", "bytes", "time|bytes", "allocations", "time|allocations", "bytes|allocations", "time|bytes|allocations"}},

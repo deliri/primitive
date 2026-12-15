@@ -44,9 +44,9 @@ func TestBenchmarkResultPreservesUnobservedSuite(t *testing.T) {
 	path := receiptPath(t, "pkg")
 	pass := OutcomePassed
 	for _, row := range []struct {
-		name      string
 		result    RunResult
 		wantErr   error
+		name      string
 		wantSuite bool
 	}{
 		{name: "native unattributed row omits unobserved suite", result: RunResult{Kind: RunResultBenchmark, Benchmark: &GoBenchmarkRow{Kind: GoBenchmarkRowUnattributed}}},

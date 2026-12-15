@@ -36,10 +36,10 @@ type stripeDeleteFixtureDocument struct {
 func TestDeleteNativeLayerTriad(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name       string
-		mode       stripeDeleteFixtureMode
-		wantDelete int64
 		wantErr    error
+		name       string
+		wantDelete int64
+		mode       stripeDeleteFixtureMode
 		readBack   bool
 	}{
 		{name: "single delete sends exact form without idempotency header", mode: stripeDeleteFixtureComplete, wantDelete: 1},
@@ -190,9 +190,9 @@ func TestDeleteNativeLayerTriad(t *testing.T) {
 func TestDeleteRequestMethodReplayLayerTriad(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name    string
-		mutate  func(*Request)
 		wantErr error
+		mutate  func(*Request)
+		name    string
 	}{
 		{name: "v1 form delete admits one native attempt"},
 		{name: "delete refuses generic idempotent replay", mutate: func(r *Request) { r.Stream.Semantics.Replay = exchange.ReplayIdempotent }, wantErr: core.ErrStripeBinding},

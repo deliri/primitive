@@ -83,8 +83,8 @@ func TestFunctionSourceCannotBorrowForeignOrFabricatedIdentity(t *testing.T) {
 	analysis := nativeSymbolSourceAnalysis(t, t.TempDir(), functionSourceFixture)
 	foreign := nativeSymbolSourceAnalysis(t, t.TempDir(), functionSourceFixture)
 	for _, tc := range []struct {
-		name     string
 		function *types.Func
+		name     string
 		refuse   bool
 	}{
 		{name: "same spelling and module in another compiler", function: foreign.Units[0].Types.Scope().Lookup("Top").(*types.Func)},

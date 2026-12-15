@@ -15,8 +15,8 @@ func TestGoogleCollisionReadFailureIsIndeterminate(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
 		name   string
-		status int
 		body   string
+		status int
 		cut    bool
 	}{
 		{name: "lost read after accepted create", cut: true},
@@ -66,10 +66,10 @@ func TestGoogleCollisionReadFailureIsIndeterminate(t *testing.T) {
 func TestGoogleRecoveryNeverRecreatesCancelledOrInvisibleEvent(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
+		want      error
 		name      string
 		status    int
 		cancelled bool
-		want      error
 	}{
 		{name: "unavailable collision read remains unknown", status: 404, want: core.ErrTimeMatchIndeterminate},
 		{name: "unmarked deleted identity cannot establish ownership", status: 200, cancelled: true, want: core.ErrTimeMatchConflict},
@@ -263,8 +263,9 @@ func TestOAuthOptionalScopeUsesRequestedPurposeOnly(t *testing.T) {
 	t.Parallel()
 	for _, provider := range []Provider{ProviderGoogle, ProviderMicrosoft} {
 		for _, scope := range []struct {
-			name, member string
-			want         error
+			want   error
+			name   string
+			member string
 		}{
 			{name: "omitted scope is unchanged requested consent"},
 			{name: "explicit empty scope never grants requested consent", member: `,"scope":""`, want: core.ErrTimeMatchConsent},

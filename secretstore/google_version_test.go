@@ -47,10 +47,10 @@ func enabledVersionFixture() *secretmanagerpb.SecretVersion {
 func TestGoogleVersionWriterNativeAddOnce(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name         string
-		changeResult func(*secretmanagerpb.SecretVersion)
-		transport    codes.Code
 		want         error
+		changeResult func(*secretmanagerpb.SecretVersion)
+		name         string
+		transport    codes.Code
 	}{
 		{name: "exact enabled version"},
 		{name: "wrong secret", changeResult: func(r *secretmanagerpb.SecretVersion) {

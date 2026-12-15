@@ -17,9 +17,9 @@ import (
 func TestAppendObservationOwnsRotationFailureAndExplicitClosure(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name    string
-		setup   func(*testing.T, string, *filestore.AppendPathRotationRequest) context.Context
 		want    error
+		setup   func(*testing.T, string, *filestore.AppendPathRotationRequest) context.Context
+		name    string
 		custody filestore.AppendCustody
 	}{
 		{name: "successful path rotation holds incoming custody", custody: filestore.AppendCustodyHeld},

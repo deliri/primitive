@@ -18,8 +18,9 @@ import (
 func TestTCPDialRequestConcretePeerLayerTriad(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
-		name, address string
-		wantErr       error
+		wantErr error
+		name    string
+		address string
 	}{
 		{name: "zero value has no peer", wantErr: core.ErrExchangeContract},
 		{name: "listener allocation intent is not a peer", address: "127.0.0.1:0", wantErr: core.ErrExchangeContract},
@@ -54,8 +55,9 @@ func TestTCPDialRequestConcretePeerLayerTriad(t *testing.T) {
 func TestDialTCPNativeAcquisitionLayerTriad(t *testing.T) {
 	t.Parallel()
 	for _, family := range []struct {
-		name, network string
-		loopback      netip.Addr
+		loopback netip.Addr
+		name     string
+		network  string
 	}{
 		{name: "positive IPv4 connection survives acquisition context cancellation", network: "tcp4", loopback: netip.AddrFrom4([4]byte{127, 0, 0, 1})},
 		{name: "positive IPv6 connection survives acquisition context cancellation", network: "tcp6", loopback: netip.IPv6Loopback()},
@@ -137,9 +139,9 @@ func TestDialTCPNativeAcquisitionLayerTriad(t *testing.T) {
 func TestDialTCPStoppedContextReturnsNoConnection(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
-		name    string
-		context func(context.Context) (context.Context, context.CancelFunc)
 		wantErr error
+		context func(context.Context) (context.Context, context.CancelFunc)
+		name    string
 	}{
 		{name: "nil context is a typed refusal", context: func(context.Context) (context.Context, context.CancelFunc) { return nil, func() {} }, wantErr: core.ErrNilContext},
 		{name: "canceled context cannot acquire", context: func(parent context.Context) (context.Context, context.CancelFunc) {

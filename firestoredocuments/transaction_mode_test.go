@@ -41,10 +41,10 @@ func TestReadOnlyAdmissionRefusesBeforeNativeBegin(t *testing.T) {
 	cancelCause(cause)
 	var typedNil *nilTransactionContext
 	for _, tc := range []struct {
-		name      string
 		ctx       context.Context
-		mode      TransactionMode
 		wantCause error
+		name      string
+		mode      TransactionMode
 	}{
 		{name: "nil caller refuses before SDK setup", mode: TransactionReadOnly, wantCause: core.ErrNilContext},
 		{name: "typed nil caller observation is contained", ctx: typedNil, mode: TransactionReadOnly, wantCause: core.ErrContextObservation},

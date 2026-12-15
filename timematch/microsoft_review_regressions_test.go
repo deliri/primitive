@@ -183,10 +183,12 @@ func TestMicrosoftOwnedMutationRequiresObservedRevision(t *testing.T) {
 		t.Run(operation, func(t *testing.T) {
 			t.Parallel()
 			for _, row := range []struct {
-				name, observed              string
-				raced                       bool
-				wantErr                     error
-				wantEffects, wantDispatches int
+				wantErr        error
+				name           string
+				observed       string
+				wantEffects    int
+				wantDispatches int
+				raced          bool
 			}{
 				{name: "strong observed revision permits one effect", observed: `"revision-one"`, wantEffects: 1, wantDispatches: 1},
 				{name: "weak OData entity revision permits one effect", observed: `W/"revision/one+=="`, wantEffects: 1, wantDispatches: 1},

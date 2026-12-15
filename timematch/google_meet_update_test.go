@@ -14,15 +14,15 @@ import (
 func TestGoogleMeetUpdateConferencePreservation(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name        string
-		status      string
+		wantErr     error
 		before      func(*googleMeetTestEvent)
 		after       func(*googleMeetTestEvent)
+		name        string
+		status      string
 		readStatus  int
 		patchStatus int
-		want        EventVenueStatus
-		wantErr     error
 		wantPatch   int64
+		want        EventVenueStatus
 		wantCreate  bool
 	}{
 		{name: "ready conference survives a different appointment interval", status: googleConferenceSuccess, want: EventVenueReady, wantPatch: 1},

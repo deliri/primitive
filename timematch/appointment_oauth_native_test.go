@@ -17,6 +17,7 @@ import (
 func TestAppointmentCodeExchangeKeepsContactAndRefreshNative(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
+		wantErr          error
 		name             string
 		provider         Provider
 		tenant           MicrosoftTenant
@@ -24,7 +25,6 @@ func TestAppointmentCodeExchangeKeepsContactAndRefreshNative(t *testing.T) {
 		absentRefresh    bool
 		absentProfile    bool
 		absentPhoneScope bool
-		wantErr          error
 	}{
 		{name: "Google appointment retains profile and refresh together", provider: ProviderGoogle},
 		{name: "Microsoft personal appointment retains profile and refresh together", provider: ProviderMicrosoft, tenant: MicrosoftTenantConsumers},
@@ -152,9 +152,9 @@ func TestAppointmentRefreshPreservesLifetimeNative(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
 		name     string
+		rotated  string
 		provider Provider
 		tenant   MicrosoftTenant
-		rotated  string
 	}{
 		{name: "Google omitted replacement preserves appointment lifetime", provider: ProviderGoogle},
 		{name: "Microsoft rotated refresh preserves appointment lifetime", provider: ProviderMicrosoft, tenant: MicrosoftTenantCommon, rotated: "next-refresh"},

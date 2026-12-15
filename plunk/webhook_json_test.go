@@ -80,15 +80,15 @@ func TestWebhookJSONAuthenticationStructureAndLifetimeLayerTriad(t *testing.T) {
 	t.Parallel()
 	canonical := webhookApplicationWire(t)
 	for _, tc := range []struct {
-		name       string
-		body       []byte
-		bearer     string
 		wantCause  error
 		readErr    error
 		closeErr   error
-		wantReads  bool
-		wantCloses int
+		name       string
+		bearer     string
+		body       []byte
 		wantBody   webhookApplicationInput
+		wantCloses int
+		wantReads  bool
 	}{
 		{name: "authenticated typed custom body", body: canonical, bearer: "plunk-shared-secret", wantReads: true, wantCloses: 1, wantBody: webhookApplicationInput{Name: "application-fixture", Kind: 7}},
 		{name: "foreign bearer cannot read or close caller body", body: canonical, bearer: "foreign-secret", wantCause: core.ErrPlunkVerification},

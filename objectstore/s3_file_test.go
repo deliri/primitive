@@ -330,10 +330,10 @@ func (s s3FileFailingSource) Read([]byte) (int, error) { return 0, s.cause }
 func TestS3FileUploadFailureLayerTriad(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name   string
-		change func(*S3FileUpload)
-		status int
 		want   error
+		change func(*S3FileUpload)
+		name   string
+		status int
 	}{
 		{name: "negative local SHA disagreement withdraws provider success", change: func(r *S3FileUpload) { r.Integrity.SHA256 = core.SHA256Of([]byte("foreign")) }, status: 200, want: core.ErrObjectStoreIntegrity},
 		{name: "local CRC disagreement withdraws provider success", change: func(r *S3FileUpload) { r.Integrity.CRC32C = s3FileCRC([]byte("foreign")) }, status: 200, want: core.ErrObjectStoreIntegrity},

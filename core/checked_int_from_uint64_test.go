@@ -11,10 +11,10 @@ func TestCheckedIntFromUint64PreservesNativeWidth(t *testing.T) {
 	t.Parallel()
 	t.Logf("native int width=%d", strconv.IntSize)
 	for _, row := range []struct {
+		wantErr error
 		name    string
 		value   uint64
 		want    int
-		wantErr error
 	}{
 		{name: "zero accepted count", value: 0, want: 0},
 		{name: "partial write count", value: 3, want: 3},

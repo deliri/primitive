@@ -17,9 +17,9 @@ func TestR2CacheControlDurationBoundaries(t *testing.T) {
 	second := int64(temporal.NanosecondsPerSecond)
 	maximum := int64(core.CloudflareR2CacheMaxAgeMaximumSeconds) * second
 	for _, tc := range []struct {
+		wantErr error
 		name    string
 		nanos   int64
-		wantErr error
 	}{
 		{name: "zero explicitly requests immediate staleness"},
 		{name: "smallest fraction cannot silently round down", nanos: 1, wantErr: core.ErrCloudflareBinding},

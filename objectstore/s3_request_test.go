@@ -16,8 +16,8 @@ import (
 func TestS3FileRequestRefusesBeforeSourceEffects(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name   string
 		change func(*S3FileUpload)
+		name   string
 	}{
 		{name: "absent credential file", change: func(r *S3FileUpload) { r.CredentialFile = core.AbsolutePath{} }},
 		{name: "absent source", change: func(r *S3FileUpload) { r.Source = nil }},
@@ -72,10 +72,10 @@ func (s *s3CountedSource) Len() int                      { return s.reader.Len()
 func TestS3FileCredentialRefusalHasNoTransferEffects(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
+		want   error
 		name   string
 		data   []byte
 		absent bool
-		want   error
 	}{
 		{name: "unsupported token file", data: []byte(`{"access_key_id":"` + s3FixtureAccess + `","secret_access_key":"` + s3FixtureSecret + `","session_token":"do-not-render"}`), want: core.ErrObjectStoreContract},
 		{name: "unsupported profile file", data: []byte(`{"profile":"operator"}`), want: core.ErrObjectStoreContract},

@@ -318,9 +318,9 @@ func TestParseZoneHostBoundaries(t *testing.T) {
 func TestZoneAnalyticsObservedZeroCountLayerTriad(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
+		wantErr     error
 		name        string
 		kind        int
-		wantErr     error
 		wantOutcome ZoneAnalyticsOutcome
 	}{
 		{name: "observed numeric zero retains observed outcome", wantOutcome: ZoneAnalyticsObserved},

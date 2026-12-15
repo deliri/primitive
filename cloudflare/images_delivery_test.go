@@ -84,9 +84,12 @@ func imageDeliveryFixture(t testing.TB) ImageDeliveryRequest {
 func TestImageDeliveryAddressLayerTriad(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name, origin, id, want string
-		mutate                 func(*ImageDeliveryRequest)
-		wantErr                error
+		wantErr error
+		mutate  func(*ImageDeliveryRequest)
+		name    string
+		origin  string
+		id      string
+		want    string
 	}{
 		{name: "custom origin owns delivery", want: "https://media.example.test/cdn-cgi/imagedelivery/ZWd9g1K7eljCn_KDTu_MWA/tenant/photo/square-256"},
 		{name: "root slash is an origin", origin: "https://media.example.test/", want: "https://media.example.test/cdn-cgi/imagedelivery/ZWd9g1K7eljCn_KDTu_MWA/tenant/photo/square-256"},
@@ -144,9 +147,9 @@ func TestImageDeliveryAddressLayerTriad(t *testing.T) {
 func TestImageDetailsPublicAddressBindingLayerTriad(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name    string
-		change  func(*imageDetailsWire, *ImageDeliveryRequest)
 		wantErr error
+		change  func(*imageDetailsWire, *ImageDeliveryRequest)
+		name    string
 	}{
 		{name: "uploaded exact account image variant projects custom domain"},
 		{name: "other variant before exact variant does not select first", change: func(w *imageDetailsWire, _ *ImageDeliveryRequest) {

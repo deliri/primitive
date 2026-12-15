@@ -13,8 +13,8 @@ import (
 func TestLockFileScopeClosesEveryConsumerOutcome(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name          string
 		failure       error
+		name          string
 		panicConsumer bool
 	}{
 		{name: "successful consumer"},

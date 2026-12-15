@@ -112,8 +112,8 @@ func TestSearchConsoleLoopbackDimensionProjection(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
 		name      string
-		dims      Dimensions
 		keys      []string
+		dims      Dimensions
 		filtered  bool
 		aggregate Aggregation
 	}{
@@ -208,11 +208,11 @@ func TestSearchConsoleLoopbackDimensionProjection(t *testing.T) {
 func TestSearchConsoleLoopbackRefusalsAndSites(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name    string
-		site    bool
-		status  int
-		raw     []byte
 		wantErr error
+		name    string
+		raw     []byte
+		status  int
+		site    bool
 	}{
 		{name: "restricted property proof", site: true, status: 200, raw: fixtureJSON(t, siteWire{Property: propertyFixture, Permission: "siteRestrictedUser"})},
 		{name: "unverified grant", site: true, status: 200, raw: fixtureJSON(t, siteWire{Property: propertyFixture, Permission: "siteUnverifiedUser"}), wantErr: core.ErrSearchConsoleProperty},

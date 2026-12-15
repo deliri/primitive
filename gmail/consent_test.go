@@ -25,12 +25,12 @@ func workspaceConsentFixture() consentTokenFixture {
 func TestGmailEnrollWorkspaceGrantThroughServer(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name      string
-		configure func(*consentTokenFixture)
-		profile   string
-		status    int
-		fault     string
 		want      error
+		configure func(*consentTokenFixture)
+		name      string
+		profile   string
+		fault     string
+		status    int
 	}{
 		{name: "own mailbox offline", profile: fixtureMailbox},
 		{name: "wrong mailbox", profile: "other@example.invalid", want: core.ErrGmailBinding},

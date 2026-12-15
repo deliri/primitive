@@ -117,9 +117,14 @@ func TestStageDestinationStreamsLargeExtentFromOneReusableChunk(t *testing.T) {
 func TestStageDestinationWritesThroughLinearNativeCustody(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name                                                  string
-		nilHandle, zeroHandle, copied, settled, closed, empty bool
-		want                                                  error
+		want       error
+		name       string
+		nilHandle  bool
+		zeroHandle bool
+		copied     bool
+		settled    bool
+		closed     bool
+		empty      bool
 	}{
 		{name: "owned_writer_preserves_exact_binary_bytes"},
 		{name: "empty_write_preserves_a_real_empty_file", empty: true},

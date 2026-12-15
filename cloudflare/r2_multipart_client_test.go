@@ -201,9 +201,9 @@ func multipartTestParts(parts ...R2CompletedPart) R2CompletedParts {
 func TestR2MultipartCompletionWriterLayerTriad(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
+		wantErr error
 		name    string
 		parts   []R2CompletedPart
-		wantErr error
 	}{
 		{name: "one actual part receipt", parts: []R2CompletedPart{{PartNumber: 1, ETag: `"one"`}}},
 		{name: "XML metacharacters remain the exact ETag", parts: []R2CompletedPart{{PartNumber: 1, ETag: `"<&>"`}}},

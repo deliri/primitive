@@ -107,11 +107,15 @@ func TestGoEventObservationRefusalsAndPrefix(t *testing.T) {
 	t.Parallel()
 	seed := goEventObservationFixture(t, goEventObservationWire{Action: runnercontrol.GoEventActionOutput, Output: "observable", Package: "prefix"})
 	for _, tc := range []struct {
-		name                                            string
-		data                                            string
-		sourceError, errorOutput, errorEvent, errorWant error
-		wantEvents                                      int
-		cancelBefore, cancelOutput                      bool
+		sourceError  error
+		errorOutput  error
+		errorEvent   error
+		errorWant    error
+		name         string
+		data         string
+		wantEvents   int
+		cancelBefore bool
+		cancelOutput bool
 	}{
 		{name: "empty stream is neutral"},
 		{name: "source refusal", sourceError: io.ErrClosedPipe, errorWant: io.ErrClosedPipe},

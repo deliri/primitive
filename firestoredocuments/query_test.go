@@ -134,10 +134,17 @@ func TestQueryEmulatorAdmissionStopAndCauses(t *testing.T) {
 	visitorCause := errors.New("native query visitor refusal")
 	cancelCause := errors.New("native query caller cancellation")
 	for _, row := range []struct {
-		name                                                                                                string
-		stop, visitorFailure, cancel, providerFailure, invalidDecision, invalidRecord, decodeFailure, empty bool
-		wantVisits                                                                                          int
-		want                                                                                                error
+		want            error
+		name            string
+		wantVisits      int
+		stop            bool
+		visitorFailure  bool
+		cancel          bool
+		providerFailure bool
+		invalidDecision bool
+		invalidRecord   bool
+		decodeFailure   bool
+		empty           bool
 	}{
 		{name: "native exhaustion admits every validated record", wantVisits: 3},
 		{name: "explicit early stop visits exactly first record", stop: true, wantVisits: 1},
@@ -233,9 +240,9 @@ func TestQueryRefusesBeforeNativeEffects(t *testing.T) {
 		return QueryContinue, nil
 	}
 	for _, row := range []struct {
-		name  string
 		query firestore.Query
 		visit func(context.Context, Document[nativeRecord]) (QueryVisitDecision, error)
+		name  string
 	}{
 		{name: "zero native query", visit: visitor},
 		{name: "missing visitor", query: query},
@@ -255,9 +262,9 @@ func TestQueryRefusesBeforeNativeEffects(t *testing.T) {
 	canceled, stop := context.WithCancel(t.Context())
 	stop()
 	for _, row := range []struct {
-		name string
 		ctx  context.Context
 		want error
+		name string
 	}{
 		{name: "absent context is a typed refusal", ctx: nil, want: core.ErrNilContext},
 		{name: "canceled context retains cancellation", ctx: canceled, want: context.Canceled},

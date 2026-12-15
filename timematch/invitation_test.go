@@ -270,10 +270,11 @@ func TestTimeMatchTimeExecutionStaysInTemporal(t *testing.T) {
 func TestInvitationTemporalSecondBoundaries(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name           string
-		ns             int64
-		floor, ceiling string
-		overflow       bool
+		name     string
+		floor    string
+		ceiling  string
+		ns       int64
+		overflow bool
 	}{
 		{name: "one before epoch", ns: -1, floor: "19691231T235959Z", ceiling: "19700101T000000Z"},
 		{name: "epoch", ns: 0, floor: "19700101T000000Z", ceiling: "19700101T000000Z"},

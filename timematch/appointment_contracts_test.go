@@ -10,10 +10,10 @@ import (
 func TestAppointmentLifetimeRefusesUnboundRefresh(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
+		wantErr  error
 		name     string
 		lifetime Lifetime
 		access   Access
-		wantErr  error
 	}{
 		{name: "appointment refresh retains managed event capability", lifetime: LifetimeAppointment, access: AccessManageEvents},
 		{name: "business refresh preserves its existing read-only capability", lifetime: LifetimeBusiness, access: AccessAvailability},

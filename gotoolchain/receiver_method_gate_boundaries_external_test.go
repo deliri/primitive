@@ -14,9 +14,9 @@ import (
 func TestReceiverMethodGateRefusesInvalidNativeAuthority(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
-		name   string
-		mutate func(*gotoolchain.ReceiverMethodGateRequest, *gotoolchain.SSAUnitView)
 		want   error
+		mutate func(*gotoolchain.ReceiverMethodGateRequest, *gotoolchain.SSAUnitView)
+		name   string
 	}{
 		{name: "absent method", mutate: func(r *gotoolchain.ReceiverMethodGateRequest, _ *gotoolchain.SSAUnitView) { r.Method = nil }, want: core.ErrGoToolchainContract},
 		{name: "absent target", mutate: func(r *gotoolchain.ReceiverMethodGateRequest, _ *gotoolchain.SSAUnitView) { r.Target = nil }, want: core.ErrGoToolchainContract},

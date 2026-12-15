@@ -88,10 +88,10 @@ func TestSymbolReferenceStreamRefusesCancellationAndIncompleteAnalysis(t *testin
 	t.Parallel()
 	analysis := nativeSymbolAnalysis(t, t.TempDir())
 	for _, tc := range []struct {
+		want       error
 		name       string
 		cancelled  bool
 		incomplete bool
-		want       error
 	}{
 		{name: "cancelled owner publishes no reference", cancelled: true, want: context.Canceled},
 		{name: "partial compiler analysis publishes no reference", incomplete: true, want: core.ErrGoToolchainOutput},

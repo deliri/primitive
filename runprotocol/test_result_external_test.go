@@ -33,9 +33,9 @@ func runResultFixture(t testing.TB) runprotocol.RunResult {
 func TestRunResultLayerTriad(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name    string
-		edit    func(*runprotocol.RunResult)
 		wantErr error
+		edit    func(*runprotocol.RunResult)
+		name    string
 	}{
 		{name: "native test retains suite and dynamic name", edit: func(*runprotocol.RunResult) {}},
 		{name: "package terminal invents no test name", edit: func(r *runprotocol.RunResult) { r.Kind = runprotocol.RunResultPackage; r.Name = nil }},

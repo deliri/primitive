@@ -215,10 +215,11 @@ func TestGoTestObservationCompilerBenchmarkRowsLayerTriad(t *testing.T) {
 	unclosed := append(benchmarkFixture(t, "benchmem"), []byte(`{"Action":"output","Package":"example.com/nm","Output":"BenchmarkZ \t1\t5 ns/op\t0 B/op\t0 allocs/op\n"`)...)
 	measured := []runprotocol.GoBenchmarkRow{measuredRow(t, "BenchmarkB", 333), measuredRow(t, "BenchmarkB-2", 83), measuredRow(t, "BenchmarkSub/s", 250), measuredRow(t, "BenchmarkSub/s-2", 83)}
 	for _, tc := range []struct {
-		layer, name string
-		source      []byte
-		want        []runprotocol.GoBenchmarkRow
-		wantErr     error
+		wantErr error
+		layer   string
+		name    string
+		source  []byte
+		want    []runprotocol.GoBenchmarkRow
 	}{
 		{layer: "positive", name: "a natively split row compiles to its true measurement", source: benchmarkFixture(t, "benchmem"), want: measured},
 		{layer: "negative", name: "an unrepresentable long name is refused, not mislabeled", source: benchmarkFixture(t, "longname"), wantErr: core.ErrJSONContract},

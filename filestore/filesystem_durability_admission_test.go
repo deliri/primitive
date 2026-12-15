@@ -16,8 +16,8 @@ import (
 func TestFilesystemDurabilityAdmission(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
-		name string
 		want error
+		name string
 	}{
 		{name: "nil context", want: core.ErrNilContext},
 		{name: "nil use", want: core.ErrFilestoreContract},

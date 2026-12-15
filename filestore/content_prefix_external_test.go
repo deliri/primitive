@@ -60,11 +60,11 @@ func (w prefixNativeRefusalWriter) Write([]byte) (int, error) { return 0, w.caus
 func TestCopyPrefixWithdrawsIncompleteOrRefusedNativeProof(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
-		name        string
 		source      io.Reader
 		destination io.Writer
-		extent      uint64
 		want        error
+		name        string
+		extent      uint64
 	}{
 		{name: "short source", source: bytes.NewReader([]byte("abc")), destination: io.Discard, extent: 4, want: io.ErrUnexpectedEOF},
 		{name: "native failure beside complete prefix", source: &prefixNativeRefusalReader{data: []byte("abc"), cause: io.ErrNoProgress}, destination: io.Discard, extent: 3, want: io.ErrNoProgress},
@@ -92,9 +92,9 @@ func TestCopyPrefixStoppedContextNeverConsumesOrPublishes(t *testing.T) {
 	ctx, cancel := context.WithCancelCause(t.Context())
 	cancel(io.ErrNoProgress)
 	for _, row := range []struct {
-		name string
 		ctx  context.Context
 		want error
+		name string
 	}{{name: "cancelled", ctx: ctx, want: io.ErrNoProgress}, {name: "absent", want: core.ErrNilContext}} {
 		t.Run(row.name, func(t *testing.T) {
 			t.Parallel()

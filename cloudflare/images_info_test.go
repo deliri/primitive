@@ -42,10 +42,10 @@ func TestImageInfoAdmissionLayerTriad(t *testing.T) {
 	seed := imageInfoFixture(t)
 	canonical := imageInfoBytes(t, seed)
 	for _, tc := range []struct {
-		name    string
-		mutate  func(*ImageInfo)
-		raw     string
 		wantErr error
+		mutate  func(*ImageInfo)
+		name    string
+		raw     string
 	}{
 		{name: "observed resized dimensions remain distinct from original"},
 		{name: "one output pixel is meaningful", mutate: func(i *ImageInfo) { i.Width, i.Height = 1, 1 }},
@@ -104,10 +104,11 @@ func imageResizeFixture(t testing.TB) ImageResizeRequest {
 func TestImageResizeNativeDimensionsLayerTriad(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name          string
-		width, height core.PixelDimension
-		wantOptions   string
-		wantErr       error
+		wantErr     error
+		name        string
+		wantOptions string
+		width       core.PixelDimension
+		height      core.PixelDimension
 	}{
 		{name: "width constrained height native", width: 320, wantOptions: "width=320,"},
 		{name: "height constrained width native", height: 200, wantOptions: "height=200,"},
@@ -135,11 +136,13 @@ func TestImageResizeNativeDimensionsLayerTriad(t *testing.T) {
 func TestImageResizeInspectionLayerTriad(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name                               string
-		status                             int
-		malformed, cancelled, emptyRequest bool
-		wantErr                            error
-		wantCalls                          int64
+		wantErr      error
+		name         string
+		status       int
+		wantCalls    int64
+		malformed    bool
+		cancelled    bool
+		emptyRequest bool
 	}{
 		{name: "real TLS metadata decode retains exact dimensions", status: http.StatusOK, wantCalls: 1},
 		{name: "malformed provider body closes pipe and joins decoder", status: http.StatusOK, malformed: true, wantCalls: 1, wantErr: core.ErrCloudflareResponse},

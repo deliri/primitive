@@ -11,10 +11,10 @@ import (
 func TestBrowserOAuthOptionalNamesPreserveVerifiedPrincipal(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
-		name      string
 		full      *string
 		given     *string
 		family    *string
+		name      string
 		wrongType bool
 		want      core.OAuthProfileOutcome
 	}{

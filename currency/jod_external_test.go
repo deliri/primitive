@@ -19,8 +19,8 @@ func TestJordanianDinarParsingAndFormatting(t *testing.T) {
 	}
 	for _, tc := range []struct {
 		raw       string
-		fils      int64
 		canonical string
+		fils      int64
 	}{
 		{raw: "0.001", fils: 1, canonical: "0.001"},
 		{raw: "21000", fils: 21_000_000, canonical: "21000.000"},
@@ -93,8 +93,8 @@ func TestJordanianDinarWireRoundTrip(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, tc := range []struct {
-		amount currency.Amount
 		wire   string
+		amount currency.Amount
 	}{
 		{amount: bid, wire: `{"currency":"JOD","minor_units":"21000000"}`},
 		{amount: must(currency.New(currency.CodeJOD, 1)), wire: `{"currency":"JOD","minor_units":"1"}`},

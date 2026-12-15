@@ -15,10 +15,10 @@ func TestImageResizeClosedOptions(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
 		name       string
+		wantSuffix string
 		fit        ImageFit
 		format     ImageFormat
 		metadata   ImageMetadata
-		wantSuffix string
 	}{
 		{name: "scale down auto removes metadata", fit: ImageFitScaleDown, format: ImageFormatAuto, metadata: ImageMetadataNone, wantSuffix: "fit=scale-down,metadata=none,format=auto"},
 		{name: "contain WebP retains copyright", fit: ImageFitContain, format: ImageFormatWebP, metadata: ImageMetadataCopyright, wantSuffix: "fit=contain,metadata=copyright,format=webp"},
@@ -53,9 +53,9 @@ func TestImageResizeClosedOptions(t *testing.T) {
 func TestImageResizePublicBindingLayerTriad(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name    string
-		mutate  func(*ImageDetails, *ImageResizeRequest)
 		wantErr error
+		mutate  func(*ImageDetails, *ImageResizeRequest)
+		name    string
 	}{
 		{name: "uploaded same account and image permits native transform"},
 		{name: "draft is no delivery proof", mutate: func(d *ImageDetails, _ *ImageResizeRequest) { d.Draft = true }, wantErr: core.ErrCloudflareResponse},

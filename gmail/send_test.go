@@ -329,8 +329,8 @@ func TestGmailWorkspaceGrantExactScopes(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
 		name      string
-		mode      GrantScope
 		wire      scopeWire
+		mode      GrantScope
 		refreshOK bool
 		sendOK    bool
 	}{
@@ -391,9 +391,9 @@ func TestGmailWorkspaceGrantExactScopes(t *testing.T) {
 func TestGmailPrepareRejectsHostileParts(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name string
-		edit func(*MessagePrepareRequest)
 		want error
+		edit func(*MessagePrepareRequest)
+		name string
 	}{
 		{name: "header injection", edit: func(r *MessagePrepareRequest) { r.Subject = "Synthetic\r\nCc: forged" }, want: core.ErrGmailContract},
 		{name: "changed reply subject", edit: func(r *MessagePrepareRequest) { r.Subject = "Another subject" }, want: core.ErrGmailBinding},
@@ -442,9 +442,9 @@ func (r sendUnreadPDF) Read([]byte) (int, error) {
 func TestGmailPrepareRejectsInvalidPDFList(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name string
-		edit func(*testing.T, *MessagePrepareRequest)
 		want error
+		edit func(*testing.T, *MessagePrepareRequest)
+		name string
 	}{
 		{name: "too many before reading", want: core.ErrExchangeBodyLimit, edit: func(t *testing.T, r *MessagePrepareRequest) {
 			r.PDFs = make([]SendPDF, SendPDFMaximumCount+1)
@@ -493,9 +493,9 @@ func TestGmailPreparePreservesReleasedMIME(t *testing.T) {
 	// Captured by encoding these fixtures with Primitive v2026.1.517.
 	for _, tc := range []struct {
 		name   string
-		pdf    bool
-		bytes  int
 		digest string
+		bytes  int
+		pdf    bool
 	}{
 		{name: "without attachments", bytes: 848, digest: "16479ffa85a29e53b21d53d4d86cdb59a64624ceec1b73fc9cf64c735592c226"},
 		{name: "one attachment", pdf: true, bytes: 1232, digest: "c5df8b066469592ec8fb877fcf2db0354bdab6ef271d0f1619496df12176ccc7"},

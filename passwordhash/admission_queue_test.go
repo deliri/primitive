@@ -21,10 +21,10 @@ func TestPasswordAdmissionQueueLayerTriad(t *testing.T) {
 		verify bool
 	}{{name: "derive"}, {name: "verify", verify: true}} {
 		for _, ending := range []struct {
+			wantErr  error
 			name     string
 			cancel   bool
 			deadline bool
-			wantErr  error
 		}{
 			{name: "released slot completes native work"},
 			{name: "cancelled waiter leaves occupied slot unchanged", cancel: true, wantErr: context.Canceled},

@@ -59,9 +59,9 @@ func TestPipeTransferJoinsNativeEndpointsAndPreservesExactBytes(t *testing.T) {
 func TestPipeTransferRefusalAndPanicCannotLeaveProducerDetached(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name          string
 		consumerErr   error
 		producerErr   error
+		name          string
 		producerPanic bool
 		consumerPanic bool
 	}{
@@ -167,9 +167,9 @@ func TestPipeTransferContextRefusalNeverInvokesCallbacks(t *testing.T) {
 	canceled, cancel := context.WithCancel(t.Context())
 	cancel()
 	for _, tc := range []struct {
-		name    string
 		ctx     context.Context
 		wantErr error
+		name    string
 	}{
 		{name: "missing context", wantErr: core.ErrNilContext},
 		{name: "canceled parent", ctx: canceled, wantErr: context.Canceled},

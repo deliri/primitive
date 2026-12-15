@@ -31,9 +31,9 @@ func TestR2CacheControlSignsAndTransfersPUT(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
 		name    string
+		want    string
 		seconds uint64
 		present bool
-		want    string
 	}{
 		{name: "absent metadata emits no cache field"},
 		{name: "explicit zero cannot become absent", present: true, want: "max-age=0"},
@@ -302,9 +302,9 @@ func TestR2CacheControlClosedModes(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, tc := range []struct {
+		wantErr error
 		name    string
 		cache   R2CacheControl
-		wantErr error
 	}{
 		{name: "zero omits", cache: R2CacheControl{}},
 		{name: "no-store has no age", cache: R2NoStoreCacheControl()},

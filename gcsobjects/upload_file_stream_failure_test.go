@@ -21,11 +21,11 @@ import (
 func TestGCSFileStreamProviderFailureLayerTriad(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
+		wantErr        error
 		name           string
+		payload        []byte
 		status         int
 		closeTransport bool
-		payload        []byte
-		wantErr        error
 	}{
 		{name: "an acknowledged consumed source earns exact retention proof", payload: []byte("acknowledged source")},
 		{name: "a retryable provider refusal cannot replay the consumed source", status: http.StatusServiceUnavailable, payload: []byte("consumed before refusal"), wantErr: core.ErrObjectStoreDestination},

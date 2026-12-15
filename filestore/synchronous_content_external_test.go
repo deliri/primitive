@@ -56,10 +56,10 @@ func TestSynchronousTransferOwnsNoBorrowedLifetimeAndConservesBytes(t *testing.T
 func TestSynchronousTransferNativeRefusalsNeverReturnAContentProof(t *testing.T) {
 	t.Parallel()
 	for _, fixture := range []struct {
-		name        string
+		want        error
 		source      func() io.Reader
 		destination func() io.Writer
-		want        error
+		name        string
 	}{
 		{name: "nil source", source: func() io.Reader { return nil }, want: core.ErrFilestoreContract},
 		{name: "typed nil source", source: func() io.Reader { return (*bytes.Reader)(nil) }, want: core.ErrFilestoreContract},

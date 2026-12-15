@@ -21,10 +21,10 @@ import (
 func TestParseGoMemoryLimitNativeGrammarBoundaries(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
+		wantErr error
 		name    string
 		text    string
 		want    uint64
-		wantErr error
 	}{
 		{name: "empty default", text: "", want: math.MaxInt64},
 		{name: "off default", text: "off", want: math.MaxInt64},

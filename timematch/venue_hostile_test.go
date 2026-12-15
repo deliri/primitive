@@ -13,9 +13,9 @@ import (
 func TestAppointmentVenueHostileAdmission(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name  string
-		venue core.TimeMatchAppointmentVenue
 		want  error
+		venue core.TimeMatchAppointmentVenue
+		name  string
 	}{
 		{name: "unspecified SDK venue remains neutral"},
 		{name: "complete Canadian destination", venue: core.TimeMatchAppointmentVenue{Address: "123 Main St, Toronto, ON M5V 1A1, Canada"}},

@@ -12,9 +12,9 @@ func TestGCSUsageShortUnknownHeadersKeepTheirValidation(t *testing.T) {
 	t.Parallel()
 	names := usageColumnNames()
 	for _, tc := range []struct {
+		wantErr error
 		name    string
 		added   []string
-		wantErr error
 	}{
 		{name: "one byte unknown header remains admissible", added: []string{"x"}},
 		{name: "repeated unknown headers remain admissible", added: []string{"x", "x"}},

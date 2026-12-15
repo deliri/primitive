@@ -151,14 +151,14 @@ func (r *streamTestReader) Read(out []byte) (int, error) {
 func TestGCSFileStreamUploadLayerTriad(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
+		terminal  error
+		wantErr   error
+		alter     func(*storageapi.Object)
 		name      string
 		payload   []byte
 		step      int
-		terminal  error
-		emptyRead bool
 		status    int
-		alter     func(*storageapi.Object)
-		wantErr   error
+		emptyRead bool
 	}{
 		{name: "empty stream earns a verified zero extent"},
 		{name: "one byte is neither lost to peek nor duplicated", payload: []byte{'a'}},
@@ -260,8 +260,8 @@ func TestGCSFileStreamUploadLayerTriad(t *testing.T) {
 func TestGCSFileStreamRequestRefusesAbsentOwners(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name   string
 		change func(*GCSFileStreamUpload)
+		name   string
 	}{
 		{name: "missing reader", change: func(r *GCSFileStreamUpload) { r.Source = nil }},
 		{name: "typed nil reader", change: func(r *GCSFileStreamUpload) { r.Source = (*strings.Reader)(nil) }},
@@ -309,9 +309,9 @@ func TestGCSStreamDestinationNativeLimitLayerTriad(t *testing.T) {
 func TestGCSFileStreamResultSchemaLayerTriad(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name    string
-		change  func(*GCSFileStreamResult)
 		wantErr error
+		change  func(*GCSFileStreamResult)
+		name    string
 	}{
 		{name: "matching provider and stream facts are readable"},
 		{name: "unreleased result has no readable proof", change: func(r *GCSFileStreamResult) { r.set = false }, wantErr: core.ErrObjectStoreContract},

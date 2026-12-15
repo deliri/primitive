@@ -80,9 +80,14 @@ func TestNativePairPreservesConcurrentSourcesAndSynchronousConsumption(t *testin
 func TestNativePairPreservesRefusalsAndIndependentSibling(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name                                                  string
-		sourcePanic, sourceExit, consumerPanic, ignoreRefusal bool
-		sourceError, consumerError, want                      error
+		sourceError   error
+		consumerError error
+		want          error
+		name          string
+		sourcePanic   bool
+		sourceExit    bool
+		consumerPanic bool
+		ignoreRefusal bool
 	}{
 		{name: "source refusal", sourceError: io.ErrClosedPipe, want: io.ErrClosedPipe},
 		{name: "consumer refusal", consumerError: io.ErrShortWrite, want: io.ErrShortWrite},

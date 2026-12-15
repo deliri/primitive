@@ -17,10 +17,10 @@ const (
 func TestGoFuzzMutationStartObservesOneNativeTransition(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
+		want   error
 		name   string
 		output string
 		calls  int
-		want   error
 	}{
 		{name: "complete covered baseline", output: mutationProgressInitial + mutationProgressFinal + mutationProgressRunning, calls: 1},
 		{name: "uncovered seed phase", output: strings.ReplaceAll(mutationProgressInitial+mutationProgressFinal, "gathering baseline coverage", "testing seed corpus"), calls: 1},

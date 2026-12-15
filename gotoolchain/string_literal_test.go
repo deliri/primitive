@@ -88,8 +88,8 @@ func TestGoStringLiteralPreservesNativeSyntaxRefusal(t *testing.T) {
 func TestGoStringLiteralRefusesContradictoryNativeNodeAndContext(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
-		name    string
 		literal *ast.BasicLit
+		name    string
 	}{
 		{name: "missing native node"},
 		{name: "rune token cannot borrow string identity", literal: &ast.BasicLit{Kind: token.CHAR, Value: `'x'`}},
@@ -110,9 +110,9 @@ func TestGoStringLiteralRefusesContradictoryNativeNodeAndContext(t *testing.T) {
 	ctx, cancel := context.WithCancelCause(t.Context())
 	cancel(io.ErrClosedPipe)
 	for _, owner := range []struct {
-		name string
 		ctx  context.Context
 		want error
+		name string
 	}{{name: "missing native context", want: core.ErrGoToolchainContract}, {name: "native custom cause", ctx: ctx, want: io.ErrClosedPipe}} {
 		t.Run(owner.name, func(t *testing.T) {
 			t.Parallel()

@@ -9,9 +9,9 @@ import (
 func TestImageDimensionsPreserveNativePixelDomain(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
+		wantErr error
 		name    string
 		value   ImageDimensions
-		wantErr error
 	}{
 		{name: "absent dimensions refuse", wantErr: ErrPrimitiveContract},
 		{name: "absent width refuses", value: ImageDimensions{Height: 1}, wantErr: ErrPrimitiveContract},

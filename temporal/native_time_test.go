@@ -37,8 +37,8 @@ func TestNativeTimePairMatchesGoSignedSaturationOrderingAndMonotonicCarriers(t *
 	values := nativeTimeCarriersForTest(t)
 	for i, first := range values {
 		for _, second := range []struct {
-			name  string
 			value time.Time
+			name  string
 		}{
 			{name: "same", value: first}, {name: "next", value: values[(i+1)%len(values)]}, {name: "opposite extent", value: values[(i+len(values)/2)%len(values)]},
 		} {

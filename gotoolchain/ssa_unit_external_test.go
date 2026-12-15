@@ -128,11 +128,12 @@ func TestSSAUnitRefusesMissingForeignAndIncompleteOwners(t *testing.T) {
 	clone := *unit
 	foreign := nativeSymbolSourceAnalysis(t, t.TempDir(), "package sample;func F(){}")
 	for _, row := range []struct {
-		name              string
-		source            gotoolchain.PackageAnalysis
-		unit              *packages.Package
-		noUse, incomplete bool
-		want              error
+		want       error
+		unit       *packages.Package
+		name       string
+		source     gotoolchain.PackageAnalysis
+		noUse      bool
+		incomplete bool
 	}{
 		{name: "missing unit", source: analysis, want: core.ErrGoToolchainContract},
 		{name: "copied native metadata is not selected unit", source: analysis, unit: &clone, want: core.ErrGoToolchainContract},
@@ -163,10 +164,11 @@ func TestSSAUnitPreservesConsumerAndCancellationCauses(t *testing.T) {
 	t.Parallel()
 	analysis := nativeSymbolSourceAnalysis(t, t.TempDir(), "package sample;func F(){}")
 	for _, row := range []struct {
-		name           string
-		before, inside bool
-		callback       error
-		want           error
+		callback error
+		want     error
+		name     string
+		before   bool
+		inside   bool
 	}{
 		{name: "consumer refusal", callback: io.ErrClosedPipe, want: io.ErrClosedPipe},
 		{name: "cancel before build", before: true, want: io.ErrClosedPipe},

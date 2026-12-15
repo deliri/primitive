@@ -41,8 +41,8 @@ func TestOAuthProofUsesThreeIndependentGoDraws(t *testing.T) {
 		}
 	}
 	for _, row := range []struct {
-		name  string
 		clear func(*OAuthBrowserProof)
+		name  string
 	}{{name: "neutral/unissued proof", clear: func(p *OAuthBrowserProof) { *p = OAuthBrowserProof{} }}, {name: "negative/missing state", clear: func(p *OAuthBrowserProof) { p.State = core.OAuthState{} }}, {name: "negative/missing verifier", clear: func(p *OAuthBrowserProof) { p.Verifier = core.OAuthPKCEVerifier{} }}, {name: "negative/missing nonce", clear: func(p *OAuthBrowserProof) { p.Nonce = core.OAuthNonce{} }}} {
 		t.Run(row.name, func(t *testing.T) {
 			candidate := proof

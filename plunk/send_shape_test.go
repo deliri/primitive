@@ -107,8 +107,8 @@ func TestSendResponseJSONKindExhaustive(t *testing.T) {
 func TestSendResponseShapeEnumDomains(t *testing.T) {
 	t.Parallel()
 	for _, domain := range []struct {
-		name      string
 		label     func(uint8) (string, error)
+		name      string
 		wantCount int
 	}{
 		{name: "field", wantCount: int(SendResponseFieldEmailItemNextAllowedAt) + 1, label: func(v uint8) (string, error) {

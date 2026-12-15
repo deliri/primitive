@@ -78,8 +78,8 @@ func TestIsNotFoundLayerTriad(t *testing.T) {
 	}
 	var typedNil *notFoundTypedNil
 	for _, tc := range []struct {
-		name string
 		err  error
+		name string
 		want bool
 	}{
 		{name: "native_missing_leaf", err: native, want: true},

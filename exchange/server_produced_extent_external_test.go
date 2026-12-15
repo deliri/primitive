@@ -19,14 +19,14 @@ import (
 func TestWriteProducedExactExtentLayerTriad(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name       string
-		length     uint64
-		chunks     []string
 		cause      error
-		ignore     bool
-		want       string
 		wantErr    error
+		name       string
+		want       string
+		chunks     []string
+		length     uint64
 		wantBefore int
+		ignore     bool
 	}{
 		{name: "neutral/empty extent seals only an empty producer", length: 0},
 		{name: "positive/one byte stays held until producer success", length: 1, chunks: []string{"a"}, want: "a"},

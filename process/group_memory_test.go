@@ -17,9 +17,10 @@ import (
 func TestGroupMemoryFoldLayerTriad(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name, rows string
-		want       uint64
-		wantErr    error
+		wantErr error
+		name    string
+		rows    string
+		want    uint64
 	}{
 		{name: "matched resident page", rows: "42 4 0:00.00\n", want: 4096},
 		{name: "sum separate members", rows: "42 1 0:00.00\n42 2 00:00:00\n", want: 3072},
@@ -79,9 +80,10 @@ func TestGroupMemoryFoldLayerTriad(t *testing.T) {
 func TestGroupUsageTimeLayerTriad(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name, rows string
-		centis     int64
-		wantErr    error
+		wantErr error
+		name    string
+		rows    string
+		centis  int64
 	}{
 		{name: "macOS zero", rows: "42 0 0:00.00\n"},
 		{name: "macOS centiseconds", rows: "42 0 0:01.75\n", centis: 175},

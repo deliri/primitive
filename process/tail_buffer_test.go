@@ -104,8 +104,8 @@ func TestTailBufferRefusesUnsetAndCorruptedCapabilities(t *testing.T) {
 		t.Fatalf("unrepresentable native window=%v,%v", b, err)
 	}
 	for _, tc := range []struct {
-		name string
 		b    *TailBuffer
+		name string
 	}{
 		{name: "nil"},
 		{name: "unset", b: &TailBuffer{}},

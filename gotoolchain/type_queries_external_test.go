@@ -56,10 +56,11 @@ func TestTypeRelationsPreserveGoIdentityAssignmentAndInterfaces(t *testing.T) {
 	contract := pkg.Scope().Lookup("Contract").Type()
 	pointerContract := pkg.Scope().Lookup("PointerContract").Type()
 	for _, tc := range []struct {
-		name        string
-		left, right types.Type
-		relation    gotoolchain.TypeRelation
-		want        bool
+		left     types.Type
+		right    types.Type
+		name     string
+		relation gotoolchain.TypeRelation
+		want     bool
 	}{
 		{name: "same basic identity", left: types.Typ[types.Int], right: types.Typ[types.Int], relation: gotoolchain.TypeRelationIdentical, want: true},
 		{name: "different basic identity", left: types.Typ[types.Int], right: types.Typ[types.String], relation: gotoolchain.TypeRelationIdentical},
@@ -90,11 +91,15 @@ func TestTypeSelectionsPreserveAddressabilityPromotionFieldsAndVisibility(t *tes
 	pkg := nativeTypeQueryFixture(t)
 	foreign := types.NewPackage("example.invalid/foreign", "foreign")
 	for _, tc := range []struct {
-		name, receiver, member     string
-		scope                      *types.Package
-		addressable, pointer, want bool
-		kind                       types.SelectionKind
-		index                      []int
+		scope       *types.Package
+		name        string
+		receiver    string
+		member      string
+		index       []int
+		kind        types.SelectionKind
+		addressable bool
+		pointer     bool
+		want        bool
 	}{
 		{name: "value method", receiver: "Scalar", member: "Value", want: true, kind: types.MethodVal, index: []int{0}},
 		{name: "nonaddressable value cannot borrow pointer method", receiver: "Scalar", member: "Pointer"},
@@ -146,11 +151,11 @@ func TestTypeQueriesRefuseInvalidAgreementAndContextWithoutFacts(t *testing.T) {
 	cancel(core.ErrGoToolchainOutput)
 	var absent *types.Named
 	for _, tc := range []struct {
-		name      string
 		ctx       context.Context
-		relation  gotoolchain.TypeRelationRequest
-		selection gotoolchain.TypeSelectionRequest
 		want      error
+		relation  gotoolchain.TypeRelationRequest
+		name      string
+		selection gotoolchain.TypeSelectionRequest
 	}{
 		{name: "missing native operands", ctx: t.Context(), want: core.ErrGoToolchainContract},
 		{name: "typed nil native type", ctx: t.Context(), relation: gotoolchain.TypeRelationRequest{Left: absent, Right: types.Typ[types.Int], Relation: gotoolchain.TypeRelationIdentical}, selection: gotoolchain.TypeSelectionRequest{Type: absent, Name: name}, want: core.ErrGoToolchainContract},

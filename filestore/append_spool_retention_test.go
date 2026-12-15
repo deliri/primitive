@@ -69,10 +69,10 @@ func TestAppendSpoolSealRefusesNativeDescriptorExtentDrift(t *testing.T) {
 func TestAppendSpoolScopeExitsRetainAcceptedBytes(t *testing.T) {
 	t.Parallel()
 	for _, row := range []struct {
-		name      string
-		finish    func(context.Context, *AppendSpool, context.CancelCauseFunc) error
 		wantErr   error
 		wantCause error
+		finish    func(context.Context, *AppendSpool, context.CancelCauseFunc) error
+		name      string
 	}{
 		{name: "successful production retains the owned file", finish: func(ctx context.Context, spool *AppendSpool, _ context.CancelCauseFunc) error {
 			_, err := spool.Seal(ctx, nil)

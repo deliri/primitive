@@ -73,10 +73,10 @@ func TestCreateSymbolicLinkNativeLayerTriad(t *testing.T) {
 func TestCreateSymbolicLinkRefusalLayerTriad(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name   string
-		setup  func(*testing.T, string, *os.Root, *filestore.SymbolicLinkRequest) context.Context
 		want   error
 		native error
+		setup  func(*testing.T, string, *os.Root, *filestore.SymbolicLinkRequest) context.Context
+		name   string
 	}{
 		{name: "negative occupied file preserves bytes and native conflict", setup: func(t *testing.T, directory string, _ *os.Root, _ *filestore.SymbolicLinkRequest) context.Context {
 			if err := os.WriteFile(filepath.Join(directory, "link"), []byte("kept"), 0o600); err != nil {

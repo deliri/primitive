@@ -60,11 +60,15 @@ func TestObserveTestTablesNativeLayerTriad(t *testing.T) {
 	}
 	portable := []string{"TestPortable", "TestExternal"}
 	for _, tc := range []struct {
-		layer, name, goos, goarch, pkg string
-		race                           bool
-		want                           *want
-		cancel                         bool
-		wantErr                        error
+		wantErr error
+		want    *want
+		layer   string
+		name    string
+		goos    string
+		goarch  string
+		pkg     string
+		race    bool
+		cancel  bool
 	}{
 		{layer: "positive", name: "darwin selects darwin-only tests and runnable examples", goos: "darwin", goarch: "arm64", pkg: "example.com/tables", want: &want{tests: append([]string{"TestDarwinOnly"}, portable...), benchmarks: []string{"BenchmarkPortable"}, fuzz: []string{"FuzzPortable"}, examples: []string{"ExampleValue"}}},
 		{layer: "positive", name: "linux selects linux-only tests instead", goos: "linux", goarch: "amd64", pkg: "example.com/tables", want: &want{tests: append([]string{"TestLinuxOnly"}, portable...), benchmarks: []string{"BenchmarkPortable"}, fuzz: []string{"FuzzPortable"}, examples: []string{"ExampleValue"}}},
@@ -137,10 +141,10 @@ func TestObserveTestTablesRefusesInvalidIngress(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, tc := range []struct {
-		name    string
 		ctx     context.Context
-		request gotoolchain.TestTableRequest
 		want    error
+		name    string
+		request gotoolchain.TestTableRequest
 	}{
 		{name: "nil context", request: gotoolchain.TestTableRequest{WorkingDirectory: root, Package: pkg}, want: core.ErrNilContext},
 		{name: "unset directory", ctx: t.Context(), request: gotoolchain.TestTableRequest{Package: pkg}, want: core.ErrGoToolchainContract},

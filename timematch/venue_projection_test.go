@@ -101,10 +101,10 @@ func TestVenueRefusalEmitsNoInvitation(t *testing.T) {
 func TestGoogleOwnedVenueNativeWriteAndReadback(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name   string
-		venue  core.TimeMatchAppointmentVenue
-		change bool
 		want   error
+		venue  core.TimeMatchAppointmentVenue
+		name   string
+		change bool
 	}{
 		{name: "physical destination retained", venue: core.TimeMatchAppointmentVenue{Address: "123 Main St, Toronto, ON M5V 1A1, Canada"}},
 		{name: "video destination retained", venue: core.TimeMatchAppointmentVenue{JoinURL: "https://zoom.us/j/123456789?pwd=code"}},
@@ -184,12 +184,12 @@ func TestAppleVenueReplacementPreservesUnownedProperties(t *testing.T) {
 func TestMicrosoftOwnedVenueNativeWrite(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name      string
+		want      error
 		venue     core.TimeMatchAppointmentVenue
+		name      string
 		alterName bool
 		alterURI  bool
 		omit      bool
-		want      error
 	}{
 		{name: "physical location echoed", venue: core.TimeMatchAppointmentVenue{Address: "123 Main St, Toronto, Canada"}},
 		{name: "video join URI echoed", venue: core.TimeMatchAppointmentVenue{JoinURL: "https://teams.microsoft.com/l/meetup-join/meeting"}},
@@ -249,10 +249,10 @@ func TestMicrosoftOwnedVenueNativeWrite(t *testing.T) {
 func TestAppleOwnedVenueNativeReadback(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name    string
-		venue   core.TimeMatchAppointmentVenue
-		changed bool
 		want    error
+		venue   core.TimeMatchAppointmentVenue
+		name    string
+		changed bool
 	}{
 		{name: "physical destination recovered", venue: core.TimeMatchAppointmentVenue{Address: "123 Main St; Toronto, Canada"}},
 		{name: "video destination recovered", venue: core.TimeMatchAppointmentVenue{JoinURL: "https://zoom.us/j/123?pwd=join"}},

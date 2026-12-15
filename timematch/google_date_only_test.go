@@ -65,10 +65,10 @@ func TestGoogleShapesProjectBlockingAndDates(t *testing.T) {
 	freeTimed := intent(t, "primary", "Closes 2pm", "2026-12-04T22:00:00Z", "2026-12-04T22:30:00Z")
 	freeTimed.Blocking = EventFree
 	for _, tc := range []struct {
-		owned EventIntent
 		start string
 		end   string
 		trans string
+		owned EventIntent
 	}{
 		{owned: busyDay, start: `{"date":"2026-12-04"}`, end: `{"date":"2026-12-07"}`, trans: "opaque"},
 		{owned: freeTimed, start: `{"dateTime":"2026-12-04T22:00:00Z"}`, end: `{"dateTime":"2026-12-04T22:30:00Z"}`, trans: "transparent"},
@@ -201,8 +201,9 @@ func TestGoogleDateOnlyReadbackRefusesOtherShapes(t *testing.T) {
 	ref := EventRef{ID: owned.ID, Provider: ProviderGoogle, Calendar: owned.Calendar, Resource: eventIDFixture}
 	base := `"id":"` + eventIDFixture + `","status":"confirmed","summary":"Bid closes","extendedProperties":{"private":{"timematchEventId":"` + eventIDFixture + `"}}`
 	for _, tc := range []struct {
-		name, when string
-		want       error
+		want error
+		name string
+		when string
 	}{
 		{name: "exact", when: `"start":{"date":"2026-12-04"},"end":{"date":"2026-12-05"},"transparency":"transparent"`},
 		{name: "date on one side, instant on the other", when: `"start":{"date":"2026-12-04"},"end":{"dateTime":"2026-12-05T00:00:00Z"},"transparency":"transparent"`, want: core.ErrTimeMatchConflict},

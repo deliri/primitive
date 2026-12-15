@@ -64,8 +64,8 @@ func TestSSACallableCustodyRejectsCopiedGenericInstances(t *testing.T) {
 	t.Parallel()
 	for _, name := range [...]string{"Concrete", "Parametric", "Ordinary"} {
 		for _, damage := range []struct {
-			name   string
 			mutate func(*ssa.Function)
+			name   string
 		}{
 			{name: "copied function"},
 			{name: "copied first block", mutate: func(fn *ssa.Function) { block := *fn.Blocks[0]; fn.Blocks = []*ssa.BasicBlock{&block} }},

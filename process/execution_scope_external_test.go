@@ -79,11 +79,11 @@ func TestExecutionScopeNativeContextAndVisitorRefusal(t *testing.T) {
 	canceled, cancel := context.WithCancelCause(t.Context())
 	cancel(core.ErrTemporalContract)
 	for _, tc := range []struct {
-		name  string
 		ctx   context.Context
+		want  error
 		scope *process.ExecutionScope
 		visit func(*process.Execution) error
-		want  error
+		name  string
 	}{
 		{name: "nil scope refuses live visit", ctx: t.Context(), want: core.ErrProcessContract, visit: func(*process.Execution) error { return nil }},
 		{name: "nil context refuses before visitation", scope: new(process.ExecutionScope), want: core.ErrNilContext, visit: func(*process.Execution) error { return nil }},

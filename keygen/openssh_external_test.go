@@ -120,8 +120,8 @@ func TestOpenSSHDecoderWithdrawsMalformedFramingAndIdentity(t *testing.T) {
 	// Independent offsets in the single-key Ed25519 grammar: outer public
 	// begins at 43, private string length at 94, private check integers at 98.
 	for _, test := range []struct {
-		name string
 		edit func([]byte) []byte
+		name string
 	}{
 		{name: "magic", edit: func(b []byte) []byte { b[0] ^= 1; return b }},
 		{name: "cipher", edit: func(b []byte) []byte { b[19] ^= 1; return b }},

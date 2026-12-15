@@ -16,8 +16,8 @@ import (
 func TestScratchReplayScopeResetsNativeExtentAndClosesAfterConsumerStops(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name          string
 		failure       error
+		name          string
 		panicConsumer bool
 	}{
 		{name: "complete replay"},
@@ -84,9 +84,12 @@ func TestScratchReplayScopeResetsNativeExtentAndClosesAfterConsumerStops(t *test
 func TestScratchReplayScopeRefusesInvalidOrOccupiedCoordinatesBeforeConsumer(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name                                   string
-		nilContext, canceled, nilUse, occupied bool
-		want                                   error
+		want       error
+		name       string
+		nilContext bool
+		canceled   bool
+		nilUse     bool
+		occupied   bool
 	}{
 		{name: "nil parent", nilContext: true, want: core.ErrNilContext},
 		{name: "canceled parent", canceled: true, want: context.Canceled},

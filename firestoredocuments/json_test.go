@@ -43,9 +43,9 @@ func TestGetJSONRefusesMissingReferencesAndContext(t *testing.T) {
 	ctx, cancel := context.WithCancelCause(t.Context())
 	cancel(cause)
 	for _, tc := range []struct {
-		name      string
 		ctx       context.Context
 		wantCause error
+		name      string
 	}{
 		{name: "missing reference refuses before native read", ctx: t.Context()},
 		{name: "nil context retains typed refusal", wantCause: core.ErrNilContext},
@@ -64,10 +64,10 @@ func TestGetJSONRefusesMissingReferencesAndContext(t *testing.T) {
 func TestGetJSONEmulatorStrictCallerRecordLayerTriad(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name      string
-		record    jsonProviderRecord
-		wrongType bool
 		wantErr   error
+		record    jsonProviderRecord
+		name      string
+		wrongType bool
 		wantJSON  bool
 	}{
 		{name: "JSON member names decode without Firestore tags", record: jsonProviderRecord{Owner: "caller", Value: 17}},

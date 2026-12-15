@@ -96,8 +96,8 @@ func TestGCSUsageCSVBoundary(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
 		name    string
-		column  gcsUsageColumn
 		value   string
+		column  gcsUsageColumn
 		wantErr bool
 	}{
 		{name: "zero timestamp is the actual Unix epoch", column: usageTime, value: "0"},
@@ -177,9 +177,9 @@ func TestGCSUsageCSVBoundary(t *testing.T) {
 func TestGCSUsageCSVFramingLayerTriad(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
+		wantErr  error
 		name     string
 		kind     int
-		wantErr  error
 		wantRows uint64
 	}{
 		{name: "complete typed row", wantRows: 1},
@@ -314,9 +314,9 @@ func (r usageErrorReader) Read([]byte) (int, error) { return 0, r.err }
 func TestVisitGCSUsageLogTerminalLayerTriad(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
+		wantErr    error
 		name       string
 		kind       int
-		wantErr    error
 		wantRows   uint64
 		wantVisits uint64
 	}{

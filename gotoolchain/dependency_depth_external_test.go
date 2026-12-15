@@ -89,11 +89,11 @@ func TestDependencyDepthRefusesUnownedAndIncompleteFacts(t *testing.T) {
 	clone := *analysis.Metadata[0]
 	scope := dependencyScope(t, "example.com/native-symbols/internal")
 	for _, row := range []struct {
-		name   string
-		source gotoolchain.PackageAnalysis
-		unit   *packages.Package
-		scope  gomodule.ImportPath
 		want   error
+		unit   *packages.Package
+		name   string
+		scope  gomodule.ImportPath
+		source gotoolchain.PackageAnalysis
 	}{
 		{name: "missing root", source: analysis, scope: scope, want: core.ErrGoToolchainContract},
 		{name: "copied equal root has no ownership", source: analysis, unit: &clone, scope: scope, want: core.ErrGoToolchainContract},

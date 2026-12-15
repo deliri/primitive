@@ -75,8 +75,8 @@ func TestKernelFieldLayerTriadExhaustsByteAndNativeTerminationDomain(t *testing.
 	}
 	for _, row := range []struct {
 		name  string
-		field []byte
 		want  string
+		field []byte
 	}{
 		{name: "unicode native label", field: []byte("noyau-é\x00"), want: "noyau-é"},
 		{name: "padding after native terminator is excluded", field: []byte("Linux\x00\xff\n"), want: "Linux"},

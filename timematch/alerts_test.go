@@ -123,8 +123,8 @@ func TestEventAlertsRefuseBeforeProviderEffects(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
 		name     string
-		provider Provider
 		alerts   EventAlerts
+		provider Provider
 	}{
 		{name: "beyond four weeks", provider: ProviderGoogle, alerts: alertOffsets(t, 40321)},
 		{name: "duplicate alerts", provider: ProviderGoogle, alerts: alertOffsets(t, 30, 30)},
