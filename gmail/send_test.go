@@ -3,7 +3,7 @@ package gmail
 import (
 	"bytes"
 	"encoding/base64"
-	"encoding/json"
+	json "encoding/json/v2"
 	"errors"
 	"io"
 	"mime"
@@ -218,7 +218,7 @@ func receiveSendFixture(r *http.Request) ([]byte, error) {
 		return nil, err
 	}
 	var doc sendMetadata
-	if err := json.NewDecoder(metadata).Decode(&doc); err != nil || doc.Thread != fixtureThread ||
+	if err := json.UnmarshalRead(metadata, &doc); err != nil || doc.Thread != fixtureThread ||
 		!strings.HasPrefix(metadata.Header.Get("Content-Type"), "application/json") {
 		return nil, errors.New("send metadata did not bind requested thread")
 	}

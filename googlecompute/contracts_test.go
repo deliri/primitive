@@ -1,7 +1,7 @@
 package googlecompute
 
 import (
-	"encoding/json"
+	json "encoding/json/v2"
 	"errors"
 	"net/http"
 	"strings"
@@ -17,7 +17,7 @@ func TestGoogleComputeInstanceStates(t *testing.T) {
 			t.Parallel()
 			client, token, calls := nativeClient(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				w.Header().Set("Content-Type", "application/json")
-				if err := json.NewEncoder(w).Encode(nativeInstance(t, text)); err != nil {
+				if err := json.MarshalWrite(w, nativeInstance(t, text)); err != nil {
 					return
 				}
 			}))

@@ -1,7 +1,7 @@
 package instagram
 
 import (
-	"encoding/json"
+	json "encoding/json/v2"
 	"testing"
 
 	"github.com/deliri/primitive/v2027/core"

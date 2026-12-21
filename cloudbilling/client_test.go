@@ -6,7 +6,7 @@ import (
 	"crypto/rand"
 	"crypto/rsa"
 	"crypto/x509"
-	"encoding/json"
+	json "encoding/json/v2"
 	"encoding/pem"
 	"errors"
 	"net"
@@ -56,7 +56,7 @@ func TestADCDiscoveryAuthenticatedPageAndOwnedTransportClosure(t *testing.T) {
 				return
 			}
 			w.Header().Set("Content-Type", "application/json")
-			if err := json.NewEncoder(w).Encode(tokenFixture{AccessToken: "fixture-access", TokenType: "Bearer", ExpiresIn: 3600}); err != nil {
+			if err := json.MarshalWrite(w, tokenFixture{AccessToken: "fixture-access", TokenType: "Bearer", ExpiresIn: 3600}); err != nil {
 				t.Error(err)
 			}
 		case "/v1/services/service/skus":

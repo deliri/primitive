@@ -2,7 +2,7 @@ package googlecompute
 
 import (
 	"context"
-	"encoding/json"
+	json "encoding/json/v2"
 	"errors"
 	"net"
 	"net/http"
@@ -45,7 +45,7 @@ func nativeClient(t testing.TB, provider http.Handler) (Client, googleidentity.A
 		}
 		w.Header().Set("Metadata-Flavor", "Google")
 		w.Header().Set("Content-Type", "application/json")
-		if err := json.NewEncoder(w).Encode(metadataWire{AccessToken: "compute-native-fixture", TokenType: "Bearer", ExpiresIn: 300}); err != nil {
+		if err := json.MarshalWrite(w, metadataWire{AccessToken: "compute-native-fixture", TokenType: "Bearer", ExpiresIn: 300}); err != nil {
 			return
 		}
 	}))

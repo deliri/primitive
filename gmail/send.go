@@ -3,7 +3,7 @@ package gmail
 import (
 	"bytes"
 	"context"
-	"encoding/json"
+	json "encoding/json/v2"
 	"errors"
 	"io"
 	"mime"
@@ -146,7 +146,7 @@ func writeSendEnvelope(writer *multipart.Writer, thread ThreadID) error {
 	if err != nil {
 		return err
 	}
-	if err := json.NewEncoder(metadata).Encode(sendMetadata{Thread: thread}); err != nil {
+	if err := json.MarshalWrite(metadata, sendMetadata{Thread: thread}); err != nil {
 		return err
 	}
 	_, err = writer.CreatePart(mimeHeaders("message/rfc822", "", ""))

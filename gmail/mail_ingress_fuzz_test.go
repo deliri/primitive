@@ -1,7 +1,7 @@
 package gmail
 
 import (
-	"encoding/json"
+	json "encoding/json/v2"
 	"errors"
 	"html"
 	"math"

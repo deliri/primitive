@@ -2,7 +2,7 @@ package cloudbilling
 
 import (
 	"bytes"
-	"encoding/json"
+	json "encoding/json/v2"
 	"errors"
 	"math"
 	"slices"

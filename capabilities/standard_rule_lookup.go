@@ -251,7 +251,7 @@ func standardReceiverRules1(importPath string) []standardMethodRule {
 			{importPath: importPath, receiver: symbolHeader, disposition: StandardSymbolContextual, selectors: []string{symbolWrite, "WriteSubset"}},
 			{importPath: importPath, receiver: symbolResponseWriter, disposition: StandardSymbolPure, selectors: []string{symbolHeader}},
 			{importPath: importPath, receiver: symbolServer, disposition: StandardSymbolPure, selectors: []string{"RegisterOnShutdown"}},
-			{importPath: importPath, receiver: symbolServer, disposition: StandardSymbolEffect, effect: EffectTransport, selectors: []string{"SetKeepAlivesEnabled"}},
+			{importPath: importPath, receiver: symbolServer, disposition: StandardSymbolEffect, effect: EffectTransport, selectors: []string{"HandleRequest", "SetKeepAlivesEnabled"}},
 			{importPath: importPath, receiver: symbolTransport, disposition: StandardSymbolPure, selectors: []string{symbolClone, "RegisterProtocol"}},
 			{importPath: importPath, receiver: symbolTransport, disposition: StandardSymbolEffect, effect: EffectTransport, selectors: []string{"NewClientConn"}},
 			{disposition: StandardSymbolEffect, importPath: importPath, receiver: "Client", effect: EffectTransport, selectors: []string{symbolCloseIdleConnections, "Do", "Get", symbolHead, symbolPost, symbolPostForm}},

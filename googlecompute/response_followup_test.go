@@ -1,7 +1,7 @@
 package googlecompute
 
 import (
-	"encoding/json"
+	json "encoding/json/v2"
 	"errors"
 	"net/http"
 	"testing"
@@ -17,12 +17,12 @@ func TestGoogleComputeJSONMediaParameters(t *testing.T) {
 			client, token, calls := nativeClient(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				w.Header().Set("Content-Type", "application/json; charset=utf-8")
 				if rpc == "read" {
-					if err := json.NewEncoder(w).Encode(nativeInstance(t, "RUNNING")); err != nil {
+					if err := json.MarshalWrite(w, nativeInstance(t, "RUNNING")); err != nil {
 						return
 					}
 					return
 				}
-				if err := json.NewEncoder(w).Encode(nativeOperation(t, "start")); err != nil {
+				if err := json.MarshalWrite(w, nativeOperation(t, "start")); err != nil {
 					return
 				}
 			}))
@@ -74,7 +74,7 @@ func TestGoogleComputeInstanceBinding(t *testing.T) {
 			}
 			client, token, calls := nativeClient(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				w.Header().Set("Content-Type", "application/json")
-				if err := json.NewEncoder(w).Encode(wire); err != nil {
+				if err := json.MarshalWrite(w, wire); err != nil {
 					return
 				}
 			}))

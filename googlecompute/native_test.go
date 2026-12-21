@@ -2,7 +2,7 @@ package googlecompute
 
 import (
 	"context"
-	"encoding/json"
+	json "encoding/json/v2"
 	"errors"
 	"net/http"
 	"strings"
@@ -39,7 +39,7 @@ func TestGoogleComputeNativeRPCs(t *testing.T) {
 				}
 				w.Header().Set("Content-Type", "application/json")
 				if rpc == "read" {
-					if err := json.NewEncoder(w).Encode(nativeInstance(t, "RUNNING")); err != nil {
+					if err := json.MarshalWrite(w, nativeInstance(t, "RUNNING")); err != nil {
 						return
 					}
 					return
@@ -48,7 +48,7 @@ func TestGoogleComputeNativeRPCs(t *testing.T) {
 				if rpc == "operation" {
 					typeName = "start"
 				}
-				if err := json.NewEncoder(w).Encode(nativeOperation(t, typeName)); err != nil {
+				if err := json.MarshalWrite(w, nativeOperation(t, typeName)); err != nil {
 					return
 				}
 			}))
@@ -152,7 +152,7 @@ func TestGoogleComputeOperationResponseBoundaries(t *testing.T) {
 				if row.status != 0 {
 					w.WriteHeader(row.status)
 				}
-				if err := json.NewEncoder(w).Encode(wire); err != nil {
+				if err := json.MarshalWrite(w, wire); err != nil {
 					return
 				}
 			}))

@@ -2,7 +2,7 @@ package gcsobjects
 
 import (
 	"encoding"
-	"encoding/json"
+	json "encoding/json/v2"
 	"errors"
 	"net/http"
 	"reflect"

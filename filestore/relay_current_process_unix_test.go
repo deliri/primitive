@@ -42,7 +42,9 @@ func TestCurrentRelayOutputPreservesPartialNativeCause(t *testing.T) {
 	output := currentRelayOutput{streams: process.Streams{Stdin: bytes.NewReader(nil), Stdout: file, Stderr: io.Discard}}
 	// Since 376dcfbf the file's own Write reports the closed state as the
 	// public os.ErrClosed; Go's internal RawControl closing error is not kept.
-	if n, err := output.Write([]byte("unwritten")); n != 0 || !errors.Is(err, os.ErrClosed) || !errors.Is(err, core.ErrProcessStream) || errors.Is(err, nativeCause) {
+	// From Go 1.28 RawControl reports os.ErrClosed as well.
+	keepsInternal := func(err error) bool { return !errors.Is(nativeCause, os.ErrClosed) && errors.Is(err, nativeCause) }
+	if n, err := output.Write([]byte("unwritten")); n != 0 || !errors.Is(err, os.ErrClosed) || !errors.Is(err, core.ErrProcessStream) || keepsInternal(err) {
 		t.Fatalf("closed native output = %d/%v, want zero bytes, os.ErrClosed and Process stream causes", n, err)
 	}
 }

@@ -3,7 +3,8 @@ package stripe
 import (
 	"bytes"
 	"context"
-	"encoding/json"
+	"encoding/json/jsontext"
+	json "encoding/json/v2"
 	"errors"
 	"go/parser"
 	"go/token"
@@ -148,7 +149,7 @@ func TestCheckoutSessionRequiredMembers(t *testing.T) {
 			t.Parallel()
 			body := checkoutFixtureBytes(t, checkoutFixture())
 			// Explicit wire mutation removes exactly one member from a typed seed.
-			var fields map[string]json.RawMessage
+			var fields map[string]jsontext.Value
 			if err := json.Unmarshal(body, &fields); err != nil {
 				t.Fatal(err)
 			}

@@ -79,3 +79,42 @@ func TestReceiverMethodGateRefusesWritesAfterLastCheck(t *testing.T) {
 		})
 	}
 }
+
+// A write that follows the store in the text precedes it on the next turn of
+// a loop. Only a check repeated on every turn still covers the stored record.
+func TestReceiverMethodGateFollowsWritesAroundLoops(t *testing.T) {
+	t.Parallel()
+	const check = `if err:=stage.Inspect();err!=nil{return err};`
+	for _, row := range []struct {
+		name, body string
+		want       bool
+	}{
+		{name: "positive/check repeats on every turn", body: `for alternate{` + check + `*v=stage;stage.Count++};return nil`, want: true},
+		{name: "positive/plain", body: check + `*v=stage;return nil`, want: true},
+		{name: "hostile/write reaches the store on the next turn", body: check + `for alternate{*v=stage;stage.Count++};return nil`},
+		{name: "hostile/whole replacement reaches the next turn", body: check + `for alternate{*v=stage;stage=Record{Count:-1}};return nil`},
+		{name: "hostile/write on one arm reaches the next turn", body: check + `for alternate{*v=stage;if other{stage.Count++}};return nil`},
+		{name: "hostile/write reaches the store through an outer loop", body: check + `for alternate{for other{*v=stage};stage.Count++};return nil`},
+		{name: "hostile/goto forms the loop", body: check + `again:*v=stage;stage.Count++;if alternate{goto again};return nil`},
+	} {
+		t.Run(row.name, func(t *testing.T) {
+			t.Parallel()
+			source := `package sample;type refusal uint8;const bad refusal=1;func(refusal)Error()string{return "refusal"};type Record struct{Count int};func(v Record)Inspect()error{if v.Count<0{return bad};return nil};var alternate,other bool;func(v *Record)Apply()error{stage:=Record{};stage.Count++;` + row.body + `}`
+			analysis := nativeSymbolSourceAnalysis(t, t.TempDir(), source)
+			unit := analysis.Units[0]
+			record := unit.Types.Scope().Lookup("Record").Type()
+			method := types.NewMethodSet(types.NewPointer(record)).Lookup(nil, "Apply").Obj().(*types.Func)
+			target := types.NewMethodSet(record).Lookup(nil, "Inspect").Obj().(*types.Func)
+			err := analysis.WithSSAUnit(t.Context(), gotoolchain.SSAUnitRequest{Unit: unit, SourceValues: true, Use: func(ctx context.Context, view gotoolchain.SSAUnitView) error {
+				got, err := view.ReceiverMethodGate(ctx, gotoolchain.ReceiverMethodGateRequest{Analysis: analysis, Method: method, Target: target})
+				if err != nil || got.Source != gotoolchain.FunctionSourcePresent || got.Preserved != row.want {
+					t.Fatalf("ReceiverMethodGate() = (%+v, %v), want present source and preserved=%t", got, err, row.want)
+				}
+				return nil
+			}})
+			if err != nil {
+				t.Fatal(err)
+			}
+		})
+	}
+}
