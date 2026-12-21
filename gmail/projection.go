@@ -74,9 +74,10 @@ type headerNameWire string
 type headerValueWire string
 
 const (
-	labelDraft  labelWire = "DRAFT"
-	labelUnread labelWire = "UNREAD"
-	labelSent   labelWire = "SENT"
+	messageHeaderMaximum           = 32
+	labelDraft           labelWire = "DRAFT"
+	labelUnread          labelWire = "UNREAD"
+	labelSent            labelWire = "SENT"
 )
 
 func (w threadWire) project(request ThreadID, mailbox core.OAuthEmail) (Thread, error) {
@@ -107,7 +108,7 @@ func (w threadWire) project(request ThreadID, mailbox core.OAuthEmail) (Thread, 
 }
 
 func (w messageHeaderWire) project(mailbox core.OAuthEmail) (MessageHeader, error) {
-	if len(w.Payload.Headers) > 32 || len(w.Labels) > 256 {
+	if len(w.Payload.Headers) > messageHeaderMaximum || len(w.Labels) > 256 {
 		return MessageHeader{}, core.ErrGmailResponse
 	}
 	at, err := projectDate(w.Date)

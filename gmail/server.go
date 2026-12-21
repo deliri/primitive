@@ -75,6 +75,9 @@ func (s Server) ListThreads() Operation[ThreadListRequest, ThreadPage] {
 func (s Server) ReadThread() Operation[ThreadReadRequest, Thread] {
 	return bindOperation(s, s.client.ReadThread)
 }
+func (s Server) ReadHistoryMetadata() Operation[MessageReadRequest, MessageMetadata] {
+	return bindOperation(s, s.client.ReadHistoryMetadata)
+}
 func (s Server) ReadMessageMetadata() Operation[MessageReadRequest, MessageMetadata] {
 	return bindOperation(s, s.client.ReadMessageMetadata)
 }

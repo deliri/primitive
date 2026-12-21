@@ -6,10 +6,10 @@
     "release": {
       "major": 2026,
       "minor": 2,
-      "patch": 13
+      "patch": 14
     },
     "release_notes": [
-      "A reused hashio HMAC-SHA-256 state now computes a tag without allocating."
+      "Gmail history reads request only the metadata needed for inbox updates so large recipient lists no longer block synchronization."
     ]
   }
 }

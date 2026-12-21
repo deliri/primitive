@@ -9,6 +9,8 @@ import (
 	"github.com/deliri/primitive/v2026/core"
 )
 
+const historyMetadataQuery = "?format=metadata&metadataHeaders=From&metadataHeaders=Subject&metadataHeaders=List-ID&metadataHeaders=List-Unsubscribe&metadataHeaders=List-Post&metadataHeaders=Precedence&fields=id,threadId,internalDate,labelIds,payload(headers(name,value))"
+
 const replyMetadataQuery = "?format=metadata&metadataHeaders=From&metadataHeaders=Subject&metadataHeaders=To&metadataHeaders=Cc&metadataHeaders=Bcc&metadataHeaders=Message-ID&metadataHeaders=References&metadataHeaders=In-Reply-To&metadataHeaders=Reply-To&metadataHeaders=List-ID&metadataHeaders=List-Unsubscribe&metadataHeaders=List-Post&metadataHeaders=Precedence&fields=id,threadId,internalDate,labelIds,snippet,payload(headers(name,value))"
 
 // MessageMetadata supplies the exact message header and, when supported by
@@ -56,6 +58,37 @@ func (m MessageMetadata) Validate() error {
 		}
 	}
 	return errors.Join(m.Thread.Validate(), m.Header.Validate(), (Recipients{To: m.ReplyTo}).Validate(), m.Snippet.Validate())
+}
+
+// ReadHistoryMetadata binds a history addition to its message and inbox
+// eligibility. It never requests recipients, reply references or previews.
+func (c Client) ReadHistoryMetadata(ctx context.Context, r MessageReadRequest) (MessageMetadata, error) {
+	if err := c.admit(ctx, r); err != nil {
+		return MessageMetadata{}, err
+	}
+	path := mailboxEndpoint + "/messages/" + string(r.Message) + historyMetadataQuery
+	wire, err := readWithAccess[messageHeaderWire](ctx, r.Access, mailboxRead{client: c, policy: r.Policy, path: path})
+	if err != nil {
+		return MessageMetadata{}, err
+	}
+	return wire.historyMetadata(r)
+}
+
+func (w messageHeaderWire) historyMetadata(r MessageReadRequest) (MessageMetadata, error) {
+	// Enforce the envelope bound before discarding unsolicited fields.
+	// A provider returning extra reply headers must not stall a history page.
+	if len(w.Payload.Headers) > messageHeaderMaximum {
+		return MessageMetadata{}, core.ErrGmailResponse
+	}
+	headers := w.Payload.Headers
+	w.Payload.Headers = nil
+	for _, h := range headers {
+		switch strings.ToLower(string(h.Name)) {
+		case "from", "subject", "list-id", "list-unsubscribe", "list-post", "precedence":
+			w.Payload.Headers = append(w.Payload.Headers, h)
+		}
+	}
+	return (messageMetadataWire{messageHeaderWire: w}).messageMetadata(r)
 }
 
 // https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/get
