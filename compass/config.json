@@ -6,10 +6,10 @@
     "release": {
       "major": 2027,
       "minor": 0,
-      "patch": 0
+      "patch": 1
     },
     "release_notes": [
-      "Applications set request body limits that Primitive enforces, forged webhooks and refused responses no longer cost unbounded work, and source checkouts are about forty times faster."
+      "Forged trusted keys and expired run grants are refused, Mac CPU samples no longer fail at random, and finding a calendar day is about two hundred times faster."
     ]
   }
 }

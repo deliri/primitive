@@ -1522,3 +1522,5 @@ external input changed, so no fuzz run. Windows is compiled, not executed.
 - Built with `GOEXPERIMENT=simd` (Go 1.27), the runner's JSON string scan is vectorized: 64 KiB event strings about 185 to 267 MB/s on EPYC, ordinary events unchanged. Other builds use the scalar scan. On Go 1.28 the build tag becomes `go1.28 && goexperiment.simdstable`.
 - Go 1.28rc1: `go list -e -export` exits 1 and omits package errors (Go's own script test says `-e` is not yet supported there), so `gotoolchain` analysis of broken packages fails. App Engine lists no `go128` runtime. Primitive stays on 1.27.5; retest at 1.28 final.
 - Open, low severity: a refused `RegistrationRequest` does not destroy its decoded token; `ParseLinuxMountInfoPoint` does not unescape spaces; `GoBuildTag` refuses tags starting with a digit; `VerifyRepository` on a subdirectory sees only that subtree's index flags.
+
+2026-12-21 Claude · RELEASE · v2027.0.1 · Notes in `_docs/release_v2027.0.1.md`. On Darwin arm64 all 85 packages with tests pass, plus `firestoredocuments` against a private emulator; vet is clean for Darwin, Linux and Windows; govulncheck reported nothing. Windows tests were not run.
