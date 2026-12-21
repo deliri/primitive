@@ -2,17 +2,14 @@ package temporal
 
 import (
 	"errors"
-	"math"
 	"time"
 )
 
 // CivilDayBounds returns the complete half-open preimage of date. It refuses
 // a skipped date, a date with separated preimages, or endpoints outside the
 // signed-nanosecond Instant profile. It never silently chooses a midnight fold.
-// Native TZif offsets are signed32 seconds; the TZ-string extension's offsets
-// are narrower. That representation gives a complete search extent without a
-// guessed hours-per-day limit, even for historical dateline changes.
-// Sources: https://www.rfc-editor.org/rfc/rfc9636.html#section-3.2
+// Only the embedded distribution can construct a Location, so its widest
+// offset gives a complete search extent, even for historical dateline changes.
 // https://go.dev/src/time/zoneinfo_read.go
 func (l Location) CivilDayBounds(date CivilDate) (IntervalBounds, error) {
 	if err := errors.Join(l.Validate(), date.Validate()); err != nil {
@@ -64,9 +61,13 @@ func (l Location) CivilDayBounds(date CivilDate) (IntervalBounds, error) {
 	return IntervalBounds{Start: start, End: end}, nil
 }
 
+// civilOffsetMaximum is the widest offset RFC 9636 lets an interoperable zone
+// use. TestEveryEmbeddedZoneStaysInsideTheCivilOffsetBound walks every embedded
+// zone against it, so a distribution update cannot silently exceed it.
+// Source: https://www.rfc-editor.org/rfc/rfc9636.html#section-3.2
+const civilOffsetMaximum = 26 * time.Hour
+
 // civilZoneSearchBounds encloses the fixed-offset preimage of a half-open wall interval.
 func civilZoneSearchBounds(wallStart, wallEnd time.Time) (time.Time, time.Time) {
-	earliest := wallStart.Add(-time.Duration(math.MaxInt32) * time.Second)
-	latest := wallEnd.Add(-time.Duration(math.MinInt32) * time.Second)
-	return earliest, latest
+	return wallStart.Add(-civilOffsetMaximum), wallEnd.Add(civilOffsetMaximum)
 }

@@ -182,20 +182,22 @@ func (w *worktreeEntryWriter) Write(data []byte) (int, error) {
 	if w.failure != nil {
 		return 0, w.failure
 	}
-	for index, value := range data {
-		if err := w.consume(value); err != nil {
+	for consumed := 0; ; {
+		length := bytes.IndexByte(data[consumed:], 0)
+		if length < 0 {
+			w.path = append(w.path, data[consumed:]...)
+			return len(data), nil
+		}
+		w.path = append(w.path, data[consumed:consumed+length]...)
+		consumed += length + 1
+		if err := w.consumePath(); err != nil {
 			w.failure = err
-			return index + 1, err
+			return consumed, err
 		}
 	}
-	return len(data), nil
 }
 
-func (w *worktreeEntryWriter) consume(value byte) error {
-	if value != 0 {
-		w.path = append(w.path, value)
-		return nil
-	}
+func (w *worktreeEntryWriter) consumePath() error {
 	path, err := core.ParseSourcePath(string(w.path))
 	if err != nil || path.String() == "." {
 		return outputError(errors.Join(errors.New("git emitted an invalid source path"), err))

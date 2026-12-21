@@ -468,7 +468,7 @@ func declaredRealWorldImports() (realWorldImportInventory, error) {
 		realWorldImportOwners(realWorldSubstrateGoogleSecretManager, PackageSecretStore),
 		// Twilio uses only native host/port spelling, with no network effect.
 		realWorldImportOwners(realWorldSubstrateNetwork, PackageExchange, PackageTailnet, PackageTwilio),
-		realWorldImportOwners(realWorldSubstrateSyscall, PackageCore, PackageFileLock, PackageFilestore, PackageHostFacts, PackageProcess, PackageShutdown),
+		realWorldImportOwners(realWorldSubstrateSyscall, PackageCore, PackageFileLock, PackageFilestore, PackageHostFacts, PackageProcess, PackageShutdown, PackageRunWorkspace),
 	}
 	var inventory realWorldImportInventory
 	for _, contract := range contracts {
@@ -558,7 +558,7 @@ func declaredRealWorldCalls() (realWorldCallInventory, error) {
 		{owner: PackageExchange, substrate: realWorldSubstrateHTTP, selector: "Redirect", count: 1},
 		{owner: PackageExchange, substrate: realWorldSubstrateHTTP, selector: "SetCookie", count: 1},
 		{owner: PackageHostFacts, substrate: realWorldSubstrateClock, selector: "LoadLocation", count: 1},
-		{owner: PackageTemporal, substrate: realWorldSubstrateClock, selector: "Duration", count: 10},
+		{owner: PackageTemporal, substrate: realWorldSubstrateClock, selector: "Duration", count: 8},
 		{owner: PackageTemporal, substrate: realWorldSubstrateClock, selector: "Date", count: 9},
 		{owner: PackageTemporal, substrate: realWorldSubstrateClock, selector: "NewTicker", count: 1},
 		{owner: PackageTemporal, substrate: realWorldSubstrateClock, selector: "NewTimer", count: 1},

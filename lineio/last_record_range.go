@@ -1,6 +1,7 @@
 package lineio
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"io"
@@ -94,19 +95,16 @@ func ObserveLastRecordRange(ctx context.Context, request LastRecordRangeRequest)
 		if end == extent && window[n-1] == '\n' {
 			framing = RecordFramingLF
 		}
-		for index := n - 1; index >= 0; index-- {
+		// The extent's own last byte ends the record; it never precedes one.
+		preceding := window[:min(int64(n), extent-1-start)]
+		if index := bytes.LastIndexByte(preceding, '\n'); index >= 0 {
 			offset := start + int64(index)
-			if offset == extent-1 {
-				continue
+			record, err := NewRecordRange(offset+1, extent-offset-1, framing)
+			if err != nil {
+				return observation, err
 			}
-			if window[index] == '\n' {
-				record, err := NewRecordRange(offset+1, extent-offset-1, framing)
-				if err != nil {
-					return observation, err
-				}
-				observation = RecordRangeObservation{Record: record, Present: true}
-				return observation, errors.Join(observation.Validate(), contextstate.Validate(ctx))
-			}
+			observation = RecordRangeObservation{Record: record, Present: true}
+			return observation, errors.Join(observation.Validate(), contextstate.Validate(ctx))
 		}
 		end = start
 	}

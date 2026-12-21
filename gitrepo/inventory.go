@@ -240,23 +240,28 @@ func (w *recordWriter) Write(data []byte) (int, error) {
 	if w.failure != nil {
 		return 0, w.failure
 	}
-	for index, value := range data {
-		if value != w.separator {
-			if len(w.pending) >= inventoryRecordMaximum {
-				w.failure = outputError(errors.New("git record exceeds its bound"))
-				return index, w.failure
-			}
-			w.pending = append(w.pending, value)
-			continue
+	for consumed := 0; ; {
+		rest := data[consumed:]
+		length := bytes.IndexByte(rest, w.separator)
+		if length >= 0 {
+			rest = rest[:length]
 		}
+		if room := inventoryRecordMaximum - len(w.pending); len(rest) > room {
+			w.failure = outputError(errors.New("git record exceeds its bound"))
+			return consumed + room, w.failure
+		}
+		w.pending = append(w.pending, rest...)
+		if length < 0 {
+			return len(data), nil
+		}
+		consumed += length + 1
 		if err := w.record(w.pending); err != nil {
 			w.failure = err
-			return index + 1, err
+			return consumed, err
 		}
 		w.records++
 		w.pending = w.pending[:0]
 	}
-	return len(data), nil
 }
 
 func (w *recordWriter) finish() error {

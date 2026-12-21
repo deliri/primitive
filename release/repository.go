@@ -640,10 +640,20 @@ type repositoryIndexWriter struct {
 }
 
 func (w *repositoryIndexWriter) Write(buffer []byte) (int, error) {
-	for _, value := range buffer {
-		if err := w.consume(value); err != nil {
+	for rest := buffer; len(rest) != 0; {
+		// Past the tag and separator only the path terminator matters.
+		if w.recordBytes > 2 {
+			end := bytes.IndexByte(rest, 0)
+			if end < 0 {
+				w.recordBytes += uint64(len(rest))
+				return len(buffer), nil
+			}
+			rest = rest[end:]
+		}
+		if err := w.consume(rest[0]); err != nil {
 			return len(buffer), err
 		}
+		rest = rest[1:]
 	}
 	return len(buffer), nil
 }
