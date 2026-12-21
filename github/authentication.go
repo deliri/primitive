@@ -37,54 +37,100 @@ type jwtClaims struct {
 	Issuer               uint64         `json:"iss"`
 }
 
+// installationRenewal is everything one token request needs, taken under the
+// lock so the request itself can run without it.
+type installationRenewal struct {
+	jwt          string
+	now          temporal.Instant
+	installation uint64
+}
+
 func (c Client) authorization(ctx context.Context) (string, error) {
+	token, missing, err := c.currentAuthorization()
+	if err != nil || !missing.IsSet() {
+		return token, err
+	}
+	select {
+	case c.state.refresh <- struct{}{}:
+		defer func() { <-c.state.refresh }()
+	case <-ctx.Done():
+		return "", authenticationError(errors.Join(ctx.Err(), context.Cause(ctx)))
+	}
+	// Another caller may have renewed the token while this one waited.
+	token, missing, err = c.currentAuthorization()
+	if err != nil || !missing.IsSet() {
+		return token, err
+	}
+	renewal, err := c.signRenewal(missing)
+	if err != nil {
+		return "", err
+	}
+	defer clearString(&renewal.jwt)
+	renewed, err := c.requestInstallationToken(ctx, renewal)
+	if err != nil {
+		return "", err
+	}
 	c.state.mutex.Lock()
 	defer c.state.mutex.Unlock()
 	if c.state.observe == nil {
 		return "", core.ErrGitHubContract
 	}
+	c.state.token = renewed
+	return renewed.value, nil
+}
+
+// currentAuthorization returns the usable token, or nothing for a public
+// client. A set instant means the App has no usable token as of that instant.
+func (c Client) currentAuthorization() (string, temporal.Instant, error) {
+	c.state.mutex.Lock()
+	defer c.state.mutex.Unlock()
+	if c.state.observe == nil {
+		return "", temporal.Instant{}, core.ErrGitHubContract
+	}
 	if c.state.credential.state == nil {
-		return "", nil
+		return "", temporal.Instant{}, nil
 	}
 	observed, err := c.state.observe()
 	if err != nil {
-		return "", authenticationError(err)
+		return "", temporal.Instant{}, authenticationError(err)
 	}
 	instant, err := observed.Instant()
 	if err != nil {
-		return "", authenticationError(err)
+		return "", temporal.Instant{}, authenticationError(err)
 	}
 	usable, err := c.state.token.usable(instant)
 	if err != nil {
-		return "", err
+		return "", temporal.Instant{}, err
 	}
 	if usable {
-		return c.state.token.value, nil
+		return c.state.token.value, temporal.Instant{}, nil
 	}
-	token, err := c.requestInstallationToken(ctx, instant)
-	if err != nil {
-		return "", err
-	}
-	c.state.token = token
-	return token.value, nil
+	return "", instant, nil
 }
 
-func (c Client) requestInstallationToken(ctx context.Context, now temporal.Instant) (installationToken, error) {
+func (c Client) signRenewal(now temporal.Instant) (installationRenewal, error) {
+	c.state.mutex.Lock()
+	defer c.state.mutex.Unlock()
+	if c.state.observe == nil {
+		return installationRenewal{}, core.ErrGitHubContract
+	}
+	installation, err := c.state.credential.state.installation.Uint64()
+	if err != nil {
+		return installationRenewal{}, authenticationError(err)
+	}
 	jwt, err := signAppJWT(c.state.credential, now)
 	if err != nil {
-		return installationToken{}, err
+		return installationRenewal{}, err
 	}
-	defer clearString(&jwt)
-	headers, _, err := c.baseHeaders(jwt)
+	return installationRenewal{jwt: jwt, now: now, installation: installation}, nil
+}
+
+func (c Client) requestInstallationToken(ctx context.Context, renewal installationRenewal) (installationToken, error) {
+	headers, _, err := c.baseHeaders(renewal.jwt)
 	if err != nil {
 		return installationToken{}, err
 	}
-	credential := c.state.credential.state
-	installation, err := credential.installation.Uint64()
-	if err != nil {
-		return installationToken{}, authenticationError(err)
-	}
-	target, err := c.target(installationAccessPathPrefix+strconv.FormatUint(installation, 10)+installationTokenPathSuffix, nil)
+	target, err := c.target(installationAccessPathPrefix+strconv.FormatUint(renewal.installation, 10)+installationTokenPathSuffix, nil)
 	if err != nil {
 		return installationToken{}, err
 	}
@@ -106,7 +152,7 @@ func (c Client) requestInstallationToken(ctx context.Context, now temporal.Insta
 	if err != nil {
 		return installationToken{}, authenticationError(err)
 	}
-	token, err := decodeInstallationToken(response.Body, now)
+	token, err := decodeInstallationToken(response.Body, renewal.now)
 	if err != nil {
 		return installationToken{}, authenticationError(err)
 	}

@@ -26,6 +26,7 @@ func (TreeObservation) githubProtocolFact()       {}
 
 func (credentialState) githubInternalFlow()     {}
 func (installationToken) githubInternalFlow()   {}
+func (installationRenewal) githubInternalFlow() {}
 func (clientConstruction) githubInternalFlow()  {}
 func (*clientState) githubInternalFlow()        {}
 func (jwtHeader) githubInternalFlow()           {}

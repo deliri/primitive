@@ -61,7 +61,11 @@ type clientState struct {
 	userAgent  UserAgent
 	authority  core.HTTPEndpoint
 	token      installationToken
-	mutex      sync.Mutex
+	// refresh holds one slot for the caller renewing the token. The mutex
+	// guards the fields above and is never held across provider I/O, so one
+	// stalled renewal cannot hold up Validate, Close or a caller who gave up.
+	refresh chan struct{}
+	mutex   sync.Mutex
 }
 
 // Client is one validated GitHub socket. The zero value is invalid.
@@ -106,6 +110,7 @@ func newClient(construction clientConstruction) (Client, error) {
 	candidate := Client{state: &clientState{
 		client: construction.client, authority: construction.authority,
 		userAgent: construction.userAgent, credential: owned, observe: construction.observe,
+		refresh: make(chan struct{}, 1),
 	}}
 	if err := candidate.Validate(); err != nil {
 		if owned.state != nil {
