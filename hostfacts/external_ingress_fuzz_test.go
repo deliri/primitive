@@ -192,6 +192,7 @@ func FuzzMountInfoLineSemanticClosure(f *testing.F) {
 		{line: []byte("31 23 0:28 / /sys/fs/cgroup/memory rw - " + cgroupV1Filesystem + " cgroup rw," + cgroupMemoryController), source: WorkloadMemoryLimitSourceCgroupV1},
 		{line: []byte("30 23 0:27 / /sys/fs/cgroup rw - ext4 /dev/disk rw"), source: WorkloadMemoryLimitSourceCgroupV2},
 		{line: []byte("30 23 0:27 / /sys/fs/cgroup\\040space rw - " + cgroupV2Filesystem + " cgroup rw"), source: WorkloadMemoryLimitSourceCgroupV2},
+		{line: []byte("30 23 0:27 / /sys/fs/cgroup rw - " + cgroupV2Filesystem + "  rw"), source: WorkloadMemoryLimitSourceCgroupV2},
 		{line: []byte("truncated"), source: WorkloadMemoryLimitSourceCgroupV2},
 		{line: oversizedMountInfoLine(), source: WorkloadMemoryLimitSourceCgroupV2},
 	}
@@ -352,7 +353,7 @@ func referenceMountInfo(line []byte, source WorkloadMemoryLimitSource) (cgroupMo
 	if len(line) == 0 || len(line) > procLineMaximumBytes {
 		return cgroupMount{}, false, core.ErrHostFactsObservation
 	}
-	fields := strings.Fields(string(line))
+	fields := strings.Split(string(line), " ")
 	separator := -1
 	for index, field := range fields {
 		if field == mountInfoSeparator {

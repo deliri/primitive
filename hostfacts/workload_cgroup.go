@@ -357,7 +357,9 @@ func projectMountInfoLine(line []byte) ([]byte, []byte, []byte, []byte, error) {
 	)
 	var root, mountPoint, filesystem, superOptions []byte
 	fieldIndex, separatorIndex, postSeparator := 0, -1, 0
-	for field := range bytes.FieldsSeq(line) {
+	// The kernel separates fields with one space and escapes spaces inside
+	// them, so two adjacent spaces are an empty field: a mount with no source.
+	for field := range bytes.SplitSeq(line, []byte{' '}) {
 		if separatorIndex >= 0 {
 			postSeparator++
 			switch postSeparator {

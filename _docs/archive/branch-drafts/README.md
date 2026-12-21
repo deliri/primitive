@@ -6,6 +6,7 @@ Captured on 2026-11-03 for the owner's no-lingering-branches requirement. These 
 - HTTP cleanup's branch contains a borrowed-native-client cleanup proposal and earlier forms of fixes already collected on main. Its new cleanup API is not admitted as a new SDK capability by this archive.
 - The process memory-exhaustion experiment has unclosed native proof and is not a new authoritative exhaustion signal.
 - The Darwin CPU alternative has no completed changed-Darwin test evidence in its handoff. Its new Mach ownership path is not promoted without that proof.
+  Landed 2026-12-21 with that proof: `host_statistics` serves cached counters to ordinary processes, so a 250 ms sample was refused in about a quarter of runs on a busy Mac; the landed `host_processor_info` path passed 40 of 40.
 
 Known handoff/proof references are retained in the canonical `agent_coordination.md`, including the Darwin checkpoint at `/private/tmp/primitive-resource-cpu-uncached-proof/PROOF-CHECKPOINT.json` and the manual TAR-stage evidence. No new behavior, native acceptance, version bump, consumer adoption or speed claim follows from this source preservation. These noncompiled references are not a second implementation.
 

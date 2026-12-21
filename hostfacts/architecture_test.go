@@ -187,6 +187,8 @@ func TestProductionStructDataFlowInventory(t *testing.T) {
 		}
 		want = append(want, value.Name())
 	}
+	// Only Darwin builds declare this kernel flow, so no shared type can name it.
+	want = append(want, "resourceMachCPUBuffer")
 	slices.Sort(want)
 	if !slices.Equal(got, want) {
 		t.Fatalf("production structs = %q, want exactly typed inventory %q", got, want)
