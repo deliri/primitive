@@ -170,7 +170,7 @@ func CompileJavaScriptPlan(request JavaScriptPlanRequest) (ExperimentExecution, 
 		return ExperimentExecution{}, err
 	}
 	arguments := []string{
-		"test", request.Test.File.String(),
+		"test", localTarget(request.Test.File),
 		"--reporter=junit",
 		"--reporter-outfile=" + report.String(),
 		"--max-concurrency=" + strconv.FormatUint(uint64(request.Test.Concurrency), 10),

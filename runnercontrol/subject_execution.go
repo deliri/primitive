@@ -249,7 +249,7 @@ func compileSystemdSubjectArguments(capability ExperimentCapability) ([]string, 
 		return nil, err
 	}
 	arguments := []string{
-		"--quiet", "--wait", "--pipe", "--collect", "--service-type=exec",
+		"--quiet", "--wait", "--pipe", "--collect", "--service-type=exec", core.SystemdLiteralCommandArgument,
 		"--unit=" + subjectUnitName(capability.Experiment),
 		"--uid=" + capability.Execution.Subject.ProcessUser.String(),
 		"--working-directory=" + target.WorkingDirectory.String(),

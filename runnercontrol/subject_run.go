@@ -12,7 +12,12 @@ import (
 	"github.com/deliri/primitive/v2027/temporal"
 )
 
-const subjectControllerOutputMaximumBytes uint64 = 32 * 1024
+const (
+	subjectControllerOutputMaximumBytes uint64 = 32 * 1024
+	// systemctl answers 5 for a unit that is not loaded. A collected service is
+	// exactly that, so a stop that arrives after the service ended succeeded.
+	subjectUnitNotLoadedExit = 5
+)
 
 type subjectNetworkOperation uint8
 
@@ -22,8 +27,10 @@ const (
 )
 
 // RunSubject executes one capability through its reviewed isolation engine.
-// When cancellation reaches a started transient service, Primitive stops the
-// exact compiler-owned unit before returning the interruption to product code.
+// The supervisor waits for the transient service, so only its own clean exit
+// proves the service ended. Any other end of a started supervisor (cancellation,
+// refused output, a signal from outside) leaves the service running, and
+// Primitive stops the exact compiler-owned unit before returning.
 func RunSubject(ctx context.Context, capability ExperimentCapability, streams process.Streams) (process.Result, error) {
 	if ctx == nil {
 		return process.Result{}, errors.Join(core.ErrProcessContract, errors.New("subject context is absent"))
@@ -41,11 +48,19 @@ func RunSubject(ctx context.Context, capability ExperimentCapability, streams pr
 	}
 	result, runErr := runSubjectGroup(ctx, request)
 	var stopErr error
-	if ctx == nil || ctx.Err() == nil || result.Validate() != nil {
-		return result, errors.Join(runErr, destroySubjectNetwork(ctx, capability))
+	if subjectUnitMayRun(ctx, result, runErr) {
+		stopErr = stopSubjectUnit(ctx, capability)
 	}
-	stopErr = stopSubjectUnit(ctx, capability)
 	return result, errors.Join(runErr, stopErr, destroySubjectNetwork(ctx, capability))
+}
+
+func subjectUnitMayRun(ctx context.Context, result process.Result, runErr error) bool {
+	exit, err := result.ExitCode()
+	if err != nil {
+		return false
+	}
+	signaled, err := exit.Signaled()
+	return err != nil || signaled || runErr != nil || ctx.Err() != nil
 }
 
 func prepareSubjectNetwork(ctx context.Context, capability ExperimentCapability) error {
@@ -175,9 +190,9 @@ func stopSubjectUnit(parent context.Context, capability ExperimentCapability) er
 		return errors.Join(core.ErrProcessContract, runErr)
 	}
 	exit, exitErr := result.ExitCode()
-	success, successErr := exit.Success()
-	if exitErr != nil || successErr != nil || !success {
-		return errors.Join(core.ErrProcessContract, errors.New("subject controller did not stop the interrupted transient service"), runErr, exitErr, successErr)
+	code, codeErr := exit.Int()
+	if exitErr != nil || codeErr != nil || (code != 0 && code != subjectUnitNotLoadedExit) {
+		return errors.Join(core.ErrProcessContract, errors.New("subject controller did not stop the interrupted transient service"), runErr, exitErr, codeErr)
 	}
 	return runErr
 }

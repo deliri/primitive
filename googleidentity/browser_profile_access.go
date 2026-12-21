@@ -41,9 +41,14 @@ func ReadBrowserProfile(ctx context.Context, r BrowserProfileReadRequest) (Brows
 		return BrowserProfile{}, contractError(err)
 	}
 	defer cancel()
+	attempt, attemptCancel, err := temporal.WithTimeout(temporal.TimeoutRequest{Parent: operation, Duration: r.Policy.AttemptTimeout})
+	if err != nil {
+		return BrowserProfile{}, contractError(err)
+	}
+	defer attemptCancel()
 	token := &oauth2.Token{AccessToken: string(r.AccessToken.Value), TokenType: "Bearer"}
 	defer func() { token.AccessToken = "" }()
-	return browserPeopleProfile(operation, BrowserAuthorizationCompleteRequest{Client: r.Client, Profile: r.Profile}, browserProfileCredential{Token: token, Subject: r.Subject})
+	return browserPeopleProfile(attempt, BrowserAuthorizationCompleteRequest{Client: r.Client, Profile: r.Profile}, browserProfileCredential{Token: token, Subject: r.Subject})
 }
 
 func (BrowserProfileReadRequest) googleIdentityProtocolFact() {}

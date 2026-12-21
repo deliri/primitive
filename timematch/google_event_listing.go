@@ -45,7 +45,7 @@ func ParseProviderEventID(text string) (ProviderEventID, error) {
 }
 
 func (i ProviderEventID) Validate() error {
-	if len(i.value) > providerEventIDMaximumBytes || !visibleASCII([]byte(i.value)) {
+	if len(i.value) > providerEventIDMaximumBytes || !providerCoordinate(i.value) {
 		return core.ErrTimeMatchContract
 	}
 	return nil

@@ -42,7 +42,9 @@ func validateLinuxUIDFields(fields []string) error {
 // returns its kernel-escaped mount-point field. The caller compares it only
 // with compiler-owned paths that use the same no-whitespace path contract.
 func ParseLinuxMountInfoPoint(line string) (string, error) {
-	fields := strings.Fields(line)
+	// The kernel separates fields with one space and escapes spaces inside
+	// them, so two adjacent spaces are an empty field: a mount with no source.
+	fields := strings.Split(line, " ")
 	if len(fields) < 10 {
 		return "", errors.Join(core.ErrPrimitiveContract, errors.New("linux mountinfo row is incomplete"))
 	}
@@ -53,7 +55,7 @@ func ParseLinuxMountInfoPoint(line string) (string, error) {
 			break
 		}
 	}
-	if separator < 6 || separator+3 > len(fields) || fields[4] == "" || fields[4][0] != '/' {
+	if separator < 6 || separator+3 >= len(fields) || fields[4] == "" || fields[4][0] != '/' {
 		return "", errors.Join(core.ErrPrimitiveContract, errors.New("linux mountinfo row has no complete separator or absolute mount point"))
 	}
 	return fields[4], nil

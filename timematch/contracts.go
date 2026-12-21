@@ -531,7 +531,7 @@ func ParseCalendarID(value string) (CalendarID, error) {
 }
 
 func (c CalendarID) Validate() error {
-	if !visibleASCII([]byte(c.value)) {
+	if !providerCoordinate(c.value) {
 		return core.ErrTimeMatchContract
 	}
 	return nil
@@ -855,7 +855,7 @@ func (r EventRef) Validate() error {
 	if err := errors.Join(r.ID.Validate(), r.Provider.Validate(), r.Calendar.Validate()); err != nil {
 		return err
 	}
-	if !visibleASCII([]byte(r.Resource)) {
+	if !providerCoordinate(r.Resource) {
 		return core.ErrTimeMatchContract
 	}
 	if r.Provider == ProviderGoogle && r.Resource != r.ID.value {
@@ -970,6 +970,13 @@ func nanosecondBounds(b temporal.IntervalBounds) (int64, int64, error) {
 		return 0, 0, err
 	}
 	return start, end, nil
+}
+
+// providerCoordinate reports an opaque provider name that stays one URL path
+// segment. Percent-encoding leaves "." and ".." intact, and both name another
+// resource than the one the provider was asked about.
+func providerCoordinate(value string) bool {
+	return visibleASCII([]byte(value)) && value != "." && value != ".."
 }
 
 func visibleASCII(value []byte) bool {

@@ -29,8 +29,8 @@ func TestGoCoverageCompilerHostileEvidenceMatrix(t *testing.T) {
 	for index := range cases {
 		classes[cases[index].class]++
 	}
-	if len(cases) != 40 || classes["valid"] != 10 || classes["rejection"] != 10 || classes["boundary"] != 20 {
-		t.Fatalf("go coverage matrix classes = %v across %d cases, want valid:10 rejection:10 boundary:20 across 40 earned cases", classes, len(cases))
+	if len(cases) != 44 || classes["valid"] != 12 || classes["rejection"] != 12 || classes["boundary"] != 20 {
+		t.Fatalf("go coverage matrix classes = %v across %d cases, want valid:12 rejection:12 boundary:20 across 44 earned cases", classes, len(cases))
 	}
 	for index := range cases {
 		tc := cases[index]
@@ -82,6 +82,11 @@ func coverageCases() []coverageCase {
 		coverageSuccess("final record may omit trailing newline", "valid", "mode: count\na.go:1.1,1.2 2 1", runnercontrol.CoverageCount, 2, 2),
 		coverageSuccess("large execution count does not inflate statements", "valid", "mode: atomic\na.go:1.1,1.2 6 18446744073709551615\n", runnercontrol.CoverageAtomic, 6, 6),
 	}
+	valid = append(valid,
+		// go test writes this record for a function with an empty body.
+		coverageSuccess("empty function adds no statement", "valid", "mode: set\na.go:3.15,3.15 0 1\na.go:5.18,5.28 1 1\n", runnercontrol.CoverageSet, 1, 1),
+		coverageSuccess("uncovered empty function adds no statement", "valid", "mode: atomic\na.go:1.1,1.2 4 9\na.go:3.15,3.15 0 0\n", runnercontrol.CoverageAtomic, 4, 4),
+	)
 	rejections := []coverageCase{
 		coverageFailureCase("empty artifact has no mode or statements", "rejection", ""),
 		coverageFailureCase("record before mode header is refused", "rejection", "a.go:1.1,1.2 1 1\n"),
@@ -89,7 +94,9 @@ func coverageCases() []coverageCase {
 		coverageFailureCase("mode without any record is vacuous", "rejection", "mode: set\n"),
 		coverageFailureCase("empty record line is refused", "rejection", "mode: set\n\n"),
 		coverageFailureCase("record missing execution count is refused", "rejection", "mode: set\na.go:1.1,1.2 1\n"),
-		coverageFailureCase("zero statement extent is refused", "rejection", "mode: set\na.go:1.1,1.2 0 1\n"),
+		coverageFailureCase("empty functions alone are no statement evidence", "rejection", "mode: set\na.go:1.1,1.2 0 1\n"),
+		coverageFailureCase("empty function record without a location is refused", "rejection", "mode: set\na.go:1.1,1.2 1 1\na.go 0 1\n"),
+		coverageFailureCase("record missing its statement count is refused", "rejection", "mode: set\na.go:1.1,1.2 1 1\na.go:2.1,2.2\n"),
 		coverageFailureCase("nonnumeric execution count is refused", "rejection", "mode: set\na.go:1.1,1.2 1 many\n"),
 		coverageFailureCase("location without source separator is refused", "rejection", "mode: set\na.go 1 1\n"),
 		coverageFailureCase("extra record field is refused", "rejection", "mode: set\na.go:1.1,1.2 1 1 extra\n"),

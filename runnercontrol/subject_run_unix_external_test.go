@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
+	"syscall"
 	"testing"
 
 	"github.com/deliri/primitive/v2027/core"
@@ -161,25 +162,32 @@ func (w *subjectCancellationWriter) Write(data []byte) (int, error) {
 // owned process group is cancelled. GNU yes parses those flags and exits first.
 func subjectOutputSupervisor(t testing.TB, directory string) string {
 	t.Helper()
-	path := filepath.Join(directory, "supervisor")
-	absolute := mustProfileAbsolutePath(t, path)
-	location, err := filestore.OpenParent(t.Context(), absolute)
+	return subjectScript(t, directory, "supervisor", "while :; do printf 'ready\\n'; done\n")
+}
+
+func subjectScript(t testing.TB, directory, name, body string) string {
+	t.Helper()
+	path := filepath.Join(directory, name)
+	location, err := filestore.OpenParent(t.Context(), mustProfileAbsolutePath(t, path))
 	if err != nil {
-		t.Fatalf("OpenParent(supervisor) error = %v, want nil", err)
+		t.Fatalf("OpenParent(%s) error = %v, want nil", name, err)
 	}
 	defer func() {
 		if err := location.Root.Close(); err != nil {
-			t.Errorf("Close(supervisor root) error = %v, want nil", err)
+			t.Errorf("Close(%s root) error = %v, want nil", name, err)
 		}
 	}()
-	temporary, err := core.ParseRelativePath("supervisor.tmp")
+	temporary, err := core.ParseRelativePath(name + ".tmp")
 	if err != nil {
-		t.Fatalf("ParseRelativePath(supervisor temporary) error = %v, want nil", err)
+		t.Fatalf("ParseRelativePath(%s temporary) error = %v, want nil", name, err)
 	}
-	script := "#!/bin/sh\nwhile :; do printf 'ready\\n'; done\n"
-	_, err = filestore.Write(t.Context(), filestore.WriteRequest{Source: strings.NewReader(script), Location: location, Temporary: temporary, Mode: 0o700, Install: filestore.InstallCreate})
+	// A child another test forks during the write inherits the open file, and
+	// Linux refuses to execute a file somebody still holds for writing.
+	syscall.ForkLock.RLock()
+	_, err = filestore.Write(t.Context(), filestore.WriteRequest{Source: strings.NewReader("#!/bin/sh\n" + body), Location: location, Temporary: temporary, Mode: 0o700, Install: filestore.InstallCreate})
+	syscall.ForkLock.RUnlock()
 	if err != nil {
-		t.Fatalf("Write(supervisor) error = %v, want nil", err)
+		t.Fatalf("Write(%s) error = %v, want nil", name, err)
 	}
 	return path
 }

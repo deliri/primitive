@@ -6,6 +6,7 @@ import (
 	"errors"
 	"go/ast"
 	"go/build"
+	"go/doc"
 	"go/parser"
 	"go/token"
 	"io"
@@ -270,6 +271,10 @@ func (m Manager) readGoSource(ctx context.Context, relative core.RelativePath) (
 
 func discoverGoFileContexts(source []byte, request GoFileDiscoveryRequest) ([]GoDiscoveredDeclaration, error) {
 	declarations := make([]GoDiscoveredDeclaration, 0)
+	// One file serves every requested kind, so it is parsed when the first
+	// context admits it and read again by the others.
+	var executables []goExecutable
+	parsed := false
 	for _, kind := range request.Target.ChildKinds {
 		entry, ok := request.Contexts.Find(kind, request.Profile)
 		if !ok {
@@ -282,7 +287,13 @@ func discoverGoFileContexts(source []byte, request GoFileDiscoveryRequest) ([]Go
 		if !matches {
 			continue
 		}
-		found, err := ParseGoDeclarations(source, []runprotocol.ProbeKind{kind})
+		if !parsed {
+			if executables, err = parseGoExecutables(source); err != nil {
+				return nil, err
+			}
+			parsed = true
+		}
+		found, err := selectGoDeclarations(executables, []runprotocol.ProbeKind{kind})
 		if err != nil {
 			return nil, err
 		}
@@ -359,31 +370,55 @@ func ParseGoDeclarations(source []byte, requested []runprotocol.ProbeKind) ([]Go
 	if err := validateDiscoveryKinds(requested); err != nil {
 		return nil, err
 	}
+	executables, err := parseGoExecutables(source)
+	if err != nil {
+		return nil, err
+	}
+	return selectGoDeclarations(executables, requested)
+}
+
+// goExecutable is one top-level function cmd/go would add to a test binary.
+type goExecutable struct {
+	name string
+	kind runprotocol.ProbeKind
+}
+
+// parseGoExecutables reads one file with the parser mode and the example rules
+// cmd/go itself uses, so discovery and execution agree on what runs.
+func parseGoExecutables(source []byte) ([]goExecutable, error) {
 	parsed, err := parser.ParseFile(token.NewFileSet(), "selection_test.go", source, parser.ParseComments|parser.SkipObjectResolution)
 	if err != nil {
 		return nil, errors.Join(core.ErrPrimitiveContract, err)
 	}
-	return discoverGoDeclarations(parsed, requested)
-}
-
-func discoverGoDeclarations(parsed *ast.File, requested []runprotocol.ProbeKind) ([]GoDeclaration, error) {
-	declarations := make([]GoDeclaration, 0)
+	testing := testingImports(parsed)
+	executables := make([]goExecutable, 0)
 	for _, declaration := range parsed.Decls {
 		function, ok := declaration.(*ast.FuncDecl)
 		if !ok {
 			continue
 		}
-		base, ok := executableGoDeclaration(function, parsed.Comments)
-		if !ok {
-			continue
+		if kind, executable := executableGoFunction(function, testing); executable {
+			executables = append(executables, goExecutable{name: function.Name.Name, kind: kind})
 		}
+	}
+	for _, example := range doc.Examples(parsed) {
+		if example.Output != "" || example.EmptyOutput {
+			executables = append(executables, goExecutable{name: goExamplePrefix + example.Name, kind: runprotocol.ProbeKindGoTest})
+		}
+	}
+	return executables, nil
+}
+
+func selectGoDeclarations(executables []goExecutable, requested []runprotocol.ProbeKind) ([]GoDeclaration, error) {
+	declarations := make([]GoDeclaration, 0, len(executables))
+	for _, executable := range executables {
 		for _, kind := range requested {
-			if !discoveryKindSupports(base, kind) {
+			if !discoveryKindSupports(executable.kind, kind) {
 				continue
 			}
-			name, nameErr := runprotocol.NewName(function.Name.Name)
-			if nameErr != nil {
-				return nil, nameErr
+			name, err := runprotocol.NewName(executable.name)
+			if err != nil {
+				return nil, err
 			}
 			declarations = append(declarations, GoDeclaration{Kind: kind, Symbol: name})
 		}
@@ -426,39 +461,43 @@ func validDiscoveryKind(kind runprotocol.ProbeKind) bool {
 		kind == runprotocol.ProbeKindGoDiagnosticProfile
 }
 
-type goDeclarationCandidate struct {
-	prefix    string
-	parameter string
-	kind      runprotocol.ProbeKind
-	example   bool
-}
+const goExamplePrefix = "Example"
 
-func executableGoDeclaration(function *ast.FuncDecl, comments []*ast.CommentGroup) (runprotocol.ProbeKind, bool) {
-	if function == nil || function.Recv != nil || function.Type.TypeParams != nil || function.Name == nil {
+func executableGoFunction(function *ast.FuncDecl, testing []string) (runprotocol.ProbeKind, bool) {
+	if function.Recv != nil || function.Type.TypeParams != nil {
 		return runprotocol.ProbeKindUnknown, false
 	}
-	candidates := [...]goDeclarationCandidate{
+	for _, candidate := range [...]struct {
+		prefix    string
+		parameter string
+		kind      runprotocol.ProbeKind
+	}{
 		{prefix: "Test", parameter: "T", kind: runprotocol.ProbeKindGoTest},
 		{prefix: "Benchmark", parameter: "B", kind: runprotocol.ProbeKindGoBenchmark},
 		{prefix: "Fuzz", parameter: "F", kind: runprotocol.ProbeKindGoFuzz},
-		{prefix: "Example", kind: runprotocol.ProbeKindGoTest, example: true},
-	}
-	for _, candidate := range candidates {
-		if declarationMatches(function, comments, candidate) {
+	} {
+		if eligibleGoTestName(function.Name.Name, candidate.prefix) && testingParameter(function, testing, candidate.parameter) {
 			return candidate.kind, true
 		}
 	}
 	return runprotocol.ProbeKindUnknown, false
 }
 
-func declarationMatches(function *ast.FuncDecl, comments []*ast.CommentGroup, candidate goDeclarationCandidate) bool {
-	if !eligibleGoTestName(function.Name.Name, candidate.prefix) {
-		return false
+// testingImports names every way this file can spell the testing package. A
+// file may rename the import or merge it into its own scope.
+func testingImports(parsed *ast.File) []string {
+	names := make([]string, 0, 1)
+	for _, spec := range parsed.Imports {
+		if spec.Path.Value != `"testing"` && spec.Path.Value != "`testing`" {
+			continue
+		}
+		if spec.Name == nil {
+			names = append(names, "testing")
+			continue
+		}
+		names = append(names, spec.Name.Name)
 	}
-	if candidate.example {
-		return exampleSignature(function) && exampleHasOutput(function, comments)
-	}
-	return testingParameter(function, candidate.parameter)
+	return names
 }
 
 func eligibleGoTestName(name, prefix string) bool {
@@ -472,43 +511,23 @@ func eligibleGoTestName(name, prefix string) bool {
 	return !unicode.IsLower(next)
 }
 
-func testingParameter(function *ast.FuncDecl, parameter string) bool {
-	if function.Type.Results != nil || function.Type.Params == nil || len(function.Type.Params.List) != 1 {
+func testingParameter(function *ast.FuncDecl, testing []string, parameter string) bool {
+	if function.Type.Results != nil || function.Type.Params == nil || len(function.Type.Params.List) != 1 || len(function.Type.Params.List[0].Names) > 1 {
 		return false
 	}
-	field := function.Type.Params.List[0]
-	pointer, ok := field.Type.(*ast.StarExpr)
+	pointer, ok := function.Type.Params.List[0].Type.(*ast.StarExpr)
 	if !ok {
 		return false
 	}
-	selector, ok := pointer.X.(*ast.SelectorExpr)
-	if !ok {
+	switch named := pointer.X.(type) {
+	case *ast.Ident:
+		return named.Name == parameter && slices.Contains(testing, ".")
+	case *ast.SelectorExpr:
+		qualifier, qualified := named.X.(*ast.Ident)
+		return qualified && named.Sel.Name == parameter && slices.Contains(testing, qualifier.Name)
+	default:
 		return false
 	}
-	packageName, packageOK := selector.X.(*ast.Ident)
-	return packageOK && packageName.Name == "testing" && selector.Sel.Name == parameter
-}
-
-func exampleSignature(function *ast.FuncDecl) bool {
-	return (function.Type.Params == nil || len(function.Type.Params.List) == 0) && function.Type.Results == nil
-}
-
-func exampleHasOutput(function *ast.FuncDecl, comments []*ast.CommentGroup) bool {
-	if function.Body == nil {
-		return false
-	}
-	for _, group := range comments {
-		if group.Pos() <= function.Body.Lbrace || group.End() >= function.Body.Rbrace {
-			continue
-		}
-		for _, comment := range group.List {
-			text := strings.TrimSpace(strings.TrimPrefix(comment.Text, "//"))
-			if strings.HasPrefix(text, "Output:") || strings.HasPrefix(text, "Unordered output:") {
-				return true
-			}
-		}
-	}
-	return false
 }
 
 func discoveryKindSupports(base, requested runprotocol.ProbeKind) bool {

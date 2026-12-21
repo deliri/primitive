@@ -36,6 +36,30 @@ func TestImageCustomIDRejectsUUIDAndPrivateDelivery(t *testing.T) {
 	}
 }
 
+// An image identity is one path segment of the management address, where "."
+// and ".." survive percent-encoding and name another resource.
+func TestImageIDRefusesDotSegments(t *testing.T) {
+	t.Parallel()
+	for _, tc := range []struct {
+		wantErr error
+		name    string
+		text    string
+	}{
+		{name: "hostile/parent segment", text: "..", wantErr: core.ErrCloudflareBinding},
+		{name: "hostile/current segment", text: ".", wantErr: core.ErrCloudflareBinding},
+		{name: "neutral/three dots are an ordinary name", text: "..."},
+		{name: "neutral/dots inside a name", text: "a..b"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			got, gotErr := ParseImageID(tc.text)
+			if !errors.Is(gotErr, tc.wantErr) || (tc.wantErr != nil) != (got == ImageID{}) {
+				t.Fatalf("ParseImageID(%q) = (%v, %v), want error %v", tc.text, got, gotErr, tc.wantErr)
+			}
+		})
+	}
+}
+
 func TestStreamIDAdmitsPublishedOpaqueIdentifier(t *testing.T) {
 	t.Parallel()
 	// The public schema defines maxLength=32, not an exactly-32 hex contract.

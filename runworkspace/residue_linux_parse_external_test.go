@@ -41,6 +41,31 @@ func TestLinuxResidueIngressLayerTriad(t *testing.T) {
 	})
 }
 
+// The kernel prints a mount whose source is the empty string as two adjacent
+// spaces. One such mount anywhere on the host must not end the observation.
+func TestParseLinuxMountInfoPointFieldBoundaries(t *testing.T) {
+	t.Parallel()
+	for _, tc := range []struct {
+		name, line, want string
+		wantErr          error
+	}{
+		{name: "positive/named source", line: "44 23 0:40 / /run/box rw - tmpfs tmpfs rw", want: "/run/box"},
+		{name: "boundary/empty source", line: "44 23 0:40 / /run/box rw - tmpfs  rw", want: "/run/box"},
+		{name: "boundary/empty source after optional fields", line: "44 23 0:40 / /run/box rw shared:9 master:1 - tmpfs  rw", want: "/run/box"},
+		{name: "negative/source without options", line: "44 23 0:40 / /run/box rw shared:9 - tmpfs tmpfs", wantErr: core.ErrPrimitiveContract},
+		{name: "negative/separator before mount options", line: "44 23 0:40 / /run/box - tmpfs tmpfs rw extra", wantErr: core.ErrPrimitiveContract},
+		{name: "negative/no separator", line: "44 23 0:40 / /run/box rw tmpfs tmpfs rw extra", wantErr: core.ErrPrimitiveContract},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			got, gotErr := runworkspace.ParseLinuxMountInfoPoint(tc.line)
+			if got != tc.want || !errors.Is(gotErr, tc.wantErr) {
+				t.Fatalf("ParseLinuxMountInfoPoint(%q) = (%q, %v), want (%q, %v)", tc.line, got, gotErr, tc.want, tc.wantErr)
+			}
+		})
+	}
+}
+
 func FuzzLinuxStatusUIDRowSemanticClosure(f *testing.F) {
 	for _, uid := range []uint32{0, 1, 1000, 65534, ^uint32(0)} {
 		value := strconv.FormatUint(uint64(uid), 10)

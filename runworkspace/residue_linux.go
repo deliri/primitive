@@ -7,10 +7,12 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"io/fs"
 	"math"
 	"path/filepath"
 	"strings"
+	"syscall"
 
 	"github.com/deliri/primitive/v2027/core"
 	"github.com/deliri/primitive/v2027/filestore"
@@ -132,7 +134,7 @@ func (s LinuxResidueSource) observeProcessEntry(ctx context.Context, proc filest
 		return residueCounts{}, nil
 	}
 	owned, err := s.processOwnedBySubject(ctx, proc, entry.Entry.Name())
-	if errors.Is(err, fs.ErrNotExist) {
+	if processGone(err) {
 		return residueCounts{}, nil
 	}
 	if err != nil || !owned {
@@ -140,7 +142,7 @@ func (s LinuxResidueSource) observeProcessEntry(ctx context.Context, proc filest
 	}
 	counts := residueCounts{processes: 1}
 	descriptors, descriptorErr := s.observeProcessDescriptors(ctx, proc, entry.Entry.Name())
-	if errors.Is(descriptorErr, fs.ErrNotExist) {
+	if processGone(descriptorErr) {
 		return counts, nil
 	}
 	if descriptorErr != nil {
@@ -149,6 +151,12 @@ func (s LinuxResidueSource) observeProcessEntry(ctx context.Context, proc filest
 	counts.descriptors = descriptors.descriptors
 	counts.sockets = descriptors.sockets
 	return counts, nil
+}
+
+// processGone reports a process that ended during observation: a lookup under
+// its /proc directory finds no file, and a read of an open one answers ESRCH.
+func processGone(err error) bool {
+	return errors.Is(err, fs.ErrNotExist) || errors.Is(err, syscall.ESRCH)
 }
 
 func (c *residueCounts) add(other residueCounts) error {
@@ -169,6 +177,10 @@ func (s LinuxResidueSource) processOwnedBySubject(ctx context.Context, proc file
 		return false, err
 	}
 	defer func() { resultErr = errors.Join(resultErr, status.Close()) }()
+	return statusOwnedBy(status, s.configuration.ProcessUserID)
+}
+
+func statusOwnedBy(status io.Reader, user uint32) (bool, error) {
 	scanner := bufio.NewScanner(status)
 	scanner.Buffer(make([]byte, 256), residueLineMaximum)
 	for scanner.Scan() {
@@ -177,7 +189,7 @@ func (s LinuxResidueSource) processOwnedBySubject(ctx context.Context, proc file
 			continue
 		}
 		uid, parseErr := ParseLinuxStatusUIDRow(line)
-		return uid == s.configuration.ProcessUserID, parseErr
+		return uid == user, parseErr
 	}
 	return false, errors.Join(core.ErrPrimitiveContract, scanner.Err(), errors.New("linux process status has no uid row"))
 }
@@ -210,7 +222,7 @@ func (s LinuxResidueSource) observeDescriptor(ctx context.Context, proc filestor
 		return residueCounts{}, err
 	}
 	target, err := filestore.ReadSymbolicLink(ctx, filestore.Location{Root: proc.Root, Path: descriptorPath})
-	if errors.Is(err, fs.ErrNotExist) {
+	if processGone(err) {
 		return residueCounts{}, nil
 	}
 	if err != nil {

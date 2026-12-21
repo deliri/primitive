@@ -512,7 +512,7 @@ func (p GoExperimentPlan) arguments(paths compiledGoArtifactPaths) ([]string, er
 	if err != nil {
 		return nil, err
 	}
-	arguments := []string{runprotocol.GoTestText, p.Package.String(), runprotocol.GoJSONOutputArgument, "-count=" + strconv.FormatUint(uint64(p.RepeatCount), 10), "-fullpath", "-outputdir=" + paths.output.String(), "-timeout=" + timeout.String(), "-shuffle=" + strconv.FormatUint(p.ShuffleSeed, 10), "-p=" + strconv.FormatUint(uint64(p.PackageParallel), 10), "-parallel=" + strconv.FormatUint(uint64(p.Parallel), 10), "-cpu=" + joinCPU(p.CPU)}
+	arguments := []string{runprotocol.GoTestText, localTarget(p.Package), runprotocol.GoJSONOutputArgument, "-count=" + strconv.FormatUint(uint64(p.RepeatCount), 10), "-fullpath", "-outputdir=" + paths.output.String(), "-timeout=" + timeout.String(), "-shuffle=" + strconv.FormatUint(p.ShuffleSeed, 10), "-p=" + strconv.FormatUint(uint64(p.PackageParallel), 10), "-parallel=" + strconv.FormatUint(uint64(p.Parallel), 10), "-cpu=" + joinCPU(p.CPU)}
 	selector := p.selectorArgument()
 	arguments, err = p.appendProfileArguments(arguments, selector)
 	if err != nil {
@@ -521,11 +521,19 @@ func (p GoExperimentPlan) arguments(paths compiledGoArtifactPaths) ([]string, er
 	return p.appendOptionalArguments(arguments, paths), nil
 }
 
+// localTarget names a source path relative to the working directory. Without
+// the prefix go test looks the path up in the standard library, bun test reads
+// it as a filter over every file, and both read a leading dash as an option.
+func localTarget(path runprotocol.SourcePath) string { return "./" + path.String() }
+
+// selectorArgument matches every element exactly. go test splits a pattern at
+// each slash, so one anchor pair around the whole name would leave the inner
+// elements open to longer names.
 func (p GoExperimentPlan) selectorArgument() string {
 	if p.Selector == nil {
 		return ""
 	}
-	return "^" + regexp.QuoteMeta(p.Selector.String()) + "$"
+	return "^" + strings.ReplaceAll(regexp.QuoteMeta(p.Selector.String()), "/", "$/^") + "$"
 }
 
 func (p GoExperimentPlan) appendProfileArguments(arguments []string, selector string) ([]string, error) {

@@ -80,6 +80,7 @@ type planWire struct {
 	Environment      []string          `json:"environment"`
 	OutputPolicy     OutputPolicy      `json:"output"`
 	WaitDelay        temporal.Duration `json:"wait_delay"`
+	MemoryMax        core.ByteLength   `json:"memory_max,omitzero"`
 	SchemaVersion    uint16            `json:"schema_version"`
 }
 
@@ -100,6 +101,7 @@ func (p Plan) MarshalJSON() ([]byte, error) {
 		Environment: environment, OutputPolicy: p.OutputPolicy,
 		WaitDelay: p.WaitDelay, Isolation: p.Containment.Isolation.String(),
 		CancelSignal: p.Containment.CancelSignal.String(),
+		MemoryMax:    p.Containment.MemoryMax,
 	})
 	if err != nil || len(encoded) > core.JSONDocumentMaximumBytes {
 		return nil, errors.Join(core.ErrJSONContract, core.ErrProcessContract, err)
@@ -117,7 +119,7 @@ func (p *Plan) UnmarshalJSON(data []byte) error {
 	}
 	arguments, argumentsErr := ParseArguments(wire.Arguments)
 	environment, environmentErr := ParseExactEnvironment(wire.Environment)
-	containment, containmentErr := parsePlanContainment(wire.Isolation, wire.CancelSignal)
+	containment, containmentErr := parsePlanContainment(wire)
 	if err := errors.Join(argumentsErr, environmentErr, containmentErr); err != nil {
 		return errors.Join(core.ErrJSONContract, core.ErrProcessContract, err)
 	}
@@ -137,22 +139,22 @@ func (p *Plan) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-func parsePlanContainment(isolation, signal string) (Containment, error) {
+func parsePlanContainment(wire planWire) (Containment, error) {
 	parsedIsolation := IsolationUnknown
 	for candidate := IsolationDirect; candidate < isolationLimit; candidate++ {
-		if candidate.String() == isolation {
+		if candidate.String() == wire.Isolation {
 			parsedIsolation = candidate
 			break
 		}
 	}
 	parsedSignal := CancelSignalUnknown
 	for candidate := CancelSignalKill; candidate < cancelSignalLimit; candidate++ {
-		if candidate.String() == signal {
+		if candidate.String() == wire.CancelSignal {
 			parsedSignal = candidate
 			break
 		}
 	}
-	containment := Containment{Isolation: parsedIsolation, CancelSignal: parsedSignal}
+	containment := Containment{Isolation: parsedIsolation, CancelSignal: parsedSignal, MemoryMax: wire.MemoryMax}
 	return containment, containment.Validate()
 }
 

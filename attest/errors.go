@@ -22,7 +22,7 @@ const (
 	frameExtentErrorText               = "attestation frame extent is outside the supported range"
 	trustedKeyCountErrorText           = "trusted key count is outside the supported range"
 	trustedKeyDuplicateErrorText       = "trusted keys contain a duplicate"
-	trustedKeySmallOrderErrorText      = "trusted key is the all-zero small-order point"
+	trustedKeySmallOrderErrorText      = "trusted key is a small-order point anyone can sign for"
 	trustedKeyStorageErrorText         = "trusted key storage is not closed"
 	canonicalObjectUnopenedErrorText   = "canonical object was never opened"
 	canonicalObjectClosedErrorText     = "canonical object is closed"

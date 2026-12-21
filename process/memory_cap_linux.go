@@ -19,6 +19,6 @@ func cappedCommand(max core.ByteLength, path string, arguments []string) (string
 		return path, arguments, nil
 	}
 	limit := strconv.FormatUint(max.Uint64(), 10)
-	argv := append([]string{"--user", "--scope", "--quiet", "--collect", "-p", "MemoryMax=" + limit, "-p", "MemorySwapMax=0", "--", path}, arguments...)
+	argv := append([]string{"--user", "--scope", "--quiet", "--collect", core.SystemdLiteralCommandArgument, "-p", "MemoryMax=" + limit, "-p", "MemorySwapMax=0", "--", path}, arguments...)
 	return memoryCapLauncher, argv, nil
 }

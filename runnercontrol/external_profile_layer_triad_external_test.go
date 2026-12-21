@@ -18,7 +18,7 @@ func TestJavaScriptProfileCompilerLayerTriad(t *testing.T) {
 		request := javaScriptPlanFixture(t)
 		got, gotErr := runnercontrol.CompileJavaScriptPlan(request)
 		arguments := planArguments(t, got.Process)
-		wantArguments := []string{"test", "web/session.test.ts", "--reporter=junit", "--reporter-outfile=/workspace/output/bun-junit.xml", "--max-concurrency=4"}
+		wantArguments := []string{"test", "./web/session.test.ts", "--reporter=junit", "--reporter-outfile=/workspace/output/bun-junit.xml", "--max-concurrency=4"}
 		if gotErr != nil || !slices.Equal(arguments, wantArguments) || got.Observation.Format != runnercontrol.ObservationJUnitXML || len(got.Artifacts) != 1 || got.Artifacts[0].Kind != runnercontrol.ArtifactReport {
 			t.Fatalf("CompileJavaScriptPlan() = (arguments %q, observation %+v, artifacts %+v, error %v), want (%q, junit-xml, one report, nil)", arguments, got.Observation, got.Artifacts, gotErr, wantArguments)
 		}

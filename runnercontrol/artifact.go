@@ -250,6 +250,8 @@ func validateMemberBinding(members MemberSet, fence SchedulingFence, run runprot
 	return nil
 }
 
+// IdempotencyKey names one position in one manifest entry. The whole entry is
+// digested because two entries of a manifest may hold the same content.
 func (c ArtifactChunk) IdempotencyKey() (exchange.IdempotencyKey, error) {
 	if err := c.Validate(); err != nil {
 		return exchange.IdempotencyKey{}, err
@@ -258,7 +260,11 @@ func (c ArtifactChunk) IdempotencyKey() (exchange.IdempotencyKey, error) {
 	if err != nil {
 		return exchange.IdempotencyKey{}, err
 	}
-	entry, err := c.Entry.Digest.Hex()
+	encoded, err := core.MarshalCanonicalJSONDocument(c.Entry)
+	if err != nil {
+		return exchange.IdempotencyKey{}, err
+	}
+	entry, err := core.SHA256Of(encoded).Hex()
 	if err != nil {
 		return exchange.IdempotencyKey{}, err
 	}

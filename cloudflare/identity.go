@@ -39,7 +39,7 @@ func ParseImageID(value string) (ImageID, error) {
 	if value == "" || !utf8.ValidString(value) || utf8.RuneCountInString(value) > core.CloudflareImageIDMaximumCharacters {
 		return ImageID{}, core.ErrCloudflareBinding
 	}
-	if strings.HasPrefix(value, "/") || strings.HasSuffix(value, "/") || strings.ContainsAny(value, "\x00\r\n") {
+	if value == "." || value == ".." || strings.HasPrefix(value, "/") || strings.HasSuffix(value, "/") || strings.ContainsAny(value, "\x00\r\n") {
 		return ImageID{}, core.ErrCloudflareBinding
 	}
 	return ImageID{value: value}, nil

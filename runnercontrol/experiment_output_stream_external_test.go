@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"syscall"
 	"testing"
 
 	"github.com/deliri/primitive/v2027/core"
@@ -113,7 +114,12 @@ func nativeExperimentCommand(t testing.TB, directory string, extent uint64) core
 	path := filepath.Join(directory, "native-subject")
 	quoted := "'" + strings.ReplaceAll(executable, "'", "'\\''") + "'"
 	script := "#!/bin/sh\nexec " + quoted + " -test.run=^TestExperimentOutputNativeChild$ -- " + strconv.FormatUint(extent, 10) + "\n"
-	if err := os.WriteFile(path, []byte(script), 0o700); err != nil {
+	// A child another test forks during the write inherits the open file, and
+	// Linux refuses to execute a file somebody still holds for writing.
+	syscall.ForkLock.RLock()
+	err = os.WriteFile(path, []byte(script), 0o700)
+	syscall.ForkLock.RUnlock()
+	if err != nil {
 		t.Fatal(err)
 	}
 	return mustProfileAbsolutePath(t, path)

@@ -28,7 +28,7 @@ func (ProcessResidueSource) runWorkspaceCapabilityWrapper()       {}
 func (LinuxResidueSource) runWorkspaceCapabilityWrapper()         {}
 func (SourceDownloadRequest) runWorkspaceInternalFlow()           {}
 func (sourceExtraction) runWorkspaceInternalFlow()                {}
-func (goDeclarationCandidate) runWorkspaceInternalFlow()          {}
+func (goExecutable) runWorkspaceInternalFlow()                    {}
 func (sourceFileWrite) runWorkspaceInternalFlow()                 {}
 func (treeEntry) runWorkspaceInternalFlow()                       {}
 
@@ -57,7 +57,7 @@ var (
 	_ capabilityWrapper = LinuxResidueSource{}
 	_ internalFlow      = SourceDownloadRequest{}
 	_ internalFlow      = sourceExtraction{}
-	_ internalFlow      = goDeclarationCandidate{}
+	_ internalFlow      = goExecutable{}
 	_ internalFlow      = sourceFileWrite{}
 	_ internalFlow      = treeEntry{}
 )

@@ -177,7 +177,8 @@ func (c *GoCoverageCompiler) finishLine() error {
 		}
 		c.mode = mode
 	} else {
-		if c.fields != 3 || !c.locationColon || c.recordStatements == 0 {
+		// A function with an empty body is a real record of zero statements.
+		if c.fields != 3 || !c.locationColon {
 			return coverageFailure("go coverage record has invalid numeric or location facts")
 		}
 		if err := c.accumulateCoverage(c.recordStatements, c.recordCount); err != nil {

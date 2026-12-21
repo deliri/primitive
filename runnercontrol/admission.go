@@ -267,6 +267,13 @@ func (r AdmittedRun) Validate() error {
 	if r.Repository.Origin != r.Probe.Origin || r.Repository.Subject != r.Probe.Subject || r.Repository.Repository != r.Probe.Source.Repository || r.Delivery.Origin != r.Probe.Origin || r.Source.RepositoryGrant != r.Repository.Identity || r.Source.Source != r.Probe.Source || r.Source.Identity.Digest != sourceGrantDigest(r.Source) {
 		return core.ErrPrimitiveContract
 	}
+	// A grant authorizes nothing from the instant it expires.
+	for _, expires := range [...]temporal.Instant{r.Repository.ExpiresAt, r.Delivery.ExpiresAt, r.Source.ExpiresAt} {
+		remaining, err := r.AdmittedAt.Compare(expires)
+		if err != nil || remaining != core.ComparisonLess {
+			return errors.Join(core.ErrPrimitiveContract, err)
+		}
+	}
 	return validateProbeDescent(r.Requested, r.Probe)
 }
 

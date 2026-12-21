@@ -313,12 +313,18 @@ func (s *goJSONStream) consumeStringRun(data []byte) int {
 	if s.state != goJSONString || s.escaped || s.unicodeDigits != 0 || s.highSurrogate {
 		return 0
 	}
-	limit := min(len(data), goJSONStringFlushBytes-1-s.used)
+	n := jsonStringRun(data[:max(0, min(len(data), goJSONStringFlushBytes-1-s.used))])
+	s.used += copy(s.fragment[s.used:], data[:n])
+	return n
+}
+
+// scalarJSONStringRun counts the leading bytes of data that a JSON string
+// holds as themselves: no control byte, quote or backslash.
+func scalarJSONStringRun(data []byte) int {
 	n := 0
-	for n < limit && data[n] >= 0x20 && data[n] != '"' && data[n] != '\\' {
+	for n < len(data) && data[n] >= 0x20 && data[n] != '"' && data[n] != '\\' {
 		n++
 	}
-	s.used += copy(s.fragment[s.used:], data[:n])
 	return n
 }
 
