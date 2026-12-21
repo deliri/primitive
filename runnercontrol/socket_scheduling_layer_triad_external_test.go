@@ -3,6 +3,7 @@ package runnercontrol_test
 import (
 	"context"
 	"errors"
+	"math"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -217,7 +218,7 @@ func newRunnerControlSocketServer(t testing.TB, peer *runnercontrol.Authenticate
 
 	result := make(chan error, 1)
 	server := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
-		call, err := exchange.NewSocketServerCall(writer, request)
+		call, err := boundedServerCall(writer, request)
 		if err == nil && peer != nil {
 			call, err = runnercontrol.BindAuthenticatedPeer(call, *peer)
 		}
@@ -265,4 +266,18 @@ func runnerControlClientConfiguration(t testing.TB, server *httptest.Server, con
 			Redirect:         exchange.RedirectPolicy{Mode: exchange.RedirectReject},
 		},
 	}
+}
+
+// boundedServerCall binds one request under a body policy wider than any
+// fixture, so each test observes its own refusal rather than the policy's.
+func boundedServerCall(writer http.ResponseWriter, request *http.Request) (exchange.SocketServerCall, error) {
+	call, err := exchange.NewSocketServerCall(writer, request)
+	if err != nil {
+		return exchange.SocketServerCall{}, err
+	}
+	maximum, err := core.NewByteCount(math.MaxInt64)
+	if err != nil {
+		return exchange.SocketServerCall{}, err
+	}
+	return call.WithBodyMaximum(maximum)
 }

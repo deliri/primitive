@@ -14,7 +14,6 @@ import (
 	"time"
 
 	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/exchange"
 	"github.com/deliri/primitive/v2026/temporal"
 	stripesdk "github.com/stripe/stripe-go/v86"
 )
@@ -65,7 +64,7 @@ func TestStripeCloseZeroesSharedCustodyAndRefusesCopiedReceivers(t *testing.T) {
 			body := bytes.NewReader(bytes.Repeat([]byte{byte(index)}, index+1))
 			request := httptest.NewRequest(http.MethodPost, "https://example.test/stripe", body)
 			request.Header.Set("Content-Type", "application/json")
-			call, err := exchange.NewSocketServerCall(httptest.NewRecorder(), request)
+			call, err := boundedServerCall(httptest.NewRecorder(), request)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -99,7 +98,7 @@ func TestStreamedStripeSourceFailureWithCompleteBytesReleasesNothing(t *testing.
 			request := httptest.NewRequest(http.MethodPost, "https://example.test/stripe", stripeFailureReader{source: bytes.NewReader(body)})
 			request.Header.Set("Content-Type", "application/json")
 			request.Header.Set(core.StripeWebhookSignatureHeaderName, signed.Header)
-			call, err := exchange.NewSocketServerCall(httptest.NewRecorder(), request)
+			call, err := boundedServerCall(httptest.NewRecorder(), request)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -175,7 +174,7 @@ func TestStreamedStripeWebhookMatchesOfficialSDKAndWithholdsRefusals(t *testing.
 				request := httptest.NewRequest(http.MethodPost, "https://example.test/stripe", bytes.NewReader(body))
 				request.Header.Set("Content-Type", "application/json")
 				request.Header.Set(core.StripeWebhookSignatureHeaderName, header)
-				call, err := exchange.NewSocketServerCall(httptest.NewRecorder(), request)
+				call, err := boundedServerCall(httptest.NewRecorder(), request)
 				if err != nil {
 					t.Fatal(err)
 				}
@@ -271,7 +270,7 @@ func BenchmarkStreamedStripeWebhookBodyMemory(b *testing.B) {
 				request := httptest.NewRequest(http.MethodPost, "https://example.test/stripe", bytes.NewReader(body))
 				request.Header.Set("Content-Type", "application/json")
 				request.Header.Set(core.StripeWebhookSignatureHeaderName, signed.Header)
-				call, err := exchange.NewSocketServerCall(httptest.NewRecorder(), request)
+				call, err := boundedServerCall(httptest.NewRecorder(), request)
 				if err != nil {
 					b.Fatal(err)
 				}

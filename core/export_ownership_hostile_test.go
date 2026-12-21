@@ -16,7 +16,7 @@ import (
 const (
 	coreExportDependencyMaximum     = 32
 	coreSpecialExportAdmissionCount = 113 // Includes the Firestore SDK package identity.
-	coreProviderExportContractCount = 248
+	coreProviderExportContractCount = 242
 )
 
 type coreExportName string
@@ -339,12 +339,6 @@ func coreProviderExportContracts() [coreProviderExportContractCount]coreProvider
 		{name: "TwilioWebhookScratchFilename", witness: TwilioWebhookScratchFilename, consumer: PackageTwilio},
 		{name: "TwilioWebhookHTTPSDefaultPort", witness: TwilioWebhookHTTPSDefaultPort, consumer: PackageTwilio},
 		{name: "TwilioWebhookPortSeparator", witness: TwilioWebhookPortSeparator, consumer: PackageTwilio},
-		{name: "TwilioWebhookFieldSeparator", witness: TwilioWebhookFieldSeparator, consumer: PackageTwilio},
-		{name: "TwilioWebhookValueSeparator", witness: TwilioWebhookValueSeparator, consumer: PackageTwilio},
-		{name: "TwilioWebhookEscape", witness: TwilioWebhookEscape, consumer: PackageTwilio},
-		{name: "TwilioWebhookSpaceEncoding", witness: TwilioWebhookSpaceEncoding, consumer: PackageTwilio},
-		{name: "TwilioWebhookSpace", witness: TwilioWebhookSpace, consumer: PackageTwilio},
-		{name: "TwilioWebhookInvalidFieldSeparator", witness: TwilioWebhookInvalidFieldSeparator, consumer: PackageTwilio},
 		{name: "CloudflareIdentityCharacters", witness: CloudflareIdentityCharacters, consumer: PackageCloudflare},
 		{name: "CloudflareImagesDeliveryHost", witness: CloudflareImagesDeliveryHost, consumer: PackageCloudflare},
 		{name: "CloudflareImagesCustomDeliveryPath", witness: CloudflareImagesCustomDeliveryPath, consumer: PackageCloudflare},

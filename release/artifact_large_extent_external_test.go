@@ -1,3 +1,5 @@
+//go:build unix
+
 package release_test
 
 import (

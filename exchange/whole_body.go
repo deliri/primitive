@@ -44,10 +44,15 @@ func (d *wholeBodyDestination) Write(data []byte) (int, error) {
 	return d.buffer.Write(data)
 }
 
+// undeclaredBodyWindowBytes is the scratch for a body that declares no extent.
+// Most are small replies, for which a full transfer buffer costs more to clear
+// than the body costs to read; a large body only takes more reads.
+const undeclaredBodyWindowBytes = 4 << 10
+
 // The declaration only sizes working scratch; it cannot limit admitted bytes.
 func wholeBodyCopyWindow(declared declaredBodyLength) int {
 	if !declared.present {
-		return TransferBufferBytes
+		return undeclaredBodyWindowBytes
 	}
 	// #nosec G115 -- min caps this conversion at the compiler-owned TransferBufferBytes scratch size.
 	return int(min(uint64(TransferBufferBytes), max(uint64(bytes.MinRead), declared.length.Uint64())))

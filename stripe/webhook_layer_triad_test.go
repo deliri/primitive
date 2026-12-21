@@ -48,7 +48,7 @@ func TestWebhookIngressAttacksTheStripeVerificationBoundary(t *testing.T) {
 			if testCase.signature != "" {
 				request.Header.Set(core.StripeWebhookSignatureHeaderName, testCase.signature)
 			}
-			call, callErr := exchange.NewSocketServerCall(httptest.NewRecorder(), request)
+			call, callErr := boundedServerCall(httptest.NewRecorder(), request)
 			if callErr != nil {
 				t.Fatalf("exchange.NewSocketServerCall() setup error = %v, want nil", callErr)
 			}
@@ -93,4 +93,18 @@ func stripeWebhookTestReceiver(t testing.TB) (WebhookReceiver, WebhookSecret) {
 		t.Fatalf("NewWebhookReceiver() error = %v, want nil", err)
 	}
 	return receiver, secret
+}
+
+// boundedServerCall binds one request under a body policy wider than any
+// fixture, so each test observes its own refusal rather than the policy's.
+func boundedServerCall(writer http.ResponseWriter, request *http.Request) (exchange.SocketServerCall, error) {
+	call, err := exchange.NewSocketServerCall(writer, request)
+	if err != nil {
+		return exchange.SocketServerCall{}, err
+	}
+	maximum, err := core.NewByteCount(math.MaxInt64)
+	if err != nil {
+		return exchange.SocketServerCall{}, err
+	}
+	return call.WithBodyMaximum(maximum)
 }

@@ -227,7 +227,7 @@ func TestMutualTLSAuthenticationProductionBoundaryLayerTriad(t *testing.T) {
 			t.Fatalf("runnercontrol.NewMutualTLSAuthenticator() error = %v, want nil", err)
 		}
 		request := httptest.NewRequest(http.MethodPost, "https://runner.example.invalid/auth", nil)
-		call, callErr := exchange.NewSocketServerCall(httptest.NewRecorder(), request)
+		call, callErr := boundedServerCall(httptest.NewRecorder(), request)
 		got, gotErr := authenticator.Authenticate(call, runnercontrol.PeerRoleRunner)
 		if callErr != nil || !errors.Is(gotErr, core.ErrPrimitiveContract) || got != (runnercontrol.AuthenticatedPeer{}) || repositoryCalls != 0 {
 			t.Fatalf("MutualTLSAuthenticator.Authenticate(no chain) = (%+v, %v, call %v, repository calls %d), want zero, typed refusal, nil, zero", got, gotErr, callErr, repositoryCalls)
@@ -285,7 +285,7 @@ func mutualTLSCallFixture(t testing.TB, certificateBytes []byte) exchange.Socket
 	t.Helper()
 	request := httptest.NewRequest(http.MethodPost, "https://runner.example.invalid/auth", nil)
 	request.TLS = &tls.ConnectionState{VerifiedChains: [][]*x509.Certificate{{{Raw: append([]byte(nil), certificateBytes...)}}}}
-	call, err := exchange.NewSocketServerCall(httptest.NewRecorder(), request)
+	call, err := boundedServerCall(httptest.NewRecorder(), request)
 	if err != nil {
 		t.Fatalf("exchange.NewSocketServerCall(mutual TLS) error = %v, want nil", err)
 	}

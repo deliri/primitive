@@ -87,10 +87,10 @@ func FuzzReplayStreamPreservesDownloadAndRoundTripObservation(f *testing.F) {
 			if failedStatus {
 				wantBytes = 0
 			}
-			wantRead := len(data)
+			wantRead := wantBytes
 			wantProviderCalls := 1
 			wantMetadataAttempts := uint64(1)
-			wantReadFailure := fault == streamFuzzReadFailure
+			wantReadFailure := fault == streamFuzzReadFailure && !failedStatus
 			wantCloseFailure := fault == streamFuzzCloseFailure
 			wantStatusError := failedStatus
 			wantFailure := wantReadFailure || wantCloseFailure || wantStatusError

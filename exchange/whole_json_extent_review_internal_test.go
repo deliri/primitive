@@ -5,6 +5,7 @@ import (
 	"errors"
 	"github.com/deliri/primitive/v2026/core"
 	"io"
+	"math"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -45,6 +46,13 @@ func TestJSONWholeValueWithoutTransportQuotaLayerTriad(t *testing.T) {
 			request.Header.Set(core.HTTPHeaderContentType().String(), core.HTTPMediaTypeJSON().String())
 			call, err := NewSocketServerCall(httptest.NewRecorder(), request)
 			if err != nil {
+				t.Fatal(err)
+			}
+			widest, err := core.NewByteCount(math.MaxInt64)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if call, err = call.WithBodyMaximum(widest); err != nil {
 				t.Fatal(err)
 			}
 			got, err := ReceiveJSON[wholeJSONReviewDocument, *wholeJSONReviewDocument](JSONReceiveCall{Call: call, Route: RouteSemantics{Method: MethodPost, Replay: ReplaySingleAttempt}})

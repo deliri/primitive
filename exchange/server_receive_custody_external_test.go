@@ -93,10 +93,7 @@ func TestServerReceiveCustodyLayerTriad(t *testing.T) {
 				socket = exchange.ServerSocket{}
 			}
 			writer := httptest.NewRecorder()
-			call, err := exchange.NewSocketServerCall(writer, request)
-			if err != nil {
-				t.Fatalf("NewSocketServerCall() setup error = %v, want nil", err)
-			}
+			call := socketServerCallFrom(t, writer, request)
 			var got exchange.Received[*replayBoundDocument]
 			var gotErr error
 			var projections int
@@ -171,10 +168,7 @@ func TestNoBodyReceiveCustodyLayerTriad(t *testing.T) {
 			if tc.key != "" {
 				request.Header.Set(core.HTTPHeaderIdempotencyKey().String(), tc.key)
 			}
-			call, err := exchange.NewSocketServerCall(httptest.NewRecorder(), request)
-			if err != nil {
-				t.Fatalf("NewSocketServerCall() setup error = %v, want nil", err)
-			}
+			call := socketServerCallFrom(t, httptest.NewRecorder(), request)
 			got, gotErr := exchange.ReceiveNoBody(exchange.NoBodyReceiveCall{Call: call, Route: exchange.RouteSemantics{Method: exchange.MethodPost, Replay: tc.replay}})
 			if !errors.Is(gotErr, tc.wantErr) || tc.wantNative != nil && !errors.Is(gotErr, tc.wantNative) {
 				t.Fatalf("ReceiveNoBody() error = %v, want identities (%v, %v)", gotErr, tc.wantErr, tc.wantNative)
@@ -241,10 +235,7 @@ func TestAggregateAndStreamFailureCustodyLayerTriad(t *testing.T) {
 			request := httptest.NewRequest(http.MethodPost, "/", body)
 			request.Header.Set(core.HTTPHeaderContentType().String(), core.HTTPMediaTypeOctetStream().String())
 			request.Header.Set(core.HTTPHeaderIdempotencyKey().String(), "op-A")
-			call, err := exchange.NewSocketServerCall(httptest.NewRecorder(), request)
-			if err != nil {
-				t.Fatalf("NewSocketServerCall() setup error = %v, want nil", err)
-			}
+			call := socketServerCallFrom(t, httptest.NewRecorder(), request)
 			route := exchange.RouteSemantics{Method: exchange.MethodPost, Replay: exchange.ReplayIdempotencyKey}
 			var destination bytes.Buffer
 			var aggregate exchange.ReceivedBytes

@@ -80,7 +80,7 @@ func receiveBounded(call BoundedReceiveCall) (ReceivedBytes, error) {
 	if err != nil {
 		return ReceivedBytes{}, err
 	}
-	declared, err := parseDeclaredBodyLength(request.ContentLength)
+	declared, err := call.Call.declaredBodyLength()
 	if err != nil {
 		return ReceivedBytes{}, requestError(err)
 	}
@@ -119,7 +119,7 @@ func receiveStream(call StreamReceiveCall) (ReceivedStream, error) {
 	if err != nil {
 		return ReceivedStream{}, err
 	}
-	if _, err := parseDeclaredBodyLength(request.ContentLength); err != nil {
+	if _, err := call.Call.declaredBodyLength(); err != nil {
 		return ReceivedStream{}, requestError(err)
 	}
 	bytes, copyErr := copyDownload(
@@ -141,7 +141,7 @@ func receiveStream(call StreamReceiveCall) (ReceivedStream, error) {
 
 // Validate checks one aggregate byte server receive boundary.
 func (call BoundedReceiveCall) Validate() error {
-	if err := call.Call.Validate(); err != nil {
+	if err := errors.Join(call.Call.Validate(), call.Call.ValidateBodyMaximum()); err != nil {
 		return requestError(err)
 	}
 	if err := validateServerIngress(call.Call.request, call.Route); err != nil {

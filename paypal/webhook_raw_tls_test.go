@@ -78,7 +78,7 @@ func TestWebhookPostbackPreservesOriginalJSONThroughTLS(t *testing.T) {
 				}
 			}()
 			request := payPalIncomingWebhookRequest(t, body, true)
-			call, err := exchange.NewSocketServerCall(httptest.NewRecorder(), request)
+			call, err := boundedServerCall(httptest.NewRecorder(), request)
 			if err != nil {
 				t.Fatal(err)
 			}

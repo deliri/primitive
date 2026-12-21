@@ -87,7 +87,7 @@ func TestReplayStreamDownloadHandoffLayerTriad(t *testing.T) {
 		{name: "third successful byte completes without replay", status: http.StatusOK, payload: []byte{0x00, 0xff, 0x01}, wantBytes: 3, wantAttempts: 1},
 		{name: "larger discarded error body preserves status retry", status: http.StatusServiceUnavailable, payload: []byte{0x00, 0xff, 0x01}, wantProducerErr: statusIdentityOracle(http.StatusServiceUnavailable), wantErr: core.ErrExchangeRetryExhausted, wantAttempts: 2, wantExhausted: true, wantStatusError: true},
 		{name: "truncated successful stream retains native failure and partial byte count", status: http.StatusOK, payload: []byte{0x00}, fault: replayHandoffReadFailure, wantProducerErr: io.ErrUnexpectedEOF, wantErr: core.ErrExchangeRetryExhausted, wantBytes: 1, wantAttempts: 2, wantExhausted: true},
-		{name: "truncated error body retains both status and native failure", status: http.StatusServiceUnavailable, payload: []byte{0x00}, fault: replayHandoffReadFailure, wantProducerErr: io.ErrUnexpectedEOF, wantErr: core.ErrExchangeRetryExhausted, wantAttempts: 2, wantStatusError: true, wantExhausted: true},
+		{name: "unread error body cannot add its native read failure to the status", status: http.StatusServiceUnavailable, payload: []byte{0x00}, fault: replayHandoffReadFailure, wantProducerErr: statusIdentityOracle(http.StatusServiceUnavailable), wantErr: core.ErrExchangeRetryExhausted, wantAttempts: 2, wantStatusError: true, wantExhausted: true},
 		{name: "failed close after successful transfer cannot become success", status: http.StatusOK, payload: []byte{0x00, 0xff}, fault: replayHandoffCloseFailure, wantProducerErr: io.ErrClosedPipe, wantErr: core.ErrExchangeRetryExhausted, wantBytes: 2, wantAttempts: 2, wantExhausted: true},
 		{name: "failed error-body close retains status and native close failure", status: http.StatusServiceUnavailable, payload: []byte{0x00, 0xff}, fault: replayHandoffCloseFailure, wantProducerErr: io.ErrClosedPipe, wantErr: core.ErrExchangeRetryExhausted, wantAttempts: 2, wantStatusError: true, wantExhausted: true},
 		{name: "handoff cancellation retains a completed binary transfer", status: http.StatusOK, payload: []byte{0x00, 0xff}, cancelAtHandoff: true, wantErr: context.Canceled, wantBytes: 2, wantAttempts: 1},
@@ -97,9 +97,9 @@ func TestReplayStreamDownloadHandoffLayerTriad(t *testing.T) {
 		{name: "handoff cancellation cannot erase successful-stream native read refusal", status: http.StatusOK, payload: []byte{0x00}, fault: replayHandoffReadFailure, cancelAtHandoff: true, wantProducerErr: io.ErrUnexpectedEOF, wantErr: context.Canceled, wantBytes: 1, wantAttempts: 1},
 		{name: "handoff cancellation cannot erase successful-stream native close refusal", status: http.StatusOK, payload: []byte{0x00, 0xff}, fault: replayHandoffCloseFailure, cancelAtHandoff: true, wantProducerErr: io.ErrClosedPipe, wantErr: context.Canceled, wantBytes: 2, wantAttempts: 1},
 		{name: "handoff cancellation retains all three acknowledged bytes", status: http.StatusOK, payload: []byte{0x00, 0xff, 0x01}, cancelAtHandoff: true, wantErr: context.Canceled, wantBytes: 3, wantAttempts: 1},
-		{name: "handoff cancellation preserves both status and error-body native read refusal", status: http.StatusServiceUnavailable, payload: []byte{0x00}, fault: replayHandoffReadFailure, cancelAtHandoff: true, wantProducerErr: io.ErrUnexpectedEOF, wantErr: context.Canceled, wantAttempts: 1, wantStatusError: true},
+		{name: "handoff cancellation keeps the status of an unread truncated error body", status: http.StatusServiceUnavailable, payload: []byte{0x00}, fault: replayHandoffReadFailure, cancelAtHandoff: true, wantProducerErr: statusIdentityOracle(http.StatusServiceUnavailable), wantErr: context.Canceled, wantAttempts: 1, wantStatusError: true},
 		{name: "handoff cancellation preserves both status and error-body native close refusal", status: http.StatusServiceUnavailable, payload: []byte{0x00, 0xff}, fault: replayHandoffCloseFailure, cancelAtHandoff: true, wantProducerErr: io.ErrClosedPipe, wantErr: context.Canceled, wantAttempts: 1, wantStatusError: true},
-		{name: "handoff cancellation preserves status after complete diagnostic drain", status: http.StatusServiceUnavailable, payload: []byte{0x00, 0xff, 0x01}, cancelAtHandoff: true, wantProducerErr: statusIdentityOracle(http.StatusServiceUnavailable), wantErr: context.Canceled, wantAttempts: 1, wantStatusError: true},
+		{name: "handoff cancellation preserves status of a body nobody reads", status: http.StatusServiceUnavailable, payload: []byte{0x00, 0xff, 0x01}, cancelAtHandoff: true, wantProducerErr: statusIdentityOracle(http.StatusServiceUnavailable), wantErr: context.Canceled, wantAttempts: 1, wantStatusError: true},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -143,8 +143,12 @@ func TestReplayStreamDownloadHandoffLayerTriad(t *testing.T) {
 					if produced.Metadata.Status != wantStatus || produced.Metadata.Attempts != 1 || produced.Metadata.Bytes.Uint64() != tc.wantBytes {
 						t.Fatalf("producer metadata = %+v, want status %v, one attempt and %d written bytes", produced.Metadata, wantStatus, tc.wantBytes)
 					}
-					if body.closes != 1 || body.readBytes != len(tc.payload) {
-						t.Fatalf("producer body read/close = %d/%d, want %d/1", body.readBytes, body.closes, len(tc.payload))
+					wantRead := len(tc.payload)
+					if tc.wantStatusError {
+						wantRead = 0 // no destination was given for a refused status
+					}
+					if body.closes != 1 || body.readBytes != wantRead {
+						t.Fatalf("producer body read/close = %d/%d, want %d/1", body.readBytes, body.closes, wantRead)
 					}
 					if !bytes.Equal(destination.Bytes(), tc.payload[:tc.wantBytes]) {
 						t.Fatalf("producer destination = %x, want %x", destination.Bytes(), tc.payload[:tc.wantBytes])

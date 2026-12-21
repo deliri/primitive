@@ -261,8 +261,7 @@ func finishStreamRoundTrip(
 			result.Metadata = transferred.Metadata
 			return result, errors.Join(StatusError{status: status, expected: request.ExpectedStatus}, copyErr)
 		}
-		drainErr := drainAndClose(streamDrainRequest{context: ctx, body: response.Body})
-		return result, errors.Join(StatusError{status: status, expected: request.ExpectedStatus}, drainErr)
+		return result, errors.Join(StatusError{status: status, expected: request.ExpectedStatus}, closeResponseBody(response.Body))
 	}
 	download := downloadResponseRequest{
 		context: ctx, response: response,
@@ -579,15 +578,12 @@ func finishDownloadResponse(
 		if input.request.FailureDestination != nil {
 			return transferFailureResponse(downloadResponseRequest{context: input.context, response: input.response, request: DownloadRequest{Destination: input.request.FailureDestination, Buffer: input.request.Buffer, ExpectedStatus: input.request.ExpectedStatus}}, response)
 		}
-		drainErr := drainAndClose(
-			streamDrainRequest{
-				context: input.context, body: input.response.Body,
-			},
-		)
+		// Nobody asked for this body. Go's transport owns the bounded drain that
+		// lets a short one return its connection.
 		statusErr := StatusError{
 			status: status, expected: input.request.ExpectedStatus,
 		}
-		return response, errors.Join(statusErr, drainErr)
+		return response, errors.Join(statusErr, closeResponseBody(input.response.Body))
 	}
 	if err := validateDownloadResponse(input); err != nil {
 		closeErr := closeResponseBody(input.response.Body)
@@ -645,25 +641,6 @@ func validateDownloadResponseLength(
 	contentLength int64,
 ) error {
 	if _, err := parseDeclaredBodyLength(contentLength); err != nil {
-		return responseError(err)
-	}
-	return nil
-}
-
-type streamDrainRequest struct {
-	context context.Context
-	body    io.ReadCloser
-}
-
-func drainAndClose(request streamDrainRequest) error {
-	_, drainErr := copyDownload(
-		downloadCopyRequest{
-			context: request.context, source: request.body,
-			destination: io.Discard,
-		},
-	)
-	closeErr := closeResponseBody(request.body)
-	if err := errors.Join(drainErr, closeErr); err != nil {
 		return responseError(err)
 	}
 	return nil

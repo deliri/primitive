@@ -89,30 +89,53 @@ func (e *Executor) observe() {
 }
 
 func (e *Executor) worker() {
-	defer e.workers.Done()
+	joined := false
+	defer func() {
+		if joined {
+			e.workers.Done()
+			return
+		}
+		// Goexit in a callback ends this goroutine. Its place in the fixed worker
+		// set passes to a replacement, so accepted work still runs and joins.
+		go e.worker()
+	}()
 	for work := range e.queue {
 		e.execute(work)
 	}
+	joined = true
 }
 
 func (e *Executor) execute(work Work) {
-	result := errors.Join(e.ctx.Err(), context.Cause(e.ctx))
-	if result == nil {
-		ctx, cancel, err := temporal.WithTimeout(temporal.TimeoutRequest{Parent: e.ctx, Duration: e.policy.Timeout})
-		if err != nil {
-			result = err
-		} else {
-			result = errors.Join(invoke(ctx, work.Run), ctx.Err(), context.Cause(ctx))
-			cancel()
-		}
+	// Goexit runs defers without returning through invoke. Keep an explicit
+	// stopped observation so that path completes without inventing success.
+	result := error(core.ErrBackgroundStopped)
+	defer func() { e.settle(work.Complete, result) }()
+	if err := errors.Join(e.ctx.Err(), context.Cause(e.ctx)); err != nil {
+		result = err
+		return
 	}
-	if err := complete(work.Complete, result); err != nil {
+	ctx, cancel, err := temporal.WithTimeout(temporal.TimeoutRequest{Parent: e.ctx, Duration: e.policy.Timeout})
+	if err != nil {
+		result = err
+		return
+	}
+	defer cancel()
+	result = errors.Join(invoke(ctx, work.Run), ctx.Err(), context.Cause(ctx))
+}
+
+func (e *Executor) settle(observe func(error), result error) {
+	failure := error(core.ErrBackgroundStopped)
+	defer func() {
+		if failure == nil {
+			return
+		}
 		e.mu.Lock()
+		defer e.mu.Unlock()
 		if e.failure == nil {
-			e.failure = err
+			e.failure = failure
 		}
-		e.mu.Unlock()
-	}
+	}()
+	failure = complete(observe, result)
 }
 
 func invoke(ctx context.Context, action func(context.Context) error) (err error) {

@@ -16,8 +16,6 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"golang.org/x/sys/unix"
-
 	"github.com/deliri/primitive/v2026/core"
 	"github.com/deliri/primitive/v2026/exchange"
 	"github.com/deliri/primitive/v2026/filestore"
@@ -250,8 +248,7 @@ func TestUploadR2FileLocalProviderLayerTriad(t *testing.T) {
 				}
 				// Where the platform allows it (macOS), the link itself is made
 				// private, so only the target's own mode can refuse it.
-				err := unix.Fchmodat(unix.AT_FDCWD, filepath.Join(directory, "r2.json"), 0o600, unix.AT_SYMLINK_NOFOLLOW)
-				if err != nil && !errors.Is(err, unix.EOPNOTSUPP) && !errors.Is(err, unix.ENOTSUP) {
+				if err := privateLinkMode(filepath.Join(directory, "r2.json")); err != nil {
 					t.Fatalf("private link mode: %v", err)
 				}
 			}

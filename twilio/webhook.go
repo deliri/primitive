@@ -1,6 +1,7 @@
 package twilio
 
 import (
+	"bytes"
 	"context"
 	"crypto/sha256"
 	"crypto/subtle"
@@ -77,14 +78,13 @@ func (r WebhookReceiverRequest) Validate() error {
 	if r.PublicEndpoint.HTTPURL().Scheme != core.SchemeHTTPS {
 		return core.ErrTwilioBinding
 	}
-	_, err := validateWebhookQuery(context.Background(), r.PublicEndpoint.HTTPURL().RawQuery, false)
-	if err != nil {
-		return bindingError(err)
-	}
-	return nil
+	_, err := parseWebhookQuery(r.PublicEndpoint.HTTPURL().RawQuery)
+	return err
 }
 
 type WebhookReceiveRequest struct {
+	// ScratchParent is caller-owned placement for a provisional JSON body.
+	// Filestore creates and removes a private child namespace.
 	ScratchParent core.AbsolutePath
 	Call          exchange.SocketServerCall
 	Destination   io.Writer
@@ -92,7 +92,7 @@ type WebhookReceiveRequest struct {
 }
 
 func (r WebhookReceiveRequest) Validate() error {
-	if r.ScratchParent.Validate() != nil || r.Call.Validate() != nil || core.WriterIsNil(r.Destination) || r.ObservedAt.Validate() != nil {
+	if r.ScratchParent.Validate() != nil || r.Call.Validate() != nil || r.Call.ValidateBodyMaximum() != nil || core.WriterIsNil(r.Destination) || r.ObservedAt.Validate() != nil {
 		return core.ErrTwilioContract
 	}
 	return nil
@@ -157,6 +157,29 @@ func (r WebhookReceiver) Receive(request WebhookReceiveRequest) (InboundObservat
 	if err != nil {
 		return InboundObservation{}, err
 	}
+	route := exchange.RouteSemantics{Method: exchange.MethodPost, Replay: exchange.ReplaySingleAttempt}
+	if r.state.representation == WebhookRepresentationForm {
+		// Twilio signs the sorted fields, so a form is one whole value under the
+		// caller's body maximum. Nothing unauthenticated reaches the filesystem.
+		received, err := exchange.ReceiveBounded(exchange.BoundedReceiveCall{Call: request.Call, ExpectedContentType: media, Route: route})
+		if err != nil {
+			return InboundObservation{}, err
+		}
+		if err := writeSortedWebhookForm(received.Body, io.MultiWriter(hashes.WithPort, hashes.WithoutPort)); err != nil {
+			return InboundObservation{}, verificationError(err)
+		}
+		if err := hashes.Verify(signature); err != nil {
+			return InboundObservation{}, err
+		}
+		return releaseVerifiedWebhookBody(ctx, request, bytes.NewReader(received.Body), int64(len(received.Body)))
+	}
+	expected, err := expectedBodyDigest.Bytes()
+	if err != nil {
+		return InboundObservation{}, err
+	}
+	if err := hashes.Verify(signature); err != nil {
+		return InboundObservation{}, err
+	}
 	var observation InboundObservation
 	err = filestore.WithScratchScope(ctx, filestore.ScratchScopeRequest{Parent: request.ScratchParent, Use: func(ctx context.Context, root *os.Root) error {
 		path, err := core.ParseRelativePath(core.TwilioWebhookScratchFilename)
@@ -166,7 +189,7 @@ func (r WebhookReceiver) Receive(request WebhookReceiveRequest) (InboundObservat
 		result, err := filestore.WithScratchReplayScope(ctx, filestore.ScratchReplayScopeRequest{Scratch: filestore.ScratchRequest{Location: filestore.Location{Root: root, Path: path}, Mode: 0600}, Use: func(ctx context.Context, file filestore.ScratchReplayFile) error {
 			bodyHash := sha256.New()
 			var buffer [exchange.TransferBufferBytes]byte
-			received, err := exchange.ReceiveStream(exchange.StreamReceiveCall{Call: request.Call, ExpectedContentType: media, Buffer: buffer[:], Destination: io.MultiWriter(file, bodyHash), Route: exchange.RouteSemantics{Method: exchange.MethodPost, Replay: exchange.ReplaySingleAttempt}})
+			received, err := exchange.ReceiveStream(exchange.StreamReceiveCall{Call: request.Call, ExpectedContentType: media, Buffer: buffer[:], Destination: io.MultiWriter(file, bodyHash), Route: route})
 			if err != nil {
 				return err
 			}
@@ -174,29 +197,11 @@ func (r WebhookReceiver) Receive(request WebhookReceiveRequest) (InboundObservat
 			if err != nil {
 				return err
 			}
-			switch r.state.representation {
-			case WebhookRepresentationForm:
-				if err := writeSortedWebhookForm(ctx, request.ScratchParent, file, extent, io.MultiWriter(hashes.WithPort, hashes.WithoutPort)); err != nil {
-					return verificationError(err)
-				}
-			case WebhookRepresentationJSON:
-				var actual [sha256.Size]byte
-				var expected [sha256.Size]byte
-				expected, err = expectedBodyDigest.Bytes()
-				if err != nil {
-					return err
-				}
-				if subtle.ConstantTimeCompare(bodyHash.Sum(actual[:0]), expected[:]) != 1 {
-					return core.ErrTwilioVerification
-				}
-			default:
-				return core.ErrTwilioContract
+			var actual [sha256.Size]byte
+			if subtle.ConstantTimeCompare(bodyHash.Sum(actual[:0]), expected[:]) != 1 {
+				return core.ErrTwilioVerification
 			}
-			if err := hashes.Verify(signature); err != nil {
-				return err
-			}
-			written, err := writeVerifiedWebhookBody(ctx, request.Destination, io.NewSectionReader(file, 0, extent), extent)
-			observation = InboundObservation{Bytes: written, ObservedAt: request.ObservedAt}
+			observation, err = releaseVerifiedWebhookBody(ctx, request, io.NewSectionReader(file, 0, extent), extent)
 			return err
 		}})
 		return errors.Join(err, result.OperationError(), result.CleanupError())
@@ -205,6 +210,11 @@ func (r WebhookReceiver) Receive(request WebhookReceiveRequest) (InboundObservat
 		return observation, err
 	}
 	return observation, observation.Validate()
+}
+
+func releaseVerifiedWebhookBody(ctx context.Context, request WebhookReceiveRequest, source io.Reader, extent int64) (InboundObservation, error) {
+	written, err := writeVerifiedWebhookBody(ctx, request.Destination, source, extent)
+	return InboundObservation{Bytes: written, ObservedAt: request.ObservedAt}, err
 }
 
 func webhookSignature(call exchange.SocketServerCall) (string, error) {
@@ -249,17 +259,9 @@ func signedRequestURL(call exchange.SocketServerCall, endpoint core.HTTPEndpoint
 	if representation != WebhookRepresentationJSON {
 		return "", core.SHA256Digest{}, core.ErrTwilioContract
 	}
-	ctx, err := call.Context()
-	if err != nil {
-		return "", core.SHA256Digest{}, bindingError(err)
-	}
-	digest, err := validateWebhookQuery(ctx, rawQuery, true)
+	digest, err := bindSignedWebhookQuery(public.RawQuery, rawQuery)
 	if err != nil {
 		return "", core.SHA256Digest{}, err
-	}
-	matches, err = sameWebhookQueries(ctx, public.RawQuery, rawQuery)
-	if err != nil || !matches {
-		return "", core.SHA256Digest{}, bindingError(err)
 	}
 	public.RawQuery = rawQuery
 	return public.String(), digest, nil

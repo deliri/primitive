@@ -215,7 +215,6 @@ type exchangeContractInventory struct {
 	downloadHTTPRequest     internalFlow[downloadHTTPRequest]
 	uploadResponseRequest   internalFlow[uploadResponseRequest]
 	downloadResponseRequest internalFlow[downloadResponseRequest]
-	streamDrainRequest      internalFlow[streamDrainRequest]
 	wholeBodyRead           internalFlow[wholeBodyRead]
 	wholeBodyDestination    internalFlow[wholeBodyDestination]
 	downloadCopyRequest     internalFlow[downloadCopyRequest]
@@ -594,7 +593,6 @@ var (
 	_                             = exchangeContractInventory{}.downloadHTTPRequest
 	_                             = exchangeContractInventory{}.uploadResponseRequest
 	_                             = exchangeContractInventory{}.downloadResponseRequest
-	_                             = exchangeContractInventory{}.streamDrainRequest
 	_                             = exchangeContractInventory{}.wholeBodyRead
 	_                             = exchangeContractInventory{}.wholeBodyDestination
 	_                             = exchangeContractInventory{}.downloadCopyRequest

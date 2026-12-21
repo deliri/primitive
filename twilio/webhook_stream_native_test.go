@@ -2,7 +2,6 @@ package twilio
 
 import (
 	"bytes"
-	"context"
 	"crypto/hmac"
 	"crypto/sha1"
 	"crypto/sha256"
@@ -11,6 +10,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"math"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -82,7 +82,7 @@ func nativeTwilioReceive(t testing.TB, receiver WebhookReceiver, endpoint, signa
 	}
 	request.Header.Set("Content-Type", media.String())
 	request.Header.Set(core.TwilioWebhookSignatureHeaderName, signature)
-	call, err := exchange.NewSocketServerCall(httptest.NewRecorder(), request)
+	call, err := boundedServerCall(httptest.NewRecorder(), request)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -349,7 +349,7 @@ func FuzzStreamedTwilioJSONMatchesOfficialSDK(f *testing.F) {
 }
 
 func FuzzStreamedTwilioQueryBindingMatchesNativeURLSemantics(f *testing.F) {
-	for _, query := range []string{"", "x=first&x=second&space=hello+world", "%00=%FF%0A&%3D=%26", "x=%", "x=a;b", "&&bare&=empty&&"} {
+	for _, query := range []string{"", "x=first&x=second&space=hello+world", "%00=%FF%0A&%3D=%26", "x=%", "x=a;b", "&&bare&=empty&&", core.TwilioWebhookBodySHA256QueryName + "=configured"} {
 		f.Add(query, query, true)
 		f.Add(query, "x=foreign", false)
 	}
@@ -363,26 +363,21 @@ func FuzzStreamedTwilioQueryBindingMatchesNativeURLSemantics(f *testing.F) {
 		_, rightReserved := right[core.TwilioWebhookBodySHA256QueryName]
 		leftValid := leftErr == nil && !leftReserved
 		rightValid := rightErr == nil && !rightReserved
-		_, err := validateWebhookQuery(context.Background(), configured, false)
-		if (err == nil) != leftValid {
+		if _, err := parseWebhookQuery(configured); (err == nil) != leftValid {
 			t.Fatalf("configured query admission %v, native validity %t", err, leftValid)
 		}
-		_, err = validateWebhookQuery(context.Background(), candidate, false)
-		if (err == nil) != rightValid {
+		if _, err := parseWebhookQuery(candidate); (err == nil) != rightValid {
 			t.Fatalf("observed query admission %v, native validity %t", err, rightValid)
 		}
 		if !leftValid || !rightValid {
 			return // Both full native grammars were checked; comparison requires admitted fields.
 		}
 		observed := candidate + "&" + core.TwilioWebhookBodySHA256QueryName + "=" + strings.Repeat("a", 64)
-		if _, err := validateWebhookQuery(context.Background(), observed, true); err != nil {
-			t.Fatal(err)
-		}
-		got, err := sameWebhookQueries(context.Background(), configured, observed)
+		_, err := bindSignedWebhookQuery(configured, observed)
 		// Empty segments have no values; Native ParseQuery normalizes both to non-nil maps.
 		want := reflect.DeepEqual(left, right)
-		if err != nil || got != want {
-			t.Fatalf("streamed binding %t/%v, native query equality %t", got, err, want)
+		if (err == nil) != want || !want && !errors.Is(err, core.ErrTwilioBinding) {
+			t.Fatalf("query binding %v, native query equality %t", err, want)
 		}
 	})
 }
@@ -427,7 +422,7 @@ func TestTwilioIPv6NativeURLPortSpellingAndSignatureBinding(t *testing.T) {
 }
 
 func BenchmarkStreamedTwilioWebhookBodyMemory(b *testing.B) {
-	for _, extent := range [...]int{4096, 8 << 20, 64 << 20} {
+	for _, extent := range [...]int{4096, 1 << 20} {
 		b.Run(fmt.Sprint(extent), func(b *testing.B) {
 			endpoint := "https://example.com/benchmark"
 			body := append([]byte("value="), bytes.Repeat([]byte{'v'}, extent)...)
@@ -486,4 +481,18 @@ func BenchmarkStreamedTwilioWebhookTypicalForm(b *testing.B) {
 	if !bytes.Equal(destination.Bytes(), body) {
 		b.Fatalf("released body = %q, want %q", destination.Bytes(), body)
 	}
+}
+
+// boundedServerCall binds one request under a body policy wider than any
+// fixture, so each test observes its own refusal rather than the policy's.
+func boundedServerCall(writer http.ResponseWriter, request *http.Request) (exchange.SocketServerCall, error) {
+	call, err := exchange.NewSocketServerCall(writer, request)
+	if err != nil {
+		return exchange.SocketServerCall{}, err
+	}
+	maximum, err := core.NewByteCount(math.MaxInt64)
+	if err != nil {
+		return exchange.SocketServerCall{}, err
+	}
+	return call.WithBodyMaximum(maximum)
 }

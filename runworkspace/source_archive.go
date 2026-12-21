@@ -6,7 +6,6 @@ import (
 	"crypto/sha256"
 	"encoding/binary"
 	"errors"
-	"fmt"
 	"hash"
 	"io"
 	"io/fs"
@@ -90,11 +89,14 @@ func (m Manager) authorizeSourceArchive(request SourceArchiveAcquisitionRequest)
 	})
 }
 
+// prepareCheckout creates the one checkout a unit owns. An occupied checkout is
+// refused untouched: a later failure removes the checkout, so admitting another
+// acquisition's tree would destroy it, and foreign entries would be verified.
 func (m Manager) prepareCheckout(ctx context.Context, unit Unit) (core.RelativePath, error) {
 	if err := unit.Validate(); err != nil {
 		return core.RelativePath{}, err
 	}
-	if err := filestore.EnsureDirectory(ctx, filestore.DirectoryRequest{Location: filestore.Location{Root: m.root, Path: unit.Checkout}, Mode: workspaceDirectoryMode}); err != nil {
+	if err := filestore.CreateDirectory(ctx, filestore.DirectoryRequest{Location: filestore.Location{Root: m.root, Path: unit.Checkout}, Mode: workspaceDirectoryMode}); err != nil {
 		return core.RelativePath{}, err
 	}
 	return unit.Checkout, nil
@@ -112,6 +114,7 @@ type sourceExtraction struct {
 	fileCount      uint32
 	directoryCount uint32
 	entryCount     uint32
+	window         [32 * 1024]byte
 }
 
 func newSourceExtraction(checkout core.RelativePath, document runnercontrol.SourceArchiveDocument, source io.Reader) (*sourceExtraction, error) {
@@ -167,7 +170,7 @@ func (e *sourceExtraction) consumeDirectory(ctx context.Context, manager Manager
 	if header.Size != 0 {
 		return core.ErrPrimitiveContract
 	}
-	if err := filestore.EnsureDirectory(ctx, filestore.DirectoryRequest{Location: filestore.Location{Root: manager.root, Path: path}, Mode: workspaceDirectoryMode}); err != nil {
+	if err := filestore.EnsureScratchDirectory(ctx, filestore.DirectoryRequest{Location: filestore.Location{Root: manager.root, Path: path}, Mode: workspaceDirectoryMode}); err != nil {
 		return err
 	}
 	e.directoryCount++
@@ -179,31 +182,34 @@ func (e *sourceExtraction) consumeFile(ctx context.Context, manager Manager, pat
 	if err != nil || header.Size < 0 || uint64(header.Size) > maximum {
 		return errors.Join(core.ErrPrimitiveContract, err)
 	}
-	fileHash := sha256.New()
-	if err := e.writeFile(ctx, sourceFileWrite{manager: manager, path: path, fileHash: fileHash}); err != nil {
-		return err
-	}
 	mode := archiveFileMode(header)
-	if err := writeTreeEntry(treeEntry{destination: e.treeHash, path: path, mode: mode, size: uint64(header.Size), digest: digestFromHash(fileHash)}); err != nil {
-		return err
-	}
-	e.fileCount++
-	return filestore.SetPermissions(ctx, filestore.PermissionRequest{Location: filestore.Location{Root: manager.root, Path: path}, Mode: mode})
-}
-
-type sourceFileWrite struct {
-	fileHash hash.Hash
-	path     core.RelativePath
-	manager  Manager
-}
-
-func (e *sourceExtraction) writeFile(ctx context.Context, request sourceFileWrite) error {
-	temporary, err := archiveTemporary(request.path, e.entryCount)
+	content, err := e.writeFile(ctx, sourceFileWrite{manager: manager, path: path, mode: mode})
 	if err != nil {
 		return err
 	}
-	_, err = filestore.Write(ctx, filestore.WriteRequest{Source: io.TeeReader(e.reader, request.fileHash), Location: filestore.Location{Root: request.manager.root, Path: request.path}, Temporary: temporary, Mode: 0o600, Install: filestore.InstallCreate})
-	return err
+	if err := writeTreeEntry(treeEntry{destination: e.treeHash, path: path, mode: mode, size: content.Extent.Uint64(), digest: content.Digest}); err != nil {
+		return err
+	}
+	e.fileCount++
+	return nil
+}
+
+type sourceFileWrite struct {
+	path    core.RelativePath
+	manager Manager
+	mode    fs.FileMode
+}
+
+// writeFile leaves each file unsynchronized: the checkout is private and a
+// failure removes it whole, so complete confirms the finished tree once
+// instead of publishing every file separately.
+func (e *sourceExtraction) writeFile(ctx context.Context, request sourceFileWrite) (content filestore.ContentIndexEntry, err error) {
+	file, err := filestore.OpenScratch(ctx, filestore.ScratchRequest{Location: filestore.Location{Root: request.manager.root, Path: request.path}, Mode: request.mode})
+	if err != nil {
+		return filestore.ContentIndexEntry{}, err
+	}
+	defer func() { err = errors.Join(err, file.Close()) }()
+	return filestore.CopyContent(ctx, filestore.CopyContentRequest{Source: e.reader, Destination: file, Buffer: e.window[:]})
 }
 
 func archiveFileMode(header *tar.Header) fs.FileMode {
@@ -223,7 +229,10 @@ func (e *sourceExtraction) complete(ctx context.Context, manager Manager) error 
 	if digestFromHash(e.archiveHash) != e.document.Manifest.ArchiveDigest || digestFromHash(e.treeHash) != e.document.Manifest.Tree {
 		return core.ErrPrimitiveContract
 	}
-	return sealCheckout(ctx, manager.root, e.checkout)
+	if err := sealCheckout(ctx, manager.root, e.checkout); err != nil {
+		return err
+	}
+	return filestore.ConfirmTreeDurable(ctx, filestore.Location{Root: manager.root, Path: e.checkout})
 }
 
 func validateSourceAuthorization(grant runnercontrol.SourceGrant, manifest runnercontrol.SourceArchiveManifest, observedAt temporal.Instant) error {
@@ -258,17 +267,6 @@ func archiveEntryPath(checkout core.RelativePath, name string, depthMaximum uint
 		return core.RelativePath{}, err
 	}
 	return componentPath, nil
-}
-func archiveTemporary(path core.RelativePath, index uint32) (core.RelativePath, error) {
-	parent, err := core.ParseRelativePath(filepath.Dir(path.String()))
-	if err != nil {
-		return core.RelativePath{}, err
-	}
-	component, err := core.ParsePathComponent(fmt.Sprintf(".primitive-stage-%08x", index))
-	if err != nil {
-		return core.RelativePath{}, err
-	}
-	return parent.Join(component)
 }
 
 type treeEntry struct {

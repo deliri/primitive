@@ -113,6 +113,8 @@ func externalIngressCoverage() []exchange.IngressCoverageForTest {
 		{Door: exchange.NewSocketServerCall, Kind: exchange.IngressCapabilityForTest, Proof: TestSocketServerCallLayerTriad, Reason: "Seals existing Go request/writer capabilities; all material observations have separate fuzz entries."},
 		{Door: exchange.SocketServerCall.Context, Kind: exchange.IngressCapabilityForTest, Proof: TestSocketServerCallLayerTriad, Reason: "Projects the sealed Go request context without decoding material."},
 		{Door: exchange.SocketServerCall.WithContext, Kind: exchange.IngressCapabilityForTest, Proof: TestSocketContextDerivationLayerTriad, Reason: "Derives a Go request with the supplied context capability."},
+		{Door: exchange.SocketServerCall.WithBodyMaximum, Kind: exchange.IngressFuzzForTest, Fuzz: FuzzSocketBodyMaximumExtent},
+		{Door: exchange.SocketServerCall.ValidateBodyMaximum, Kind: exchange.IngressCapabilityForTest, Proof: TestSocketBodyMaximumLayerTriad, Reason: "Observes whether the caller bound a body policy."},
 		{Door: exchange.SocketServerCall.ServeHTTP, Kind: exchange.IngressCapabilityForTest, Proof: TestSocketServerCallLayerTriad, Reason: "Passes the exact Go request and writer to a caller-owned Go handler."},
 		{Door: exchange.ServeSocketWithWriteStall, Kind: exchange.IngressCapabilityForTest, Proof: TestSocketWriteStallAdmissionAndFinalBound, Reason: "Owns finite response write stalls around one existing handler; native quiet/blocked/cancel tests prove the lifetime without decoding payloads."},
 		{Door: exchange.NewResponseForwarder, Kind: exchange.IngressCapabilityForTest, Proof: TestResponseForwarderLayerTriad, Reason: "Admits a caller decorator's wrapped Go writer capability; decodes no external representation."},

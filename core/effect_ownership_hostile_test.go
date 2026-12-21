@@ -521,6 +521,7 @@ func declaredRealWorldCalls() (realWorldCallInventory, error) {
 		{owner: PackageProcess, substrate: realWorldSubstrateSyscall, selector: "Exec", count: 1},
 		{owner: PackageProcess, substrate: realWorldSubstrateSyscall, selector: "Getpgid", count: 1},
 		// Exchange owns HTTP: response control, cookie parsing and status text.
+		{owner: PackageExchange, substrate: realWorldSubstrateHTTP, selector: "MaxBytesReader", count: 1},
 		{owner: PackageExchange, substrate: realWorldSubstrateHTTP, selector: "NewResponseController", count: 3},
 		{owner: PackageExchange, substrate: realWorldSubstrateHTTP, selector: "ParseCookie", count: 1},
 		{owner: PackageExchange, substrate: realWorldSubstrateHTTP, selector: "ProxyFromEnvironment", count: 1},

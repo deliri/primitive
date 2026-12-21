@@ -42,7 +42,8 @@ type WebhookReceiveRequest struct {
 	// verifies. A refused delivery writes no byte to Destination.
 	Destination io.Writer
 	// ScratchParent is caller-owned placement for provisional bytes. Filestore
-	// creates and removes a private child namespace; no body extent is limited.
+	// creates and removes a private child namespace. The body maximum bound to
+	// Call is the only extent limit.
 	ScratchParent core.AbsolutePath
 	// ObservedAt is the caller's receipt instant; the tolerance is measured
 	// against it, never against a clock read inside this package.
@@ -50,7 +51,7 @@ type WebhookReceiveRequest struct {
 }
 
 func (r WebhookReceiveRequest) Validate() error {
-	if r.ScratchParent.Validate() != nil || r.Call.Validate() != nil || core.WriterIsNil(r.Destination) || r.ObservedAt.Validate() != nil {
+	if r.ScratchParent.Validate() != nil || r.Call.Validate() != nil || r.Call.ValidateBodyMaximum() != nil || core.WriterIsNil(r.Destination) || r.ObservedAt.Validate() != nil {
 		return core.ErrLoopsContract
 	}
 	return nil

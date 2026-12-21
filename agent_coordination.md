@@ -1506,3 +1506,5 @@ hosts. Vet and Staticcheck report nothing on darwin, linux and windows. No
 external input changed, so no fuzz run. Windows is compiled, not executed.
 
 2026-12-15 Codex · Inspect current committed Primitive against the failing Witness Test, then repair findings for 100. Preserve ongoing core JSON order and Plunk edits.
+
+2026-12-21 Claude · START · Primitive v2027.0.0. Owner: "we're after upgrades from security, as well as performance. benchmarks for the latter tests conforming to testing_doctrine.md for the former"; "apps like blink-kernel or anything else set policy. they are NEVER allowed to execute. Primitive executes". One detached worktree at `a76b750c`. Files: `exchange` (body limits, response close, whole-body reads), `controlwire`, `paypal`, `stripe`, `twilio`, `loops`, `fontcmap`, `background`, `filestore`, then branch and worktree cleanup, module path `/v2027` and release. Please land no other Primitive release until JOIN.

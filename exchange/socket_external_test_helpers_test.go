@@ -1,9 +1,11 @@
 package exchange_test
 
 import (
+	"math"
 	"net/http"
 	"net/http/httptest"
 
+	"github.com/deliri/primitive/v2026/core"
 	"github.com/deliri/primitive/v2026/exchange"
 )
 
@@ -29,5 +31,20 @@ func socketServerCallFrom(t socketTestScope, writer http.ResponseWriter, request
 	if err != nil {
 		t.Fatalf("NewSocketServerCall() error = %v, want nil", err)
 	}
-	return call
+	return withWidestBodyPolicy(t, call)
+}
+
+// withWidestBodyPolicy keeps a policy wider than any fixture, so each test
+// observes its own refusal rather than the policy's.
+func withWidestBodyPolicy(t socketTestScope, call exchange.SocketServerCall) exchange.SocketServerCall {
+	t.Helper()
+	maximum, err := core.NewByteCount(math.MaxInt64)
+	if err != nil {
+		t.Fatalf("core.NewByteCount(max int64) error = %v, want nil", err)
+	}
+	bounded, err := call.WithBodyMaximum(maximum)
+	if err != nil {
+		t.Fatalf("WithBodyMaximum() error = %v, want nil", err)
+	}
+	return bounded
 }

@@ -205,7 +205,7 @@ func BenchmarkReceiveRegistrationWithHTTPFixture(b *testing.B) {
 		request := httptest.NewRequest(http.MethodPost, path, bytes.NewReader(canonical))
 		request.Header.Set(core.HTTPHeaderContentType().String(), media.String())
 		request.Header.Set(core.HTTPHeaderIdempotencyKey().String(), key)
-		call, callErr := exchange.NewSocketServerCall(httptest.NewRecorder(), request)
+		call, callErr := boundedServerCall(httptest.NewRecorder(), request)
 		if callErr != nil {
 			b.Fatal(callErr)
 		}
@@ -236,7 +236,7 @@ func BenchmarkWriteResponseWithHTTPFixture(b *testing.B) {
 	b.ReportAllocs()
 	for b.Loop() {
 		got = httptest.NewRecorder()
-		call, callErr := exchange.NewSocketServerCall(got, httptest.NewRequest(http.MethodPost, "/", nil))
+		call, callErr := boundedServerCall(got, httptest.NewRequest(http.MethodPost, "/", nil))
 		if callErr != nil {
 			b.Fatal(callErr)
 		}

@@ -239,6 +239,11 @@ func parseFormat4(table []byte) (Coverage, error) {
 	var c Coverage
 	for s := range segments {
 		first, last := word(starts+2*s), word(ends+2*s)
+		// Segments are sorted and disjoint, so all of them together visit each
+		// 16-bit code once. Some fonts repeat the 0xFFFF terminator.
+		if first > last || s > 0 && first != 0xFFFF && first <= word(ends+2*(s-1)) {
+			return Coverage{}, core.ErrFontContract
+		}
 		delta, rangeOffset := word(deltas+2*s), int(word(offsets+2*s))
 		for code := first; code <= last; code++ {
 			glyph := code + delta

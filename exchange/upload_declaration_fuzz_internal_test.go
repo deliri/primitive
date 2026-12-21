@@ -122,7 +122,7 @@ func FuzzUploadResponseDeclarationCustody(f *testing.F) {
 				wantBody = []byte{0xff, 0}
 			}
 			wantRead := 0
-			if roundTrip {
+			if roundTrip && !refuseStatus {
 				wantRead = 2
 			}
 			if !bytes.Equal(destination.Bytes(), wantBody) || got.Metadata.Bytes.Uint64() != uint64(len(wantBody)) || responseBody.readBytes != wantRead || responseBody.closes != 1 {

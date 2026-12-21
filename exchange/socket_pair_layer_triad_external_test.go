@@ -2,6 +2,7 @@ package exchange_test
 
 import (
 	"errors"
+	"math"
 	"net/http"
 	"net/http/httptest"
 	"reflect"
@@ -53,6 +54,10 @@ func TestSocketPairLayerTriad(t *testing.T) {
 				}
 				call, err := exchange.NewSocketServerCall(writer, request)
 				if err != nil {
+					observed <- observation{err: err}
+					return
+				}
+				if call, err = call.WithBodyMaximum(mustByteCount(t, math.MaxInt64)); err != nil {
 					observed <- observation{err: err}
 					return
 				}

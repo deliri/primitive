@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"io"
+	"math"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -46,7 +47,7 @@ func TestWebhookIngressAttacksThePayPalProviderVerificationBoundary(t *testing.T
 			if err != nil {
 				t.Fatalf("temporal.DurationFromMinutes() error = %v, want nil", err)
 			}
-			call, callErr := exchange.NewSocketServerCall(httptest.NewRecorder(), request)
+			call, callErr := boundedServerCall(httptest.NewRecorder(), request)
 			if callErr != nil {
 				t.Fatalf("exchange.NewSocketServerCall() setup error = %v, want nil", callErr)
 			}
@@ -129,4 +130,18 @@ func payPalIncomingWebhookRequest(t testing.TB, body []byte, complete bool) *htt
 	request.Header.Set(core.PayPalTransmissionSignatureHeaderName, "c2lnbmF0dXJlLTEyMw==")
 	request.Header.Set(core.PayPalTransmissionTimeHeaderName, "2026-09-02T12:00:00Z")
 	return request
+}
+
+// boundedServerCall binds one request under a body policy wider than any
+// fixture, so each test observes its own refusal rather than the policy's.
+func boundedServerCall(writer http.ResponseWriter, request *http.Request) (exchange.SocketServerCall, error) {
+	call, err := exchange.NewSocketServerCall(writer, request)
+	if err != nil {
+		return exchange.SocketServerCall{}, err
+	}
+	maximum, err := core.NewByteCount(math.MaxInt64)
+	if err != nil {
+		return exchange.SocketServerCall{}, err
+	}
+	return call.WithBodyMaximum(maximum)
 }

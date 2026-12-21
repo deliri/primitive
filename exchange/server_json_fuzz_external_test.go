@@ -79,10 +79,7 @@ func FuzzReceiveJSONProjectedJSONAndSocketJSONCustody(f *testing.F) {
 				request.Header.Set(core.HTTPHeaderIdempotencyKey().String(), headerKey)
 			}
 			destination := httptest.NewRecorder()
-			call, err := exchange.NewSocketServerCall(destination, request)
-			if err != nil {
-				t.Fatal(err)
-			}
+			call := socketServerCallFrom(t, destination, request)
 			receive := exchange.JSONReceiveCall{Call: call, Route: route}
 			var got exchange.Received[*replayBoundDocument]
 			var gotErr error

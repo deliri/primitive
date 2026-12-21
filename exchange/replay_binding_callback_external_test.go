@@ -135,10 +135,7 @@ func TestReceiveReplayBindingCallbackLayerTriad(t *testing.T) {
 			if tc.header != "" {
 				request.Header.Set(core.HTTPHeaderIdempotencyKey().String(), tc.header)
 			}
-			call, err := exchange.NewSocketServerCall(httptest.NewRecorder(), request)
-			if err != nil {
-				t.Fatalf("NewSocketServerCall() setup error = %v, want nil", err)
-			}
+			call := socketServerCall(t, request)
 			var got exchange.Received[*callbackBoundDocument]
 			var gotErr error
 			var gotPanic any

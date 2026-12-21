@@ -11,7 +11,6 @@ import (
 	"testing"
 
 	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/exchange"
 	"github.com/deliri/primitive/v2026/temporal"
 )
 
@@ -45,7 +44,7 @@ func TestWebhookIngressAttacksTheTwilioSignatureAndBindingBoundary(t *testing.T)
 			if testCase.signature != "" {
 				request.Header.Set(core.TwilioWebhookSignatureHeaderName, testCase.signature)
 			}
-			call, callErr := exchange.NewSocketServerCall(httptest.NewRecorder(), request)
+			call, callErr := boundedServerCall(httptest.NewRecorder(), request)
 			if callErr != nil {
 				t.Fatalf("exchange.NewSocketServerCall() setup error = %v, want nil", callErr)
 			}

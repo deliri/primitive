@@ -93,7 +93,7 @@ type NoBodyReceiveCall struct {
 
 // Validate checks one strict JSON server receive boundary before reading.
 func (call JSONReceiveCall) Validate() error {
-	if err := call.Call.Validate(); err != nil {
+	if err := errors.Join(call.Call.Validate(), call.Call.ValidateBodyMaximum()); err != nil {
 		return requestError(err)
 	}
 	if err := validateServerIngress(call.Call.request, call.Route); err != nil {
@@ -401,7 +401,7 @@ func receiveValidatedJSONDocument(
 	if err != nil {
 		return nil, IdempotencyKey{}, err
 	}
-	declared, err := parseDeclaredBodyLength(request.ContentLength)
+	declared, err := call.Call.declaredBodyLength()
 	if err != nil {
 		return nil, IdempotencyKey{}, requestError(err)
 	}
@@ -548,6 +548,9 @@ func asRequestReadError(err error) error {
 	}
 	if errors.Is(err, core.ErrExchangeCancelled) {
 		return err
+	}
+	if _, exceeded := errors.AsType[*http.MaxBytesError](err); exceeded {
+		return requestError(errors.Join(core.ErrExchangeBodyLimit, err))
 	}
 	return requestError(err)
 }

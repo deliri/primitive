@@ -35,7 +35,8 @@ func (o InboundObservation) Validate() error {
 
 type WebhookReceiveRequest struct {
 	// ScratchParent is caller-owned placement for provisional bytes. Filestore
-	// creates and removes a private child namespace; no body extent is limited.
+	// creates and removes a private child namespace. The body maximum bound to
+	// Call is the only extent limit.
 	ScratchParent core.AbsolutePath
 	Call          exchange.SocketServerCall
 	Destination   io.Writer
@@ -44,7 +45,7 @@ type WebhookReceiveRequest struct {
 }
 
 func (r WebhookReceiveRequest) Validate() error {
-	if r.ScratchParent.Validate() != nil || r.Call.Validate() != nil || core.WriterIsNil(r.Destination) || r.ObservedAt.Validate() != nil || r.Tolerance.Validate() != nil || r.Tolerance.IsZero() {
+	if r.ScratchParent.Validate() != nil || r.Call.Validate() != nil || r.Call.ValidateBodyMaximum() != nil || core.WriterIsNil(r.Destination) || r.ObservedAt.Validate() != nil || r.Tolerance.Validate() != nil || r.Tolerance.IsZero() {
 		return core.ErrStripeContract
 	}
 	return nil

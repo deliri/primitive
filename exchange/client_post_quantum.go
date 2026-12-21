@@ -6,10 +6,16 @@ import (
 	"net/http"
 	"net/http/cookiejar"
 	"net/url"
+	"time"
 
 	"github.com/deliri/primitive/v2026/core"
 	"github.com/deliri/primitive/v2026/temporal"
 )
+
+// privatePoolIdleLifetime is Go's own DefaultTransport idle lifetime. A fresh
+// http.Transport keeps an idle connection forever, holding its descriptor and
+// peer until the peer closes it.
+const privatePoolIdleLifetime = 90 * time.Second
 
 // NewPostQuantumKeyAgreementClient creates a private native Go transport
 // whose TLS connections require TLS 1.3 with hybrid ML-KEM key agreement.
@@ -25,7 +31,7 @@ func NewPostQuantumKeyAgreementClient(attemptTimeout temporal.Duration) (Client,
 	}
 	// Own a fresh native transport rather than inheriting ambient TLS dial
 	// callbacks. The caller passes its existing Exchange attempt budget.
-	transport := &http.Transport{Proxy: http.ProxyFromEnvironment, ForceAttemptHTTP2: true, TLSHandshakeTimeout: deadline, ResponseHeaderTimeout: deadline}
+	transport := &http.Transport{Proxy: http.ProxyFromEnvironment, ForceAttemptHTTP2: true, TLSHandshakeTimeout: deadline, ResponseHeaderTimeout: deadline, IdleConnTimeout: privatePoolIdleLifetime}
 	transport.TLSClientConfig = hybridTLSConfig()
 	return NewClient(&http.Client{Transport: transport})
 }
@@ -57,7 +63,7 @@ func NewPostQuantumClient(attemptTimeout temporal.Duration) (Client, error) {
 	if err != nil || deadline <= 0 {
 		return Client{}, core.ErrExchangeContract
 	}
-	transport := &http.Transport{Proxy: proxyHTTPS, TLSClientConfig: PostQuantumTLSConfig(), ForceAttemptHTTP2: true, TLSHandshakeTimeout: deadline, ResponseHeaderTimeout: deadline}
+	transport := &http.Transport{Proxy: proxyHTTPS, TLSClientConfig: PostQuantumTLSConfig(), ForceAttemptHTTP2: true, TLSHandshakeTimeout: deadline, ResponseHeaderTimeout: deadline, IdleConnTimeout: privatePoolIdleLifetime}
 	return Client{http: &http.Client{Transport: transport}, requireHTTPS: true}, nil
 }
 

@@ -13,6 +13,8 @@ import (
 
 const SocketRequestTargetMaximumBytes = 16 * 1024
 
+const bodyMaximumUnsetDiagnostic = "request body maximum is unset"
+
 // HTTPStatusAccepted returns net/http's canonical 202 status through the
 // compiler-owned status contract.
 func HTTPStatusAccepted() (core.HTTPStatusCode, error) {
@@ -227,8 +229,9 @@ type ServerSocket struct{ contract JSONSocketContract }
 // SocketServerCall carries one HTTP ingress across the Exchange ownership
 // boundary without requiring a domain package to import net/http.
 type SocketServerCall struct {
-	request *http.Request
-	writer  http.ResponseWriter
+	request     *http.Request
+	writer      http.ResponseWriter
+	bodyMaximum core.ByteCount
 }
 
 // NewSocketServerCall binds the real HTTP request and response writer at the
@@ -275,8 +278,52 @@ func (c SocketServerCall) WithContext(ctx context.Context) (SocketServerCall, er
 	if err := c.Validate(); err != nil || ctx == nil {
 		return SocketServerCall{}, errors.Join(core.ErrExchangeContract, err)
 	}
-	call := SocketServerCall{request: c.request.WithContext(ctx), writer: c.writer}
-	return call, call.Validate()
+	c.request = c.request.WithContext(ctx)
+	return c, c.Validate()
+}
+
+// WithBodyMaximum derives one call whose request body Go stops at maximum. The
+// caller owns the number and Primitive executes it: a larger declared length is
+// refused before any byte is read, a longer body at the first byte beyond, both
+// as core.ErrExchangeBodyLimit. Receivers that hold or spool a body before its
+// sender is known require this policy; ordinary streams accept it.
+func (c SocketServerCall) WithBodyMaximum(maximum core.ByteCount) (SocketServerCall, error) {
+	limit, err := maximum.Int64()
+	if err := errors.Join(c.Validate(), err); err != nil {
+		return SocketServerCall{}, errors.Join(core.ErrExchangeContract, err)
+	}
+	c.request = c.request.WithContext(c.request.Context())
+	if c.request.Body != nil {
+		c.request.Body = http.MaxBytesReader(c.writer, c.request.Body, limit)
+	}
+	c.bodyMaximum = maximum
+	return c, nil
+}
+
+// ValidateBodyMaximum refuses a call that carries no body policy.
+func (c SocketServerCall) ValidateBodyMaximum() error {
+	if err := c.bodyMaximum.Validate(); err != nil {
+		return errors.Join(core.ErrExchangeContract, errors.New(bodyMaximumUnsetDiagnostic), err)
+	}
+	return nil
+}
+
+func (c SocketServerCall) declaredBodyLength() (declaredBodyLength, error) {
+	declared, err := parseDeclaredBodyLength(c.request.ContentLength)
+	if err != nil {
+		return declaredBodyLength{}, err
+	}
+	if c.bodyMaximum.Validate() != nil {
+		return declared, nil
+	}
+	maximum, err := c.bodyMaximum.Uint64()
+	if err != nil {
+		return declaredBodyLength{}, err
+	}
+	if declared.length.Uint64() > maximum {
+		return declaredBodyLength{}, core.ErrExchangeBodyLimit
+	}
+	return declared, nil
 }
 
 // ServeHTTP continues one standard-library handler chain with the exact

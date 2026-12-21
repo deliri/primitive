@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"errors"
 	"io"
+	"math"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -75,7 +76,7 @@ func loopsWebhookReceive(t testing.TB, receiver WebhookReceiver, headers loopsWe
 			request.Header.Add(field.name, value)
 		}
 	}
-	call, err := exchange.NewSocketServerCall(httptest.NewRecorder(), request)
+	call, err := boundedServerCall(httptest.NewRecorder(), request)
 	if err != nil {
 		t.Fatalf("exchange.NewSocketServerCall() error = %v, want nil", err)
 	}
@@ -134,4 +135,18 @@ func TestWebhookIngressAttacksTheStandardWebhooksBoundaryLayerTriad(t *testing.T
 			}
 		})
 	}
+}
+
+// boundedServerCall binds one request under a body policy wider than any
+// fixture, so each test observes its own refusal rather than the policy's.
+func boundedServerCall(writer http.ResponseWriter, request *http.Request) (exchange.SocketServerCall, error) {
+	call, err := exchange.NewSocketServerCall(writer, request)
+	if err != nil {
+		return exchange.SocketServerCall{}, err
+	}
+	maximum, err := core.NewByteCount(math.MaxInt64)
+	if err != nil {
+		return exchange.SocketServerCall{}, err
+	}
+	return call.WithBodyMaximum(maximum)
 }

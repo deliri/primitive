@@ -18,6 +18,7 @@ import (
 	"net/http/cookiejar"
 	"slices"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"github.com/deliri/primitive/v2026/core"
@@ -326,5 +327,69 @@ func checkTransportClose(t *testing.T, closeTransport func() error) {
 	t.Helper()
 	if err := closeTransport(); err != nil && !errors.Is(err, net.ErrClosed) {
 		t.Errorf("transport cleanup = %v, want nil or already closed", err)
+	}
+}
+
+func TestPostQuantumPoolsReleaseIdleConnections(t *testing.T) {
+	t.Parallel()
+	for _, tc := range []struct {
+		constructor func(temporal.Duration) (Client, error)
+		name        string
+	}{
+		{name: "hybrid key agreement client", constructor: NewPostQuantumKeyAgreementClient},
+		{name: "fully post-quantum client", constructor: NewPostQuantumClient},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			synctest.Test(t, func(t *testing.T) {
+				client, err := tc.constructor(postQuantumAttemptTimeout(t))
+				if err != nil {
+					t.Fatalf("constructor error = %v, want nil", err)
+				}
+				var peer net.Conn
+				// Only the transport's dial is replaced; its pool policy is the
+				// constructor's. The peer answers one request and keeps the
+				// connection open.
+				native := client.http.Transport.(*http.Transport)
+				native.Proxy = nil
+				dial := func(context.Context, string, string) (net.Conn, error) {
+					local, remote := net.Pipe()
+					peer = remote
+					go func() {
+						if request, readErr := http.ReadRequest(bufio.NewReader(remote)); readErr != nil || request.Method != http.MethodGet {
+							t.Errorf("peer request = (%v, %v), want GET and nil", request, readErr)
+							return
+						}
+						if _, writeErr := io.WriteString(remote, "HTTP/1.1 204 No Content\r\n\r\n"); writeErr != nil {
+							t.Errorf("peer response error = %v, want nil", writeErr)
+						}
+					}()
+					return local, nil
+				}
+				native.DialContext, native.DialTLSContext = dial, dial
+				request, err := http.NewRequestWithContext(t.Context(), http.MethodGet, "https://peer.invalid/", nil)
+				if err != nil {
+					t.Fatalf("NewRequestWithContext() error = %v, want nil", err)
+				}
+				response, err := native.RoundTrip(request)
+				if err != nil {
+					t.Fatalf("RoundTrip() error = %v, want nil", err)
+				}
+				if err := response.Body.Close(); err != nil {
+					t.Fatalf("Body.Close() error = %v, want nil", err)
+				}
+				defer checkTransportClose(t, client.CloseIdleConnections)
+
+				started := time.Now()
+				if err := peer.SetReadDeadline(started.Add(time.Hour)); err != nil {
+					t.Fatalf("SetReadDeadline() error = %v, want nil", err)
+				}
+				var octet [1]byte
+				count, readErr := peer.Read(octet[:])
+				if got := time.Since(started); count != 0 || !errors.Is(readErr, io.EOF) || got != 90*time.Second {
+					t.Fatalf("idle peer read = (%d, %v) after %v, want EOF at Go's 90s idle lifetime", count, readErr, got)
+				}
+			})
+		})
 	}
 }

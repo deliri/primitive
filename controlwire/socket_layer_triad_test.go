@@ -5,6 +5,7 @@ import (
 	"context"
 	"crypto/ed25519"
 	"errors"
+	"math"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
@@ -50,7 +51,7 @@ func TestRoutedSocketExecutesProductionRequestAndAuthenticatedResponse(t *testin
 	observed := make(chan socketObservation, 1)
 	authorityServer := socketServer(t, fixture.support)
 	server := httptest.NewTLSServer(http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
-		call, callErr := exchange.NewSocketServerCall(writer, request)
+		call, callErr := boundedServerCall(writer, request)
 		if callErr != nil {
 			observed <- socketObservation{err: callErr}
 			writer.WriteHeader(http.StatusBadRequest)
@@ -852,7 +853,7 @@ func fixtureSocketServerCall(t testing.TB, request *http.Request) exchange.Socke
 		return exchange.SocketServerCall{}
 	}
 
-	call, err := exchange.NewSocketServerCall(httptest.NewRecorder(), request)
+	call, err := boundedServerCall(httptest.NewRecorder(), request)
 	if err != nil {
 		t.Fatalf("exchange.NewSocketServerCall() setup error = %v, want nil", err)
 	}
@@ -881,4 +882,18 @@ func registrationResponseFixtureBytes() ([]byte, error) {
 	var data bytes.Buffer
 	_, err = filestore.Read(context.Background(), filestore.ReadRequest{Location: location, Destination: &data})
 	return data.Bytes(), err
+}
+
+// boundedServerCall binds one request under a body policy wider than any
+// fixture, so each test observes its own refusal rather than the policy's.
+func boundedServerCall(writer http.ResponseWriter, request *http.Request) (exchange.SocketServerCall, error) {
+	call, err := exchange.NewSocketServerCall(writer, request)
+	if err != nil {
+		return exchange.SocketServerCall{}, err
+	}
+	maximum, err := core.NewByteCount(math.MaxInt64)
+	if err != nil {
+		return exchange.SocketServerCall{}, err
+	}
+	return call.WithBodyMaximum(maximum)
 }
