@@ -4,8 +4,8 @@ import (
 	"context"
 	"errors"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/temporal"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/temporal"
 )
 
 // GroupPhaseConstraint requires one resource only during its appointment phase,

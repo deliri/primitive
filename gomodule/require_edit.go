@@ -5,8 +5,8 @@ import (
 	"context"
 	"errors"
 
-	"github.com/deliri/primitive/v2026/contextstate"
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/contextstate"
+	"github.com/deliri/primitive/v2027/core"
 	"golang.org/x/mod/modfile"
 	"golang.org/x/mod/module"
 )

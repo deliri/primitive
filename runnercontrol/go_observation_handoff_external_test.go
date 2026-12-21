@@ -5,9 +5,9 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/runnercontrol"
-	"github.com/deliri/primitive/v2026/runprotocol"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/runnercontrol"
+	"github.com/deliri/primitive/v2027/runprotocol"
 )
 
 // Exhaust the one-package state handoff: absent, active, and every terminal

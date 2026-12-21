@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // bearerPrefix is the RFC 6750 section 2.1 credentials prefix. It is a

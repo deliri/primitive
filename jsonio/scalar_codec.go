@@ -5,7 +5,7 @@ import (
 	jsonv2 "encoding/json/v2"
 	"io"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // MarshalScalar emits exactly one compact native JSON scalar without a final

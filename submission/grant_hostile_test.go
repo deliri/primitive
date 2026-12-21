@@ -11,12 +11,12 @@ import (
 	"testing"
 
 	"encoding/json/jsontext"
-	"github.com/deliri/primitive/v2026/attest"
-	"github.com/deliri/primitive/v2026/chit"
-	"github.com/deliri/primitive/v2026/controlwire"
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/objectstore"
-	"github.com/deliri/primitive/v2026/temporal"
+	"github.com/deliri/primitive/v2027/attest"
+	"github.com/deliri/primitive/v2027/chit"
+	"github.com/deliri/primitive/v2027/controlwire"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/objectstore"
+	"github.com/deliri/primitive/v2027/temporal"
 )
 
 const (

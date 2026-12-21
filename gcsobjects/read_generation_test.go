@@ -10,8 +10,8 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/filestore"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/filestore"
 )
 
 // Local HTTP provider, real official SDK and private-stage lifecycle. This is

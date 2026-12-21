@@ -4,10 +4,10 @@ import (
 	"errors"
 	"io"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/deploy"
-	"github.com/deliri/primitive/v2026/objectstore"
-	"github.com/deliri/primitive/v2026/release"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/deploy"
+	"github.com/deliri/primitive/v2027/objectstore"
+	"github.com/deliri/primitive/v2027/release"
 )
 
 // PublicationSource is one exact object stream and optional progress observer.

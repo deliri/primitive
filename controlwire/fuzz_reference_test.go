@@ -7,7 +7,7 @@ import (
 	"math/big"
 	"strings"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // These reference projections use Go's decoder and arithmetic, independently

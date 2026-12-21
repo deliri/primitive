@@ -2,7 +2,7 @@ package temporal_test
 
 import (
 	"fmt"
-	"github.com/deliri/primitive/v2026/temporal"
+	"github.com/deliri/primitive/v2027/temporal"
 	"math"
 	"testing"
 	"time"

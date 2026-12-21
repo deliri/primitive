@@ -9,7 +9,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 func BenchmarkReadFileCaptured1000000Bytes(b *testing.B) {

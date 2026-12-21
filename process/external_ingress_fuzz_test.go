@@ -12,9 +12,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/process"
-	"github.com/deliri/primitive/v2026/testserial"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/process"
+	"github.com/deliri/primitive/v2027/testserial"
 )
 
 // Go's gob encoding preserves every byte and vector boundary in canonical

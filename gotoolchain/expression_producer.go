@@ -5,7 +5,7 @@ import (
 	"errors"
 	"go/types"
 
-	pc "github.com/deliri/primitive/v2026/core"
+	pc "github.com/deliri/primitive/v2027/core"
 )
 
 // ExpressionProducerObservation borrows the actual named Go function and its

@@ -10,8 +10,8 @@ import (
 	"syscall"
 	"unsafe"
 
-	"github.com/deliri/primitive/v2026/contextstate"
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/contextstate"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // Darwin's host_cpu_load_info is exactly four natural_t (uint32) counters:

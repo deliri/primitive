@@ -8,7 +8,7 @@ import (
 	"testing"
 	"testing/iotest"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // A direct local ratchet for SDK read-error versus destination-error ownership.

@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // Resolver supplies separately retained observations and membership streams.

@@ -3,7 +3,7 @@ package objectstore
 import (
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 func mustByteLength(testingContext testing.TB, value uint64) core.ByteLength {

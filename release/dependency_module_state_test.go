@@ -6,7 +6,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // cmd/go's moduleInfo emits Main only for a module with no selected version,

@@ -3,9 +3,9 @@ package distributionauth
 import (
 	"errors"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/distribution"
-	"github.com/deliri/primitive/v2026/permit"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/distribution"
+	"github.com/deliri/primitive/v2027/permit"
 )
 
 // UpgradeDeliveryProjection emits both the download capability and the exact

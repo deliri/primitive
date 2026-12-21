@@ -5,8 +5,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/hostfacts"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/hostfacts"
 )
 
 func FuzzResolveWorkingPathSemanticClosure(f *testing.F) {

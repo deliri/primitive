@@ -8,7 +8,7 @@ import (
 	"os"
 	"syscall"
 
-	"github.com/deliri/primitive/v2026/contextstate"
+	"github.com/deliri/primitive/v2027/contextstate"
 )
 
 func filesystemDurabilityPlatform() error { return nil }

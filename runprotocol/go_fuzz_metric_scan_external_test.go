@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/runprotocol"
+	"github.com/deliri/primitive/v2027/runprotocol"
 )
 
 // Counts actual native read bytes without substituting the file's behavior.

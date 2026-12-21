@@ -8,7 +8,7 @@ import (
 	"testing"
 
 	json "encoding/json/v2"
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // Real typed provider writers must carry the organizer's destination. These

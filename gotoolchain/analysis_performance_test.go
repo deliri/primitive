@@ -5,8 +5,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/gomodule"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/gomodule"
 )
 
 // Fixed production/internal-test pair sharing net/http exports. Compiler

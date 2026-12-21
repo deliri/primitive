@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // OAuthBrowserProof holds one request's independent anti-forgery, proof-key and

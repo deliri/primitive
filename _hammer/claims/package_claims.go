@@ -1,6 +1,6 @@
 package claims
 
-import "github.com/deliri/primitive/v2026/sourceclaim"
+import "github.com/deliri/primitive/v2027/sourceclaim"
 
 type packageClaimSpec struct {
 	path     string

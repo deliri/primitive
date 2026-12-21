@@ -3,7 +3,7 @@ package process
 import (
 	"os"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // Isolation selects how the direct child is placed relative to the caller.

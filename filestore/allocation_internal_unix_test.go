@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // statInfo is a typed test input carrying the real platform structure the

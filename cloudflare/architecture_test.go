@@ -65,7 +65,7 @@ func TestCloudflareEffectMatcherLayerTriad(t *testing.T) {
 		name, source string
 		want         []string
 	}{
-		{name: "typed Exchange dependency preserves HTTP ownership", source: `import "github.com/deliri/primitive/v2026/exchange"`},
+		{name: "typed Exchange dependency preserves HTTP ownership", source: `import "github.com/deliri/primitive/v2027/exchange"`},
 		{name: "aliased HTTP import cannot bypass Exchange", source: `import hidden "net/http"`, want: []string{"net/http"}},
 		{name: "dot clock import cannot bypass Temporal", source: `import . "time"`, want: []string{"time"}},
 		{name: "filesystem import cannot bypass Filestore", source: `import "os"`, want: []string{"os"}},

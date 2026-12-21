@@ -14,8 +14,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/filestore"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/filestore"
 	"golang.org/x/tools/go/packages"
 )
 

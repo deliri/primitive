@@ -7,8 +7,8 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/objectstore"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/objectstore"
 )
 
 func BenchmarkDownloadStreaming1KiB(b *testing.B) {

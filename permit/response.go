@@ -3,9 +3,9 @@ package permit
 import (
 	"errors"
 
-	"github.com/deliri/primitive/v2026/controlplane"
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/lease"
+	"github.com/deliri/primitive/v2027/controlplane"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/lease"
 )
 
 // ResponseMaximumBytes bounds the complete enrollment/accounting plus permission

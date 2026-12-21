@@ -1,6 +1,6 @@
 package filestore
 
-import "github.com/deliri/primitive/v2026/core"
+import "github.com/deliri/primitive/v2027/core"
 
 // ScopePanicPolicy selects callback panic behavior within a native close
 // lifetime. Propagation is required when a Go iterator lends its yield into

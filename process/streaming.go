@@ -7,7 +7,7 @@ import (
 	"math"
 	"sync"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 const streamCount = int(StreamStderr) + 1

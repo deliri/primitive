@@ -8,11 +8,11 @@ import (
 	"os"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/filestore"
-	"github.com/deliri/primitive/v2026/hostfacts"
-	"github.com/deliri/primitive/v2026/lineio"
-	"github.com/deliri/primitive/v2026/testserial"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/filestore"
+	"github.com/deliri/primitive/v2027/hostfacts"
+	"github.com/deliri/primitive/v2027/lineio"
+	"github.com/deliri/primitive/v2027/testserial"
 )
 
 type rangeSortPaddingReader struct{ remaining int64 }

@@ -3,8 +3,8 @@ package release_test
 import (
 	"testing"
 
-	"github.com/deliri/primitive/v2026/hostfacts"
-	"github.com/deliri/primitive/v2026/release"
+	"github.com/deliri/primitive/v2027/hostfacts"
+	"github.com/deliri/primitive/v2027/release"
 )
 
 // This follows the actual worker's Go executable, not a requested platform or

@@ -7,7 +7,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // allZero reports whether every byte was cleared. It is a test-side assertion

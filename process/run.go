@@ -7,9 +7,9 @@ import (
 	"os/exec"
 	"sync/atomic"
 
-	"github.com/deliri/primitive/v2026/contextstate"
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/temporal"
+	"github.com/deliri/primitive/v2027/contextstate"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/temporal"
 )
 
 // Run executes, streams, and reaps one direct child. A nonzero or signaled

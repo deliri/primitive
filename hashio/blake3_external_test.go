@@ -6,7 +6,7 @@ import (
 
 	"github.com/zeebo/blake3"
 
-	"github.com/deliri/primitive/v2026/hashio"
+	"github.com/deliri/primitive/v2027/hashio"
 )
 
 // blake3VectorInput is the input of the BLAKE3 reference test vectors: byte i

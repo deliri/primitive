@@ -6,10 +6,10 @@ import (
 	"io"
 	"strings"
 
-	"github.com/deliri/primitive/v2026/attest"
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/receipt"
-	"github.com/deliri/primitive/v2026/temporal"
+	"github.com/deliri/primitive/v2027/attest"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/receipt"
+	"github.com/deliri/primitive/v2027/temporal"
 )
 
 // Continuation is a tagged union: End carries no cursor; More requires one.

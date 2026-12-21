@@ -5,9 +5,9 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/attest"
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/lease"
+	"github.com/deliri/primitive/v2027/attest"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/lease"
 )
 
 func TestVerifyLayerTriad(t *testing.T) {

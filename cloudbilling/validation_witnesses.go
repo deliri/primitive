@@ -1,6 +1,6 @@
 package cloudbilling
 
-import "github.com/deliri/primitive/v2026/core"
+import "github.com/deliri/primitive/v2027/core"
 
 // Every JSON marshaler here also validates; the compiler holds the pair.
 var (

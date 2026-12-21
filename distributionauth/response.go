@@ -3,11 +3,11 @@ package distributionauth
 import (
 	"crypto"
 
-	"github.com/deliri/primitive/v2026/controlplane"
-	"github.com/deliri/primitive/v2026/controlwire"
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/distribution"
-	"github.com/deliri/primitive/v2026/release"
+	"github.com/deliri/primitive/v2027/controlplane"
+	"github.com/deliri/primitive/v2027/controlwire"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/distribution"
+	"github.com/deliri/primitive/v2027/release"
 )
 
 type MaterialResponseIssuance struct {

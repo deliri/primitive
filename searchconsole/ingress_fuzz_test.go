@@ -8,8 +8,8 @@ import (
 
 	"encoding/json/v2"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/temporal"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/temporal"
 )
 
 func FuzzSearchConsoleNominalInputs(f *testing.F) {

@@ -7,7 +7,7 @@ import (
 	"io"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // opaqueManifestSigner is the capability shape a KMS or HSM presents: the

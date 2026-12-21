@@ -5,8 +5,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/runnercontrol"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/runnercontrol"
 )
 
 func TestCapabilityDocumentValidOperations(t *testing.T) {

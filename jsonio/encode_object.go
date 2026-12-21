@@ -7,8 +7,8 @@ import (
 	"errors"
 	"reflect"
 
-	"github.com/deliri/primitive/v2026/contextstate"
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/contextstate"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // EncodeObject writes one validated declared struct at the token encoder's

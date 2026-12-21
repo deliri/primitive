@@ -12,11 +12,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/testserial"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/testserial"
 
-	"github.com/deliri/primitive/v2026/filestore"
-	"github.com/deliri/primitive/v2026/temporal"
+	"github.com/deliri/primitive/v2027/filestore"
+	"github.com/deliri/primitive/v2027/temporal"
 )
 
 // This creates only its own four-MiB cache in a distinct sixteen-MiB native

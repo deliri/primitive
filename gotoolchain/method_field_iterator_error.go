@@ -6,7 +6,7 @@ import (
 	"go/types"
 	"iter"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 	"golang.org/x/tools/go/ssa"
 )
 

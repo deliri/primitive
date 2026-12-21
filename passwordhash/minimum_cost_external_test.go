@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/passwordhash"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/passwordhash"
 	"golang.org/x/crypto/argon2"
 )
 

@@ -17,8 +17,8 @@ import (
 	"testing"
 	"testing/iotest"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/keygen"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/keygen"
 )
 
 func openSSHFixture(t testing.TB, comment string, label keygen.PEMLabel) (keygen.SigningKey, []byte) {

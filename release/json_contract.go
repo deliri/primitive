@@ -1,6 +1,6 @@
 package release
 
-import "github.com/deliri/primitive/v2026/core"
+import "github.com/deliri/primitive/v2027/core"
 
 // decodeStructure applies one package-owned JSON admission contract to every
 // Release wire structure. Core owns the global structural scanner bounds;

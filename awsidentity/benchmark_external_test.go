@@ -4,7 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/awsidentity"
+	"github.com/deliri/primitive/v2027/awsidentity"
 )
 
 func BenchmarkParseAudience(b *testing.B) {

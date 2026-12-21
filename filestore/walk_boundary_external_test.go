@@ -12,8 +12,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/filestore"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/filestore"
 )
 
 // Each substitution starts from a successful walk of the same tree. Skipping

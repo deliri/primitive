@@ -9,7 +9,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/filestore"
+	"github.com/deliri/primitive/v2027/filestore"
 )
 
 func FuzzStageProducedPublicationRequiresCompletion(f *testing.F) {

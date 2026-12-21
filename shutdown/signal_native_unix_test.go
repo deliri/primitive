@@ -11,8 +11,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/testserial"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/testserial"
 )
 
 // This is the native signal adapter under test. The extra standard-library

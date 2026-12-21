@@ -10,9 +10,9 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/process"
-	"github.com/deliri/primitive/v2026/temporal"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/process"
+	"github.com/deliri/primitive/v2027/temporal"
 )
 
 // Only act on a child whose wait is still ours. Once reaped, a numeric

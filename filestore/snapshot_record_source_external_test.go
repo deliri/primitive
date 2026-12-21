@@ -7,8 +7,8 @@ import (
 	"os"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/filestore"
-	"github.com/deliri/primitive/v2026/lineio"
+	"github.com/deliri/primitive/v2027/filestore"
+	"github.com/deliri/primitive/v2027/lineio"
 )
 
 func TestReadSnapshotLendsBoundedIndependentRecordCoordinates(t *testing.T) {

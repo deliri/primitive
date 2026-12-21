@@ -4,8 +4,8 @@ import (
 	"context"
 	"errors"
 
-	"github.com/deliri/primitive/v2026/contextstate"
-	"github.com/deliri/primitive/v2026/filestore"
+	"github.com/deliri/primitive/v2027/contextstate"
+	"github.com/deliri/primitive/v2027/filestore"
 )
 
 // Find visits every matching direct child in native directory order. Visit is

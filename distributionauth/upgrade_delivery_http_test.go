@@ -7,10 +7,10 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/distribution"
-	"github.com/deliri/primitive/v2026/exchange"
-	"github.com/deliri/primitive/v2026/permit"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/distribution"
+	"github.com/deliri/primitive/v2027/exchange"
+	"github.com/deliri/primitive/v2027/permit"
 )
 
 // MarshalJSON alone skipped the exchange encoder's receive-only projection

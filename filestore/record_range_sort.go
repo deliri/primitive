@@ -9,9 +9,9 @@ import (
 	"os"
 	"slices"
 
-	"github.com/deliri/primitive/v2026/contextstate"
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/lineio"
+	"github.com/deliri/primitive/v2027/contextstate"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/lineio"
 )
 
 // RecordRangeSortRequest borrows immutable source bytes and two distinct native

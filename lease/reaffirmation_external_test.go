@@ -5,8 +5,8 @@ import (
 	"math"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/lease"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/lease"
 )
 
 // Reaffirmation may advance issuance while preserving every approved deadline.

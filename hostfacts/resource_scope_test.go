@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // cpu.stat is flat-keyed "KEY VALUE" per line; only usage_usec is retained.

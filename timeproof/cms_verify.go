@@ -11,7 +11,7 @@ import (
 	"encoding/asn1"
 	"time"
 
-	"github.com/deliri/primitive/v2026/temporal"
+	"github.com/deliri/primitive/v2027/temporal"
 )
 
 func verifyTimestampSigner(

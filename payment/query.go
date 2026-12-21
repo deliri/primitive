@@ -4,8 +4,8 @@ import (
 	json "encoding/json/v2"
 	"errors"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/receipt"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/receipt"
 )
 
 const specificSelectionPaginationDiagnostic = "specific payment selection cannot be paginated"

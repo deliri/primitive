@@ -7,10 +7,10 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
-	primitiveid "github.com/deliri/primitive/v2026/id"
-	"github.com/deliri/primitive/v2026/runnercontrol"
-	"github.com/deliri/primitive/v2026/runprotocol"
+	"github.com/deliri/primitive/v2027/core"
+	primitiveid "github.com/deliri/primitive/v2027/id"
+	"github.com/deliri/primitive/v2027/runnercontrol"
+	"github.com/deliri/primitive/v2027/runprotocol"
 )
 
 func TestPlanResourceWavesHostileBoundaries(t *testing.T) {

@@ -6,7 +6,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/manual"
+	"github.com/deliri/primitive/v2027/manual"
 )
 
 func TestMachineProjectionLayerTriad(t *testing.T) {

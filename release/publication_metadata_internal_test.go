@@ -13,7 +13,7 @@ import (
 
 	"encoding/json/jsontext"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // TestMetadataKindExhaustsItsEntireBackingDomain proves the closed wire enum

@@ -6,10 +6,10 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/firestoredocuments"
-	"github.com/deliri/primitive/v2026/github"
-	"github.com/deliri/primitive/v2026/googleidentity"
-	"github.com/deliri/primitive/v2026/keygen"
+	"github.com/deliri/primitive/v2027/firestoredocuments"
+	"github.com/deliri/primitive/v2027/github"
+	"github.com/deliri/primitive/v2027/googleidentity"
+	"github.com/deliri/primitive/v2027/keygen"
 )
 
 var (

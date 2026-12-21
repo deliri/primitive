@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // The parent must exist before an absent interface can mean no declaration.

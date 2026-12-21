@@ -7,8 +7,8 @@ import (
 	"encoding/json/jsontext"
 	"io"
 
-	"github.com/deliri/primitive/v2026/contextstate"
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/contextstate"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // TokenDecoder lends synchronous access to Go's JSON cursor. Go owns grammar,

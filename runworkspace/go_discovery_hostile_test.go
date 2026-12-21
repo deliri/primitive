@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/runprotocol"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/runprotocol"
 )
 
 func TestParseGoDeclarationsHostileBoundaries(t *testing.T) {

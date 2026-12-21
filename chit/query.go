@@ -3,8 +3,8 @@ package chit
 import (
 	"errors"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/receipt"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/receipt"
 )
 
 const specificSelectionPaginationDiagnostic = "specific chit selection cannot be paginated"

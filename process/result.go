@@ -3,8 +3,8 @@ package process
 import (
 	"errors"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/temporal"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/temporal"
 )
 
 // ExitCode is one observed direct-child exit code. A value of -1 means the

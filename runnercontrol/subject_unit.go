@@ -1,6 +1,6 @@
 package runnercontrol
 
-import "github.com/deliri/primitive/v2026/runprotocol"
+import "github.com/deliri/primitive/v2027/runprotocol"
 
 const subjectUnitPrefix = "primitive-run-"
 

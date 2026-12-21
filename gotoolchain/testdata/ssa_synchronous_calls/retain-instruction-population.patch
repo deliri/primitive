@@ -6,8 +6,8 @@
  	"reflect"
 + "runtime"
  
- 	"github.com/deliri/primitive/v2026/core"
- 	"github.com/deliri/primitive/v2026/temporal"
+ 	"github.com/deliri/primitive/v2027/core"
+ 	"github.com/deliri/primitive/v2027/temporal"
 @@ -68,7 +69,10 @@
  
  func synchronousCallsInFrame(ctx context.Context, frame synchronousCallFrame, timing SSACallTiming) iter.Seq2[ssa.CallInstruction, error] {

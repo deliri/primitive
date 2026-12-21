@@ -13,7 +13,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/objectstore"
+	"github.com/deliri/primitive/v2027/objectstore"
 )
 
 //go:embed *.go

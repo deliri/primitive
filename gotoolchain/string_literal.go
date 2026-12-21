@@ -7,8 +7,8 @@ import (
 	"go/token"
 	"strconv"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/temporal"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/temporal"
 )
 
 // GoStringLiteralRequest borrows a Go STRING node. Its native lexeme starts

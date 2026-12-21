@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/manual"
+	"github.com/deliri/primitive/v2027/manual"
 )
 
 type manualBenchmarkSink struct{ bytes int64 }

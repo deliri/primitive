@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/temporal"
+	"github.com/deliri/primitive/v2027/temporal"
 )
 
 // benchmarkBudgetKeys fills a 256-key executor. Admission places each new key

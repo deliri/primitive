@@ -14,7 +14,7 @@ import (
 	"testing"
 
 	"cloud.google.com/go/auth/credentials"
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // Finite regression/fuzz fixture crossing the former provider custody quota.

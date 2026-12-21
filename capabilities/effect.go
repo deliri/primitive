@@ -1,6 +1,6 @@
 package capabilities
 
-import "github.com/deliri/primitive/v2026/core"
+import "github.com/deliri/primitive/v2027/core"
 
 // Effect identifies a real-world boundary that product policy must reach
 // through Primitive rather than implement independently.

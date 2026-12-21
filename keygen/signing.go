@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // SigningKey is one active Ed25519 seed and its derived public key. Copies

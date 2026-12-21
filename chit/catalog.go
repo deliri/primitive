@@ -7,10 +7,10 @@ import (
 	"io"
 	"strings"
 
-	"github.com/deliri/primitive/v2026/attest"
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/receipt"
-	"github.com/deliri/primitive/v2026/temporal"
+	"github.com/deliri/primitive/v2027/attest"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/receipt"
+	"github.com/deliri/primitive/v2027/temporal"
 )
 
 const (

@@ -1,6 +1,6 @@
 package jsonio
 
-import "github.com/deliri/primitive/v2026/core"
+import "github.com/deliri/primitive/v2027/core"
 
 // RootCodecPolicy separates declared struct admission from an explicit
 // type-owned native JSON codec. Its zero arm preserves the strict default.

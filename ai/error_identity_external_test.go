@@ -4,8 +4,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/ai"
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/ai"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 func TestCredentialRefusalSelectsExactlyOneAIIdentity(t *testing.T) {

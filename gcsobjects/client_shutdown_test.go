@@ -11,8 +11,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/testserial"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/testserial"
 	"google.golang.org/api/googleapi"
 	iamcredentials "google.golang.org/api/iamcredentials/v1"
 )

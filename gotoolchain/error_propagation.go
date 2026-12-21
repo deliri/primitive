@@ -10,8 +10,8 @@ import (
 	"slices"
 	"sort"
 
-	pc "github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/temporal"
+	pc "github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/temporal"
 	"golang.org/x/tools/go/ast/astutil"
 	"golang.org/x/tools/go/ssa"
 )

@@ -4,8 +4,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/runprotocol"
-	"github.com/deliri/primitive/v2026/runworkspace"
+	"github.com/deliri/primitive/v2027/runprotocol"
+	"github.com/deliri/primitive/v2027/runworkspace"
 )
 
 func BenchmarkParseGoDeclarations(b *testing.B) {

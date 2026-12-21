@@ -9,9 +9,9 @@ import (
 	"iter"
 	"unicode"
 
-	"github.com/deliri/primitive/v2026/contextstate"
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/lineio"
+	"github.com/deliri/primitive/v2027/contextstate"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/lineio"
 )
 
 // GoFuzzSignalRecord observes independent native marker positions. Zero ranges

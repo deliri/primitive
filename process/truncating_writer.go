@@ -5,7 +5,7 @@ import (
 	"math"
 	"sync"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // TruncatingWriter forwards the first Limit bytes to one caller-owned writer

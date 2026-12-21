@@ -7,9 +7,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/deliri/primitive/v2026/contextstate"
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/filestore"
+	"github.com/deliri/primitive/v2027/contextstate"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/filestore"
 )
 
 // Native cgroup directories are streamed one at a time. No process population

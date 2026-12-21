@@ -13,7 +13,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/exchange"
+	"github.com/deliri/primitive/v2027/exchange"
 )
 
 type awsProtocolRole[T protocolFact] struct{}

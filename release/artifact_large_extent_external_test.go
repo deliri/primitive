@@ -6,7 +6,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/release"
+	"github.com/deliri/primitive/v2027/release"
 )
 
 func TestBuiltArtifactDigestAuthenticatesNativeExecutableBeyondFormerCeiling(t *testing.T) {

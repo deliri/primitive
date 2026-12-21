@@ -5,8 +5,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/gomodule"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/gomodule"
 )
 
 // Exhausts the complete disposition byte domain against every effect owner.

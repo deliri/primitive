@@ -6,7 +6,7 @@ import (
 	"io"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/filestore"
+	"github.com/deliri/primitive/v2027/filestore"
 )
 
 // Fixed acquisition -> 128-byte binary transfer -> writer close -> exact EOF

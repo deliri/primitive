@@ -2,7 +2,7 @@
 
 package process
 
-import "github.com/deliri/primitive/v2026/core"
+import "github.com/deliri/primitive/v2027/core"
 
 // cappedCommand runs path as it is; this platform has no per-tree memory
 // limit, so a nonzero max is refused rather than silently ignored.

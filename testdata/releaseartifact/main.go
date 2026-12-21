@@ -3,8 +3,8 @@ package main
 import (
 	"fmt"
 
-	"github.com/deliri/primitive/v2026/release"
-	"github.com/deliri/primitive/v2026/testdata/releasestamp"
+	"github.com/deliri/primitive/v2027/release"
+	"github.com/deliri/primitive/v2027/testdata/releasestamp"
 )
 
 func main() {

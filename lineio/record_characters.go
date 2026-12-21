@@ -9,8 +9,8 @@ import (
 	"math"
 	"unicode/utf8"
 
-	"github.com/deliri/primitive/v2026/contextstate"
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/contextstate"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // RecordRune is the rune returned by Go's ReadRune, including NUL and RuneError.

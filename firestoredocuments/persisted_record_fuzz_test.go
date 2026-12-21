@@ -10,7 +10,7 @@ import (
 	"testing"
 
 	"cloud.google.com/go/firestore"
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 type incompatibleRecord struct {

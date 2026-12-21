@@ -5,8 +5,8 @@ import (
 	"errors"
 	"os"
 
-	"github.com/deliri/primitive/v2026/contextstate"
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/contextstate"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // WithInspectedReadScope lends a read descriptor only after Go proves that it

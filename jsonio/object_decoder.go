@@ -6,8 +6,8 @@ import (
 	jsonv2 "encoding/json/v2"
 	"errors"
 
-	"github.com/deliri/primitive/v2026/contextstate"
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/contextstate"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // ObjectDecoder owns one Go decoder and its closed-object admission hooks.

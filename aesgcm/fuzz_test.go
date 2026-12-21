@@ -7,7 +7,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // NewAES256GCM, Cipher.Seal and Cipher.Open are the package's external ingress.

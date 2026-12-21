@@ -4,7 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/github"
+	"github.com/deliri/primitive/v2027/github"
 )
 
 func BenchmarkParseRepository(b *testing.B) {

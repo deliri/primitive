@@ -10,9 +10,9 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/deliri/primitive/v2026/contextstate"
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/lineio"
+	"github.com/deliri/primitive/v2027/contextstate"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/lineio"
 )
 
 // GoBenchmarkRecordSource lends a seekable native source. ReaderAt admits

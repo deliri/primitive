@@ -6,8 +6,8 @@ import (
 	"io/fs"
 	"os"
 
-	"github.com/deliri/primitive/v2026/contextstate"
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/contextstate"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // StageDestination is a linear O(1) ownership handle over one real Go file.

@@ -8,7 +8,7 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // One real aggregate attempt and its classifier handoff, through Go's client

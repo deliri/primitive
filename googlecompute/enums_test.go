@@ -3,8 +3,8 @@ package googlecompute
 import (
 	"context"
 	"errors"
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/exchange"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/exchange"
 	"net/http"
 	"net/http/httptest"
 	"sync/atomic"

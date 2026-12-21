@@ -8,7 +8,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // The source returns its prefix in one completed Read, then either returns a

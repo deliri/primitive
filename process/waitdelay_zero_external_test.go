@@ -10,8 +10,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/process"
-	"github.com/deliri/primitive/v2026/temporal"
+	"github.com/deliri/primitive/v2027/process"
+	"github.com/deliri/primitive/v2027/temporal"
 )
 
 // drainGate holds a real child's destination until the test has observed the

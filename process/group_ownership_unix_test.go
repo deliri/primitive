@@ -14,8 +14,8 @@ import (
 	"syscall"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/process"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/process"
 )
 
 const groupOwnershipMarker = "--primitive-owned-group-proof"

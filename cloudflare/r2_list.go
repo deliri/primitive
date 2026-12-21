@@ -10,9 +10,9 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/exchange"
-	"github.com/deliri/primitive/v2026/temporal"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/exchange"
+	"github.com/deliri/primitive/v2027/temporal"
 )
 
 // R2 supports the S3 ListObjectsV2 query, including URL-encoded keys and opaque

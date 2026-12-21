@@ -6,8 +6,8 @@ import (
 	"go/ast"
 	"iter"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/temporal"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/temporal"
 )
 
 // SyntaxWalkRequest borrows an existing Go syntax tree. Parsing, compilation

@@ -5,8 +5,8 @@ import (
 	"errors"
 	"go/types"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/temporal"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/temporal"
 )
 
 // TypeMethodSetRequest borrows an actual Go type. Go owns method promotion,

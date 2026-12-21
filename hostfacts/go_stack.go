@@ -5,8 +5,8 @@ import (
 	"iter"
 	"runtime"
 
-	"github.com/deliri/primitive/v2026/contextstate"
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/contextstate"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // GoProgramCounter is one ephemeral return-program coordinate in this process.

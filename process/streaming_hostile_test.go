@@ -7,7 +7,7 @@ import (
 	"io"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // A real child is stopped after the first output failure. This owned writer

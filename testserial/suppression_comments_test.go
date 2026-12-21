@@ -13,9 +13,9 @@ import (
 	"testing"
 	"unicode"
 
-	primitivecore "github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/filestore"
-	"github.com/deliri/primitive/v2026/lineio"
+	primitivecore "github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/filestore"
+	"github.com/deliri/primitive/v2027/lineio"
 )
 
 const forbiddenSuppressionDirective = "witness:waiver"

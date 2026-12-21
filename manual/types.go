@@ -1,6 +1,6 @@
 package manual
 
-import "github.com/deliri/primitive/v2026/core"
+import "github.com/deliri/primitive/v2027/core"
 
 // SchemaV1Token is the canonical spelling of the sole machine manual schema.
 const SchemaV1Token = "primitive.manual.v1"

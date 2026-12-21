@@ -5,8 +5,8 @@ import (
 	"crypto/ed25519"
 	"errors"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/keygen"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/keygen"
 )
 
 // Sign seals one bounded typed canonical body.

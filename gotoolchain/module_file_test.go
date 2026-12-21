@@ -13,9 +13,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/hostfacts"
-	"github.com/deliri/primitive/v2026/testserial"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/hostfacts"
+	"github.com/deliri/primitive/v2027/testserial"
 )
 
 // This is a new boundary with no prior executable API. Compilation failure is

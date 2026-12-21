@@ -1,6 +1,6 @@
 package controlplane
 
-import "github.com/deliri/primitive/v2026/core"
+import "github.com/deliri/primitive/v2027/core"
 
 // ResponseBindingError is a sealed report that an authentic, well-formed
 // response belongs to a different request than the one the caller made.

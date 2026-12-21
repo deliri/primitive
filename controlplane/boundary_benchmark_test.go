@@ -4,7 +4,7 @@ import (
 	"bytes"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/controlplane"
+	"github.com/deliri/primitive/v2027/controlplane"
 )
 
 // These fixed workloads use real canonical documents and real Ed25519 verification.

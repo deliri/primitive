@@ -13,9 +13,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/runnercontrol"
-	"github.com/deliri/primitive/v2026/testserial"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/runnercontrol"
+	"github.com/deliri/primitive/v2027/testserial"
 )
 
 // Native wire fixture, independently decoded with Go's time.Time JSON owner.

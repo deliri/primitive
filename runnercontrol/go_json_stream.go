@@ -6,7 +6,7 @@ import (
 	"hash"
 	"unicode/utf8"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // This is the flat scalar grammar of cmd/go events, not a general JSON runtime.

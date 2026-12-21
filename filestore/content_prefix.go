@@ -5,7 +5,7 @@ import (
 	"errors"
 	"io"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // CopyPrefixRequest selects an exact prefix of a borrowed stream. Bytes is an

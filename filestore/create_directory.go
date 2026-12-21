@@ -3,7 +3,7 @@ package filestore
 import (
 	"context"
 
-	"github.com/deliri/primitive/v2026/contextstate"
+	"github.com/deliri/primitive/v2027/contextstate"
 )
 
 // CreateDirectory exclusively creates the final directory under an existing

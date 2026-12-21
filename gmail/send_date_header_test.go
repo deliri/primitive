@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/deliri/primitive/v2026/temporal"
+	"github.com/deliri/primitive/v2027/temporal"
 )
 
 // Counterexample: the RFC 5322 Date header bytes are those Go's RFC1123Z

@@ -12,9 +12,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/exchange"
-	"github.com/deliri/primitive/v2026/temporal"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/exchange"
+	"github.com/deliri/primitive/v2027/temporal"
 )
 
 // This is an explicit local HTTP provider double, not a provider approval.

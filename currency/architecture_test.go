@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 type (
@@ -169,7 +169,7 @@ func TestCurrencyProductionUsesOnlyStandardLibraryAndCoreWithoutMaps(t *testing.
 	wantImports := []string{
 		"bytes",
 		"errors",
-		"github.com/deliri/primitive/v2026/core",
+		"github.com/deliri/primitive/v2027/core",
 		"math",
 		"math/bits",
 		"iter",

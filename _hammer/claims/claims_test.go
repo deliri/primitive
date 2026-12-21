@@ -5,8 +5,8 @@ import (
 	"sort"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/sourceclaim"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/sourceclaim"
 )
 
 func TestPrimitiveClaimStreamCoversEveryCompiledPackageWithoutAClaimQuota(t *testing.T) {

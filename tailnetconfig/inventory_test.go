@@ -2,7 +2,7 @@ package tailnetconfig_test
 
 import (
 	"embed"
-	"github.com/deliri/primitive/v2026/tailnetconfig"
+	"github.com/deliri/primitive/v2027/tailnetconfig"
 	"go/ast"
 	"go/parser"
 	"go/token"

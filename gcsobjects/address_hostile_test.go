@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/gcsobjects"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/gcsobjects"
 )
 
 // ObjectAddress is the package's projection from a bucket and an object name to

@@ -8,7 +8,7 @@ import (
 	"syscall"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // These rows exhaust the documented outcomes of a zero-timeout process wait;

@@ -3,7 +3,7 @@ package temporal
 import (
 	"errors"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 const temporalJSONValueInvalidReason = "temporal JSON value is invalid"

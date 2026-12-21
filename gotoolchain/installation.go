@@ -11,12 +11,12 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/deliri/primitive/v2026/contextstate"
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/filestore"
-	"github.com/deliri/primitive/v2026/gomodule"
-	"github.com/deliri/primitive/v2026/hostfacts"
-	"github.com/deliri/primitive/v2026/process"
+	"github.com/deliri/primitive/v2027/contextstate"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/filestore"
+	"github.com/deliri/primitive/v2027/gomodule"
+	"github.com/deliri/primitive/v2027/hostfacts"
+	"github.com/deliri/primitive/v2027/process"
 	"golang.org/x/mod/module"
 	"golang.org/x/mod/semver"
 )

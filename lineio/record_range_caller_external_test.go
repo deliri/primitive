@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/lineio"
+	"github.com/deliri/primitive/v2027/lineio"
 )
 
 type callerFrameRecordSource struct{ *strings.Reader }

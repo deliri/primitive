@@ -11,7 +11,7 @@ import (
 	"fmt"
 	"sync"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // Cipher is an opaque shared capability. Copies share destruction and may be

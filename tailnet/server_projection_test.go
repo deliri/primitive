@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/tailnetconfig"
+	"github.com/deliri/primitive/v2027/tailnetconfig"
 	"tailscale.com/ipn"
 )
 

@@ -1,4 +1,4 @@
-module github.com/deliri/primitive/v2026
+module github.com/deliri/primitive/v2027
 
 go 1.27.5
 

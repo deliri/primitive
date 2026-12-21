@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/controlwire"
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/controlwire"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // TestControlWireScalarLayerTriad is this package's layer triad (testing

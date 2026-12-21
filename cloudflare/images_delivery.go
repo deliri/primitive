@@ -5,7 +5,7 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // ImageDeliveryAccount is the public Images account hash. It is distinct from

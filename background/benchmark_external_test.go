@@ -4,8 +4,8 @@ import (
 	"context"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/background"
-	"github.com/deliri/primitive/v2026/temporal"
+	"github.com/deliri/primitive/v2027/background"
+	"github.com/deliri/primitive/v2027/temporal"
 )
 
 // BenchmarkPullScopeItems measures the per-item cost of the native pull loan

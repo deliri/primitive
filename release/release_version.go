@@ -1,8 +1,8 @@
 package release
 
 import (
-	"github.com/deliri/primitive/v2026/compass"
-	"github.com/deliri/primitive/v2026/version"
+	"github.com/deliri/primitive/v2027/compass"
+	"github.com/deliri/primitive/v2027/version"
 )
 
 // currentPrimitiveTag derives Primitive's exact build tag for protocols that

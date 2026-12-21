@@ -3,7 +3,7 @@ package exchange_test
 import (
 	"testing"
 
-	"github.com/deliri/primitive/v2026/exchange"
+	"github.com/deliri/primitive/v2027/exchange"
 )
 
 func TestPublicIngressHasCompilerBoundSemanticFuzz(t *testing.T) {

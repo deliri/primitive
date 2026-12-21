@@ -4,7 +4,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/id"
+	"github.com/deliri/primitive/v2027/id"
 )
 
 // A repository slug must never be assignable to the server's project identity.

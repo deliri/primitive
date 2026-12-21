@@ -6,9 +6,9 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/sourceclaim"
-	"github.com/deliri/primitive/v2026/sourceproof"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/sourceclaim"
+	"github.com/deliri/primitive/v2027/sourceproof"
 )
 
 func BenchmarkStateUnmarshalJSON(b *testing.B) {

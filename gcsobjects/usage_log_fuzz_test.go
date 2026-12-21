@@ -7,7 +7,7 @@ import (
 	"io"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // This fast lower-layer campaign complements the real SDK/HTTP public-door

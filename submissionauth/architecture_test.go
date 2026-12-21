@@ -2,7 +2,7 @@ package submissionauth
 
 import (
 	"embed"
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 	"go/ast"
 	"go/parser"
 	"go/token"

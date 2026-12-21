@@ -6,7 +6,7 @@ import (
 	"io/fs"
 	"os"
 
-	"github.com/deliri/primitive/v2026/contextstate"
+	"github.com/deliri/primitive/v2027/contextstate"
 )
 
 // Touch sets the access and modification times of one rooted regular entry,

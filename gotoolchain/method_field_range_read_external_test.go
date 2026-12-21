@@ -6,7 +6,7 @@ import (
 	"go/types"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/gotoolchain"
+	"github.com/deliri/primitive/v2027/gotoolchain"
 )
 
 // Each combination changes a native call binding, receiver origin or field

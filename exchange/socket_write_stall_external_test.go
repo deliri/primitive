@@ -14,9 +14,9 @@ import (
 	"testing/synctest"
 	"time"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/exchange"
-	"github.com/deliri/primitive/v2026/temporal"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/exchange"
+	"github.com/deliri/primitive/v2027/temporal"
 )
 
 func stallDuration(t testing.TB, value time.Duration) temporal.Duration {

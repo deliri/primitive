@@ -1,6 +1,6 @@
 package receipt
 
-import "github.com/deliri/primitive/v2026/core"
+import "github.com/deliri/primitive/v2027/core"
 
 var (
 	_ core.ValidatedJSONMarshaler = Revision(0)

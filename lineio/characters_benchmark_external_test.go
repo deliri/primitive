@@ -5,7 +5,7 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	"github.com/deliri/primitive/v2026/lineio"
+	"github.com/deliri/primitive/v2027/lineio"
 )
 
 // BenchmarkCharactersStreaming64KiB measures the per-rune publication cost of

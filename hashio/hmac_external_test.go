@@ -11,9 +11,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/hashio"
-	"github.com/deliri/primitive/v2026/testserial"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/hashio"
+	"github.com/deliri/primitive/v2027/testserial"
 )
 
 // nativeHMACSHA256 is the independent oracle: Go's engine over one joined

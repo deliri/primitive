@@ -5,8 +5,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/payment"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/payment"
 )
 
 func FuzzCredentialedPaymentQueryJSONSemanticAndAuthorityClosure(f *testing.F) {

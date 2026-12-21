@@ -6,7 +6,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 const historyMetadataQuery = "?format=metadata&metadataHeaders=From&metadataHeaders=Subject&metadataHeaders=List-ID&metadataHeaders=List-Unsubscribe&metadataHeaders=List-Post&metadataHeaders=Precedence&fields=id,threadId,internalDate,labelIds,payload(headers(name,value))"

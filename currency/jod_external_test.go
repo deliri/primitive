@@ -7,8 +7,8 @@ import (
 	"math"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/currency"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/currency"
 )
 
 // JOD has three minor-unit digits: 1 dinar is 1,000 fils (ISO 4217).

@@ -5,7 +5,7 @@ import (
 	"io/fs"
 	"os"
 
-	"github.com/deliri/primitive/v2026/contextstate"
+	"github.com/deliri/primitive/v2027/contextstate"
 )
 
 // OpenWriteExisting acquires an existing regular file for write-only native

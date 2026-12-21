@@ -5,7 +5,7 @@ package hostfacts
 import (
 	"syscall"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 func (r *platformRoot) diskCapacity() (DiskCapacity, error) {

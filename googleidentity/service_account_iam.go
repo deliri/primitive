@@ -7,7 +7,7 @@ import (
 	"cloud.google.com/go/auth/credentials"
 	"cloud.google.com/go/auth/credentials/impersonate"
 	"cloud.google.com/go/auth/httptransport"
-	"github.com/deliri/primitive/v2026/exchange"
+	"github.com/deliri/primitive/v2027/exchange"
 )
 
 // Google's IAM ID-token endpoint requires an authenticated service-account

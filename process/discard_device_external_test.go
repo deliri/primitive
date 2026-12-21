@@ -3,7 +3,7 @@ package process_test
 import (
 	"testing"
 
-	"github.com/deliri/primitive/v2026/process"
+	"github.com/deliri/primitive/v2027/process"
 )
 
 func TestDiscardDeviceArgumentProjectsOneValidatedPlatformIdentity(t *testing.T) {

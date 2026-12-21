@@ -10,8 +10,8 @@ import (
 	"testing"
 	"testing/iotest"
 
-	primitivecore "github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/testserial"
+	primitivecore "github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/testserial"
 )
 
 type repeatedSuppressionScanByte byte

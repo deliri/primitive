@@ -7,10 +7,10 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/hostfacts"
-	"github.com/deliri/primitive/v2026/process"
-	"github.com/deliri/primitive/v2026/secretstore"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/hostfacts"
+	"github.com/deliri/primitive/v2027/process"
+	"github.com/deliri/primitive/v2027/secretstore"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )

@@ -2,8 +2,8 @@ package capabilities
 
 import (
 	"errors"
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/gomodule"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/gomodule"
 )
 
 // Operation identifies an actual callable agreement, not just an effect owner.

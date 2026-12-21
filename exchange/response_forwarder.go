@@ -5,7 +5,7 @@ import (
 	"net"
 	"net/http"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // ResponseForwarder carries the native writer wrapped by a caller-owned

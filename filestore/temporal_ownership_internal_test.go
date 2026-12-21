@@ -113,7 +113,7 @@ func TestTemporalOwnershipMatcherRequiresActualImportIdentity(t *testing.T) {
 		{name: "context deadline cause still owns a clock effect", source: `import ctx "context";func run(){_ = ctx.WithDeadlineCause}`, want: []string{"context.WithDeadlineCause"}},
 		{name: "duration values add no clock execution", source: `import "time";func run(){_ = time.Second}`},
 		{name: "explicit cancellation needs no timer", source: `import "context";func run(){_,_ = context.WithCancel(nil)}`},
-		{name: "Temporal wrapper is the admitted owner", source: `import temporal "github.com/deliri/primitive/v2026/temporal";func run(){_ = temporal.WithTimeout}`},
+		{name: "Temporal wrapper is the admitted owner", source: `import temporal "github.com/deliri/primitive/v2027/temporal";func run(){_ = temporal.WithTimeout}`},
 		{name: "foreign Now spelling is not Go clock ownership", source: `import time "foreign";func run(){_ = time.Now}`},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

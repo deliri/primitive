@@ -4,7 +4,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/webmcp"
+	"github.com/deliri/primitive/v2027/webmcp"
 )
 
 func TestBrowserModulePublicationHasNoExternalGoInput(t *testing.T) {

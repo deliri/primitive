@@ -3,7 +3,7 @@ package id
 import (
 	"errors"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // entropyUnreadableDiagnostic is the one spelling of the entropy read

@@ -4,7 +4,7 @@ import (
 	"bytes"
 	"time"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // CivilDateRequest supplies a proleptic Gregorian date in the four-digit

@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/deliri/primitive/v2026/runnercontrol"
+	"github.com/deliri/primitive/v2027/runnercontrol"
 )
 
 func TestGoBuildFailureCountsSelectedPackageOnce(t *testing.T) {

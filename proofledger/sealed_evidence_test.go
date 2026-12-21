@@ -5,10 +5,10 @@ import (
 	"os"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/controlwire"
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/id"
-	"github.com/deliri/primitive/v2026/timeproof"
+	"github.com/deliri/primitive/v2027/controlwire"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/id"
+	"github.com/deliri/primitive/v2027/timeproof"
 )
 
 func sealedEvidenceFixture(t testing.TB) SealedEvidence {

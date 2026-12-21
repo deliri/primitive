@@ -7,7 +7,7 @@ import (
 	"encoding/hex"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/attest"
+	"github.com/deliri/primitive/v2027/attest"
 )
 
 const (

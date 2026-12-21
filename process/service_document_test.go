@@ -15,7 +15,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 func serviceDocumentFixture(t *testing.T, platform core.OperatingSystem) ServiceDocumentRequest {

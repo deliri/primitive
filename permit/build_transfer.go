@@ -4,10 +4,10 @@ import (
 	"crypto/ed25519"
 	"errors"
 
-	"github.com/deliri/primitive/v2026/attest"
-	"github.com/deliri/primitive/v2026/controlplane"
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/temporal"
+	"github.com/deliri/primitive/v2027/attest"
+	"github.com/deliri/primitive/v2027/controlplane"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/temporal"
 )
 
 // BuildTransfer changes only the build bound to an existing device and permit.

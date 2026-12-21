@@ -4,7 +4,7 @@ import (
 	"errors"
 	"math"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 func checkedUint16FromUint64(value uint64) (uint16, error) {

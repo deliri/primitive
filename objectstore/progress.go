@@ -4,7 +4,7 @@ import (
 	"errors"
 	"io"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // TransferProgress is one exact monotonic observation of an object stream.

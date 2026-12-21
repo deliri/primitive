@@ -8,8 +8,8 @@ import (
 	"syscall"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/hostfacts/testdata/machrefs"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/hostfacts/testdata/machrefs"
 )
 
 func TestMacResourceCPUCounterBoundaries(t *testing.T) {

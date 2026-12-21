@@ -8,9 +8,9 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/controlplane"
-	"github.com/deliri/primitive/v2026/controlwire"
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/controlplane"
+	"github.com/deliri/primitive/v2027/controlwire"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 func ownedRegistrationSeed(t testing.TB) controlplane.AccessRegistrationRequest {

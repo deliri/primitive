@@ -2,7 +2,7 @@ package github
 
 import (
 	"errors"
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 	"io"
 	"unicode"
 	"unicode/utf8"

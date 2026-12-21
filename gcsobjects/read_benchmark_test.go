@@ -4,7 +4,7 @@ import (
 	"bytes"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/filestore"
+	"github.com/deliri/primitive/v2027/filestore"
 )
 
 // Measures the real SDK read, exact integrity verification, staged file and

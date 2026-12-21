@@ -11,7 +11,7 @@ import (
 	"io"
 	"math"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // PEMLabel owns a PEM envelope label, rather than a key algorithm or policy.

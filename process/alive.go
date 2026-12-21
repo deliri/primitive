@@ -1,6 +1,6 @@
 package process
 
-import "github.com/deliri/primitive/v2026/core"
+import "github.com/deliri/primitive/v2027/core"
 
 // Liveness is the closed set of things one interrogated process identity can
 // turn out to be.

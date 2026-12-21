@@ -7,7 +7,7 @@ import (
 	"os"
 	"syscall"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // observedTerminalGeometry interrogates the descriptor with the TIOCGWINSZ

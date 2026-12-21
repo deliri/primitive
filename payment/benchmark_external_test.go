@@ -4,7 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/payment"
+	"github.com/deliri/primitive/v2027/payment"
 )
 
 func BenchmarkParseSigningDomainBatch(b *testing.B) {

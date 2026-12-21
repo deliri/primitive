@@ -5,7 +5,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/controlwire"
+	"github.com/deliri/primitive/v2027/controlwire"
 )
 
 // Runtime execution cannot prove a future public field was also added to the

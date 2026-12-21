@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/runnercontrol"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/runnercontrol"
 )
 
 func TestJUnitDocumentFramingLayerTriad(t *testing.T) {

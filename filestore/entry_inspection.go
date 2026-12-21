@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 
-	"github.com/deliri/primitive/v2026/contextstate"
+	"github.com/deliri/primitive/v2027/contextstate"
 )
 
 // InspectEntry observes one entry through the borrowed root's native handle.

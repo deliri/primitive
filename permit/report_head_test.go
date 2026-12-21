@@ -5,10 +5,10 @@ import (
 	"math"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/controlplane"
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/id"
-	"github.com/deliri/primitive/v2026/temporal"
+	"github.com/deliri/primitive/v2027/controlplane"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/id"
+	"github.com/deliri/primitive/v2027/temporal"
 )
 
 // This unit ratchet exhausts the head comparison decisions. The caller still

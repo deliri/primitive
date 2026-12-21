@@ -8,8 +8,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/keygen"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/keygen"
 )
 
 // Public external ingress: AdoptPrivateKey -> this target; AdoptSigningKey ->

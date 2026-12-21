@@ -4,7 +4,7 @@ import (
 	"bytes"
 	json "encoding/json/v2"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // TimestampSource carries the exact RFC 3161 request and signed response.

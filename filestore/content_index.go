@@ -5,7 +5,7 @@ import (
 	"errors"
 	"io"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // ContentIndexEntry binds an opaque content digest to its exact byte extent.

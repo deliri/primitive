@@ -13,8 +13,8 @@ import (
 	"net/textproto"
 	"strings"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/temporal"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/temporal"
 )
 
 // PrepareMessage builds the exact RFC 5322 message before any provider call.

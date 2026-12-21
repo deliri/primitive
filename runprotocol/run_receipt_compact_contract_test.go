@@ -4,10 +4,10 @@ import (
 	"bytes"
 	json "encoding/json/v2"
 	"errors"
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/jsonio"
+	"github.com/deliri/primitive/v2027/jsonio"
 )
 
 // The shared durable record must remain usable after native scratch is gone.

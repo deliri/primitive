@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 func TestResolveUniqueCivilTime(t *testing.T) {

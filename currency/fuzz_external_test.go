@@ -15,8 +15,8 @@ import (
 
 	"encoding/json/jsontext"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/currency"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/currency"
 )
 
 func FuzzDecimalParserAgainstStandardGrammarAndBigRationalOracle(f *testing.F) {

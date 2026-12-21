@@ -5,7 +5,7 @@ import (
 	"testing"
 	"testing/synctest"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 func TestBrowserOAuthOptionalNamesPreserveVerifiedPrincipal(t *testing.T) {

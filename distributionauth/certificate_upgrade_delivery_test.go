@@ -5,9 +5,9 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/controlwire"
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/receipt"
+	"github.com/deliri/primitive/v2027/controlwire"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/receipt"
 )
 
 func certificateDeliveryFixture(t testing.TB) (CertificateUpgradeDeliveryProjection, CertificateUpgradeDeliveryDocument, CertificateUpgradeVerification, []byte) {

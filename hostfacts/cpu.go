@@ -4,7 +4,7 @@ import (
 	"errors"
 	"runtime"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // LogicalCPUCount describes the CPUs covered by an observation. A resource

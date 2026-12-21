@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // Test-only bridge: discovery reads the exact Go sources compiled into this

@@ -8,13 +8,13 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/attest"
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/filestore"
-	primitiveid "github.com/deliri/primitive/v2026/id"
-	"github.com/deliri/primitive/v2026/runnercontrol"
-	"github.com/deliri/primitive/v2026/runprotocol"
-	"github.com/deliri/primitive/v2026/temporal"
+	"github.com/deliri/primitive/v2027/attest"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/filestore"
+	primitiveid "github.com/deliri/primitive/v2027/id"
+	"github.com/deliri/primitive/v2027/runnercontrol"
+	"github.com/deliri/primitive/v2027/runprotocol"
+	"github.com/deliri/primitive/v2027/temporal"
 )
 
 func TestSourceArchiveEffectLayerTriad(t *testing.T) {

@@ -4,8 +4,8 @@ import (
 	json "encoding/json/v2"
 	"math"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/lease"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/lease"
 )
 
 const (

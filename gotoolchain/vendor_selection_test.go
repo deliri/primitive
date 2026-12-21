@@ -8,9 +8,9 @@ import (
 	"path"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/filestore"
-	"github.com/deliri/primitive/v2026/gomodule"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/filestore"
+	"github.com/deliri/primitive/v2027/gomodule"
 )
 
 // Real cmd/go owns the vendor producer and build oracle. The capability must

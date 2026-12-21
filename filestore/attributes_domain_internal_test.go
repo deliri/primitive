@@ -7,7 +7,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // Exhaust the complete permission field without depending on the host chmod

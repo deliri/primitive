@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/hashio"
+	"github.com/deliri/primitive/v2027/hashio"
 )
 
 func TestFNV1a64TextPartsKeepsNativeVectorsAndExactFraming(t *testing.T) {

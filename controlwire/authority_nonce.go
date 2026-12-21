@@ -1,8 +1,8 @@
 package controlwire
 
 import (
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/keygen"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/keygen"
 )
 
 // AuthorityNonce is one public unpredictable identity for an authority's

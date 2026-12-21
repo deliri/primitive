@@ -2,10 +2,10 @@ package capabilities
 
 import (
 	"errors"
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/gomodule"
+	"github.com/deliri/primitive/v2027/gomodule"
 )
 
 func TestStandardSymbolOwnershipLayerTriad(t *testing.T) {

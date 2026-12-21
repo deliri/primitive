@@ -3,7 +3,7 @@ package googleidentity
 import (
 	"context"
 	"errors"
-	"github.com/deliri/primitive/v2026/temporal"
+	"github.com/deliri/primitive/v2027/temporal"
 	"io"
 	"net/http"
 	"strconv"
@@ -11,7 +11,7 @@ import (
 	"testing"
 	"testing/synctest"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // Each case serves an actual TLS response to the official SDK. The signed

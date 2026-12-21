@@ -5,8 +5,8 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/jsonio"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/jsonio"
 )
 
 const (

@@ -16,10 +16,10 @@
 package claude
 
 import (
-	"github.com/deliri/primitive/v2026/ai"
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/exchange"
-	"github.com/deliri/primitive/v2026/secretstore"
+	"github.com/deliri/primitive/v2027/ai"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/exchange"
+	"github.com/deliri/primitive/v2027/secretstore"
 )
 
 // ParseCredential admits owned Anthropic x-api-key material through ai.

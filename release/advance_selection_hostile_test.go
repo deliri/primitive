@@ -4,7 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // Exhaust all nine generation/version order combinations from real signed

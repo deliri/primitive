@@ -5,8 +5,8 @@ import (
 	"errors"
 	"net/url"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/exchange"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/exchange"
 )
 
 // ReadFile streams GitHub's raw contents representation at an immutable commit.

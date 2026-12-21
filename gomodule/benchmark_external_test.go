@@ -4,11 +4,11 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/gomodule"
+	"github.com/deliri/primitive/v2027/gomodule"
 )
 
 func BenchmarkParsePath(b *testing.B) {
-	const value = "github.com/deliri/primitive/v2026"
+	const value = "github.com/deliri/primitive/v2027"
 	fixture, err := gomodule.ParsePath(value)
 	if err != nil || fixture.String() != value {
 		b.Fatalf("benchmark workload = (%v, %v), want %q and nil", fixture, err, value)
@@ -30,7 +30,7 @@ func BenchmarkParsePath(b *testing.B) {
 }
 
 func BenchmarkParseImportPath(b *testing.B) {
-	const value = "github.com/deliri/primitive/v2026/filestore"
+	const value = "github.com/deliri/primitive/v2027/filestore"
 	fixture, err := gomodule.ParseImportPath(value)
 	if err != nil || fixture.String() != value {
 		b.Fatalf("benchmark workload = (%v, %v), want %q and nil", fixture, err, value)

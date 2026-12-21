@@ -134,7 +134,7 @@ func BenchmarkGoBuildVCSFixedProjection(b *testing.B) {
 func TestGoBuildMetadataProjectsMainModuleWithoutDependencyInventory(t *testing.T) {
 	t.Parallel()
 	paths := []struct{ name, value string }{
-		{name: "absent"}, {name: "main module", value: "github.com/deliri/primitive/v2026"},
+		{name: "absent"}, {name: "main module", value: "github.com/deliri/primitive/v2027"},
 		{name: "foreign module", value: "example.com/other"}, {name: "uppercase retained", value: "EXAMPLE.com/Other"},
 		{name: "whitespace retained", value: " \tmodule\n"}, {name: "embedded nul retained", value: "module\x00path"},
 		{name: "unicode retained", value: "example.com/é"}, {name: "relative compiler data retained", value: "./module"},

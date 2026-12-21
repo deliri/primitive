@@ -2,7 +2,7 @@
 
 package process
 
-import "github.com/deliri/primitive/v2026/core"
+import "github.com/deliri/primitive/v2027/core"
 
 func unixProcessID(identity ProcessIdentity) (int, error) {
 	if uint32(identity) > core.ProcessPOSIXIdentityMaximum {

@@ -13,7 +13,7 @@ import (
 	"testing"
 	"testing/fstest"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 type (
@@ -143,7 +143,7 @@ func TestKeygenProductionImportsStayOnExactStandardLibraryAndCoreSubstrate(t *te
 		"encoding/binary",
 		"errors",
 		"fmt",
-		"github.com/deliri/primitive/v2026/core",
+		"github.com/deliri/primitive/v2027/core",
 		"io",
 		"math",
 		"unicode",

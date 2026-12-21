@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/deliri/primitive/v2026/hostfacts"
+	"github.com/deliri/primitive/v2027/hostfacts"
 )
 
 func TestGoCPUConcurrencyMatchesNativeRuntimeWithoutMutation(t *testing.T) {

@@ -10,7 +10,7 @@ import (
 	"strings"
 
 	"cloud.google.com/go/firestore"
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 	"google.golang.org/api/iterator"
 )
 

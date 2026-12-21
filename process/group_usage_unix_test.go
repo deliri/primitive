@@ -13,8 +13,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/process"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/process"
 )
 
 const groupUsageBurnMarker = "--primitive-group-usage-burn"

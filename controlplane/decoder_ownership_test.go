@@ -5,8 +5,8 @@ import (
 	json "encoding/json/v2"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/controlplane"
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/controlplane"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // This consumer-owned fixture deliberately erases the bytes passed to its

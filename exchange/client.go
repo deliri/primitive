@@ -9,10 +9,10 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/deliri/primitive/v2026/contextstate"
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/keygen"
-	"github.com/deliri/primitive/v2026/temporal"
+	"github.com/deliri/primitive/v2027/contextstate"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/keygen"
+	"github.com/deliri/primitive/v2027/temporal"
 )
 
 // Client is a validated reference to the caller-owned real net/http client.

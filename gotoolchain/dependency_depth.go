@@ -7,9 +7,9 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/gomodule"
-	"github.com/deliri/primitive/v2026/temporal"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/gomodule"
+	"github.com/deliri/primitive/v2027/temporal"
 	"golang.org/x/tools/go/packages"
 )
 

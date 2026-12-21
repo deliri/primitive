@@ -6,8 +6,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/temporal"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/temporal"
 )
 
 // MailboxOverflow selects native buffer handling, never a lifetime item quota.

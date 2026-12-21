@@ -4,10 +4,10 @@ import (
 	"encoding/json/jsontext"
 	"errors"
 
-	"github.com/deliri/primitive/v2026/attest"
-	"github.com/deliri/primitive/v2026/controlwire"
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/lease"
+	"github.com/deliri/primitive/v2027/attest"
+	"github.com/deliri/primitive/v2027/controlwire"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/lease"
 )
 
 // AccessRegistrationRequest is first contact authenticated by a reusable access

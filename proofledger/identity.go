@@ -3,7 +3,7 @@ package proofledger
 import (
 	json "encoding/json/v2"
 
-	primitiveid "github.com/deliri/primitive/v2026/id"
+	primitiveid "github.com/deliri/primitive/v2027/id"
 )
 
 type LedgerIdentity struct{ value primitiveid.UUIDv7 }

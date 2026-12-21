@@ -1,6 +1,6 @@
 package jsonio
 
-import "github.com/deliri/primitive/v2026/core"
+import "github.com/deliri/primitive/v2027/core"
 
 // MemberPolicy controls ownership of fields in a typed object. The zero value
 // keeps owned protocols closed. Foreign formats must explicitly opt into

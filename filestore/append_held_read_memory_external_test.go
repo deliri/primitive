@@ -5,7 +5,7 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/filestore"
+	"github.com/deliri/primitive/v2027/filestore"
 )
 
 func TestHeldAppendReadWorkingMemoryDoesNotFollowFileExtent(t *testing.T) {

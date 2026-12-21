@@ -5,7 +5,7 @@ package process
 import (
 	"syscall"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // replaceCurrent returns only when the kernel refused the new image.

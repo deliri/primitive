@@ -5,7 +5,7 @@ import (
 	"math"
 	"sync"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // TailBuffer owns a fixed byte window over a forward stream. Its window is a

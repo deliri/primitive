@@ -7,7 +7,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // Each operation creates and synchronizes exactly 128 bytes, opens the staged

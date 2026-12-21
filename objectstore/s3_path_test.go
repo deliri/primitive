@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	"github.com/aws/smithy-go/encoding/httpbinding"
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // This checks the pinned provider serializer, before the generic signer sees

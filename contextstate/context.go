@@ -3,7 +3,7 @@ package contextstate
 import (
 	"context"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // Validate admits ctx only when it is usable now. It returns the exact standard

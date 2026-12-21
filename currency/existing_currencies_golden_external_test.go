@@ -4,7 +4,7 @@ import (
 	json "encoding/json/v2"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/currency"
+	"github.com/deliri/primitive/v2027/currency"
 )
 
 // Counterexample: USD, CAD and EUR parse, format and encode exactly as before

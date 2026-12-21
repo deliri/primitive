@@ -3,9 +3,9 @@ package temporal_test
 import (
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/temporal"
-	"github.com/deliri/primitive/v2026/testserial"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/temporal"
+	"github.com/deliri/primitive/v2027/testserial"
 )
 
 // Consumers validate a zone name inside every resource-day, phase and hours

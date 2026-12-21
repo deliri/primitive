@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // Test execution budget only; production receipt extents have no SDK quota.

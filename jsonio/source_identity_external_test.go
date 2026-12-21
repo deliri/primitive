@@ -6,8 +6,8 @@ import (
 	"testing"
 	"testing/iotest"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/jsonio"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/jsonio"
 )
 
 // A broken source has not supplied a document whose grammar can be judged.

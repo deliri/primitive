@@ -11,9 +11,9 @@ import (
 	"testing"
 	"testing/iotest"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/jsonio"
-	"github.com/deliri/primitive/v2026/temporal"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/jsonio"
+	"github.com/deliri/primitive/v2027/temporal"
 )
 
 func TestJSONTokensExactGoProjection(t *testing.T) {

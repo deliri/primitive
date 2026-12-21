@@ -4,7 +4,7 @@ import (
 	"context"
 	"sync"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // OnceActionRequest transfers one action to native sync.Once custody. It adds

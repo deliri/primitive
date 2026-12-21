@@ -4,8 +4,8 @@ import (
 	json "encoding/json/v2"
 	"errors"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/id"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/id"
 )
 
 type paymentIdentityDomain uint8

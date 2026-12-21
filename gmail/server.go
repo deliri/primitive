@@ -3,8 +3,8 @@ package gmail
 import (
 	"context"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/exchange"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/exchange"
 )
 
 // Operation is one typed server endpoint. Its Validate and Execute methods

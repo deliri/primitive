@@ -5,7 +5,7 @@ import (
 	jsonv2 "encoding/json/v2"
 	"reflect"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // NativeCodec lends one bidirectional, type-directed whole-value projection

@@ -6,9 +6,9 @@ import (
 	"errors"
 	"slices"
 
-	"github.com/deliri/primitive/v2026/core"
-	primitiveid "github.com/deliri/primitive/v2026/id"
-	"github.com/deliri/primitive/v2026/runprotocol"
+	"github.com/deliri/primitive/v2027/core"
+	primitiveid "github.com/deliri/primitive/v2027/id"
+	"github.com/deliri/primitive/v2027/runprotocol"
 )
 
 const SchedulingMemberMaximum = 256

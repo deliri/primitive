@@ -4,8 +4,8 @@ import (
 	"context"
 	"sync"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/temporal"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/temporal"
 )
 
 // Executor must be constructed with New and must not be copied. The global

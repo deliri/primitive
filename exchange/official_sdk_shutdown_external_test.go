@@ -8,7 +8,7 @@ import (
 	"net/http/httptrace"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/exchange"
+	"github.com/deliri/primitive/v2027/exchange"
 )
 
 // A real pooled connection is reused before close and replaced after close.

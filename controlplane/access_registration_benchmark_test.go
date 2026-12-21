@@ -3,7 +3,7 @@ package controlplane_test
 import (
 	"testing"
 
-	"github.com/deliri/primitive/v2026/controlplane"
+	"github.com/deliri/primitive/v2027/controlplane"
 )
 
 // Fixed six-field request, one trusted authority, one known verifier, no prior

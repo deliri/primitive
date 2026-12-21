@@ -1,6 +1,6 @@
 package capabilities
 
-import "github.com/deliri/primitive/v2026/core"
+import "github.com/deliri/primitive/v2027/core"
 
 // ValidatesReceiver reports a reviewed alternative to a receiver's Validate
 // method. A true result promises that successful return requires a valid

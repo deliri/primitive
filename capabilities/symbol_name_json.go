@@ -3,7 +3,7 @@ package capabilities
 import (
 	"errors"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // MarshalJSON owns one identifier scalar's output allocation. Native Go lexical

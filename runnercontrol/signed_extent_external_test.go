@@ -4,7 +4,7 @@ import (
 	"bytes"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/runnercontrol"
+	"github.com/deliri/primitive/v2027/runnercontrol"
 )
 
 func TestSignedCompletionNominalExtentPreservesAuthentication(t *testing.T) {

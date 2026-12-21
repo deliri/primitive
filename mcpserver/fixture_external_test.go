@@ -6,9 +6,9 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/mcpserver"
-	"github.com/deliri/primitive/v2026/temporal"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/mcpserver"
+	"github.com/deliri/primitive/v2027/temporal"
 )
 
 // The expected replies below are written from the protocol's published

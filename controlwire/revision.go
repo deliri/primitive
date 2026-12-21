@@ -1,7 +1,7 @@
 package controlwire
 
 import (
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // Revision2026V1Token is the canonical text of the published 2026.1 control

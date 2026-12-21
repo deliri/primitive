@@ -6,8 +6,8 @@ import (
 	"io"
 	"io/fs"
 
-	"github.com/deliri/primitive/v2026/contextstate"
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/contextstate"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // RemoveDirectoryContents durably removes descendants while preserving the

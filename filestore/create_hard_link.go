@@ -3,8 +3,8 @@ package filestore
 import (
 	"context"
 
-	"github.com/deliri/primitive/v2026/contextstate"
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/contextstate"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // HardLinkRequest creates Target as another name for Location's inode under

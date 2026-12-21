@@ -9,8 +9,8 @@ import (
 	"iter"
 	"reflect"
 
-	"github.com/deliri/primitive/v2026/contextstate"
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/contextstate"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // ObjectSourceRequest names a caller-owned source of closed typed objects.

@@ -4,7 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/manual"
+	"github.com/deliri/primitive/v2027/manual"
 )
 
 func BenchmarkParseLine(b *testing.B) {

@@ -1,7 +1,7 @@
 package temporal
 
 import (
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 const intervalStartInvalidReason = "interval start is invalid"

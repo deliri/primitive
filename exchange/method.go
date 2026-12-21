@@ -4,7 +4,7 @@ import (
 	"errors"
 	"net/http"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // Method is the closed HTTP request-method domain Exchange supports.

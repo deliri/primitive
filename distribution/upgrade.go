@@ -7,14 +7,14 @@ import (
 	"io"
 	"os"
 
-	"github.com/deliri/primitive/v2026/attest"
-	"github.com/deliri/primitive/v2026/controlwire"
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/filestore"
-	"github.com/deliri/primitive/v2026/objectstore"
-	"github.com/deliri/primitive/v2026/release"
-	"github.com/deliri/primitive/v2026/temporal"
-	"github.com/deliri/primitive/v2026/upgrade"
+	"github.com/deliri/primitive/v2027/attest"
+	"github.com/deliri/primitive/v2027/controlwire"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/filestore"
+	"github.com/deliri/primitive/v2027/objectstore"
+	"github.com/deliri/primitive/v2027/release"
+	"github.com/deliri/primitive/v2027/temporal"
+	"github.com/deliri/primitive/v2027/upgrade"
 )
 
 // UpgradeRequestPayload asks for one exact candidate artifact already selected

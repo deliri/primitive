@@ -9,8 +9,8 @@ import (
 	"testing"
 	"testing/cryptotest"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/testserial"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/testserial"
 )
 
 func TestOAuthProofUsesThreeIndependentGoDraws(t *testing.T) {

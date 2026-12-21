@@ -3,7 +3,7 @@ package cloudflare
 import (
 	"errors"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // R2MultipartLayout describes equal non-final parts without allocating a part

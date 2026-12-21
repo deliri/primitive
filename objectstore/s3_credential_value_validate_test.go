@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // A credential value is valid exactly when it holds bytes; it still never

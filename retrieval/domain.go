@@ -5,8 +5,8 @@ import (
 	json "encoding/json/v2"
 	"errors"
 
-	"github.com/deliri/primitive/v2026/attest"
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/attest"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // #nosec G101 -- these are public signature-domain namespace labels emitted in

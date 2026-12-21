@@ -5,7 +5,7 @@ import (
 	"io"
 	"io/fs"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // ScratchResetRequest grants disposal of all bytes in a caller-owned scratch

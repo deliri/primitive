@@ -8,7 +8,7 @@ import (
 	"reflect"
 
 	"cloud.google.com/go/firestore"
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 type decodeFailureHeader func(*firestore.DocumentSnapshot) error

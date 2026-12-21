@@ -8,11 +8,11 @@ import (
 	"math"
 	"unicode/utf8"
 
-	"github.com/deliri/primitive/v2026/contextstate"
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/lineio"
-	"github.com/deliri/primitive/v2026/runprotocol"
-	"github.com/deliri/primitive/v2026/temporal"
+	"github.com/deliri/primitive/v2027/contextstate"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/lineio"
+	"github.com/deliri/primitive/v2027/runprotocol"
+	"github.com/deliri/primitive/v2027/temporal"
 )
 
 // GoEventStringFragment borrows decoded UTF-8 from one cmd/go string field.

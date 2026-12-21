@@ -3,7 +3,7 @@ package temporal
 import (
 	"context"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // DetachedContextRequest retains parent values while removing cancellation and

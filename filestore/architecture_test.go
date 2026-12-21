@@ -16,12 +16,12 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/contextstate"
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/keygen"
-	"github.com/deliri/primitive/v2026/lineio"
-	"github.com/deliri/primitive/v2026/process"
-	"github.com/deliri/primitive/v2026/temporal"
+	"github.com/deliri/primitive/v2027/contextstate"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/keygen"
+	"github.com/deliri/primitive/v2027/lineio"
+	"github.com/deliri/primitive/v2027/process"
+	"github.com/deliri/primitive/v2027/temporal"
 )
 
 type (
@@ -310,12 +310,12 @@ func TestFilestoreProductionUsesGoAndOSPrimitivesWithoutCoordinationMachineryRat
 		t.Fatalf("production architecture violations = %v, want none", got.violations)
 	}
 	want := []string{
-		"github.com/deliri/primitive/v2026/contextstate",
-		"github.com/deliri/primitive/v2026/core",
-		"github.com/deliri/primitive/v2026/temporal",
-		"github.com/deliri/primitive/v2026/lineio",
-		"github.com/deliri/primitive/v2026/keygen",
-		"github.com/deliri/primitive/v2026/process",
+		"github.com/deliri/primitive/v2027/contextstate",
+		"github.com/deliri/primitive/v2027/core",
+		"github.com/deliri/primitive/v2027/temporal",
+		"github.com/deliri/primitive/v2027/lineio",
+		"github.com/deliri/primitive/v2027/keygen",
+		"github.com/deliri/primitive/v2027/process",
 	}
 	slices.Sort(got.primitiveImports)
 	slices.Sort(want)
@@ -411,7 +411,7 @@ func scanProductionArchitecture(files []productionFile) (architectureScan, error
 			if err != nil {
 				return architectureScan{}, err
 			}
-			if strings.HasPrefix(path, "github.com/deliri/primitive/v2026/") {
+			if strings.HasPrefix(path, "github.com/deliri/primitive/v2027/") {
 				primitiveImports[path] = struct{}{}
 			}
 			name := filepath.Base(path)

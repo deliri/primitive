@@ -6,8 +6,8 @@ import (
 	"io"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/chit"
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/chit"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // Historical extents identify removed regressions, never production quotas.

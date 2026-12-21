@@ -6,7 +6,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // Runtime heap sampling cannot prove that a future field retains an entire line.

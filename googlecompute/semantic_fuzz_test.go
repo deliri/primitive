@@ -7,7 +7,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 	"google.golang.org/api/compute/v1"
 )
 

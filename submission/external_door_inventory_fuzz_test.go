@@ -3,7 +3,7 @@ package submission
 import (
 	"bytes"
 	"errors"
-	"github.com/deliri/primitive/v2026/objectstore"
+	"github.com/deliri/primitive/v2027/objectstore"
 	"go/ast"
 	"go/parser"
 	"go/token"
@@ -11,10 +11,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/id"
-	"github.com/deliri/primitive/v2026/receipt"
-	"github.com/deliri/primitive/v2026/temporal"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/id"
+	"github.com/deliri/primitive/v2027/receipt"
+	"github.com/deliri/primitive/v2027/temporal"
 )
 
 type submissionJSONDoor uint8

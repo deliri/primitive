@@ -2,7 +2,7 @@ package id
 
 import (
 	"embed"
-	"github.com/deliri/primitive/v2026/temporal"
+	"github.com/deliri/primitive/v2027/temporal"
 	"go/ast"
 	"go/parser"
 	"go/token"
@@ -13,7 +13,7 @@ import (
 	"testing"
 	"uuid"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 type (
@@ -109,8 +109,8 @@ func TestIDProductionImportsStayWithinOwnedBoundaries(t *testing.T) {
 		"encoding",
 		"encoding/binary",
 		"errors",
-		"github.com/deliri/primitive/v2026/core",
-		"github.com/deliri/primitive/v2026/temporal",
+		"github.com/deliri/primitive/v2027/core",
+		"github.com/deliri/primitive/v2027/temporal",
 		"math",
 		"strings",
 		"uuid",

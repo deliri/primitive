@@ -12,8 +12,8 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	"github.com/deliri/primitive/v2026/jsonio"
-	"github.com/deliri/primitive/v2026/mcpserver"
+	"github.com/deliri/primitive/v2027/jsonio"
+	"github.com/deliri/primitive/v2027/mcpserver"
 )
 
 // seedCapabilities, seedMeta, seedArguments, seedParams and seedRequest are

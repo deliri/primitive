@@ -7,10 +7,10 @@ import (
 	"io"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/controlwire"
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/lease"
-	"github.com/deliri/primitive/v2026/temporal"
+	"github.com/deliri/primitive/v2027/controlwire"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/lease"
+	"github.com/deliri/primitive/v2027/temporal"
 )
 
 // Every mutation preserves structural validity and changes exactly one signed

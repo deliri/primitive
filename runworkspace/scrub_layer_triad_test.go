@@ -5,11 +5,11 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
-	primitiveid "github.com/deliri/primitive/v2026/id"
-	"github.com/deliri/primitive/v2026/runnercontrol"
-	"github.com/deliri/primitive/v2026/runworkspace"
-	"github.com/deliri/primitive/v2026/temporal"
+	"github.com/deliri/primitive/v2027/core"
+	primitiveid "github.com/deliri/primitive/v2027/id"
+	"github.com/deliri/primitive/v2027/runnercontrol"
+	"github.com/deliri/primitive/v2027/runworkspace"
+	"github.com/deliri/primitive/v2027/temporal"
 )
 
 func TestManagerScrubLayerTriad(t *testing.T) {

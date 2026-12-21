@@ -7,7 +7,7 @@ import (
 	"testing"
 	"testing/iotest"
 
-	"github.com/deliri/primitive/v2026/compass"
+	"github.com/deliri/primitive/v2027/compass"
 )
 
 const compassParseBatch = 16

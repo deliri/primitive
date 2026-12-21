@@ -9,8 +9,8 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/deliri/primitive/v2026/compass"
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/compass"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 func admittedProjectName(value string) bool {

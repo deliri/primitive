@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/deliri/primitive/v2026/exchange"
+	"github.com/deliri/primitive/v2027/exchange"
 )
 
 // The official-SDK path is the credential caller's real handoff. Distinct

@@ -8,8 +8,8 @@ import (
 	"testing"
 
 	"cloud.google.com/go/auth/credentials"
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/exchange"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/exchange"
 )
 
 const googleTestUniverse = "sovereign.invalid"

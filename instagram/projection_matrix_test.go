@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // The producer is Exchange's strict JSON decode of Meta's bytes; the

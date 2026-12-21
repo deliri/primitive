@@ -8,8 +8,8 @@ import (
 	"io"
 	"reflect"
 
-	"github.com/deliri/primitive/v2026/contextstate"
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/contextstate"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // MarshalValidated emits one compact validated value with caller-owned

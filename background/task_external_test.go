@@ -11,8 +11,8 @@ import (
 	"testing/synctest"
 	"time"
 
-	"github.com/deliri/primitive/v2026/background"
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/background"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 func TestParentTaskCompletionAndNativeCallbackFailures(t *testing.T) {

@@ -1,6 +1,6 @@
 package temporal
 
-import "github.com/deliri/primitive/v2026/core"
+import "github.com/deliri/primitive/v2027/core"
 
 // ClockLayout is the closed set of native clock-only display policies. Calendar
 // layouts use TimeLayout; choosing both is a contract refusal.

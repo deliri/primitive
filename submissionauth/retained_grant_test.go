@@ -4,9 +4,9 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/objectstore"
-	"github.com/deliri/primitive/v2026/submission"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/objectstore"
+	"github.com/deliri/primitive/v2027/submission"
 )
 
 func TestRetainedGrantCredentialedCompletionLayerTriad(t *testing.T) {

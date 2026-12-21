@@ -5,10 +5,10 @@ import (
 	"io"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/hostfacts"
-	"github.com/deliri/primitive/v2026/jsonio"
-	"github.com/deliri/primitive/v2026/testserial"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/hostfacts"
+	"github.com/deliri/primitive/v2027/jsonio"
+	"github.com/deliri/primitive/v2027/testserial"
 )
 
 type repeatedJSONObjectReader struct {

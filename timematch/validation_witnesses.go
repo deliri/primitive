@@ -1,6 +1,6 @@
 package timematch
 
-import "github.com/deliri/primitive/v2026/core"
+import "github.com/deliri/primitive/v2027/core"
 
 // Every production JSON marshaler is a compiler-visible validated marshaler.
 var (

@@ -6,8 +6,8 @@ import (
 	"io"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/testserial"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/testserial"
 )
 
 type nativeErrorJoin []error

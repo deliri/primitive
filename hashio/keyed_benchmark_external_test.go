@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/hashio"
+	"github.com/deliri/primitive/v2027/hashio"
 )
 
 // One reused state over a fixed 256-byte message: the pooled shape callers run.

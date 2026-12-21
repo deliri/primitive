@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/filestore"
+	"github.com/deliri/primitive/v2027/filestore"
 )
 
 func TestEnsureDirectoryAdmittedPathBoundaryMatrix(t *testing.T) {

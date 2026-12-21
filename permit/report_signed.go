@@ -6,8 +6,8 @@ import (
 	"io"
 	"slices"
 
-	"github.com/deliri/primitive/v2026/attest"
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/attest"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // ReportDomain separates reports, initial permissions and accepted acknowledgments.

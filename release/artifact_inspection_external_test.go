@@ -11,16 +11,16 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/filestore"
-	"github.com/deliri/primitive/v2026/hostfacts"
-	"github.com/deliri/primitive/v2026/process"
-	"github.com/deliri/primitive/v2026/release"
-	"github.com/deliri/primitive/v2026/temporal"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/filestore"
+	"github.com/deliri/primitive/v2027/hostfacts"
+	"github.com/deliri/primitive/v2027/process"
+	"github.com/deliri/primitive/v2027/release"
+	"github.com/deliri/primitive/v2027/temporal"
 )
 
 const (
-	inspectionProductSymbol = "github.com/deliri/primitive/v2026/testdata/releasestamp.Value"
+	inspectionProductSymbol = "github.com/deliri/primitive/v2027/testdata/releasestamp.Value"
 	inspectionProductValue  = "product-stamp-41"
 	// releaseStripFlags is the exact linker stripping that BuildCommand emits.
 	releaseStripFlags = "-w -s"
@@ -238,7 +238,7 @@ func inspectionGoBuildArguments(
 	output core.AbsolutePath,
 ) []string {
 	t.Helper()
-	mainPackage, err := release.ParseMainPackage("github.com/deliri/primitive/v2026/testdata/releaseartifact")
+	mainPackage, err := release.ParseMainPackage("github.com/deliri/primitive/v2027/testdata/releaseartifact")
 	if err != nil {
 		t.Fatalf("release.ParseMainPackage(inspection fixture) error = %v, want nil", err)
 	}

@@ -5,8 +5,8 @@ import (
 	"errors"
 	"io"
 
-	"github.com/deliri/primitive/v2026/contextstate"
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/contextstate"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // UploadCapabilityRequest binds one received bearer to the exact stream facts

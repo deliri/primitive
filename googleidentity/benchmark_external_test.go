@@ -1,7 +1,7 @@
 package googleidentity_test
 
 import (
-	"github.com/deliri/primitive/v2026/googleidentity"
+	"github.com/deliri/primitive/v2027/googleidentity"
 	"strings"
 	"testing"
 )

@@ -6,7 +6,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // Presence has three distinct wire states. An explicit empty set is a fact;

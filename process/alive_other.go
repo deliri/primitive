@@ -5,7 +5,7 @@ package process
 import (
 	"errors"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // observedLiveness refuses on hosts with no process interrogation mechanism,

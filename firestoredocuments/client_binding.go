@@ -2,7 +2,7 @@ package firestoredocuments
 
 import (
 	"cloud.google.com/go/firestore"
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // ClientBinding borrows a native client for request admission. The binding

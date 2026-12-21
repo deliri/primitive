@@ -4,10 +4,10 @@ import (
 	"context"
 	"errors"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/exchange"
-	"github.com/deliri/primitive/v2026/googleidentity"
-	"github.com/deliri/primitive/v2026/temporal"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/exchange"
+	"github.com/deliri/primitive/v2027/googleidentity"
+	"github.com/deliri/primitive/v2027/temporal"
 )
 
 // ServiceAccountSource requests a read-only bearer for one Search Console

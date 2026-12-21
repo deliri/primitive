@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/deliri/primitive/v2026/temporal"
+	"github.com/deliri/primitive/v2027/temporal"
 )
 
 // benchmarkTimingBatch prevents very fast operations from hitting Go’s iteration

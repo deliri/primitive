@@ -3,7 +3,7 @@ package googleidentity
 import (
 	"errors"
 	"fmt"
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 	"sync/atomic"
 	"testing"
 	"testing/synctest"

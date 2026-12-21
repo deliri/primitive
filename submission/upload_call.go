@@ -4,8 +4,8 @@ import (
 	"errors"
 	"io"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/objectstore"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/objectstore"
 )
 
 // UploadCallRequest binds a caller-owned source and transfer policy to the

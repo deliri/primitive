@@ -8,8 +8,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/filestore"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/filestore"
 )
 
 // These are exhaustive backing-domain proofs, not 256 distinct quota cases.

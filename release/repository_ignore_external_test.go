@@ -4,8 +4,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/release"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/release"
 )
 
 // The repository owns its ignore rules. Every row uses real Git and a committed

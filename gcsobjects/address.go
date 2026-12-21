@@ -4,7 +4,7 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // GCSObjectAddress is one canonical provider address reversed into the exact

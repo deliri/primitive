@@ -3,7 +3,7 @@ package filestore
 import (
 	"context"
 
-	"github.com/deliri/primitive/v2026/contextstate"
+	"github.com/deliri/primitive/v2027/contextstate"
 )
 
 // ReadSymbolicLink observes one native target without following the link.

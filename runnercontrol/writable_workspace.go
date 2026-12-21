@@ -4,8 +4,8 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/process"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/process"
 )
 
 // WritableWorkspace is the signed, compiler-visible writable namespace for

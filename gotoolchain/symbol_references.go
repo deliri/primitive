@@ -7,10 +7,10 @@ import (
 	"go/types"
 	"iter"
 
-	"github.com/deliri/primitive/v2026/capabilities"
-	"github.com/deliri/primitive/v2026/contextstate"
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/gomodule"
+	"github.com/deliri/primitive/v2027/capabilities"
+	"github.com/deliri/primitive/v2027/contextstate"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/gomodule"
 )
 
 // SymbolReferenceKind preserves Go's distinction between a package function,

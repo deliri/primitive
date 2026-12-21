@@ -4,7 +4,7 @@ import (
 	"errors"
 	"os"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // Exclusivity declares how many holders the lock admits at once.

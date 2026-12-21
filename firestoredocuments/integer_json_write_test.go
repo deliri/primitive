@@ -14,8 +14,8 @@ import (
 	"unicode/utf8"
 
 	"cloud.google.com/go/firestore"
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/temporal"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/temporal"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )

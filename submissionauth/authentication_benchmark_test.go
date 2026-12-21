@@ -4,7 +4,7 @@ import (
 	"bytes"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/objectstore"
+	"github.com/deliri/primitive/v2027/objectstore"
 )
 
 func BenchmarkAuthentication(b *testing.B) {

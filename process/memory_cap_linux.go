@@ -5,7 +5,7 @@ package process
 import (
 	"strconv"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // memoryCapLauncher creates the capped scope and then replaces itself with

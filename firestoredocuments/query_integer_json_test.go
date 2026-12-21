@@ -9,7 +9,7 @@ import (
 	"testing"
 
 	"cloud.google.com/go/firestore"
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // jsonQueryRecord is JSON-shaped the way Kernel documents are: an unsigned

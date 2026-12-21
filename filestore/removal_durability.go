@@ -1,6 +1,6 @@
 package filestore
 
-import "github.com/deliri/primitive/v2026/core"
+import "github.com/deliri/primitive/v2027/core"
 
 // RemovalDurability selects the caller's namespace persistence requirement.
 // Ephemeral removal executes unlink only. Durable removal also synchronizes

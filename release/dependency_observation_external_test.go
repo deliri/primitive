@@ -8,17 +8,17 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/hostfacts"
-	"github.com/deliri/primitive/v2026/process"
-	"github.com/deliri/primitive/v2026/release"
-	"github.com/deliri/primitive/v2026/temporal"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/hostfacts"
+	"github.com/deliri/primitive/v2027/process"
+	"github.com/deliri/primitive/v2027/release"
+	"github.com/deliri/primitive/v2027/temporal"
 )
 
 const (
 	// The isolated module imports x/sys/cpu on every target. Its pinned facts
 	// come from cmd/go's cached module metadata, never a copied version literal.
-	observedMainModule        = "github.com/deliri/primitive/v2026"
+	observedMainModule        = "github.com/deliri/primitive/v2027"
 	observedDependencyModule  = "golang.org/x/sys"
 	observedDependencyPackage = observedMainModule
 )

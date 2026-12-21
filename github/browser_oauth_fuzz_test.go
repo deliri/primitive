@@ -9,7 +9,7 @@ import (
 	"io"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // The independent native cursor retains one provider record and the one unique

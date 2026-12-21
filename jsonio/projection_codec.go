@@ -6,7 +6,7 @@ import (
 	"io"
 	"reflect"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // MarshalProjection encodes one concrete wire projection through Go. It does

@@ -5,7 +5,7 @@ import (
 	"context"
 	"io"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // wholeBodyRead is used only by APIs whose contract returns an owned whole value.

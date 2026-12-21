@@ -9,8 +9,8 @@ import (
 	"testing"
 	"testing/iotest"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/lineio"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/lineio"
 )
 
 func replacementMemory(t testing.TB, size uint64) core.ByteCount {

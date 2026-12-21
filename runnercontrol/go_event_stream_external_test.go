@@ -5,13 +5,13 @@ import (
 	"context"
 	json "encoding/json/v2"
 	"errors"
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 	"io"
 	"math"
 	"strings"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/runnercontrol"
+	"github.com/deliri/primitive/v2027/runnercontrol"
 )
 
 func TestGoEventStreamLayerTriadEmptySourceHasNoEvents(t *testing.T) {

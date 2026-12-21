@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/compass"
+	"github.com/deliri/primitive/v2027/compass"
 )
 
 const compassStringBatch = 64

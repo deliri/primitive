@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
-	primitiveid "github.com/deliri/primitive/v2026/id"
+	"github.com/deliri/primitive/v2027/core"
+	primitiveid "github.com/deliri/primitive/v2027/id"
 )
 
 type runProtocolJSONDoor uint8

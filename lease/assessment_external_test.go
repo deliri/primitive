@@ -4,9 +4,9 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/lease"
-	"github.com/deliri/primitive/v2026/temporal"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/lease"
+	"github.com/deliri/primitive/v2027/temporal"
 )
 
 func TestEvaluateGrantBoundaryPressure(t *testing.T) {

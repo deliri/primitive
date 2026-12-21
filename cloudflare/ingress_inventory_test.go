@@ -19,7 +19,7 @@ type ingressProof struct {
 
 func bindIngress[Door any](door Door, fuzz func(*testing.F)) ingressProof {
 	name := runtime.FuncForPC(reflect.ValueOf(door).Pointer()).Name()
-	name = strings.TrimPrefix(name, "github.com/deliri/primitive/v2026/cloudflare.")
+	name = strings.TrimPrefix(name, "github.com/deliri/primitive/v2027/cloudflare.")
 	name = strings.ReplaceAll(strings.TrimPrefix(name, "(*"), ").", ".")
 	return ingressProof{name: name, fuzz: fuzz}
 }

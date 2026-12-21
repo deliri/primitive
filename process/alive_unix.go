@@ -6,7 +6,7 @@ import (
 	"errors"
 	"syscall"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // observedLiveness asks the kernel with the null signal, the POSIX spelling

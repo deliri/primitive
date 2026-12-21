@@ -8,9 +8,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/gomodule"
-	"github.com/deliri/primitive/v2026/testserial"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/gomodule"
+	"github.com/deliri/primitive/v2027/testserial"
 )
 
 func TestNativePathAdmissionHasNoExternalParserDependency(t *testing.T) {
@@ -25,7 +25,7 @@ func TestNativePathAdmissionHasNoExternalParserDependency(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if strings.Contains(path, ".") && path != "github.com/deliri/primitive/v2026/core" {
+			if strings.Contains(path, ".") && path != "github.com/deliri/primitive/v2027/core" {
 				t.Fatalf("native admission %s depends on external parser %q", name, path)
 			}
 		}

@@ -10,9 +10,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/runprotocol"
-	"github.com/deliri/primitive/v2026/testserial"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/runprotocol"
+	"github.com/deliri/primitive/v2027/testserial"
 )
 
 func TestGoBenchmarkRecordConsumesActualGoFormatter(t *testing.T) {

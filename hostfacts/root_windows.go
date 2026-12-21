@@ -8,8 +8,8 @@ import (
 	"os"
 	"unicode/utf16"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/filestore"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/filestore"
 	"golang.org/x/sys/windows"
 )
 

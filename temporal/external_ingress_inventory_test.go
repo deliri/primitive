@@ -3,7 +3,7 @@ package temporal_test
 import (
 	"testing"
 
-	"github.com/deliri/primitive/v2026/temporal"
+	"github.com/deliri/primitive/v2027/temporal"
 )
 
 // externalIngressFuzzContract binds one public decoder or parser to the fuzz

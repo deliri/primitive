@@ -4,7 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/gomodule"
+	"github.com/deliri/primitive/v2027/gomodule"
 )
 
 // Twelve fixed requests cover a package function, pure/contextual helpers,

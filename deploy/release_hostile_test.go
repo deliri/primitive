@@ -19,13 +19,13 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/attest"
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/deploy"
-	"github.com/deliri/primitive/v2026/exchange"
-	"github.com/deliri/primitive/v2026/objectstore"
-	"github.com/deliri/primitive/v2026/release"
-	"github.com/deliri/primitive/v2026/temporal"
+	"github.com/deliri/primitive/v2027/attest"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/deploy"
+	"github.com/deliri/primitive/v2027/exchange"
+	"github.com/deliri/primitive/v2027/objectstore"
+	"github.com/deliri/primitive/v2027/release"
+	"github.com/deliri/primitive/v2027/temporal"
 )
 
 type deployFixture struct {

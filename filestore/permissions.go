@@ -6,7 +6,7 @@ import (
 	"io/fs"
 	"os"
 
-	"github.com/deliri/primitive/v2026/contextstate"
+	"github.com/deliri/primitive/v2027/contextstate"
 )
 
 // SetPermissions applies the requested Go permission mode to one rooted entry,

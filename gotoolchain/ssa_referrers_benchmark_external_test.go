@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/gotoolchain"
+	"github.com/deliri/primitive/v2027/gotoolchain"
 )
 
 func BenchmarkSSAReferrersAfterNativePrefix(b *testing.B) {

@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/gomodule"
+	"github.com/deliri/primitive/v2027/gomodule"
 )
 
 // These are the receiver types in the declared Go-toolchain coverage scope.

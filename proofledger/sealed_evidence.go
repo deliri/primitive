@@ -4,9 +4,9 @@ import (
 	"bytes"
 	"errors"
 
-	"github.com/deliri/primitive/v2026/controlwire"
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/timeproof"
+	"github.com/deliri/primitive/v2027/controlwire"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/timeproof"
 )
 
 const ledgerTimestampDomain = "rfc3161-sha256:"

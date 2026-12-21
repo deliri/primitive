@@ -18,7 +18,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 func sourceFileRequestForTest(t testing.TB, directory, body string) FileParseRequest {

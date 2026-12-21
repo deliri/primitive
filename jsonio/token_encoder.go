@@ -5,8 +5,8 @@ import (
 	"encoding/json/jsontext"
 	"errors"
 
-	"github.com/deliri/primitive/v2026/contextstate"
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/contextstate"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // TokenEncoder writes one typed token at a time. Go owns JSON grammar,

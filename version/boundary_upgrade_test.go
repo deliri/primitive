@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/version"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/version"
 )
 
 // The oracle uses independently parsed unsigned coordinates and canonical

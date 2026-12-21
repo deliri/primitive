@@ -4,8 +4,8 @@ import (
 	"bytes"
 	json "encoding/json/v2"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/temporal"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/temporal"
 )
 
 // AuthoritativeTimestamp is a proof-carrying verified RFC 3161 conclusion.

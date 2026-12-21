@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/chit"
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/id"
+	"github.com/deliri/primitive/v2027/chit"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/id"
 )
 
 func TestNewUploadIDClosesOnlyValidatedUUIDv7Values(t *testing.T) {

@@ -5,7 +5,7 @@ import (
 	"errors"
 	"reflect"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 	"go/ast"
 	"go/parser"
 	"go/token"
@@ -73,7 +73,7 @@ func TestObjectstoreHTTPDoorArchitectureLayerTriad(t *testing.T) {
 		t.Parallel()
 
 		for _, code := range []string{
-			"package synthetic\nimport \"github.com/deliri/primitive/v2026/exchange\"\n",
+			"package synthetic\nimport \"github.com/deliri/primitive/v2027/exchange\"\n",
 			"package synthetic\nimport \"net/textproto\"\n",
 		} {
 			got, err := objectstoreHTTPImports("synthetic.go", []byte(code))

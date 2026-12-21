@@ -10,8 +10,8 @@ import (
 	"testing"
 	"testing/iotest"
 
-	"github.com/deliri/primitive/v2026/compass"
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/compass"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 const compassWhitespaceFixtureBytes = 2 << 20

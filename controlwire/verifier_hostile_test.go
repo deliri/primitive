@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/controlwire"
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/controlwire"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // verifierHexAllZero is the digest SHA-256 cannot produce. It is the value a

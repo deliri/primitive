@@ -14,9 +14,9 @@ import (
 
 	json "encoding/json/v2"
 
-	"github.com/deliri/primitive/v2026/capabilities"
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/sourceobservation"
+	"github.com/deliri/primitive/v2027/capabilities"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/sourceobservation"
 )
 
 type observationJSONDoor uint8
@@ -328,7 +328,7 @@ func observationFixturesForFuzz(t testing.TB) observationJSONFixtures {
 		t.Fatalf("Package.ObservationDigest(seed) error = %v, want nil", err)
 	}
 	packageReference := sourceobservation.PackageReference{Path: packagePath, ObservationDigest: packageDigest}
-	importPath, err := sourceobservation.NewImportPath("github.com/deliri/primitive/v2026/core")
+	importPath, err := sourceobservation.NewImportPath("github.com/deliri/primitive/v2027/core")
 	if err != nil {
 		t.Fatalf("sourceobservation.NewImportPath(seed) error = %v, want nil", err)
 	}

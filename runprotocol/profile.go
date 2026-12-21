@@ -3,7 +3,7 @@ package runprotocol
 import (
 	"errors"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // ProfileIdentity binds evidence to one named, versioned execution profile.

@@ -5,9 +5,9 @@ import (
 	"errors"
 	"net/http"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/exchange"
-	"github.com/deliri/primitive/v2026/googleidentity"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/exchange"
+	"github.com/deliri/primitive/v2027/googleidentity"
 )
 
 // VisitorContact is the identity and available contact returned by the consenting provider.

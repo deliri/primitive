@@ -12,8 +12,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/gomodule"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/gomodule"
 	"golang.org/x/tools/go/packages"
 )
 

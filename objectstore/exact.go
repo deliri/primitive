@@ -5,7 +5,7 @@ import (
 	"io"
 	"io/fs"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // ExactReader delivers exactly the declared extent from a source and proves

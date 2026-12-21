@@ -3,8 +3,8 @@ package submission
 import (
 	"errors"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/objectstore"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/objectstore"
 )
 
 // Declaration is the exact immutable object an installation asks the

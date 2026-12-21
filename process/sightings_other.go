@@ -6,7 +6,7 @@ import (
 	"context"
 	"errors"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // observeProcesses refuses: this host offers no kernel process snapshot, and

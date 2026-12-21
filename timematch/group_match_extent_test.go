@@ -3,7 +3,7 @@ package timematch
 import (
 	"testing"
 
-	"github.com/deliri/primitive/v2026/temporal"
+	"github.com/deliri/primitive/v2027/temporal"
 )
 
 // This is functional extent proof, not a latency benchmark. Every person has

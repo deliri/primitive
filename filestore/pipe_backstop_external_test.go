@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/deliri/primitive/v2026/filestore"
+	"github.com/deliri/primitive/v2027/filestore"
 )
 
 // The caller joins the cancellation callback before closing its own handles.

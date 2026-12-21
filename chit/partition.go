@@ -4,7 +4,7 @@ import (
 	json "encoding/json/v2"
 	"errors"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // Partition is an opaque nonzero commitment supplied by product policy to

@@ -6,8 +6,8 @@ import (
 	"errors"
 	"syscall"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/filestore"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/filestore"
 )
 
 // Native control performs the actual Windows probe, without Primitive wrappers.

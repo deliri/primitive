@@ -1,6 +1,6 @@
 package gcsobjects
 
-import "github.com/deliri/primitive/v2026/core"
+import "github.com/deliri/primitive/v2027/core"
 
 // GCSListRange is the provider's optional lexical object-name interval.
 // Start is inclusive, End is exclusive, and a zero bound is omitted. The zero

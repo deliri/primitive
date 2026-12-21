@@ -5,7 +5,7 @@ import (
 	"errors"
 	"sync"
 
-	"github.com/deliri/primitive/v2026/contextstate"
+	"github.com/deliri/primitive/v2027/contextstate"
 )
 
 // ExecutionScope owns native children from admission through the completion of

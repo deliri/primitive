@@ -6,7 +6,7 @@
  	"go/version"
 + "strings"
  
- 	"github.com/deliri/primitive/v2026/core"
+ 	"github.com/deliri/primitive/v2027/core"
  )
 @@ -13,7 +14,7 @@
  	if err := errors.Join(v.Validate(), other.Validate()); err != nil {

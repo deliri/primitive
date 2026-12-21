@@ -6,7 +6,7 @@ import (
 	"io"
 	"sync"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // SignerRequest admits a local Ed25519 key or an opaque external signer.

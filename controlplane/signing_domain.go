@@ -3,8 +3,8 @@ package controlplane
 import (
 	"encoding"
 
-	"github.com/deliri/primitive/v2026/attest"
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/attest"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // These are the exact canonical domain texts. A signature is only meaningful

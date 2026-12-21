@@ -3,7 +3,7 @@ package process
 import (
 	"errors"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // OutputMode makes the caller's output contract explicit. Streaming imposes

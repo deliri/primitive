@@ -6,8 +6,8 @@
  	"errors"
 -	"go/types"
  
- 	"github.com/deliri/primitive/v2026/core"
- 	"github.com/deliri/primitive/v2026/temporal"
+ 	"github.com/deliri/primitive/v2027/core"
+ 	"github.com/deliri/primitive/v2027/temporal"
 @@ -101,7 +100,7 @@
  	if function, ok := operand.(*ssa.Function); ok {
  		// A function declaration is not a storage instruction. Go's own object

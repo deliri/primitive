@@ -6,7 +6,7 @@ import (
 	"io"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/process"
+	"github.com/deliri/primitive/v2027/process"
 )
 
 func BenchmarkExecutionScopeVisitOwnedChild(b *testing.B) {

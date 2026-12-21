@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/runprotocol"
+	"github.com/deliri/primitive/v2027/runprotocol"
 )
 
 func BenchmarkParseSourcePath(b *testing.B) {

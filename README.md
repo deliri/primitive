@@ -3,7 +3,7 @@
 Primitive is the product-neutral Go primitive layer used to build reliable
 command-line tools and services.
 
-Module: `github.com/deliri/primitive/v2026`
+Module: `github.com/deliri/primitive/v2027`
 
 First release: `v2026.0.0`
 

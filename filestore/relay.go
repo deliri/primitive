@@ -4,7 +4,7 @@ import (
 	"errors"
 	"io"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // RelayRequest lends both directions of a byte relay. Near is one side's

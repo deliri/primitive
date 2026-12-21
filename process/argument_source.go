@@ -5,8 +5,8 @@ import (
 	"errors"
 	"iter"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/temporal"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/temporal"
 )
 
 // ArgumentSource lends exact arguments in invocation order. The owner keeps

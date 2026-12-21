@@ -3,8 +3,8 @@ package runnercontrol
 import (
 	"errors"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/runprotocol"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/runprotocol"
 )
 
 // ArtifactExpectation is the compiler-owned description of one file an

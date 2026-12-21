@@ -3,9 +3,9 @@ package plunk
 import (
 	"context"
 
-	"github.com/deliri/primitive/v2026/contextstate"
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/jsonio"
+	"github.com/deliri/primitive/v2027/contextstate"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/jsonio"
 )
 
 // TemplateKind is the provider's declared subscription/footer behavior.

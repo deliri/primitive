@@ -5,8 +5,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/contextstate"
-	"github.com/deliri/primitive/v2026/temporal"
+	"github.com/deliri/primitive/v2027/contextstate"
+	"github.com/deliri/primitive/v2027/temporal"
 )
 
 func BenchmarkValidateContext(b *testing.B) {

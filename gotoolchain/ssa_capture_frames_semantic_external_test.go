@@ -7,9 +7,9 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/capabilities"
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/gotoolchain"
+	"github.com/deliri/primitive/v2027/capabilities"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/gotoolchain"
 )
 
 func TestSSACaptureFramesUsesPrimitiveCatalogOwner(t *testing.T) {

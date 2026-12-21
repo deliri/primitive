@@ -6,7 +6,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // Decode the RFC 3161 fields in sequence order. The standard library permits

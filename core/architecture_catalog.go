@@ -7,7 +7,7 @@ import (
 
 const (
 	// PrimitiveModulePath is the canonical Go module path.
-	PrimitiveModulePath = "github.com/deliri/primitive/v2026"
+	PrimitiveModulePath = "github.com/deliri/primitive/v2027"
 	// PrimitivePackagePathPrefix prefixes every Primitive package import path.
 	PrimitivePackagePathPrefix = PrimitiveModulePath + "/"
 	// PrimitivePackageCount is derived from the closed package-identity domain.

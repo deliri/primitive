@@ -3,7 +3,7 @@ package gomodule
 import (
 	"errors"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // ImportPath is one validated Go package import identity. Standard-library

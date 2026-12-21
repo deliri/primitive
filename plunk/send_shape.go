@@ -8,9 +8,9 @@ import (
 	"fmt"
 	"net/mail"
 
-	"github.com/deliri/primitive/v2026/core"
-	primitiveid "github.com/deliri/primitive/v2026/id"
-	"github.com/deliri/primitive/v2026/jsonio"
+	"github.com/deliri/primitive/v2027/core"
+	primitiveid "github.com/deliri/primitive/v2027/id"
+	"github.com/deliri/primitive/v2027/jsonio"
 )
 
 // sendResponsePathMaximumTokens is the deepest known receipt path:

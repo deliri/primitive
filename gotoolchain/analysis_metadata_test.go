@@ -11,7 +11,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // Each row changes a field actually read by the metadata admission boundary.

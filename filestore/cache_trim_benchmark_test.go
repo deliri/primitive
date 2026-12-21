@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/deliri/primitive/v2026/filestore"
+	"github.com/deliri/primitive/v2027/filestore"
 )
 
 // cacheTrimBenchmarkFiles shapes a Go build cache: 256 two-hex-digit

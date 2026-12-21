@@ -1,8 +1,8 @@
 package controlwire
 
 import (
-	"github.com/deliri/primitive/v2026/exchange"
-	"github.com/deliri/primitive/v2026/temporal"
+	"github.com/deliri/primitive/v2027/exchange"
+	"github.com/deliri/primitive/v2027/temporal"
 )
 
 // This file publishes the bounds a control exchange runs under. It does not

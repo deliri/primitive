@@ -8,8 +8,8 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/controlwire"
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/controlwire"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 func accessTokenFixture(t testing.TB) controlwire.AccessToken {

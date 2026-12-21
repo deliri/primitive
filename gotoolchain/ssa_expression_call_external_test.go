@@ -8,8 +8,8 @@ import (
 	"go/types"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/gotoolchain"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/gotoolchain"
 )
 
 func nativeExpressionCallMode(t *testing.T, directory string, mode, damage uint8) {

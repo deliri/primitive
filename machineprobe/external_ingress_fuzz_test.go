@@ -5,8 +5,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/machineprobe"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/machineprobe"
 )
 
 // FuzzFailureKindJSONSemanticClosure ratchets the external JSON door for the

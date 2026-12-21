@@ -8,7 +8,7 @@ import (
 	"math"
 	"syscall"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // observedOwnership reads the numeric owner out of the observation this

@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // The oracle observes Go's own returned write error. Standard helpers return

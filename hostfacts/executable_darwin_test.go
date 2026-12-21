@@ -1,7 +1,7 @@
 package hostfacts_test
 
 import (
-	"github.com/deliri/primitive/v2026/hostfacts"
+	"github.com/deliri/primitive/v2027/hostfacts"
 	"os"
 	"os/exec"
 	"path/filepath"

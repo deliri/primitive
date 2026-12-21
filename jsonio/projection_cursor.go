@@ -8,8 +8,8 @@ import (
 	"io"
 	"reflect"
 
-	"github.com/deliri/primitive/v2026/contextstate"
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/contextstate"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // PeekKind observes Go's next token kind without consuming a valid token.

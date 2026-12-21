@@ -1,6 +1,6 @@
 package aesgcm
 
-import "github.com/deliri/primitive/v2026/core"
+import "github.com/deliri/primitive/v2027/core"
 
 // Borrow admits an independently owned operation lifetime while the source is
 // live. Ordinary source copies still share destruction. A successful borrow

@@ -7,10 +7,10 @@ import (
 
 	json "encoding/json/v2"
 
-	"github.com/deliri/primitive/v2026/compass"
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/gomodule"
-	"github.com/deliri/primitive/v2026/version"
+	"github.com/deliri/primitive/v2027/compass"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/gomodule"
+	"github.com/deliri/primitive/v2027/version"
 )
 
 func TestReleaseDerivesVersionTextTagAndOrderingFromCompass(t *testing.T) {

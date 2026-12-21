@@ -6,8 +6,8 @@ import (
 	"math/big"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/temporal"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/temporal"
 )
 
 // The oracle uses arbitrary precision elapsed time and division, independently

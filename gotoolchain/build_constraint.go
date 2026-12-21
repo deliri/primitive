@@ -6,8 +6,8 @@ import (
 	"go/ast"
 	"go/build/constraint"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/temporal"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/temporal"
 )
 
 // GoBuildConstraintRequest borrows a native comment. Only the modern go:build

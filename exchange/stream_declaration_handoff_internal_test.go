@@ -8,7 +8,7 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 func TestStreamDeclarationHandoffLayerTriad(t *testing.T) {

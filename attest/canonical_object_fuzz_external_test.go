@@ -12,8 +12,8 @@ import (
 
 	"encoding/json/jsontext"
 
-	"github.com/deliri/primitive/v2026/attest"
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/attest"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // A fixed typed tuple keeps every generated member observable, including when

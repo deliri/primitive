@@ -4,8 +4,8 @@ import (
 	"context"
 	"errors"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/sourceclaim"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/sourceclaim"
 )
 
 // Resolver obtains the independently retained result for one exact authored

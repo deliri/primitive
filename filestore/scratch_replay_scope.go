@@ -5,8 +5,8 @@ import (
 	"io"
 	"os"
 
-	"github.com/deliri/primitive/v2026/contextstate"
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/contextstate"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // ScratchReplayFile borrows the native operations needed to replace and

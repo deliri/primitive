@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/googleidentity"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/googleidentity"
 )
 
 // One appointment needs its original visitor identity and refresh capability,

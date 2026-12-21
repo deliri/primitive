@@ -2,7 +2,7 @@
 
 package filestore
 
-import "github.com/deliri/primitive/v2026/core"
+import "github.com/deliri/primitive/v2027/core"
 
 // observeSharing refuses unsupported share-mode observations without I/O.
 func observeSharing(core.AbsolutePath) (Sharing, error) {

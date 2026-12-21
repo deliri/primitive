@@ -4,8 +4,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/compass"
-	"github.com/deliri/primitive/v2026/version"
+	"github.com/deliri/primitive/v2027/compass"
+	"github.com/deliri/primitive/v2027/version"
 )
 
 func BenchmarkFromProject(b *testing.B) {

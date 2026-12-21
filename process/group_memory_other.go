@@ -4,7 +4,7 @@ package process
 
 import (
 	"context"
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 func observeGroupUsage(context.Context, GroupMemoryRequest) (GroupUsage, error) {

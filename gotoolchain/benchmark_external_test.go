@@ -4,7 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/gotoolchain"
+	"github.com/deliri/primitive/v2027/gotoolchain"
 )
 
 func BenchmarkParseToolchainVersion(b *testing.B) {

@@ -10,8 +10,8 @@ import (
 
 	"encoding/json/jsontext"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/lease"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/lease"
 )
 
 // payloadJSONContract drives one strict payload decoder through the

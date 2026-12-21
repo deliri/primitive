@@ -5,7 +5,7 @@ import (
 	"crypto/sha1" // #nosec G505 -- the independent RFC 4226 oracle must use the algorithm the RFC fixes.
 	"testing"
 
-	"github.com/deliri/primitive/v2026/hashio"
+	"github.com/deliri/primitive/v2027/hashio"
 )
 
 // rfc4226Secret is the shared secret of RFC 4226 Appendix D and of the SHA-1

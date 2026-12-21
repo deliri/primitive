@@ -8,9 +8,9 @@ import (
 	"errors"
 	"math"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/keygen"
-	"github.com/deliri/primitive/v2026/receipt"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/keygen"
+	"github.com/deliri/primitive/v2027/receipt"
 )
 
 const manifestFrameDomain = "primitive/chit/manifest-entry/v1"

@@ -3,7 +3,7 @@ package timematch
 import (
 	"testing"
 
-	"github.com/deliri/primitive/v2026/temporal"
+	"github.com/deliri/primitive/v2027/temporal"
 )
 
 // These fixtures measure pure matching, including admission, ranking and every

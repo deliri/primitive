@@ -5,7 +5,7 @@ import (
 
 	"testing"
 
-	"github.com/deliri/primitive/v2026/lease"
+	"github.com/deliri/primitive/v2027/lease"
 )
 
 func BenchmarkEvaluate(b *testing.B) {

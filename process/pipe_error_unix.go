@@ -8,7 +8,7 @@ import (
 	"os"
 	"syscall"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // A write through Go's fd 1/2 handles exits on EPIPE before defers run.

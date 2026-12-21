@@ -7,10 +7,10 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/deliri/primitive/v2026/controlwire"
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/keygen"
-	"github.com/deliri/primitive/v2026/version"
+	"github.com/deliri/primitive/v2027/controlwire"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/keygen"
+	"github.com/deliri/primitive/v2027/version"
 )
 
 // MaterialRequest asks a release authority for the exact secret capabilities

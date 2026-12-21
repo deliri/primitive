@@ -3,9 +3,9 @@ package upgrade
 import (
 	"errors"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/release"
-	"github.com/deliri/primitive/v2026/temporal"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/release"
+	"github.com/deliri/primitive/v2027/temporal"
 )
 
 // TrialTarget is the exact unselected executable a product may exercise.

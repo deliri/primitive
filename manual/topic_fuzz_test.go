@@ -5,8 +5,8 @@ import (
 	"regexp"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/manual"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/manual"
 )
 
 // The independent grammar oracle pins exact admission, rather than merely

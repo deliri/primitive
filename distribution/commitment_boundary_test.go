@@ -4,8 +4,8 @@ import (
 	"bytes"
 	json "encoding/json/v2"
 	"errors"
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/testserial"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/testserial"
 	"strconv"
 	"testing"
 )

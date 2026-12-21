@@ -7,8 +7,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/controlwire"
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/controlwire"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 func protocolFamilyInventory() [15]controlwire.RouteFamily {

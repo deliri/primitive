@@ -5,8 +5,8 @@ package gotoolchain
 import (
 	"encoding/json/v2"
 	"errors"
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/gomodule"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/gomodule"
 	"os"
 	"path/filepath"
 	"strings"

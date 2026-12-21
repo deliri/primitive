@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 func templateFixture(t testing.TB, kind TemplateKind) []byte {

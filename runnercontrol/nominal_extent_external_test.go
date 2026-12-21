@@ -2,7 +2,7 @@ package runnercontrol_test
 
 import (
 	"bytes"
-	"github.com/deliri/primitive/v2026/runnercontrol"
+	"github.com/deliri/primitive/v2027/runnercontrol"
 	"testing"
 )
 

@@ -4,7 +4,7 @@ import (
 	"context"
 	"os"
 
-	"github.com/deliri/primitive/v2026/contextstate"
+	"github.com/deliri/primitive/v2027/contextstate"
 )
 
 // DuplicateBlockingFile deliberately applies Go's File.Fd blocking transition

@@ -5,7 +5,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 func clampedDate(t testing.TB, y int32, m Month, d uint8) CivilDate {

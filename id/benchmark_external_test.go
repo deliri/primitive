@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/id"
+	"github.com/deliri/primitive/v2027/id"
 )
 
 func BenchmarkParseULID(b *testing.B) {

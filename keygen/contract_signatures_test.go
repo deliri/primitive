@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // These are method expressions, so pointer-only replacements cannot retain

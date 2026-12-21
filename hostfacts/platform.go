@@ -3,7 +3,7 @@ package hostfacts
 import (
 	"runtime"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // CurrentPlatform returns the compiler-owned platform represented by the Go

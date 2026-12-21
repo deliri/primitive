@@ -1,6 +1,6 @@
 package attest
 
-import "github.com/deliri/primitive/v2026/core"
+import "github.com/deliri/primitive/v2027/core"
 
 var (
 	_ core.ValidatedJSONMarshaler = MLDSA87Signature{}

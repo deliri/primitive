@@ -3,7 +3,7 @@ package temporal
 import (
 	"time"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // Observation preserves one real time.Time, including its monotonic reading,

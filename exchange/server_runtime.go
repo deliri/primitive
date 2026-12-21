@@ -8,8 +8,8 @@ import (
 	"net/netip"
 	"sync/atomic"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/temporal"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/temporal"
 )
 
 // ListenAddress is one concrete TCP host and port. In a listen request, port

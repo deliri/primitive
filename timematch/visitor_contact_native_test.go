@@ -3,7 +3,7 @@ package timematch
 import (
 	json "encoding/json"
 	"errors"
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 	"net/http"
 	"strings"
 	"testing"

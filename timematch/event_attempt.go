@@ -1,6 +1,6 @@
 package timematch
 
-import "github.com/deliri/primitive/v2026/core"
+import "github.com/deliri/primitive/v2027/core"
 
 // EventCreationAttempt separates an authorized first dispatch from recovery
 // after a request may have reached the provider. The durable caller records

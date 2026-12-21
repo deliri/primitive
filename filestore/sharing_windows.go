@@ -7,7 +7,7 @@ import (
 
 	"syscall"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // observeSharing probes with a zero-share read open: success proves no

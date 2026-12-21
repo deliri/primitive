@@ -7,7 +7,7 @@ import (
 	"net/url"
 	"slices"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // writeSortedWebhookForm writes the signed form content: every decoded name in

@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 const (
@@ -49,7 +49,7 @@ func TestParseGoModulePathPressuresTheModulePathGrammar(t *testing.T) {
 	}{
 		{name: "canonical two element path is accepted", in: "example.com/product"},
 		{name: "major version suffix is accepted", in: "example.com/product/v2"},
-		{name: "deep path is accepted", in: "github.com/deliri/primitive/v2026/release"},
+		{name: "deep path is accepted", in: "github.com/deliri/primitive/v2027/release"},
 		{name: "hyphenated element is accepted", in: "example.com/my-module"},
 		{name: "underscored element is accepted", in: "example.com/my_module"},
 		{name: "tilde escaped element is accepted", in: "example.com/My~1module"},

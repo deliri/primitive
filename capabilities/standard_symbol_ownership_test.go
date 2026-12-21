@@ -6,8 +6,8 @@ import (
 	"syscall"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/gomodule"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/gomodule"
 )
 
 // These method expressions bind the shared-custody identities to Go's actual
@@ -90,11 +90,11 @@ func TestOwnsStandardSymbolRefusesCallerLookalikes(t *testing.T) {
 	for _, callerText := range []string{
 		"example.com/product",
 		"example.com/product/filestore",
-		"github.com/deliri/primitive/v2026/filestore/child",
-		"github.com/deliri/primitive/v2026/filestoreevil",
-		"github.com/deliri/primitive/v2026evil/filestore",
-		"github.com/deliri/primitive/v2027/filestore",
-		"github.com/deliri/primitive/v2026/Filestore",
+		"github.com/deliri/primitive/v2027/filestore/child",
+		"github.com/deliri/primitive/v2027/filestoreevil",
+		"github.com/deliri/primitive/v2027evil/filestore",
+		"github.com/deliri/primitive/v2026/filestore",
+		"github.com/deliri/primitive/v2027/Filestore",
 	} {
 		t.Run(callerText, func(t *testing.T) {
 			t.Parallel()
@@ -119,7 +119,7 @@ func TestOwnsStandardSymbolRejectsInvalidInputs(t *testing.T) {
 		t.Fatal(err)
 	}
 	symbol := ownershipSymbol(t, "os", "File", "SyscallConn")
-	caller, err := gomodule.ParseImportPath("github.com/deliri/primitive/v2026/filestore")
+	caller, err := gomodule.ParseImportPath("github.com/deliri/primitive/v2027/filestore")
 	if err != nil {
 		t.Fatal(err)
 	}

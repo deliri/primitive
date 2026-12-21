@@ -9,8 +9,8 @@ import (
 	"text/scanner"
 	"unicode/utf8"
 
-	"github.com/deliri/primitive/v2026/contextstate"
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/contextstate"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // SourceLine and RuneColumn use the units of Go's text/scanner. Lines and

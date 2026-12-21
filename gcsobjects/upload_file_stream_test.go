@@ -9,10 +9,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/background"
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/objectstore"
-	"github.com/deliri/primitive/v2026/temporal"
+	"github.com/deliri/primitive/v2027/background"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/objectstore"
+	"github.com/deliri/primitive/v2027/temporal"
 	storageapi "google.golang.org/api/storage/v1"
 )
 

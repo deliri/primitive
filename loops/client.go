@@ -6,8 +6,8 @@ import (
 	"net/url"
 	"path"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/exchange"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/exchange"
 )
 
 // Request crosses the body-bearing and DELETE doors. GET reads cross Download.

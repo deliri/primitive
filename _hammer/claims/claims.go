@@ -7,8 +7,8 @@ import (
 	"crypto/ed25519"
 	"errors"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/sourceclaim"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/sourceclaim"
 )
 
 // Stream emits Primitive's authored claims in canonical subject and identity

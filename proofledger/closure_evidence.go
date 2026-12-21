@@ -4,10 +4,10 @@ import (
 	"bytes"
 	"errors"
 
-	"github.com/deliri/primitive/v2026/chit"
-	"github.com/deliri/primitive/v2026/controlwire"
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/temporal"
+	"github.com/deliri/primitive/v2027/chit"
+	"github.com/deliri/primitive/v2027/controlwire"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/temporal"
 )
 
 // ClosureEvidenceMaximumBytes bounds one canonical custody record.

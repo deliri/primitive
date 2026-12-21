@@ -1,10 +1,10 @@
 package submissionauth
 
 import (
-	"github.com/deliri/primitive/v2026/chit"
-	"github.com/deliri/primitive/v2026/controlplane"
-	"github.com/deliri/primitive/v2026/controlwire"
-	"github.com/deliri/primitive/v2026/objectstore"
+	"github.com/deliri/primitive/v2027/chit"
+	"github.com/deliri/primitive/v2027/controlplane"
+	"github.com/deliri/primitive/v2027/controlwire"
+	"github.com/deliri/primitive/v2027/objectstore"
 	"testing"
 )
 

@@ -3,7 +3,7 @@ package attest
 import (
 	"errors"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // Envelope is one detached structural attestation. Validate does not claim

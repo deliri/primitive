@@ -4,7 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/gitrepo"
+	"github.com/deliri/primitive/v2027/gitrepo"
 )
 
 func BenchmarkDefaultConfiguration(b *testing.B) {

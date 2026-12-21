@@ -12,7 +12,7 @@ import (
 	"testing"
 	"testing/fstest"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 //go:embed *.go
@@ -192,8 +192,8 @@ func TestAttestProductionImportsStayOnApprovedStandardLibraryAndCoreSubstrate(t 
 		"encoding/hex",
 		"errors",
 		"fmt",
-		"github.com/deliri/primitive/v2026/core",
-		"github.com/deliri/primitive/v2026/keygen",
+		"github.com/deliri/primitive/v2027/core",
+		"github.com/deliri/primitive/v2027/keygen",
 		"io",
 		"math",
 		"slices",
@@ -252,7 +252,7 @@ func TestAttestArchitectureMatchersSyntheticRedGreenRatchet(t *testing.T) {
 import (
 	"crypto/ed25519"
 	"crypto/sha256"
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 const ExportedConstant = 1
 type Exported struct{}
@@ -279,7 +279,7 @@ func (hidden) ExportedMethod() {}
 			wantImports: []string{
 				"crypto/ed25519",
 				"crypto/sha256",
-				"github.com/deliri/primitive/v2026/core",
+				"github.com/deliri/primitive/v2027/core",
 			},
 			wantCalls: []string{
 				"synthetic.go:ed25519.Sign",

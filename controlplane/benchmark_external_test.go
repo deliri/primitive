@@ -4,7 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/controlplane"
+	"github.com/deliri/primitive/v2027/controlplane"
 )
 
 func BenchmarkParseProductStatus(b *testing.B) {

@@ -6,7 +6,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // A bit set is an independent oracle for uniqueness and exclusion. Every

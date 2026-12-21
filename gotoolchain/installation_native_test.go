@@ -12,9 +12,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/gomodule"
-	"github.com/deliri/primitive/v2026/process"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/gomodule"
+	"github.com/deliri/primitive/v2027/process"
 )
 
 func installationFixtureCapability(t *testing.T, directory string, extra []string) (Capability, ObservationRequest) {

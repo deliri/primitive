@@ -1,6 +1,6 @@
 package googleidentity
 
-import "github.com/deliri/primitive/v2026/core"
+import "github.com/deliri/primitive/v2027/core"
 
 // MarshalText preserves an audience's exact spelling at configuration boundaries.
 // An OIDC audience is an identifier, not necessarily an HTTPS URL.

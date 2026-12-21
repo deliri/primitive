@@ -6,7 +6,7 @@ import (
 	"errors"
 	"io"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // decodeAmazonResponse keeps Go's typed decoder and requires one complete

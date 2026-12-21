@@ -3,7 +3,7 @@ package hostfacts
 import (
 	"context"
 
-	"github.com/deliri/primitive/v2026/contextstate"
+	"github.com/deliri/primitive/v2027/contextstate"
 )
 
 // ObserveWorkloadMemoryScopeParent observes the current native ancestry of

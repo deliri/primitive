@@ -3,7 +3,7 @@ package sourceclaim
 import (
 	"errors"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // Emit receives one validated atomic claim. Repository-owned claim packages

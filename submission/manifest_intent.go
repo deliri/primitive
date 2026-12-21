@@ -4,9 +4,9 @@ import (
 	json "encoding/json/v2"
 	"errors"
 
-	"github.com/deliri/primitive/v2026/chit"
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/id"
+	"github.com/deliri/primitive/v2027/chit"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/id"
 )
 
 // UploadID is a caller-created UUIDv7 joining every object in one logical

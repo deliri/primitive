@@ -8,7 +8,7 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // This table drives the real aggregate producer through Go's http.Client and

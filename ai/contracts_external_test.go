@@ -13,12 +13,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/deliri/primitive/v2026/ai"
-	"github.com/deliri/primitive/v2026/ai/chatgpt"
-	"github.com/deliri/primitive/v2026/ai/claude"
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/exchange"
-	"github.com/deliri/primitive/v2026/secretstore"
+	"github.com/deliri/primitive/v2027/ai"
+	"github.com/deliri/primitive/v2027/ai/chatgpt"
+	"github.com/deliri/primitive/v2027/ai/claude"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/exchange"
+	"github.com/deliri/primitive/v2027/secretstore"
 )
 
 const testBackstop = 10 * time.Second

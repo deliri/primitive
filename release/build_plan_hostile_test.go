@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/release"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/release"
 )
 
 func TestPrepareBuildPlanProjectsExactDocumentedGoArguments(t *testing.T) {
@@ -281,7 +281,7 @@ func TestMainPackageAndLinkerSetBoundEveryCommandProjection(t *testing.T) {
 		{name: "interior hyphen inside an element is accepted", value: "github.com/ex-ample/cmd-product"},
 		{name: "interior dot inside an element is accepted", value: "gopkg.in/yaml.v3/cmd"},
 		{name: "underscore and tilde elements are accepted", value: "example.com/a_b/c~d"},
-		{name: "digits and version element are accepted", value: "github.com/deliri/primitive/v2026/release"},
+		{name: "digits and version element are accepted", value: "github.com/deliri/primitive/v2027/release"},
 		{name: "two component path is accepted", value: "example.com/tool"},
 		{name: "trailing slash is rejected", value: "github.com/example/product/", wantErr: core.ErrReleaseContract},
 		{name: "double slash is rejected", value: "github.com//product", wantErr: core.ErrReleaseContract},

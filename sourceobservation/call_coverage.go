@@ -2,7 +2,7 @@ package sourceobservation
 
 import (
 	"errors"
-	"github.com/deliri/primitive/v2026/capabilities"
+	"github.com/deliri/primitive/v2027/capabilities"
 	"math"
 )
 

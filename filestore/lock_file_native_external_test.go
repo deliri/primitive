@@ -10,9 +10,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/filelock"
-	"github.com/deliri/primitive/v2026/filestore"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/filelock"
+	"github.com/deliri/primitive/v2027/filestore"
 )
 
 func TestLockFileNativeCapabilityLayerTriad(t *testing.T) {

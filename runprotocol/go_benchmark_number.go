@@ -7,7 +7,7 @@ import (
 	"math"
 	"strconv"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // Go's binary64 decimal conversion retains 800 significant digits and a

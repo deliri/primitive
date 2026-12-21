@@ -3,8 +3,8 @@ package gotoolchain
 import (
 	"context"
 	"errors"
-	pc "github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/temporal"
+	pc "github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/temporal"
 	"go/constant"
 	"go/token"
 	"go/types"

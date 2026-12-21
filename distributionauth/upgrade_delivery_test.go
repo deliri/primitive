@@ -5,13 +5,13 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/attest"
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/distribution"
-	"github.com/deliri/primitive/v2026/lease"
-	"github.com/deliri/primitive/v2026/objectstore"
-	"github.com/deliri/primitive/v2026/permit"
-	"github.com/deliri/primitive/v2026/temporal"
+	"github.com/deliri/primitive/v2027/attest"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/distribution"
+	"github.com/deliri/primitive/v2027/lease"
+	"github.com/deliri/primitive/v2027/objectstore"
+	"github.com/deliri/primitive/v2027/permit"
+	"github.com/deliri/primitive/v2027/temporal"
 )
 
 func upgradeDeliveryFixture(t testing.TB) (UpgradeDeliveryProjection, distribution.UpgradeGrantExpectation, permit.BuildTransferVerification) {

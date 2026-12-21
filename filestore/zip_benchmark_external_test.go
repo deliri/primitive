@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/filestore"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/filestore"
 )
 
 // zipBenchmarkCounter observes the archive extent so the encoder's output is

@@ -3,7 +3,7 @@ package process
 import (
 	"os"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // ExitStatus is the caller's intended normal termination status. Its zero value

@@ -6,7 +6,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 func TestAdmitResolvedAddressesNormalizesAndBoundsLayerTriad(t *testing.T) {

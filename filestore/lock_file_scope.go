@@ -4,8 +4,8 @@ import (
 	"context"
 	"os"
 
-	"github.com/deliri/primitive/v2026/contextstate"
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/contextstate"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // LockFileScopeRequest lends a native carrier to a cooperating Primitive

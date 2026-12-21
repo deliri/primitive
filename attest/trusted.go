@@ -4,7 +4,7 @@ import (
 	"errors"
 	"slices"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // TrustedKeys is an immutable bounded caller-selected authority set.

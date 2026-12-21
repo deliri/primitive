@@ -6,9 +6,9 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/capabilities"
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/gomodule"
+	"github.com/deliri/primitive/v2027/capabilities"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/gomodule"
 )
 
 // Native function references make each positive row a real exported Go

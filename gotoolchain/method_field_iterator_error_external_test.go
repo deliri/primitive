@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/gotoolchain"
+	"github.com/deliri/primitive/v2027/gotoolchain"
 )
 
 func TestMethodFieldErrorPropagationBorrowsConsumedIteratorCause(t *testing.T) {

@@ -16,7 +16,7 @@ import (
 	"testing"
 
 	"cloud.google.com/go/iam"
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 	"google.golang.org/api/googleapi"
 	storageapi "google.golang.org/api/storage/v1"
 )

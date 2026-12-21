@@ -4,7 +4,7 @@ import (
 	json "encoding/json/v2"
 	"errors"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // PublicationObjectCount is the exact immutable object count in one complete

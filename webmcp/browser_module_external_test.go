@@ -4,7 +4,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/webmcp"
+	"github.com/deliri/primitive/v2027/webmcp"
 )
 
 // This proves the Go publication boundary, not native browser execution. The

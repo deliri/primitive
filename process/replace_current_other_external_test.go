@@ -7,8 +7,8 @@ import (
 	"os"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
-	"github.com/deliri/primitive/v2026/process"
+	"github.com/deliri/primitive/v2027/core"
+	"github.com/deliri/primitive/v2027/process"
 )
 
 // A host with no image replacement refuses a valid request. The test

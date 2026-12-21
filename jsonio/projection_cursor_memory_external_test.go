@@ -5,7 +5,7 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/jsonio"
+	"github.com/deliri/primitive/v2027/jsonio"
 )
 
 type repeatingProjectionReader struct {

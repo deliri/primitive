@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/deliri/primitive/v2026/contextstate"
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/contextstate"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // RootScopeRequest lends a real native root synchronously. The callback owns

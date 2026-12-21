@@ -1,6 +1,6 @@
 package controlplane
 
-import "github.com/deliri/primitive/v2026/core"
+import "github.com/deliri/primitive/v2027/core"
 
 // documentJSONLimits builds the strict decode limits every document in this
 // package shares, differing only in its own byte bound.

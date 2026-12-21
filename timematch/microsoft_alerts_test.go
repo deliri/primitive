@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/deliri/primitive/v2026/core"
+	"github.com/deliri/primitive/v2027/core"
 )
 
 // A controlled Graph TLS peer observes the real Exchange POST. No live
