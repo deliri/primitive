@@ -25,7 +25,7 @@ func FuzzOptionalProviderRequestSemanticBinding(f *testing.F) {
 	}{
 		{provider: ai.OpenAI, kind: ai.OpenAIOrganization, value: "org-owned"},
 		{provider: ai.OpenAI, kind: ai.OpenAIProject, value: "proj-owned"},
-		{provider: ai.Anthropic, kind: ai.AnthropicWorkspace, version: ai.Anthropic20230601, value: "wrkspc_owned"},
+		{provider: ai.Anthropic, kind: ai.AnthropicWorkspace, version: ai.Anthropic20261021, value: "wrkspc_owned"},
 		{provider: ai.Anthropic, kind: ai.AnthropicBeta, value: "structured-outputs-2025-11-13"},
 	} {
 		route := ai.Route{Provider: seed.provider, Operation: ai.Responses}
@@ -50,7 +50,7 @@ func FuzzOptionalProviderRequestSemanticBinding(f *testing.F) {
 	}
 	f.Add(uint8(ai.OpenAI), uint8(ai.AnthropicWorkspace), uint8(ai.APIVersionDefault), "foreign", false)
 	f.Add(uint8(ai.Anthropic), uint8(ai.OpenAIProject), uint8(ai.APIVersionDefault), "foreign", false)
-	f.Add(uint8(ai.OpenAI), uint8(ai.OpenAIProject), uint8(ai.Anthropic20230601), "proj-owned", false)
+	f.Add(uint8(ai.OpenAI), uint8(ai.OpenAIProject), uint8(ai.Anthropic20261021), "proj-owned", false)
 	f.Add(uint8(ai.Anthropic), uint8(ai.AnthropicBeta), uint8(ai.APIVersionDefault), "header\r\ninjection", false)
 	f.Add(uint8(ai.Anthropic), uint8(255), uint8(ai.APIVersionDefault), "future", false)
 	f.Add(uint8(ai.Anthropic), uint8(ai.AnthropicBeta), uint8(255), "future-version", false)
@@ -75,7 +75,7 @@ func FuzzOptionalProviderRequestSemanticBinding(f *testing.F) {
 		// Independent closed-field ownership and version oracle. Exchange owns
 		// native HTTP field grammar; this package owns provider/option binding.
 		knownForProvider := provider == ai.OpenAI && (kind == ai.OpenAIOrganization || kind == ai.OpenAIProject) || provider == ai.Anthropic && (kind == ai.AnthropicWorkspace || kind == ai.AnthropicBeta)
-		versionAdmitted := version == ai.APIVersionDefault || provider == ai.Anthropic && version == ai.Anthropic20230601
+		versionAdmitted := version == ai.APIVersionDefault || provider == ai.Anthropic && version == ai.Anthropic20261021
 		wantAdmitted := valueErr == nil && knownForProvider && versionAdmitted && !duplicate
 		gotErr := request.Validate()
 		if (gotErr == nil) != wantAdmitted {

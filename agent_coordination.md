@@ -1524,3 +1524,5 @@ external input changed, so no fuzz run. Windows is compiled, not executed.
 - Open, low severity: a refused `RegistrationRequest` does not destroy its decoded token; `ParseLinuxMountInfoPoint` does not unescape spaces; `GoBuildTag` refuses tags starting with a digit; `VerifyRepository` on a subdirectory sees only that subtree's index flags.
 
 2026-12-21 Claude · RELEASE · v2027.0.1 · Notes in `_docs/release_v2027.0.1.md`. On Darwin arm64 all 85 packages with tests pass, plus `firestoredocuments` against a private emulator; vet is clean for Darwin, Linux and Windows; govulncheck reported nothing. Windows tests were not run.
+
+2026-12-28 Claude · RELEASE · v2027.0.2 · Requests to Claude name API version `2026-10-21`; notes in `_docs/release_v2027.0.2.md`. `ai`, `core` and `compass` tests and vet pass on Darwin arm64. Other packages are unchanged and were not rerun.

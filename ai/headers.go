@@ -99,13 +99,14 @@ func (h OptionalHeader) native(provider Provider) (exchange.Header, error) {
 }
 
 // APIVersion is a closed supported Anthropic version. Zero selects the
-// pinned 2023-06-01 default; a future arm requires its source and tests.
+// pinned 2026-10-21 default, which refuses temperature, top_p and top_k,
+// assistant document blocks and cited user text; a future arm requires its source and tests.
 // Source: https://platform.claude.com/docs/en/api/versioning
 type APIVersion uint8
 
 const (
 	APIVersionDefault APIVersion = iota
-	Anthropic20230601
+	Anthropic20261021
 )
 
 // OffWireEnum marks explicit API-version selection as SDK policy.
@@ -114,7 +115,7 @@ func (APIVersion) OffWireEnum() {}
 // Validate admits only the supported default or explicit pinned version.
 func (v APIVersion) Validate() error {
 	switch v {
-	case APIVersionDefault, Anthropic20230601:
+	case APIVersionDefault, Anthropic20261021:
 		return nil
 	default:
 		return core.ErrAIContract
@@ -123,7 +124,7 @@ func (v APIVersion) Validate() error {
 
 // IsValid reports whether the explicit or default pinned version is supported.
 func (v APIVersion) IsValid() bool {
-	return v == APIVersionDefault || v == Anthropic20230601
+	return v == APIVersionDefault || v == Anthropic20261021
 }
 
 // String projects the supported compiler-owned Anthropic version token. Default

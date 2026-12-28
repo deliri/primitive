@@ -26,7 +26,7 @@ const (
 	// https://platform.claude.com/docs/en/api/overview#authentication
 	AIAnthropicKeyHeader     = "x-api-key"
 	AIAnthropicVersionHeader = "anthropic-version"
-	AIAnthropicVersion       = "2023-06-01"
+	AIAnthropicVersion       = "2026-10-21"
 	AIMultipartMediaType     = "multipart/form-data"
 	// Optional request headers and native request correlation:
 	// https://developers.openai.com/api/reference/overview

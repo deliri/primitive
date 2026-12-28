@@ -16,7 +16,7 @@ func TestAIHeaderAndVersionEnumsExhaustTypedByteDomains(t *testing.T) {
 			t.Parallel()
 			header, version := ai.OptionalHeaderName(raw), ai.APIVersion(raw)
 			wantHeader := raw >= int(ai.OpenAIOrganization) && raw <= int(ai.AnthropicBeta)
-			wantVersion := raw == int(ai.APIVersionDefault) || raw == int(ai.Anthropic20230601)
+			wantVersion := raw == int(ai.APIVersionDefault) || raw == int(ai.Anthropic20261021)
 			if header.IsValid() != wantHeader || (header.Validate() == nil) != wantHeader || (header.String() != "") != wantHeader {
 				t.Fatalf("header enum %d = admitted:%t error:%v projection:%q, want closed admission %t", raw, header.IsValid(), header.Validate(), header.String(), wantHeader)
 			}
@@ -29,8 +29,8 @@ func TestAIHeaderAndVersionEnumsExhaustTypedByteDomains(t *testing.T) {
 			if !wantVersion && !errors.Is(version.Validate(), core.ErrAIContract) {
 				t.Fatalf("unknown version error = %v, want AI contract", version.Validate())
 			}
-			if wantVersion && version.String() != core.AIAnthropicVersion {
-				t.Fatalf("version projection = %q, want compiler-owned %q", version.String(), core.AIAnthropicVersion)
+			if wantVersion && (version.String() != core.AIAnthropicVersion || version.String() != "2026-10-21") {
+				t.Fatalf("version projection = %q, want compiler-owned %q published as 2026-10-21", version.String(), core.AIAnthropicVersion)
 			}
 			header.OffWireEnum()
 			version.OffWireEnum()

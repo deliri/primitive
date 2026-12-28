@@ -6,10 +6,10 @@
     "release": {
       "major": 2027,
       "minor": 0,
-      "patch": 1
+      "patch": 2
     },
     "release_notes": [
-      "Forged trusted keys and expired run grants are refused, Mac CPU samples no longer fail at random, and finding a calendar day is about two hundred times faster."
+      "Requests to Claude name API version 2026-10-21, the current one."
     ]
   }
 }
